@@ -11,18 +11,10 @@ nest : v10
 node : v18.18.2
 ```
 
-## Project Document
-
-```bash
-$ pnpm compodoc
-```
-
 ## Running the app
 
 ```bash
+docker-compose up -d
 pnpm install
-
-pnpm build:package
-
 pnpm dev
 ```
