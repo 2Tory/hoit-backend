@@ -1,0 +1,30 @@
+{
+  "name": "hoit-backend",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:package": "turbo build:package",
+    "build": "turbo build",
+    "clear:port": "kill-port 8080 8180",
+    "dev": "pnpm clear:port && turbo run dev --parallel --no-cache",
+    "lint": "turbo lint",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\""
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "kill-port": "^2.0.1",
+    "prettier": "^3.1.0",
+    "turbo": "^2.0.3"
+  },
+  "packageManager": "pnpm@8.9.0",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "hoit-common": "workspace:^"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "hoit-common",
+  "version": "1.0.0",
+  "description": "",
+  "publishConfig": {
+    "access": "public"
+  },
+  "licenses": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "start:dev": "tsup ./index.ts --dts --watch",
+    "build:package": "tsup ./index.ts --dts --minify",
+    "deploy": "npm publish --access public"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^17.0.12",
+    "eslint": "^8.34.0",
+    "ts-node": "^10.9.1",
+    "tsup": "^8.0.2",
+    "typescript": "^4.9.5"
+  },
+  "dependencies": {
+    "@nestjs/common": "^10.2.6",
+    "@nestjs/core": "^10.2.6",
+    "@nestjs/microservices": "^10.3.0",
+    "@nestjs/swagger": "^7.1.12",
+    "@nestjs/typeorm": "^10.0.0",
+    "@types/amqplib": "^0.10.1",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.0",
+    "crypto-js": "^4.2.0",
+    "reflect-metadata": "^0.1.13",
+    "rxjs": "^7.8.0",
+    "typeorm": "^0.3.17"
+  }
+}

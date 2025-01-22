@@ -1,0 +1,22 @@
+version: '3'
+services:
+  mysql-db:
+    image: mysql:latest
+    environment:
+      MYSQL_ROOT_PASSWORD: qwer1595@!
+      MYSQL_DATABASE: hoit
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: qwer1595@!
+    ports:
+      - 3306:3306
+  redis:
+    image: redis:latest
+    ports:
+      - 6379:6379
+    networks:
+      - hoit-networks
+    environment:
+      - TZ=Asia/Seoul
+
+networks:
+  hoit-networks:
