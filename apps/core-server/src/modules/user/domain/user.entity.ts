@@ -31,6 +31,7 @@ export default class User extends BaseTimeEntity {
     type: 'varchar',
     length: 255,
     comment: '비밀번호 솔트',
+    name: 'password_salts',
     nullable: false,
   })
   passwordSalts: string;

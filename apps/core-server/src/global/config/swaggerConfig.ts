@@ -16,8 +16,8 @@ const swaggerCustomOptions: SwaggerCustomOptions = {
 
 const swaggerConfig = (app: INestApplication): void => {
   const options = new DocumentBuilder()
-    .setTitle('DICE API - CORE')
-    .setDescription('api core document of dice project')
+    .setTitle('HOIT API - CORE')
+    .setDescription('api core document of hoit project')
     .setVersion('1.0.0')
     .addBearerAuth(
       {

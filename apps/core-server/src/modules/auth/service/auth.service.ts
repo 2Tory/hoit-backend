@@ -17,6 +17,7 @@ export default class AuthService {
 
   /**
    * 토큰을 재발급합니다.
+   * @description refresh token을 이용하여 access token을 재발급합니다.
    */
   public reissueToken(payload: JwtPayload): string {
     const accessToken = this.jwtService.sign(payload, {
@@ -29,6 +30,7 @@ export default class AuthService {
 
   /**
    * 토큰을 발급합니다.
+   * @description access token과 refresh token을 발급합니다.
    */
   public generateToken(payload: JwtPayload): IToken {
     return {

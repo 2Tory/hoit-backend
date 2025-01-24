@@ -1,6 +1,6 @@
 import cryptoJs from 'crypto-js';
 
-const HASH_KEY = 'dicedicedicedice';
+const HASH_KEY = 'hoithoithoithoit';
 
 export const encryptUtil = (str: string) => {
   if (!str || typeof str !== 'string') return '';

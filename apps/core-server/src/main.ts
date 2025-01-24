@@ -55,15 +55,12 @@ async function bootstrap() {
 
   // ** Cors Setting
   const corsOrigins = [];
-
-  // ** Security
   app.enableCors({
     origin: NODE_ENV === 'production' ? corsOrigins : '*',
     methods: 'GET, POST, PUT, DELETE, PATCH, OPTIONS',
     allowedHeaders: 'Authorization,Content-Type',
     credentials: true,
   });
-  app.enableCors();
 
   // ** Swagger Setting
   if (['development', 'local'].includes(NODE_ENV)) {

@@ -45,9 +45,10 @@ import { LoggingInterceptor } from './global/interceptor/LoggingInterceptor';
         password: process.env.DB_PASSWORD,
         database: process.env.DB_DATABASE,
         entities: ['dist/modules/**/*.entity.js'],
+        // TODO : 초기 테이블 셋팅 이후에 false로 변경
         synchronize: true,
         logging: true,
-        logger: process.env.NODE_ENV === 'development' ? 'file' : 'file',
+        logger: 'file',
         charset: 'utf8mb4_unicode_ci',
         timezone: '+09:00',
       }),

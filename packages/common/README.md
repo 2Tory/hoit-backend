@@ -1,4 +1,4 @@
-# HI-DICE COMMON
+# HOIT COMMON
 
 ## Deploy
 
