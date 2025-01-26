@@ -1,7 +1,7 @@
 // ** Nest Imports
-import { Module, ValidationPipe } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 
 // ** Typeorm Imports
@@ -10,15 +10,15 @@ import { DataSource } from 'typeorm';
 import { addTransactionalDataSource } from 'typeorm-transactional';
 
 // ** Custom Module Imports
+import CoreModule from '@/src/modules/core.module';
+import { RedisModule } from '@liaoliaots/nestjs-redis';
+import { ClsModule } from 'nestjs-cls';
 import { TypeOrmExModule } from './global/repository/typeorm-ex.module';
 import LoggerService from './global/util/logger/logger.service';
-import { RedisModule } from '@liaoliaots/nestjs-redis';
-import CoreModule from '@/src/modules/core.module';
-import { ClsModule } from 'nestjs-cls';
 
 // ** Utils Imports
-import { v4 as uuidv4 } from 'uuid';
 import { BullModule } from '@nestjs/bull';
+import { v4 as uuidv4 } from 'uuid';
 import { LoggingInterceptor } from './global/interceptor/LoggingInterceptor';
 
 @Module({
@@ -83,4 +83,4 @@ import { LoggingInterceptor } from './global/interceptor/LoggingInterceptor';
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }

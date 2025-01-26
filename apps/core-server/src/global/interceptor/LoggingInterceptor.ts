@@ -2,11 +2,9 @@
 import {
   CallHandler,
   ExecutionContext,
-  HttpException,
-  Inject,
   Injectable,
   Logger,
-  NestInterceptor,
+  NestInterceptor
 } from '@nestjs/common';
 import { Observable, tap } from 'rxjs';
 
