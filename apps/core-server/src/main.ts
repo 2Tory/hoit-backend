@@ -6,15 +6,13 @@ import { ConfigService } from '@nestjs/config';
 // ** Custom Module Imports
 import { AppModule } from './app.module';
 
-// ** Swagger Config Imports
-import swaggerConfig from './global/config/swaggerConfig';
-
 // ** Logger Config Imports
-import LoggerService from './global/util/logger/logger.service';
+import LoggerService from '@hoit/common/util/logger/logger.service';
 
 // ** Express Imports
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { initializeTransactionalContext } from 'typeorm-transactional';
+import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 
 async function bootstrap() {
   // ** TypeORM Transactional Context
@@ -26,21 +24,19 @@ async function bootstrap() {
     snapshot: true,
   });
 
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.TCP,
+    options: {
+      host: '127.0.0.1', // 또는 서비스가 실행되는 Docker 네트워크의 IP
+      port: 8180,
+    },
+  });
+
   const server = app.getHttpServer();
   server.keepAliveTimeout = 65 * 1000;
   server.headersTimeout = 66 * 1000;
 
   const configService = app.get(ConfigService);
-  const NODE_ENV = configService.get('NODE_ENV');
-
-  // ** Base URL
-  app.setGlobalPrefix('api');
-
-  // ** Nest Version
-  app.enableVersioning({
-    type: VersioningType.URI,
-    defaultVersion: '1',
-  });
 
   // ** Logger
   app.useLogger(app.get(LoggerService));
@@ -53,21 +49,8 @@ async function bootstrap() {
     }),
   );
 
-  // ** Cors Setting
-  const corsOrigins = [];
-  app.enableCors({
-    origin: NODE_ENV === 'production' ? corsOrigins : '*',
-    methods: 'GET, POST, PUT, DELETE, PATCH, OPTIONS',
-    allowedHeaders: 'Authorization,Content-Type',
-    credentials: true,
-  });
-
-  // ** Swagger Setting
-  if (['development', 'local'].includes(NODE_ENV)) {
-    swaggerConfig(app);
-  }
-
   // ** Server ON Handler
+  await app.startAllMicroservices();
   await app.listen(configService.get('SERVER_PORT'));
 }
 bootstrap()

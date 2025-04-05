@@ -9,7 +9,7 @@
     "build:package": "turbo build:package",
     "build": "turbo build",
     "clear:port": "kill-port 8080",
-    "dev": "pnpm -C ./packages/common build:package && pnpm clear:port && turbo run dev --parallel --no-cache",
+    "dev": "pnpm -C ./packages/common build && pnpm -C ./packages/common build:package && pnpm clear:port && turbo run dev --parallel --no-cache",
     "lint": "turbo lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\""
   },
@@ -25,6 +25,6 @@
     "node": ">=18"
   },
   "dependencies": {
-    "hoit-common": "workspace:^"
+    "@hoit/common": "workspace:^"
   }
 }

@@ -1,7 +1,6 @@
 // ** Nest Imports
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_INTERCEPTOR } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 
 // ** Typeorm Imports
@@ -12,28 +11,17 @@ import { addTransactionalDataSource } from 'typeorm-transactional';
 // ** Custom Module Imports
 import CoreModule from '@/src/modules/core.module';
 import { RedisModule } from '@liaoliaots/nestjs-redis';
-import { ClsModule } from 'nestjs-cls';
-import { TypeOrmExModule } from './global/repository/typeorm-ex.module';
-import LoggerService from './global/util/logger/logger.service';
+import { TypeOrmExModule } from '@hoit/common/repository/typeorm-ex.module';
+import LoggerService from '@hoit/common/util/logger/logger.service';
 
 // ** Utils Imports
 import { BullModule } from '@nestjs/bull';
-import { v4 as uuidv4 } from 'uuid';
-import { LoggingInterceptor } from './global/interceptor/LoggingInterceptor';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: [`.env.${process.env.NODE_ENV}`],
-    }),
-    ClsModule.forRoot({
-      global: true,
-      middleware: {
-        mount: true,
-        generateId: true,
-        idGenerator: (req: Request) => req.headers['X-Request-Id'] ?? uuidv4(),
-      },
     }),
     EventEmitterModule.forRoot(),
     TypeOrmModule.forRootAsync({
@@ -75,12 +63,6 @@ import { LoggingInterceptor } from './global/interceptor/LoggingInterceptor';
     CoreModule,
   ],
   controllers: [],
-  providers: [
-    LoggerService,
-    {
-      provide: APP_INTERCEPTOR,
-      useClass: LoggingInterceptor,
-    },
-  ],
+  providers: [LoggerService],
 })
-export class AppModule { }
+export class AppModule {}

@@ -1,14 +1,11 @@
 // ** Nest Imports
 import { Module } from '@nestjs/common';
+import UserModule from './user/user.module';
 
 // ** Custom Module Imports
-import AuthModule from './auth/auth.module';
-import UserModule from './user/user.module';
-import InternalModule from './internal/internal.module';
-import RunnerModule from './runner/runner.module';
 
 @Module({
-  imports: [AuthModule, UserModule, InternalModule, RunnerModule],
+  imports: [UserModule],
   providers: [],
   exports: [],
   controllers: [],

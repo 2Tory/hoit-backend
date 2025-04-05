@@ -13,7 +13,8 @@ import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
-} from '../../../global/response/common';
+} from '@hoit/common/response/common';
+import { MessagePattern } from '@nestjs/microservices';
 
 @ApiTags('User')
 @ApiResponse(createServerExceptionResponse())
@@ -21,4 +22,9 @@ import {
 @Controller({ path: '/user', version: '1' })
 export default class UserController {
   constructor(private readonly userService: UserService) {}
+
+  @MessagePattern('login')
+  async login(data) {
+    return { userId: 1, name: 'John Doe' };
+  }
 }
