@@ -413,6 +413,9 @@ importers:
       '@types/amqplib':
         specifier: ^0.10.1
         version: 0.10.5
+      bcryptjs:
+        specifier: ^2.4.3
+        version: 2.4.3
       class-transformer:
         specifier: ^0.5.1
         version: 0.5.1

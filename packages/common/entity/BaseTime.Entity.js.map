@@ -1,0 +1,1 @@
+{"version":3,"file":"BaseTime.Entity.js","sourceRoot":"","sources":["BaseTime.Entity.ts"],"names":[],"mappings":";;;;;;;;;;;AACA,qCAAyE;AAEzE,MAA8B,cAAe,SAAQ,oBAAU;CAM9D;AALC;IAAC,IAAA,0BAAgB,EAAC,EAAE,IAAI,EAAE,cAAc,EAAE,QAAQ,EAAE,KAAK,EAAE,CAAC;8BAC/C,IAAI;mDAAC;AAElB;IAAC,IAAA,0BAAgB,EAAC,EAAE,IAAI,EAAE,eAAe,EAAE,QAAQ,EAAE,KAAK,EAAE,CAAC;8BAC/C,IAAI;oDAAC;AALrB,iCAMC"}

@@ -1,5 +1,6 @@
 // ** Nest Imports
 import { Controller } from '@nestjs/common';
+import { MessagePattern } from '@nestjs/microservices';
 
 // ** Module Imports
 import UserService from '../service/user.service';
@@ -14,7 +15,9 @@ import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
 } from '@hoit/common/response/common';
-import { MessagePattern } from '@nestjs/microservices';
+import RequestUserSaveDto from '@hoit/common/dto/user/user/user.save.dto';
+import RequestUserLoginDto from '@hoit/common/dto/user/user/user.login.dto';
+import User from '../domain/user.entity';
 
 @ApiTags('User')
 @ApiResponse(createServerExceptionResponse())
@@ -23,8 +26,13 @@ import { MessagePattern } from '@nestjs/microservices';
 export default class UserController {
   constructor(private readonly userService: UserService) {}
 
-  @MessagePattern('login')
-  async login(data) {
-    return { userId: 1, name: 'John Doe' };
+  @MessagePattern('user.login')
+  public async login(data: RequestUserLoginDto): Promise<User> {
+    return await this.userService.login(data);
+  }
+
+  @MessagePattern('user.save')
+  public async save(data: RequestUserSaveDto): Promise<User> {
+    return await this.userService.save(data);
   }
 }
