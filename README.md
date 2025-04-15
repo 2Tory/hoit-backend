@@ -16,9 +16,10 @@ package manager : pnpm@8.9.0
 ## Running the app
 
 ```bash
-docker-compose up -d(or docker compose up -d)
-pnpm install
-pnpm dev
+1. docker-compose up -d(or docker compose up -d)
+2. DB에서 push, log, task 디비 생성
+3. pnpm install
+4. pnpm dev
 ```
 
 ## Root Dir
