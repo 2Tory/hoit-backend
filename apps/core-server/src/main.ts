@@ -7,7 +7,7 @@ import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 
 // ** Logger Config Imports
-import LoggerService from '@hoit/common/util/logger/logger.service';
+import { LoggerService } from 'common-nestjs';
 
 // ** Express Imports
 import { NestExpressApplication } from '@nestjs/platform-express';

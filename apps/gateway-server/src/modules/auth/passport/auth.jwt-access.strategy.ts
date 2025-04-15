@@ -7,7 +7,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 
 // ** Dto, Type, enum Import
-import { JwtPayload } from '@hoit/common/types';
+import { JwtPayload } from 'common-nestjs';
 
 // ** Custom Module Imports
 import UserService from '../../user/service/user.service';

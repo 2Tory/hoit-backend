@@ -9,6 +9,11 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
         transport: Transport.TCP,
         options: { host: '127.0.0.1', port: 8180 },
       },
+      {
+        name: 'TASK_SERVICE',
+        transport: Transport.TCP,
+        options: { host: '127.0.0.1', port: 8280 },
+      },
     ]),
   ],
   exports: [ClientsModule],

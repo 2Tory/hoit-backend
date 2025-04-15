@@ -9,10 +9,10 @@ import { DataSource } from 'typeorm';
 import { addTransactionalDataSource } from 'typeorm-transactional';
 
 // ** Custom Module Imports
-import CoreModule from '@/src/modules/core.module';
+import CoreModule from './modules/core.module';
 import { RedisModule } from '@liaoliaots/nestjs-redis';
-import { TypeOrmExModule } from '@hoit/common/repository/typeorm-ex.module';
-import LoggerService from '@hoit/common/util/logger/logger.service';
+import { TypeOrmExModule } from 'common-nestjs';
+import { LoggerService } from 'common-nestjs';
 
 // ** Utils Imports
 import { BullModule } from '@nestjs/bull';

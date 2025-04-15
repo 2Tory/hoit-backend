@@ -22,10 +22,5 @@
     "noFallthroughCasesInSwitch": false,
     "esModuleInterop": true
   },
-  "include": [
-    "**/*.js",
-    "**/*.ts",
-    "**/.*.js",
-    "src/modules/task/ticket-file/dto/file.save.dto.ts"
-  ]
+  "include": ["**/*.js", "**/*.ts", "**/.*.js"]
 }

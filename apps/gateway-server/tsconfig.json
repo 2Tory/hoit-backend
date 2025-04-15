@@ -20,12 +20,9 @@
     "strictBindCallApply": false,
     "forceConsistentCasingInFileNames": false,
     "noFallthroughCasesInSwitch": false,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "allowJs": true,
+    "resolveJsonModule": true
   },
-  "include": [
-    "**/*.js",
-    "**/*.ts",
-    "**/.*.js",
-    "src/modules/task/ticket-file/dto/file.save.dto.ts"
-  ]
+  "include": ["**/*.js", "**/*.ts", "**/.*.js"]
 }

@@ -14,9 +14,9 @@ import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
-} from '@hoit/common/response/common';
-import RequestUserSaveDto from '@hoit/common/dto/user/user/user.save.dto';
-import RequestUserLoginDto from '@hoit/common/dto/user/user/user.login.dto';
+} from 'common-nestjs';
+import { RequestUserSaveDto } from 'common-nestjs';
+import { RequestUserLoginDto } from 'common-nestjs';
 import User from '../domain/user.entity';
 
 @ApiTags('User')

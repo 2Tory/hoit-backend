@@ -5,14 +5,14 @@ import { Injectable, Logger } from '@nestjs/common';
 import UserRepository from '../repository/user.repository';
 
 // ** Utils Imports
-import { generatePassword } from '@hoit/common/util/password';
+import { generatePassword } from 'common-nestjs';
 import Optional from 'node-optional';
 
 // ** Dto Imports
-import RequestUserSaveDto from '@hoit/common/dto/user/user/user.save.dto';
+import { RequestUserSaveDto } from 'common-nestjs';
 import User from '../domain/user.entity';
-import { BadRequestException, NotFoundException } from '@hoit/common';
-import RequestUserLoginDto from '@hoit/common/dto/user/user/user.login.dto';
+import { BadRequestException, NotFoundException } from 'common-nestjs';
+import { RequestUserLoginDto } from 'common-nestjs';
 
 @Injectable()
 export default class UserService {

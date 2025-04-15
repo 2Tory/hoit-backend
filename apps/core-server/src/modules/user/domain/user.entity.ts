@@ -1,8 +1,7 @@
 import { Column, Entity, PrimaryGeneratedColumn, Unique } from 'typeorm';
-import BaseTimeEntity from '@hoit/common/entity/BaseTime.Entity';
-import RequestUserSaveDto from '@hoit/common/dto/user/user/user.save.dto';
-import { comparePassword } from '@hoit/common/util/password';
-import { BadRequestException } from '@hoit/common';
+import { BaseTimeEntity } from 'common-nestjs';
+import { comparePassword } from 'common-nestjs';
+import { BadRequestException } from 'common-nestjs';
 
 @Entity({ name: 'TB_USER' })
 @Unique(['email'])

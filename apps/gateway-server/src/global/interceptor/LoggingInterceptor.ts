@@ -9,7 +9,7 @@ import {
 import { Observable, tap } from 'rxjs';
 
 // ** Type Imports
-import type { CommonResponseType } from '@hoit/common/types';
+import type { CommonResponseType } from 'common-nestjs';
 
 // ** Utils Imports
 import { parse } from 'url';

@@ -4,10 +4,10 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 
 // ** Logger Config Imports
-import LoggerService from '@hoit/common/util/logger/logger.service';
+import { LoggerService } from 'common-nestjs';
 
 // ** Custom Module Imports
-import CoreModule from '@/src/modules/core.module';
+import CoreModule from './modules/core.module';
 import { ClsModule } from 'nestjs-cls';
 
 // ** Utils Imports

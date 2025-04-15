@@ -10,7 +10,7 @@ import { AppModule } from './app.module';
 import swaggerConfig from './global/config/swaggerConfig';
 
 // ** Logger Config Imports
-import LoggerService from '@hoit/common/util/logger/logger.service';
+import { LoggerService } from 'common-nestjs';
 
 // ** Express Imports
 import { NestExpressApplication } from '@nestjs/platform-express';
@@ -72,8 +72,8 @@ async function bootstrap() {
 }
 bootstrap()
   .then((res) => {
-    Logger.log(`CORE SERVER START : ${process.env.SERVER_ENV}`);
+    Logger.log(`GATEWAY SERVER START : ${process.env.SERVER_ENV}`);
   })
   .catch((error) => {
-    Logger.error(`CORE SERVER START FAILED : ${JSON.stringify(error)}`);
+    Logger.error(`GATEWAY SERVER START FAILED : ${JSON.stringify(error)}`);
   });

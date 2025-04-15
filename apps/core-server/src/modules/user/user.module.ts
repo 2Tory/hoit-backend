@@ -3,7 +3,7 @@ import { Module, forwardRef } from '@nestjs/common';
 
 // ** Typeorm Imports
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { TypeOrmExModule } from '@hoit/common/repository/typeorm-ex.module';
+import { TypeOrmExModule } from 'common-nestjs';
 
 // ** Custom Module Imports
 import UserController from './controller/user.controller';

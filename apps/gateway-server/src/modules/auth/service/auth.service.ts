@@ -4,7 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 
 // ** enum, dto, entity, types Imports
-import { IToken, JwtPayload } from '@hoit/common/types/index';
+import { IToken, JwtPayload } from 'common-nestjs';
 
 @Injectable()
 export default class AuthService {

@@ -2,7 +2,7 @@
 import { Repository } from 'typeorm';
 
 // ** Custom Module Imports
-import CustomRepository from '@hoit/common/repository/typeorm-ex.decorator';
+import { CustomRepository } from 'common-nestjs';
 
 // ** Dto Imports
 import User from '../domain/user.entity';

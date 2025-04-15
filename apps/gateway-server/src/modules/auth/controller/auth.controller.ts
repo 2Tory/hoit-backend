@@ -9,15 +9,15 @@ import AuthService from '../service/auth.service';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
-import { CommonResponse } from '@hoit/common/dto/common/api.response';
+import { CommonResponse } from 'common-nestjs';
 
 // ** Response Imports
 import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
-} from '@hoit/common/response/common';
-import RequestUserLoginDto from '@hoit/common/dto/user/user/user.login.dto';
-import RequestUserSaveDto from '@hoit/common/dto/user/user/user.save.dto';
+} from 'common-nestjs';
+import { RequestUserLoginDto } from 'common-nestjs';
+import { RequestUserSaveDto } from 'common-nestjs';
 
 @ApiTags('Auth')
 @ApiResponse(createServerExceptionResponse())
@@ -26,6 +26,7 @@ import RequestUserSaveDto from '@hoit/common/dto/user/user/user.save.dto';
 export default class AuthController {
   constructor(
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
+    @Inject('TASK_SERVICE') private readonly taskServiceClient: ClientProxy,
     private readonly authService: AuthService,
   ) {}
 

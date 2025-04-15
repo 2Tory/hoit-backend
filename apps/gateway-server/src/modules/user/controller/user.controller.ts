@@ -8,18 +8,18 @@ import UserService from '../service/user.service';
 import { ApiBearerAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
-import { CommonResponse } from '@hoit/common/dto/common/api.response';
-import { GetUser } from '@hoit/common/decorators/user/user.decorators';
+import { CommonResponse } from 'common-nestjs';
+import { GetUser } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Response Imports
 import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
-} from '@hoit/common/response/common';
+} from 'common-nestjs';
 
 // ** Dto Imports
-// import { JwtPayload } from '@hoit/common/types/index';
+import { JwtPayload } from 'common-nestjs';
 
 @ApiTags('User')
 @ApiBearerAuth('access-token')
@@ -31,7 +31,7 @@ export default class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Get('/')
-  public async findOne(@GetUser() user: any): Promise<any> {
+  public async findOne(@GetUser() user: JwtPayload): Promise<any> {
     return CommonResponse.createResponse({
       data: user,
       message: 'Find Success',
