@@ -9,7 +9,11 @@ import {
 import { Observable, tap } from 'rxjs';
 
 // ** Type Imports
-import type { CommonResponseType } from 'common-nestjs';
+import type {
+  CommonResponseType,
+  IErrorResponse,
+  IRequest,
+} from 'common-nestjs';
 
 // ** Utils Imports
 import { parse } from 'url';
@@ -38,23 +42,18 @@ export class LoggingInterceptor implements NestInterceptor {
           this.logger.log(`${response.statusCode} : ${response.message}`);
         },
         // eslint-disable-next-line @typescript-eslint/no-empty-function
-        error: (error: {
-          response: { message: string[]; statusCode: number };
-          status: number;
-          message: string;
-          name: String;
-        }) => {
+        error: (error: IErrorResponse) => {
           this.logger.error(
-            `[${error.response?.statusCode} -  ${
-              error.name
-            }] : ${JSON.stringify(error.response?.message)}`,
+            `[${error?.statusCode} -  ${error.errorCode}] : ${JSON.stringify(
+              error?.message,
+            )}`,
           );
         },
       }),
     );
   }
 
-  private getInfo(request) {
+  private getInfo(request: IRequest): string {
     const log = {};
     if (request?.user) {
       log['email'] = request?.user?.email;

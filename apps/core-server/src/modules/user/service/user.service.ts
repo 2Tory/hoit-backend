@@ -52,7 +52,7 @@ export default class UserService {
     const user = await this.userRepository.exists({ where: { email } });
 
     if (user) {
-      throw new BadRequestException('user.email.already.exist');
+      throw new BadRequestException('user.email.already.exist', 40000);
     }
   }
 

@@ -32,7 +32,7 @@ import { BullModule } from '@nestjs/bull';
         username: process.env.DB_USERNAME,
         password: process.env.DB_PASSWORD,
         database: process.env.DB_DATABASE,
-        entities: ['dist/modules/**/*.entity.js'],
+        entities: ['src/modules/**/*.entity.ts'],
         // TODO : 초기 테이블 셋팅 이후에 false로 변경
         synchronize: true,
         logging: true,

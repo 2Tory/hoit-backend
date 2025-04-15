@@ -53,8 +53,8 @@ export default class AuthController {
       .send('user.login', dto)
       .toPromise();
 
-    const token = await this.authService.generateToken({
-      userId: user.id,
+    const token = this.authService.generateToken({
+      userId: user.userId,
       email: user.email,
     });
 

@@ -15,6 +15,7 @@ import { LoggerService } from 'common-nestjs';
 // ** Express Imports
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { initializeTransactionalContext } from 'typeorm-transactional';
+import { MsExceptionFilter } from './global/filter/MsExceptionFilter';
 
 async function bootstrap() {
   // ** TypeORM Transactional Context
@@ -41,6 +42,9 @@ async function bootstrap() {
     type: VersioningType.URI,
     defaultVersion: '1',
   });
+
+  // ** Filter
+  app.useGlobalFilters(new MsExceptionFilter());
 
   // ** Logger
   app.useLogger(app.get(LoggerService));

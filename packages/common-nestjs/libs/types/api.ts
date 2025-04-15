@@ -21,3 +21,9 @@ export interface ErrorResponse extends Response {
 }
 
 export type MessageRespons = Response;
+
+export interface IErrorResponse {
+  statusCode?: number;
+  message?: string;
+  errorCode?: number;
+}

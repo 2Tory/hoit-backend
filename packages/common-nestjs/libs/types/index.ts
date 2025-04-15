@@ -1,3 +1,5 @@
+import { Request } from '@nestjs/common';
+
 export interface JwtPayload {
   userId: number;
   email: string;
@@ -12,6 +14,9 @@ export interface CommonResponseType<T = any> {
   count?: number;
 }
 
+export interface IRequest extends Request {
+  user?: JwtPayload;
+}
 export interface IToken {
   accessToken: string;
   refreshToken: string;
