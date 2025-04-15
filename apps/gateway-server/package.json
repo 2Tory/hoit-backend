@@ -7,7 +7,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "build": "nest build",
-    "dev": "cross-env NODE_ENV=development ts-node ./src/main.ts",
+    "dev": "cross-env NODE_ENV=development ts-node-dev --respawn --transpile-only ./src/main.ts",
     "start:dev": "cross-env NODE_ENV=development nest start -b swc -w",
     "start:local": "cross-env NODE_ENV=local nest start -b swc -w",
     "start:debug": "cross-env NODE_ENV=staging nest start --debug -",
@@ -74,6 +74,7 @@
     "ts-jest": "^29.1.1",
     "ts-loader": "^9.4.4",
     "ts-node": "^10.9.1",
+    "ts-node-dev": "^2.0.0",
     "tsconfig-paths": "4.1.1",
     "typescript": "^4.9.5"
   },
