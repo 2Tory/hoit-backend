@@ -4,7 +4,7 @@ services:
     image: mysql:latest
     environment:
       MYSQL_ROOT_PASSWORD: qwer1595@!
-      MYSQL_DATABASE: hoit
+      MYSQL_DATABASE: core
       MYSQL_USER: admin
       MYSQL_PASSWORD: qwer1595@!
     ports:
