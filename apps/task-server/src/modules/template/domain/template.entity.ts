@@ -27,28 +27,4 @@ export default class Template extends BaseTimeEntity {
   })
   isDeleted: boolean;
 
-  @Column({
-    type: 'datetime',
-    default: Date.now(),
-    nullable: false,
-    name: 'created_date',
-    comment: '생성 시간',
-  })
-  createdDate: Date;
-
-  @Column({
-    type: 'datetime',
-    default: Date.now(),
-    nullable: false,
-    name: 'modified_date',
-    comment: '수정 시간',
-  })
-  modifiedDate: Date;
-
-  @Column({
-    type: 'datetime',
-    name: 'deleted_date',
-    comment: '삭제 시간',
-  })
-  deletedDate: Date;
 }

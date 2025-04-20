@@ -8,9 +8,9 @@ import {
   Relation,
 } from 'typeorm';
 import { BaseTimeEntity } from '../../../../../../packages/common/dist';
-import ContentPriority from '@/global/enum/content.priority.enum';
-import ContentStatus from '@/global/enum/content.status.enum';
-import ContentLevel from '@/global/enum/content.level.enum';
+import ContentPriority from '../../../../../../packages/common-nestjs/libs/enum/content.priority.enum';
+import ContentStatusEnum from '../../../../../../packages/common-nestjs/libs/enum/content.status.enum';
+import ContentLevelEnum from '../../../../../../packages/common-nestjs/libs/enum/content.level.enum';
 import Ticket from '@/src/modules/ticket/domain/ticket.entity';
 import Issue from '@/src/modules/issue/domain/issue.entity';
 import History from '@/src/modules/history/domain/history.entity';
@@ -78,16 +78,16 @@ export default class Content extends BaseTimeEntity {
 
   @Column({
     type: 'enum',
-    enum: ContentLevel,
+    enum: ContentLevelEnum,
     comment: '난이도',
   })
-  level: ContentLevel;
+  level: ContentLevelEnum;
 
   @Column({
     type: 'enum',
-    enum: ContentStatus,
+    enum: ContentStatusEnum,
     nullable: false,
-    default: ContentStatus.ready,
+    default: ContentStatusEnum.Ready,
     comment: '상태',
   })
   status: ContentPriority;
@@ -101,31 +101,6 @@ export default class Content extends BaseTimeEntity {
     comment: '삭제 여부',
   })
   isDeleted: boolean;
-
-  @Column({
-    type: 'datetime',
-    default: Date.now(),
-    nullable: false,
-    name: 'created_date',
-    comment: '생성 시간',
-  })
-  createdDate: Date;
-
-  @Column({
-    type: 'datetime',
-    default: Date.now(),
-    nullable: false,
-    name: 'modified_date',
-    comment: '수정 시간',
-  })
-  modifiedDate: Date;
-
-  @Column({
-    type: 'datetime',
-    name: 'deleted_date',
-    comment: '삭제 시간',
-  })
-  deletedDate: Date;
 
   @OneToOne(() => Ticket, (Ticket) => Ticket.content)
   @JoinColumn({ name: 'ticket_id' })

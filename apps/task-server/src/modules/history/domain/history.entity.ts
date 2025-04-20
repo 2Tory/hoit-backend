@@ -6,7 +6,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { BaseTimeEntity } from '../../../../../../packages/common/dist';
-import HistoryStatus from '@/global/enum/history.status.enum';
+import HistoryStatusEnum from '../../../../../../packages/common-nestjs/libs/enum/history.status.enum';
 import Content from '@/src/modules/content/domain/content.entity';
 
 @Entity({ name: 'TB_HISTORY' })
@@ -47,11 +47,11 @@ export default class History extends BaseTimeEntity {
 
   @Column({
     type: 'enum',
-    enum: HistoryStatus,
+    enum: HistoryStatusEnum,
     nullable: false,
     comment: '행동 타입',
   })
-  status: HistoryStatus;
+  status: HistoryStatusEnum;
 
   @Column({
     type: 'text',
@@ -70,30 +70,6 @@ export default class History extends BaseTimeEntity {
   })
   isDeleted: boolean;
 
-  @Column({
-    type: 'datetime',
-    default: Date.now(),
-    comment: '생성 시간',
-    nullable: false,
-    name: 'created_date',
-  })
-  createdDate: Date;
-
-  @Column({
-    type: 'datetime',
-    default: Date.now(),
-    comment: '수정 시간',
-    nullable: false,
-    name: 'modified_date',
-  })
-  modifiedDate: Date;
-
-  @Column({
-    type: 'datetime',
-    comment: '삭제 시간',
-    name: 'deleted_date',
-  })
-  deletedDate: Date;
 
   @ManyToOne(() => Content, (Content) => Content.historys, { nullable: false })
   @JoinColumn({ name: 'content_id' })

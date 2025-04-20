@@ -6,7 +6,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { BaseTimeEntity } from '../../../../../../packages/common/dist';
-import AlarmType from '@/global/enum/alarm.type.enum';
+import AlarmTypeEnum from '../../../../../../packages/common-nestjs/libs/enum/alarm.type.enum';
 import Content from '@/src/modules/content/domain/content.entity';
 import Comment from '@/src/modules/comment/domain/comment.entity';
 
@@ -30,11 +30,11 @@ export default class Alarm extends BaseTimeEntity {
 
   @Column({
     type: 'enum',
-    enum: AlarmType,
+    enum: AlarmTypeEnum,
     nullable: false,
     comment: '알림 타입',
   })
-  type: AlarmType;
+  type: AlarmTypeEnum;
 
   @Column({
     type: 'text',
@@ -62,22 +62,6 @@ export default class Alarm extends BaseTimeEntity {
     comment: '삭제 여부',
   })
   isDeleted: boolean;
-
-  @Column({
-    type: 'datetime',
-    default: Date.now(),
-    nullable: false,
-    name: 'created_date',
-    comment: '생성 시간',
-  })
-  createdDate: Date;
-
-  @Column({
-    type: 'datetime',
-    name: 'deleted_date',
-    comment: '삭제 시간',
-  })
-  deletedDate: Date;
 
   @ManyToOne(() => Content, (Content) => Content.alarms)
   @JoinColumn({ name: 'content_id' })
