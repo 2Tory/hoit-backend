@@ -30,3 +30,10 @@ export * from './libs/entity/BaseTime.Entity';
 
 // ** Decorator
 export * from './libs/decorators/user/user.decorators';
+
+// ** Enum
+export * from './libs/enum/alarm.type.enum';
+export * from './libs/enum/content.level.enum';
+export * from './libs/enum/content.priority.enum';
+export * from './libs/enum/content.status.enum';
+export * from './libs/enum/history.status.enum';

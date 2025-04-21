@@ -1,20 +1,28 @@
 // ** Nest Imports
-import { Controller } from '@nestjs/common';
+import { Controller, Inject } from '@nestjs/common';
 
 // ** Module Imports
-import HistoryService from '@/src/modules/history/service/history.service';
 
 // ** Swagger Imports
-import { ApiTags } from '@nestjs/swagger';
+import { ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ClientProxy } from '@nestjs/microservices';
 
 // ** Utils Imports
 
 // ** Response Imports
+import {
+  createServerExceptionResponse,
+  createUnauthorizedResponse,
+} from 'common-nestjs';
 
 // ** Dto Imports
 
-@ApiTags('')
+@ApiTags('History')
+@ApiResponse(createServerExceptionResponse())
+@ApiResponse(createUnauthorizedResponse())
 @Controller({ path: '/', version: '1' })
 export default class HistoryController {
-  constructor(private readonly historyService: HistoryService) {}
+  constructor(
+    @Inject('TASK_SERVICE') private readonly taskServiceClient: ClientProxy,
+  ) {}
 }

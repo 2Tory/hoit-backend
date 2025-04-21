@@ -3,13 +3,12 @@ import { Module, forwardRef } from '@nestjs/common';
 
 // ** Custom Module Imports
 import { ClientProxyModule } from '../proxy/proxy.module';
-import HistoryService from '@/src/modules/history/service/history.service';
 import HistoryController from '@/src/modules/history/controller/history.controller';
 
 @Module({
   imports: [forwardRef(() => ClientProxyModule)],
-  exports: [HistoryService],
+  exports: [],
   controllers: [HistoryController],
-  providers: [HistoryService],
+  providers: [],
 })
 export default class HistoryModule {}
