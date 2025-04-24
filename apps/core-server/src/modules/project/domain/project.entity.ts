@@ -1,5 +1,5 @@
 import { BaseTimeEntity } from "common-nestjs";
-import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import { ProjectForm } from "../enum/project.form.enum";
 import { ProjectPeriod } from "../enum/project.period.enum";
 import { ProjectStatus } from "../enum/project.status.enum";
@@ -103,7 +103,6 @@ export default class Project extends BaseTimeEntity {
 
     @Column({
         type: 'tinyint',
-        length: 1,
         default: 0,
         name: 'is_deleted',
         nullable: false,
