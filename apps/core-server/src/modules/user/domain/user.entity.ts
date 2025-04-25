@@ -8,6 +8,8 @@ import Portfolio from '../../portfolio/domain/portfolio.entity';
 import ProjectMember from '../../project/domain/project-member.entity';
 import EngineerProposal from '../../engineer/domain/engineer-proposal.entity';
 import EngineerSupport from '../../engineer/domain/engineer-support.entity';
+import ChatRoomMember from '../../chat/domain/chat-room.member.entity';
+import ChatMessage from '../../chat/domain/chat-message.entity';
 
 @Entity({ name: 'TB_USER' })
 @Unique(['email'])
@@ -59,11 +61,17 @@ export default class User extends BaseTimeEntity {
   @OneToOne(() => Profile, profile => profile.userId)
   profileId: Profile;
 
-  @OneToOne(() => EngineerSupport, engineerSupport => engineerSupport.userId)
+  @OneToMany(() => EngineerSupport, engineerSupport => engineerSupport.userId)
   engineerSupports: EngineerSupport[];
 
-  @OneToOne(() => EngineerProposal, engineerProposal => engineerProposal.userId)
+  @OneToMany(() => EngineerProposal, engineerProposal => engineerProposal.userId)
   engineerProposales: EngineerProposal[];
+
+  @OneToMany(() => ChatRoomMember, chatRoomMember => chatRoomMember.userId)
+  chatRoomMembers: ChatRoomMember[];
+
+  @OneToMany(() => ChatMessage, chatMessage => chatMessage.userId)
+  chatMessages: ChatMessage[];
 
   /**
    * 비밀번호 검증

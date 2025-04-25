@@ -22,4 +22,4 @@ import EngineerSupportRepository from "./repository/engineer-support.repository"
   controllers: [EngineerController],
   providers: [EngineerService],
 })
-export default class ProjectModule {}
+export default class EngineerModule {}

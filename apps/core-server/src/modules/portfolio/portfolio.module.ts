@@ -40,4 +40,4 @@ import PortfolioUrlRepository from "./repository/portfolio-url.repository";
   controllers: [PortfolioController],
   providers: [PortfolioService],
 })
-export default class ProfileModule {}
+export default class PortfolioModule {}
