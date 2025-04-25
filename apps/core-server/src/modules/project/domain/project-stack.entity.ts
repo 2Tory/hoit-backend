@@ -29,7 +29,7 @@ export default class ProjectStack extends BaseTimeEntity{
     })
     isDeleted: boolean;
 
-    @ManyToOne(() => Project, project => project.projectStackId, {
+    @ManyToOne(() => Project, project => project.projectStacks, {
                 onDelete: 'CASCADE',
                 nullable: false,
           })

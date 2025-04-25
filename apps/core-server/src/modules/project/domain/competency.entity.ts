@@ -29,7 +29,7 @@ export default class Competency extends BaseTimeEntity {
       })
     isDeleted: boolean;
 
-    @ManyToOne(() => Project, project => project.competencyId, {
+    @ManyToOne(() => Project, project => project.competencys, {
             onDelete: 'CASCADE',
             nullable: false,
       })

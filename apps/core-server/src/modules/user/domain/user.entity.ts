@@ -5,6 +5,7 @@ import { BadRequestException } from 'common-nestjs';
 import Project from '../../project/domain/project.entity';
 import Profile from '../../profile/domain/profile.entity';
 import Portfolio from '../../portfolio/domain/portfolio.entity';
+import ProjectMember from '@/modules/project/domain/project-member.entity';
 
 @Entity({ name: 'TB_USER' })
 @Unique(['email'])
@@ -49,6 +50,9 @@ export default class User extends BaseTimeEntity {
 
   @OneToMany(() => Portfolio, portfolio => portfolio.userId)
   portfolioId: Portfolio[];
+
+  @OneToMany(() => ProjectMember, projectMember => projectMember.userId)
+  projectMembers: ProjectMember[];
 
   @OneToOne(() => Profile, profile => profile.userId)
   profileId: Profile;

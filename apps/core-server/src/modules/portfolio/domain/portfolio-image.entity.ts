@@ -38,7 +38,7 @@ export default class PortfolioImage extends BaseTimeEntity {
       })
     isDeleted: boolean;
 
-    @ManyToOne(() => Portfolio, portfolio => portfolio.portfolioImageId, {
+    @ManyToOne(() => Portfolio, portfolio => portfolio.portfolioImages, {
         onDelete: 'CASCADE',
         nullable: false,
     })

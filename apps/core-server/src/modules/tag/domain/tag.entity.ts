@@ -30,5 +30,5 @@ export default class Tag extends BaseTimeEntity {
     isDeleted: boolean;
 
     @OneToMany(() => ProjectTag, projectTag => projectTag.tagId)
-    projectTagId: ProjectTag[];
+    projectTags: ProjectTag[];
 }
