@@ -1,9 +1,16 @@
 import { BaseTimeEntity } from "common-nestjs";
-import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 import { ProjectForm } from "../enum/project.form.enum";
 import { ProjectPeriod } from "../enum/project.period.enum";
 import { ProjectStatus } from "../enum/project.status.enum";
 import User from "../../user/domain/user.entity";
+import Competency from "./competency.entity";
+import ProjectStack from "./project-stack.entity";
+import ProjectTag from "../../tag/domain/project-tag.entity";
+import Part from "./part.entity";
+import ProjectMember from "./project-member.entity";
+import EngineerSupport from "../../engineer/domain/engineer-support.entity";
+import EngineerProposal from "../../engineer/domain/engineer-proposal.entity";
 
 @Entity({ name: 'TB_PROJECT' })
 export default class Project extends BaseTimeEntity {
@@ -116,4 +123,25 @@ export default class Project extends BaseTimeEntity {
       })
     @JoinColumn({ name: 'user_id' })
     userId: User;
+
+    @OneToMany(() => Competency, competency => competency.projectId)
+    competencys: Competency[];
+
+    @OneToMany(() => ProjectStack, projectStack => projectStack.projectId)
+    projectStacks: ProjectStack[];
+
+    @OneToMany(() => ProjectTag, projectTag => projectTag.projectId)
+    projectTags: ProjectTag[];
+
+    @OneToMany(() => Part, part => part.projectId)
+    parts: Part[];
+
+    @OneToMany(() => ProjectMember, projectMember => projectMember.projectId)
+    projectMembers: ProjectMember[];
+
+    @OneToMany(() => EngineerSupport, engineerSupport => engineerSupport.projectId)
+    engineerSupports: EngineerSupport[];
+
+    @OneToMany(() => EngineerProposal, engineerProposal => engineerProposal.projectId)
+    engineerProposales: EngineerProposal[];
 }

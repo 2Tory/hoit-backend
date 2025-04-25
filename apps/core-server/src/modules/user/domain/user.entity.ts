@@ -4,6 +4,10 @@ import { comparePassword } from 'common-nestjs';
 import { BadRequestException } from 'common-nestjs';
 import Project from '../../project/domain/project.entity';
 import Profile from '../../profile/domain/profile.entity';
+import Portfolio from '../../portfolio/domain/portfolio.entity';
+import ProjectMember from '../../project/domain/project-member.entity';
+import EngineerProposal from '../../engineer/domain/engineer-proposal.entity';
+import EngineerSupport from '../../engineer/domain/engineer-support.entity';
 
 @Entity({ name: 'TB_USER' })
 @Unique(['email'])
@@ -46,8 +50,20 @@ export default class User extends BaseTimeEntity {
   @OneToMany(() => Project, project => project.userId)
   projectId: Project[];
 
+  @OneToMany(() => Portfolio, portfolio => portfolio.userId)
+  portfolioId: Portfolio[];
+
+  @OneToMany(() => ProjectMember, projectMember => projectMember.userId)
+  projectMembers: ProjectMember[];
+
   @OneToOne(() => Profile, profile => profile.userId)
   profileId: Profile;
+
+  @OneToOne(() => EngineerSupport, engineerSupport => engineerSupport.userId)
+  engineerSupports: EngineerSupport[];
+
+  @OneToOne(() => EngineerProposal, engineerProposal => engineerProposal.userId)
+  engineerProposales: EngineerProposal[];
 
   /**
    * 비밀번호 검증

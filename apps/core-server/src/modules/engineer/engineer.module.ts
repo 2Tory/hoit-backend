@@ -1,0 +1,25 @@
+// ** Nest Imports
+import { Module } from "@nestjs/common";
+
+// ** Typeorm Imports
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { TypeOrmExModule } from "common-nestjs";
+
+// ** Custom Module Imports
+import EngineerService from "./service/engineer.service";
+import EngineerController from "./controller/engineer.controller";
+import EngineerProposal from "./domain/engineer-proposal.entity";
+import EngineerSupport from "./domain/engineer-support.entity";
+import EngineerProposalRepository from "./repository/engineer-proposal.repository";
+import EngineerSupportRepository from "./repository/engineer-support.repository";
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([EngineerProposal, EngineerSupport]),
+    TypeOrmExModule.forCustomRepository([EngineerProposalRepository, EngineerSupportRepository]),
+  ],
+  exports: [EngineerService],
+  controllers: [EngineerController],
+  providers: [EngineerService],
+})
+export default class ProjectModule {}

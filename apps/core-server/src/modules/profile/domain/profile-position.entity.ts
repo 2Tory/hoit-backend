@@ -13,7 +13,7 @@ export default class ProfilePosition extends BaseTimeEntity {
         length: 100,
         nullable: false,
         name: 'position',
-        comment: '활동 포지셔',
+        comment: '활동 포지션',
     })
     position: string;
 
@@ -29,7 +29,7 @@ export default class ProfilePosition extends BaseTimeEntity {
     })
     isDeleted: boolean;
 
-    @ManyToOne(() => Profile, profile => profile.profilePositionId, {
+    @ManyToOne(() => Profile, profile => profile.profilePositions, {
         onDelete: 'CASCADE',
         nullable: false,
     })

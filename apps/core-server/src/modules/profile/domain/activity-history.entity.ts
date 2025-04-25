@@ -1,5 +1,6 @@
 import { BaseTimeEntity } from "common-nestjs";
-import { Column, DeleteDateColumn, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import Profile from "./profile.entity";
 
 @Entity({ name: 'TB_ACTIBITY_HISTORY' })
 export default class ActivityHistory extends BaseTimeEntity {
@@ -41,6 +42,15 @@ export default class ActivityHistory extends BaseTimeEntity {
     })
     endActivityPeriod: Date;
 
+    @Column({
+        type: 'varchar',
+        length: 100,
+        nullable: false,
+        name: 'related_organizations',
+        comment: '관련 기관',
+    })
+    relatedOrganizations: string;
+
     @DeleteDateColumn({ name: 'deleted_date', nullable: true })
     deletedDate: Date;
 
@@ -53,10 +63,10 @@ export default class ActivityHistory extends BaseTimeEntity {
     })
     isDeleted: boolean;
 
-    @ManyToOne(() => Profile, profile => profile.careerId, {
+    @ManyToOne(() => Profile, profile => profile.activityHistorys, {
         onDelete: 'CASCADE',
         nullable: false,
     })
     @JoinColumn({ name: 'profile_id' })
-    profileId: Profile
+    profile: Profile;
 }

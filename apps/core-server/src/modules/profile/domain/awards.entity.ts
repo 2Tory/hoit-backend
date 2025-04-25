@@ -55,7 +55,7 @@ export default class Awards extends BaseTimeEntity {
     })
     isDeleted: boolean;
 
-    @ManyToOne(() => Profile, profile => profile.awardsId, {
+    @ManyToOne(() => Profile, profile => profile.awards, {
         onDelete: 'CASCADE',
         nullable: false,
     })
