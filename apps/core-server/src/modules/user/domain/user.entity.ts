@@ -4,6 +4,7 @@ import { comparePassword } from 'common-nestjs';
 import { BadRequestException } from 'common-nestjs';
 import Project from '../../project/domain/project.entity';
 import Profile from '../../profile/domain/profile.entity';
+import Portfolio from '../../portfolio/domain/portfolio.entity';
 
 @Entity({ name: 'TB_USER' })
 @Unique(['email'])
@@ -45,6 +46,9 @@ export default class User extends BaseTimeEntity {
 
   @OneToMany(() => Project, project => project.userId)
   projectId: Project[];
+
+  @OneToMany(() => Portfolio, portfolio => portfolio.userId)
+  portfolioId: Portfolio[];
 
   @OneToOne(() => Profile, profile => profile.userId)
   profileId: Profile;
