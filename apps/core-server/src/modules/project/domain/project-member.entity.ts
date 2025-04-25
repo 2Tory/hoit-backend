@@ -3,8 +3,8 @@ import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGenerat
 import Project from "./project.entity";
 import { ProjectMemberSpot } from "../enum/project.spot.enum";
 import { ProjectMemberRole } from "../enum/project.role.enum";
-import User from "@/modules/user/domain/user.entity";
 import Part from "./part.entity";
+import User from "../../user/domain/user.entity";
 
 @Entity({ name: 'TB_PROJECT_MEMBER' })
 export default class ProjectMember extends BaseTimeEntity {
