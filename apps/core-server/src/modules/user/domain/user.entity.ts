@@ -10,6 +10,8 @@ import EngineerProposal from '../../engineer/domain/engineer-proposal.entity';
 import EngineerSupport from '../../engineer/domain/engineer-support.entity';
 import ChatRoomMember from '../../chat/domain/chat-room.member.entity';
 import ChatMessage from '../../chat/domain/chat-message.entity';
+import Notification from '../../system/domain/system.notification.entity';
+import Setting from '../../system/domain/system.setting.entity';
 
 @Entity({ name: 'TB_USER' })
 @Unique(['email'])
@@ -72,6 +74,12 @@ export default class User extends BaseTimeEntity {
 
   @OneToMany(() => ChatMessage, chatMessage => chatMessage.userId)
   chatMessages: ChatMessage[];
+
+  @OneToMany(() => Notification, notification => notification.userId)
+  notifications: Notification[];
+
+  @OneToMany(() => Setting, setting => setting.userId)
+  setting: Setting[];
 
   /**
    * 비밀번호 검증
