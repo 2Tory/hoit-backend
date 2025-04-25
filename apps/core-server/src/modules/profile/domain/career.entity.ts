@@ -1,0 +1,63 @@
+import { BaseTimeEntity } from "common-nestjs";
+import { Column, DeleteDateColumn, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { EmploymentStatus } from "../enum/profile.employment-status.enum";
+
+@Entity({ name: 'TB_CAREER' })
+export default class Career extends BaseTimeEntity {
+
+    @PrimaryGeneratedColumn({type: 'int', name: 'career_id', comment: 'TB_CAREER PK'})
+    careerId: number;
+
+    @Column({
+        type: 'varchar',
+        length: 100,
+        nullable: false,
+        name: 'company',
+        comment: '회사명',
+    })
+    company: string;
+
+    @Column({
+        type: 'date',
+        nullable: false,
+        name: 'start_career',
+        comment: '입사연월',
+    })
+    startCareer: Date;
+
+    @Column({
+        type: 'date',
+        nullable: true,
+        name: 'end_career',
+        comment: '퇴사연월',
+    })
+    endCareer: Date;
+
+    @Column({
+        type: 'enum',
+        enum: EmploymentStatus,
+        nullable: false,
+        name: 'employment_status',
+        comment: '재직유무(재직중, 퇴사)',
+    })
+    status: EmploymentStatus;
+
+    @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+    deletedDate: Date;
+
+    @Column({
+        type: 'tinyint',
+        default: 0,
+        name: 'is_deleted',
+        nullable: false,
+        comment: '삭제 여부',
+    })
+    isDeleted: boolean;
+
+    @ManyToOne(() => Profile, profile => profile.awardsId, {
+        onDelete: 'CASCADE',
+        nullable: false,
+    })
+    @JoinColumn({ name: 'profile_id' })
+    profileId: Profile
+}
