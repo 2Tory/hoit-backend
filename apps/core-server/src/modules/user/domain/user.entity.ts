@@ -1,7 +1,9 @@
-import { Column, Entity, PrimaryGeneratedColumn, Unique } from 'typeorm';
+import { Column, Entity, OneToMany, OneToOne, PrimaryGeneratedColumn, Unique } from 'typeorm';
 import { BaseTimeEntity } from 'common-nestjs';
 import { comparePassword } from 'common-nestjs';
 import { BadRequestException } from 'common-nestjs';
+import Project from '../../project/domain/project.entity';
+import Profile from '../../profile/domain/profile.entity';
 
 @Entity({ name: 'TB_USER' })
 @Unique(['email'])
@@ -40,6 +42,12 @@ export default class User extends BaseTimeEntity {
     nullable: false,
   })
   passwordSalts: string;
+
+  @OneToMany(() => Project, project => project.userId)
+  projectId: Project[];
+
+  @OneToOne(() => Profile, profile => profile.userId)
+  profileId: Profile;
 
   /**
    * 비밀번호 검증

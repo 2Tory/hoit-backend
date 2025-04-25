@@ -1,0 +1,119 @@
+import { BaseTimeEntity } from "common-nestjs";
+import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { ProjectForm } from "../enum/project.form.enum";
+import { ProjectPeriod } from "../enum/project.period.enum";
+import { ProjectStatus } from "../enum/project.status.enum";
+import User from "../../user/domain/user.entity";
+
+@Entity({ name: 'TB_PROJECT' })
+export default class Project extends BaseTimeEntity {
+
+    @PrimaryGeneratedColumn({type: 'int', name: 'project_id', comment: 'TB_PROJECT PK'})
+    projectId: number;
+    
+    @Column({
+        type: 'varchar',
+        length: 100,
+        nullable: false,
+        name: 'project_uid',
+        comment: '프로젝트 uid',
+      })
+    projectUid: string;
+
+    @Column({
+        type: 'varchar',
+        length: 30,
+        nullable: false,
+        name: 'title',
+        comment: '프로젝트 제목',
+      })
+    title: string;
+
+    @Column({
+        type: 'varchar',
+        length: 500,
+        nullable: false,
+        name: 'detail',
+        comment: '프로젝트 소개',
+      })
+    detail: string;
+
+    @Column({
+        type: 'enum',
+        enum: ProjectForm,
+        nullable: false,
+        name: 'form',
+        comment: '모집형태(신규, 추가)',
+      })
+    form: ProjectForm;
+
+    @Column({
+        type: 'datetime',
+        name: 'recruitment_period',
+        nullable: false,
+        comment: '모집 기간',
+      })
+    recruitmentPeriod: Date;
+
+    @Column({
+        type: 'enum',
+        enum: ProjectPeriod,
+        nullable: false,
+        name: 'progress_period',
+        comment: '프로젝트 진행 기간(1개월 미만, 3년 이상, 5년 이상, 10년 이상)',
+      })
+    progressPeriod: ProjectPeriod;
+
+    @Column({
+        type: 'varchar',
+        length: 255,
+        nullable: false,
+        name: 'location',
+        comment: '희망장소',
+      })
+    location: string;
+
+    @Column({
+        type: 'datetime',
+        name: 'start_date',
+        nullable: false,
+        comment: '시작일',
+      })
+    startDate: Date;
+
+    @Column({
+        type: 'datetime',
+        name: 'end_date',
+        nullable: false,
+        comment: '종료일',
+      })
+    endDate: Date;
+
+    @Column({
+        type: 'enum',
+        enum: ProjectStatus,
+        nullable: false,
+        name: 'status',
+        comment: '프로젝트 상태 temp = 임시저장',
+      })
+    status: ProjectStatus;
+
+    @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+    deletedDate: Date;
+
+    @Column({
+        type: 'tinyint',
+        default: 0,
+        name: 'is_deleted',
+        nullable: false,
+        comment: '삭제 여부',
+      })
+    isDeleted: boolean;
+
+    @ManyToOne(() => User, user => user.projectId, {
+        onDelete: 'CASCADE',
+        nullable: false,
+      })
+    @JoinColumn({ name: 'user_id' })
+    userId: User;
+}
