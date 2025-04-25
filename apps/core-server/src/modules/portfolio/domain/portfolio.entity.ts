@@ -92,14 +92,14 @@ export default class Portfolio extends BaseTimeEntity {
     userId: User;
 
     @OneToMany(() => PortfolioPosition, portfolioPosition => portfolioPosition.portfolioId)
-    portfolioPositionId: PortfolioPosition[];
+    portfolioPositions: PortfolioPosition[];
 
     @OneToMany(() => PortfolioStack, portfolioStack => portfolioStack.portfolioId)
-    portfolioStackId: PortfolioStack;
+    portfolioStacks: PortfolioStack[];
 
     @OneToMany(() => PortfolioImage, portfolioImage => portfolioImage.portfolioId)
-    portfolioImageId: PortfolioImage;
+    portfolioImages: PortfolioImage[];
 
     @OneToMany(() => PortfolioUrl, portfolioUrl => portfolioUrl.portfolioId)
-    portfolioUrlId: PortfolioUrl;
+    portfolioUrls: PortfolioUrl[];
 }

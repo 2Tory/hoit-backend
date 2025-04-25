@@ -38,7 +38,7 @@ export default class ProfileUrl extends BaseTimeEntity {
     })
     isDeleted: boolean;
 
-    @ManyToOne(() => Profile, profile => profile.profileUrlId, {
+    @ManyToOne(() => Profile, profile => profile.profileUrls, {
         onDelete: 'CASCADE',
         nullable: false,
     })

@@ -9,6 +9,7 @@ import ProfileUrl from "./profile-url.entity";
 import ProfilePosition from "./profile-position.entity";
 import Career from "./career.entity";
 import ActivityHistory from "./activity-history.entity";
+import Interested from "./interested.entity";
 
 @Entity({ name: 'TB_PROFILE' })
 export default class Profile extends BaseTimeEntity {
@@ -99,23 +100,26 @@ export default class Profile extends BaseTimeEntity {
     userId: User;
 
     @OneToMany(() => ProfileStack, profileStack => profileStack.profileId)
-    profileStackId: ProfileStack[];
+    profileStacks: ProfileStack[];
 
     @OneToMany(() => Awards, awards => awards.profileId)
-    awardsId: Awards[];
+    awards: Awards[];
 
     @OneToMany(() => Certificate, certificate => certificate.profileId)
-    certificateId: Certificate[];
+    certificates: Certificate[];
 
     @OneToMany(() => ProfileUrl, profileUrl => profileUrl.profileId)
-    profileUrlId: ProfileUrl[];
+    profileUrls: ProfileUrl[];
 
     @OneToMany(() => ProfilePosition, profilePosition => profilePosition.profileId)
-    profilePositionId: ProfilePosition[];
+    profilePositions: ProfilePosition[];
 
-    @OneToMany(() => Career, career => career.profileId)
-    careerId: Career[];
+    @OneToMany(() => Career, career => career.profile)
+    careers: Career[];
 
-    @OneToMany(() => ActivityHistory, activityHistory => activityHistory.profileId)
-    activityHistoryId: ActivityHistory[];
+    @OneToMany(() => ActivityHistory, activityHistory => activityHistory.profile)
+    activityHistorys: ActivityHistory[];
+
+    @OneToMany(() => Interested, interested => interested.profileId)
+    interesteds: Interested[];
 }

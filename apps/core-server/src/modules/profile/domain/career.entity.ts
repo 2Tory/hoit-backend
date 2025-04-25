@@ -1,6 +1,7 @@
 import { BaseTimeEntity } from "common-nestjs";
-import { Column, DeleteDateColumn, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import { EmploymentStatus } from "../enum/profile.employment-status.enum";
+import Profile from "./profile.entity";
 
 @Entity({ name: 'TB_CAREER' })
 export default class Career extends BaseTimeEntity {
@@ -36,7 +37,8 @@ export default class Career extends BaseTimeEntity {
     @Column({
         type: 'enum',
         enum: EmploymentStatus,
-        nullable: false,
+        nullable: true,
+        default: EmploymentStatus.RESIGNED,
         name: 'employment_status',
         comment: '재직유무(재직중, 퇴사)',
     })
@@ -54,10 +56,10 @@ export default class Career extends BaseTimeEntity {
     })
     isDeleted: boolean;
 
-    @ManyToOne(() => Profile, profile => profile.awardsId, {
+    @ManyToOne(() => Profile, profile => profile.careers, {
         onDelete: 'CASCADE',
         nullable: false,
     })
     @JoinColumn({ name: 'profile_id' })
-    profileId: Profile
+    profile: Profile
 }

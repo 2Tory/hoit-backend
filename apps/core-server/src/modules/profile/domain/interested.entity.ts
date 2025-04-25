@@ -29,7 +29,7 @@ export default class Interested extends BaseTimeEntity {
     })
     isDeleted: boolean;
 
-    @ManyToOne(() => Profile, profile => profile.interestedId, {
+    @ManyToOne(() => Profile, profile => profile.interesteds, {
         onDelete: 'CASCADE',
         nullable: false,
     })

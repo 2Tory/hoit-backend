@@ -9,14 +9,14 @@ export default class ProjectTag extends BaseTimeEntity {
     @PrimaryGeneratedColumn({type: 'int', name: 'project_tag_id', comment: 'TB_PROJECT_TAG PK'})
     projectTagId: number;
 
-    @ManyToOne(() => Tag, tag => tag.projectTagId, {
+    @ManyToOne(() => Tag, tag => tag.projectTags, {
         onDelete: 'CASCADE',
         nullable: false,
     })
     @JoinColumn({ name: 'tag_id' })
     tagId: Tag
 
-    @ManyToOne(() => Project, project => project.projectTagId, {
+    @ManyToOne(() => Project, project => project.projectTags, {
         onDelete: 'CASCADE',
         nullable: false,
     })

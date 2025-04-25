@@ -39,7 +39,7 @@ export default class ProfileStack extends BaseTimeEntity {
     })
     isDeleted: boolean;
 
-    @ManyToOne(() => Profile, profile => profile.profileStackId, {
+    @ManyToOne(() => Profile, profile => profile.profileStacks, {
         onDelete: 'CASCADE',
         nullable: false,
     })

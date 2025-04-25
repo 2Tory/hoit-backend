@@ -29,7 +29,7 @@ export default class PortfolioStack extends BaseTimeEntity {
       })
     isDeleted: boolean;
 
-    @ManyToOne(() => Portfolio, portfolio => portfolio.portfolioStackId, {
+    @ManyToOne(() => Portfolio, portfolio => portfolio.portfolioStacks, {
         onDelete: 'CASCADE',
         nullable: false,
     })

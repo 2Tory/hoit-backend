@@ -37,7 +37,7 @@ export default class Certificate extends BaseTimeEntity {
     })
     isDeleted: boolean;
 
-    @ManyToOne(() => Profile, profile => profile.certificateId, {
+    @ManyToOne(() => Profile, profile => profile.certificates, {
         onDelete: 'CASCADE',
         nullable: false,
     })
