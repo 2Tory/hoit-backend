@@ -1,5 +1,6 @@
 import { BaseTimeEntity } from "common-nestjs";
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { Column, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import ProjectTag from "./project-tag.entity";
 
 @Entity({ name: 'TB_TAG' })
 export default class Tag extends BaseTimeEntity {
@@ -16,7 +17,18 @@ export default class Tag extends BaseTimeEntity {
     })
     tag: string;
 
-    deletedDate
+    @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+    deletedDate: Date;
+    
+    @Column({
+        type: 'tinyint',
+        default: 0,
+        name: 'is_deleted',
+        nullable: false,
+        comment: '삭제 여부',
+    })
+    isDeleted: boolean;
 
-    isDeleted
+    @OneToMany(() => ProjectTag, projectTag => projectTag.tagId)
+    projectTagId: ProjectTag[];
 }
