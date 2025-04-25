@@ -12,6 +12,10 @@ import ChatRoomMember from '../../chat/domain/chat-room.member.entity';
 import ChatMessage from '../../chat/domain/chat-message.entity';
 import Notification from '../../system/domain/system.notification.entity';
 import Setting from '../../system/domain/system.setting.entity';
+import Share from '../../interaction/domain/share.entity';
+import Like from '../../interaction/domain/like.entity';
+import Block from '../../interaction/domain/block.entity';
+import Report from '../../interaction/domain/report.entity';
 
 @Entity({ name: 'TB_USER' })
 @Unique(['email'])
@@ -80,6 +84,18 @@ export default class User extends BaseTimeEntity {
 
   @OneToMany(() => Setting, setting => setting.userId)
   setting: Setting[];
+
+  @OneToMany(() => Like, like => like.userId)
+  likes: Like[];
+
+  @OneToMany(() => Share, share => share.userId)
+  shares: Share[];
+
+  @OneToMany(() => Report, report => report.userId)
+  reports: Report[];
+
+  @OneToMany(() => Block, block => block.userId)
+  blocks: Block[];
 
   /**
    * 비밀번호 검증
