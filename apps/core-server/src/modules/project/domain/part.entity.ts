@@ -1,6 +1,9 @@
 import { BaseTimeEntity } from "common-nestjs";
-import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 import Project from "./project.entity";
+import ProjectMember from "./project-member.entity";
+import EngineerProposal from "../../engineer/domain/engineer-proposal.entity";
+import EngineerSupport from "../../engineer/domain/engineer-support.entity";
 
 @Entity({ name: 'TB_PART' })
 export default class Part extends BaseTimeEntity {
@@ -43,4 +46,13 @@ export default class Part extends BaseTimeEntity {
       })
     @JoinColumn({ name: 'project_id' })
     projectId: Project;
+
+    @OneToMany(() => ProjectMember, projectMember => projectMember.partId)
+    projectMembers: ProjectMember[];
+
+    @OneToMany(() => EngineerSupport, engineerSupport => engineerSupport.partId)
+    engineerSupports: EngineerSupport[];
+
+    @OneToMany(() => EngineerProposal, engineerProposal => engineerProposal.partId)
+    engineerProposales: EngineerProposal[];
 }

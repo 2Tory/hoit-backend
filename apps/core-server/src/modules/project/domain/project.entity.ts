@@ -9,6 +9,8 @@ import ProjectStack from "./project-stack.entity";
 import ProjectTag from "../../tag/domain/project-tag.entity";
 import Part from "./part.entity";
 import ProjectMember from "./project-member.entity";
+import EngineerSupport from "../../engineer/domain/engineer-support.entity";
+import EngineerProposal from "../../engineer/domain/engineer-proposal.entity";
 
 @Entity({ name: 'TB_PROJECT' })
 export default class Project extends BaseTimeEntity {
@@ -136,4 +138,10 @@ export default class Project extends BaseTimeEntity {
 
     @OneToMany(() => ProjectMember, projectMember => projectMember.projectId)
     projectMembers: ProjectMember[];
+
+    @OneToMany(() => EngineerSupport, engineerSupport => engineerSupport.projectId)
+    engineerSupports: EngineerSupport[];
+
+    @OneToMany(() => EngineerProposal, engineerProposal => engineerProposal.projectId)
+    engineerProposales: EngineerProposal[];
 }
