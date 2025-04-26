@@ -1,8 +1,11 @@
 // ** Nest Imports
 import { Controller } from "@nestjs/common";
+import { MessagePattern, Payload } from "@nestjs/microservices";
 
 // ** Module Imports
 import InteractionService from "../service/interaction.service";
+import { RequestChatBlockDto, RequestProfileBlockDto, RequestProjectBlockDto, RequestProjectReportDto, User } from "common-nestjs";
+import { RequestProfileLikeDto } from 'common-nestjs';
 
 // ** Swagger Imports
 
@@ -10,7 +13,85 @@ import InteractionService from "../service/interaction.service";
 
 // ** Response Imports
 
-@Controller({ path : '/interaction', version: '1'})
+@Controller({ path: '/interaction', version: '1' })
 export default class InteractionController {
-    constructor(private readonly interactionService: InteractionService){}
+  constructor(private readonly interactionService: InteractionService) {}
+
+  /**
+   * Engineer 프로필 관심 등록/취소
+   */
+  @MessagePattern('like.save.profile')
+  public async saveLikeProfile(
+    @Payload() data: { user: User; dto: RequestProfileLikeDto },
+  ) {}
+
+  /**
+   * Engineer 프로필 관심 리스트 조회
+   */
+  @MessagePattern('like.findall.profile')
+  public async findAllLikeProfile(user: User) {}
+
+  /**
+   * Engineer 프로필 차단 등록/취소
+   */
+  @MessagePattern('block.save.profile')
+  public async saveBlockProfile(
+    @Payload() data: { user: User; dto: RequestProfileBlockDto },
+  ) {}
+
+  /**
+   * Engineer 프로필 차단 리스트 조회
+   */
+  @MessagePattern('block.findall.profile')
+  public async findAllBlockProfile(user: User) {}
+
+  /**
+   * Engineer 프로필 신고 등록
+   */
+  @MessagePattern('report.save.profile')
+  public async saveReportProfile() {}
+
+  /**
+   * 프로젝트 관심 등록/취소
+   */
+  @MessagePattern('like.save.project')
+  public async saveLikeProject(
+    @Payload() data: { user: User; dto: RequestProfileLikeDto },
+  ) {}
+
+  /**
+   * 프로젝트 관심 리스트 조회
+   */
+  @MessagePattern('like.findall.project')
+  public async findAllLikeProject(user: User) {}
+
+  /**
+   * 프로젝트 차단 등록/취소
+   */
+  @MessagePattern('block.save.project')
+  public async saveBlockProject(
+    @Payload() data: { user: User; dto: RequestProjectBlockDto },
+  ) {}
+
+  /**
+   * 프로젝트 차단 리스트 조회
+   */
+  @MessagePattern('block.findall.project')
+  public async findAllBlockProject(user: User) {}
+
+  /**
+   * 프로젝트 신고 등록
+   */
+  @MessagePattern('report.save.project')
+  public async saveReportProject(
+    @Payload() data: { user: User; dto: RequestProjectReportDto },
+  ) {}
+
+  /**
+   *  채팅방 차단 등록/취소
+   */
+  @MessagePattern('block.save.chat')
+  public async saveBlockChat(
+    @Payload() data: { user: User; dto: RequestChatBlockDto },
+  ) {}
 }

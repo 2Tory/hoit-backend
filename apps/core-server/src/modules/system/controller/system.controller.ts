@@ -1,8 +1,13 @@
 // ** Nest Imports
-import { Controller } from "@nestjs/common";
+import { Controller } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
-import SystemService from "../service/system.service";
+import SystemService from '../service/system.service';
+import { RequestSystemUpdateThemeDto } from 'common-nestjs';
+import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
+import { RequestSystemUpdateLanguageDto } from 'common-nestjs';
+import { User } from 'common-nestjs';
 
 // ** Swagger Imports
 
@@ -10,7 +15,73 @@ import SystemService from "../service/system.service";
 
 // ** Response Imports
 
-@Controller({ path : '/system', version: '1'})
+@Controller({ path: '/system', version: '1' })
 export default class SystemController {
-    constructor(private readonly systemService: SystemService){}
+  constructor(private readonly systemService: SystemService) {}
+
+  /**
+   * 테마 조회
+   */
+  @MessagePattern('user.find.theme')
+  public async findTheme(user: User) {}
+
+  /**
+   * 테마 수정
+   */
+  @MessagePattern('user.update.theme')
+  public async updateTheme(
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestSystemUpdateThemeDto;
+    },
+  ) {}
+
+  /**
+   * 푸시알림 조회
+   */
+  @MessagePattern('setting.find.theme')
+  public async findPush(user: User) {}
+
+  /**
+   * 푸시알림 수정
+   */
+  @MessagePattern('setting.update.theme')
+  public async updatePush(
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestSystemUpdateAlarmDto;
+    },
+  ) {}
+
+  /**
+   * 언어 조회
+   */
+  @MessagePattern('setting.find.language')
+  public async findLanguage(user: User) {}
+
+  /**
+   * 언어 수정
+   */
+  @MessagePattern('setting.update.language')
+  public async updateLanguage(
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestSystemUpdateLanguageDto;
+    },
+  ) {}
+
+  /**
+   * FAQ 리스트 조회
+   */
+  @MessagePattern('setting.findall.faq')
+  public async findAllFaq(user: User) {}
+
+  /**
+   * 최신 버전 조회
+   */
+  @MessagePattern('setting.find.latestversion')
+  public async findLatestVersion(user: User) {}
 }

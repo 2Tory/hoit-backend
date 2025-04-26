@@ -1,8 +1,12 @@
 // ** Nest Imports
-import { Controller } from "@nestjs/common";
+import { Controller } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
-import ProjectService from "../service/project.service";
+import ProjectService from '../service/project.service';
+import { RequestProjectSaveDto } from 'common-nestjs';
+import { RequestProjectUpdateDto } from 'common-nestjs';
+import { User } from 'common-nestjs';
 
 // ** Swagger Imports
 
@@ -10,7 +14,121 @@ import ProjectService from "../service/project.service";
 
 // ** Response Imports
 
-@Controller({ path : '/project', version: '1'})
+@Controller({ path: '/project', version: '1' })
 export default class ProjectController {
-    constructor(private readonly projectService: ProjectService){}
+  constructor(private readonly projectService: ProjectService) {}
+
+  /**
+   * 프로젝트 저장
+   */
+  @MessagePattern('project.save')
+  public async save(
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestProjectSaveDto;
+    },
+  ) {}
+
+  /**
+   * 프로젝트 수정
+   */
+  @MessagePattern('project.update')
+  public async update(
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestProjectUpdateDto;
+    },
+  ) {}
+
+  /**
+   * 프로젝트 삭제
+   */
+  @MessagePattern('project.softdelete')
+  public async softDelete(
+    @Payload()
+    data: {
+      user: User;
+      projectId: number;
+    },
+  ) {}
+
+  /**
+   * 내가 생성한 프로젝트 리스트 전체 조회
+   */
+  @MessagePattern('project.findall.me')
+  public async findAllMe(user: User) {}
+
+  /**
+   * 프로젝트 리스트 전체 조회
+   */
+  @MessagePattern('project.findall')
+  public async findAll(user: User) {}
+
+  /**
+   * 프로젝트 단일 조회
+   */
+  @MessagePattern('project.findall')
+  public async findOne(
+    @Payload()
+    data: {
+      user: User;
+      projectId: number;
+    },
+  ) {}
+
+  /**
+   * 프로젝트 간단정보(프로젝트명, 수정일, 모집 포지션) 조회
+   */
+  @MessagePattern('project.findall')
+  public async findSimple(
+    @Payload()
+    data: {
+      user: User;
+      projectId: number;
+    },
+  ) {}
+
+  /**
+   * 참여중인 프로젝트 리스트  조회
+   */
+  @MessagePattern('project.findall.participating')
+  public async findAllParticipating(user: User) {}
+
+  /**
+   * 프로젝트 기술 스택 조회
+   */
+  @MessagePattern('project.findall.stack')
+  public async findAllStack() {}
+
+  /**
+   * 프로젝트 최근 검색어 조회
+   */
+  @MessagePattern('project.findall.search')
+  public async findSearchKeyword(user: User) {}
+
+  /**
+   * 프로젝트 최근 검색어 삭제
+   */
+  @MessagePattern('project.softdelete.search')
+  public async softDeleteSearchKeyword(
+    @Payload()
+    data: {
+      user: User;
+      keywordId: number;
+    },
+  ) {}
+
+  /**
+   * 프로젝트 검색어 유사 단어 조회
+   */
+  @MessagePattern('project.softdelete.search')
+  public async findSimilarKeyword(
+    @Payload()
+    data: {
+      user: User;
+      keyword: string;
+    },
+  ) {}
 }

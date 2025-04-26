@@ -1,0 +1,221 @@
+// ** Nest Imports
+import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
+
+// ** Custom Imports
+import { RequestProjectSaveDto } from 'common-nestjs';
+import { RequestProjectUpdateDto } from 'common-nestjs';
+import { User } from 'common-nestjs';
+import { GetUser } from 'common-nestjs';
+
+// ** Swagger Imports
+import { ApiBody, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
+
+// ** Utils Imports
+import { CommonResponse } from 'common-nestjs';
+
+// ** Response Imports
+import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common-nestjs';
+
+@ApiTags('Project')
+@ApiResponse(createServerExceptionResponse())
+@ApiResponse(createUnauthorizedResponse())
+@Controller({ path: '/project', version: '1' })
+export default class ProjectController {
+  constructor(
+    @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
+  ) {}
+
+  @ApiOperation({ summary: '프로젝트 저장' })
+  @ApiBody({ type: RequestProjectSaveDto })
+  @Post('/')
+  public async save(
+    @GetUser() user: User,
+    @Body() dto: RequestProjectSaveDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.save', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 저장 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 수정' })
+  @ApiBody({ type: RequestProjectUpdateDto })
+  @Patch('/')
+  public async update(
+    @GetUser() user: User,
+    @Body() dto: RequestProjectUpdateDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.update', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 수정 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 삭제' })
+  @Delete('/:projectId')
+  public async softDelete(
+    @GetUser() user: User,
+    @Param() projectId: number,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.softdelete', { user, projectId })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 삭제 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '내가 생성한 프로젝트 리스트 전체 조회' })
+  @Get('/me')
+  public async findAllMe(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.findall.me', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '내가 생성한 프로젝트 리스트 전체 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 리스트 전체 조회' })
+  @Get('/')
+  public async findAll(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.findall', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 리스트 전체 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 단일 조회' })
+  @Get('/:projectId')
+  public async findOne(
+    @GetUser() user: User,
+    @Param('projectId') projectId: number,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.findall', { user, projectId })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 단일 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({
+    summary: '프로젝트 간단정보(프로젝트명, 수정일, 모집 포지션) 조회',
+  })
+  @Get('/simple/:projectId')
+  public async findSimple(
+    @GetUser() user: User,
+    @Param('projectId') projectId: number,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.find.simple', { user, projectId })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 간단정보(프로젝트명, 수정일, 모집 포지션) 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '참여중인 프로젝트 리스트 조회' })
+  @Get('/participating')
+  public async findAllParticipating(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.findall.participating', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '참여중인 프로젝트 리스트 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 기술 스택 조회' })
+  @Get('/stack')
+  public async findAllStack(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.findall.stack', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 기술 스택 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 최근 검색어 조회' })
+  @Get('/search')
+  public async findSearchKeyword(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.findall.search', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 최근 검색어 조회 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 최근 검색어 삭제' })
+  @Delete('/search/:keywordId')
+  public async softDeleteSearchKeyword(
+    @GetUser() user: User,
+    @Param('keywordId') keywordId: number,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.softdelete.search', { user, keywordId })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 최근 검색어 조회 삭제 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 검색어 유사 단어 조회' })
+  @Get('/search/similarKeyword')
+  public async findSimilarKeywords(
+    @GetUser() user: User,
+    @Query('keyword') keyword: string,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.find.keyword', { user, keyword })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 최근 검색어 조회 삭제 성공',
+      statusCode: 200,
+    });
+  }
+}
