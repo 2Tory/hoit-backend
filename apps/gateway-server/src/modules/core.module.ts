@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 // ** Custom Module Imports
 import UserModule from './user/user.module';
 import AuthModule from './auth/auth.module';
+import ProfileModule from './profile/profile.module';
 import AlarmModule from '@/src/modules/alarm/alarm.module';
 import CommentModule from '@/src/modules/comment/comment.module';
 import HistoryModule from '@/src/modules/history/history.module';
@@ -17,6 +18,7 @@ import MentionModule from '@/src/modules/mention/mention.module';
   imports: [
     UserModule,
     AuthModule,
+    ProfileModule
     AlarmModule,
     CommentModule,
     CommentModule,
