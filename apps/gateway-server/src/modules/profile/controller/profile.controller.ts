@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Body, Controller, Get, Inject, Param, Patch, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { FileInterceptor } from '@nestjs/platform-express';
 
@@ -209,4 +209,52 @@ export default class ProfileController {
       statusCode: 200,
     });
   }
+
+  @ApiOperation({ summary: '프로필 최근 검색어 조회' })
+    @Get('/search')
+    public async findSearchKeyword(@GetUser() user: User): Promise<any> {
+      const data = await this.userServiceClient
+        .send('profile.findall.search', user)
+        .toPromise();
+  
+      return CommonResponse.createResponse({
+        data,
+        message: '프로필 최근 검색어 조회 조회 성공',
+        statusCode: 200,
+      });
+    }
+  
+    @ApiOperation({ summary: '프로필 최근 검색어 삭제' })
+    @Delete('/search/:keywordId')
+    public async softDeleteSearchKeyword(
+      @GetUser() user: User,
+      @Param('keywordId') keywordId: number,
+    ): Promise<any> {
+      const data = await this.userServiceClient
+        .send('profile.softdelete.search', { user, keywordId })
+        .toPromise();
+  
+      return CommonResponse.createResponse({
+        data,
+        message: '프로필 최근 검색어 조회 삭제 성공',
+        statusCode: 200,
+      });
+    }
+  
+    @ApiOperation({ summary: '프로필 검색어 유사 단어 조회' })
+    @Get('/search/similarKeyword')
+    public async findSimilarKeywords(
+      @GetUser() user: User,
+      @Query('keyword') keyword: string,
+    ): Promise<any> {
+      const data = await this.userServiceClient
+        .send('profile.find.keyword', { user, keyword })
+        .toPromise();
+  
+      return CommonResponse.createResponse({
+        data,
+        message: '프로필 최근 검색어 조회 삭제 성공',
+        statusCode: 200,
+      });
+    }
 }

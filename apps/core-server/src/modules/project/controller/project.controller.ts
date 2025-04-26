@@ -55,7 +55,13 @@ export default class ProjectController {
   ) {}
 
   /**
-   * 프로젝트 전체
+   * 내가 생성한 프로젝트 리스트 전체 조회
+   */
+  @MessagePattern('project.findall.me')
+  public async findAllMe(user: User) {}
+
+  /**
+   * 프로젝트 리스트 전체 조회
    */
   @MessagePattern('project.findall')
   public async findAll(user: User) {}
@@ -69,6 +75,36 @@ export default class ProjectController {
     data: {
       user: User;
       projectId: number;
+    },
+  ) {}
+
+  /**
+   * 프로젝트 최근 검색어 조회
+   */
+  @MessagePattern('project.findall.search')
+  public async findSearchKeyword(user: User) {}
+
+  /**
+   * 프로젝트 최근 검색어 삭제
+   */
+  @MessagePattern('project.softdelete.search')
+  public async softDeleteSearchKeyword(
+    @Payload()
+    data: {
+      user: User;
+      keywordId: number;
+    },
+  ) {}
+
+  /**
+   * 프로젝트 검색어 유사 단어 조회
+   */
+  @MessagePattern('project.softdelete.search')
+  public async findSimilarKeyword(
+    @Payload()
+    data: {
+      user: User;
+      keyword: string;
     },
   ) {}
 }

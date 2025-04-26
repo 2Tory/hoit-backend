@@ -110,4 +110,34 @@ export default class ProfileController {
   @MessagePattern('profile.findone.simple')
   public async findSimple() {}
 
+  /**
+   * 프로필 최근 검색어 조회
+   */
+  @MessagePattern('profile.findall.search')
+  public async findSearchKeyword(user: User) {}
+
+  /**
+   * 프로필 최근 검색어 삭제
+   */
+  @MessagePattern('profile.softdelete.search')
+  public async softDeleteSearchKeyword(
+    @Payload()
+    data: {
+      user: User;
+      keywordId: number;
+    },
+  ) {}
+
+  /**
+   * 프로필 검색어 유사 단어 조회
+   */
+  @MessagePattern('profile.softdelete.search')
+  public async findSimilarKeyword(
+    @Payload()
+    data: {
+      user: User;
+      keyword: string;
+    },
+  ) {}
+
 }

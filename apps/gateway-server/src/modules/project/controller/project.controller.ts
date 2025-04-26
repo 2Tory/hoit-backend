@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
@@ -79,6 +79,20 @@ export default class ProjectController {
     });
   }
 
+  @ApiOperation({ summary: '내가 생성한 프로젝트 리스트 전체 조회' })
+  @Get('/me')
+  public async findAllMe(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.findall.me', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '내가 생성한 프로젝트 리스트 전체 조회 성공',
+      statusCode: 200,
+    });
+  }
+
   @ApiOperation({ summary: '프로젝트 리스트 전체 조회' })
   @Get('/')
   public async findAll(@GetUser() user: User): Promise<any> {
@@ -95,14 +109,65 @@ export default class ProjectController {
 
   @ApiOperation({ summary: '프로젝트 단일 조회' })
   @Get('/:projectId')
-  public async findOne(@GetUser() user: User, @Param('projectId') projectId: number): Promise<any> {
+  public async findOne(
+    @GetUser() user: User,
+    @Param('projectId') projectId: number,
+  ): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.findall', {user, projectId})
+      .send('project.findall', { user, projectId })
       .toPromise();
 
     return CommonResponse.createResponse({
       data,
       message: '프로젝트 단일 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 최근 검색어 조회' })
+  @Get('/search')
+  public async findSearchKeyword(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.findall.search', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 최근 검색어 조회 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 최근 검색어 삭제' })
+  @Delete('/search/:keywordId')
+  public async softDeleteSearchKeyword(
+    @GetUser() user: User,
+    @Param('keywordId') keywordId: number,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.softdelete.search', { user, keywordId })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 최근 검색어 조회 삭제 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 검색어 유사 단어 조회' })
+  @Get('/search/similarKeyword')
+  public async findSimilarKeywords(
+    @GetUser() user: User,
+    @Query('keyword') keyword: string,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.find.keyword', { user, keyword })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 최근 검색어 조회 삭제 성공',
       statusCode: 200,
     });
   }
