@@ -29,7 +29,7 @@ export default class InteractionController {
   ) {}
 
   @ApiOperation({ summary: 'Engineer 프로필 관심 등록/취소' })
-  @Post('/like')
+  @Post('/like/profile')
   public async saveLike(
     @GetUser() user: User,
     @Body() profileId: RequestProfileLikeDto,
@@ -46,7 +46,7 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: 'Engineer 관심 프로필 리스트 조회' })
-  @Get('/like')
+  @Get('/like/profile')
   public async findAllLike(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('like.findall.profile', user)
@@ -60,7 +60,7 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: 'Engineer 프로필 차단 등록/취소' })
-  @Post('/block')
+  @Post('/block/profile')
   public async saveBlock(
     @GetUser() user: User,
     @Param() dto: RequestProfileBlockDto,
@@ -77,7 +77,7 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: 'Engineer 차단 프로필 리스트 조회' })
-  @Get('/block')
+  @Get('/block/profile')
   public async findAllBlock(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('block.findall.profile', user)
@@ -91,7 +91,7 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: 'Engineer 프로필 신고 등록' })
-  @Post('/Report')
+  @Post('/report/profile')
   public async saveReport(
     @GetUser() user: User,
     @Param() dto: RequestProfileReportDto,
@@ -106,4 +106,5 @@ export default class InteractionController {
       statusCode: 200,
     });
   }
+  
 }
