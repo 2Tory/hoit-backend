@@ -7,6 +7,16 @@ export * from './libs/dto/user/user/user.verification.dto';
 export * from './libs/dto/user/user/user.verify.code.dto';
 export * from './libs/dto/user/user/user.password.dto';
 export * from './libs/dto/user/user/user.reissue.dto';
+export * from './libs/dto/user/user/user.dto';
+
+export * from './libs/dto/user/profile/profile.image.dto';
+export * from './libs/dto/user/profile/profile.save.dto';
+export * from './libs/dto/user/profile/profile.update.dto';
+export * from './libs/dto/user/profile/profile.like.dto';
+export * from './libs/dto/user/profile/profile.block.dto';
+export * from './libs/dto/user/profile/profile.report.dto';
+
+
 
 // ** utils
 export * from './libs/util/aes/index';
