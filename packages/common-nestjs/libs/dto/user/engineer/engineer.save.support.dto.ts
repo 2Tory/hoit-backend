@@ -1,0 +1,7 @@
+// ** Swagger Imports
+import { ApiProperty } from '@nestjs/swagger';
+
+// ** Pipe Imports
+import { IsNumber } from 'class-validator';
+
+export class RequestSaveSupportDto {}

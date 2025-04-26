@@ -10,6 +10,7 @@ import PortfolioModule from './portfolio/portfolio.module';
 import ProjectModule from './project/project.module';
 import SystemModule from './system/system.module';
 import ChatModule from './chat/chat.module';
+import EngineerModule from './engineer/engineer.module';
 import AlarmModule from '@/src/modules/alarm/alarm.module';
 import CommentModule from '@/src/modules/comment/comment.module';
 import HistoryModule from '@/src/modules/history/history.module';
@@ -29,6 +30,7 @@ import MentionModule from '@/src/modules/mention/mention.module';
     ProjectModule,
     SystemModule,
     ChatModule,
+    EngineerModule,
     AlarmModule,
     CommentModule,
     CommentModule,

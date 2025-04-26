@@ -22,6 +22,12 @@ export * from './libs/dto/user/portfolio/portfolio.priority.dto';
 export * from './libs/dto/user/project/project.save.dto';
 export * from './libs/dto/user/project/project.update.dto';
 
+export * from './libs/dto/user/engineer/engineer.save.proposal.dto';
+export * from './libs/dto/user/engineer/engineer.update.proposal.dto';
+export * from './libs/dto/user/engineer/engineer.save.support.dto';
+export * from './libs/dto/user/engineer/engineer.update.support.dto';
+
+
 export * from './libs/dto/user/interaction/profile.like.dto';
 export * from './libs/dto/user/interaction/profile.block.dto';
 export * from './libs/dto/user/interaction/profile.report.dto';
