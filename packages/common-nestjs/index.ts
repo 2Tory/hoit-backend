@@ -12,10 +12,14 @@ export * from './libs/dto/user/user/user.dto';
 export * from './libs/dto/user/profile/profile.image.dto';
 export * from './libs/dto/user/profile/profile.save.dto';
 export * from './libs/dto/user/profile/profile.update.dto';
-export * from './libs/dto/user/profile/profile.like.dto';
-export * from './libs/dto/user/profile/profile.block.dto';
-export * from './libs/dto/user/profile/profile.report.dto';
 
+
+export * from './libs/dto/user/interaction/profile.like.dto';
+export * from './libs/dto/user/interaction/profile.block.dto';
+export * from './libs/dto/user/interaction/profile.report.dto';
+export * from './libs/dto/user/interaction/project.like.dto';
+export * from './libs/dto/user/interaction/project.block.dto';
+export * from './libs/dto/user/interaction/project.report.dto';
 
 
 // ** utils

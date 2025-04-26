@@ -7,6 +7,9 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { RequestProfileLikeDto } from 'common-nestjs';
 import { RequestProfileBlockDto } from 'common-nestjs';
 import { RequestProfileReportDto } from 'common-nestjs';
+import { RequestProjectLikeDto } from 'common-nestjs';
+import { RequestProjectBlockDto } from 'common-nestjs';
+import { RequestProjectReportDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
 
@@ -30,12 +33,12 @@ export default class InteractionController {
 
   @ApiOperation({ summary: 'Engineer 프로필 관심 등록/취소' })
   @Post('/like/profile')
-  public async saveLike(
+  public async saveLikeProfile(
     @GetUser() user: User,
-    @Body() profileId: RequestProfileLikeDto,
+    @Body() dto: RequestProfileLikeDto,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('like.save.profile', { user, profileId })
+      .send('like.save.profile', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -47,7 +50,7 @@ export default class InteractionController {
 
   @ApiOperation({ summary: 'Engineer 관심 프로필 리스트 조회' })
   @Get('/like/profile')
-  public async findAllLike(@GetUser() user: User): Promise<any> {
+  public async findAllLikeProfile(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('like.findall.profile', user)
       .toPromise();
@@ -61,7 +64,7 @@ export default class InteractionController {
 
   @ApiOperation({ summary: 'Engineer 프로필 차단 등록/취소' })
   @Post('/block/profile')
-  public async saveBlock(
+  public async saveBlockProfile(
     @GetUser() user: User,
     @Param() dto: RequestProfileBlockDto,
   ): Promise<any> {
@@ -71,14 +74,14 @@ export default class InteractionController {
 
     return CommonResponse.createResponse({
       data,
-      message: 'Engineer 프로필 관심 등록/취소 성공',
+      message: 'Engineer 프로필 차단 등록/취소 성공',
       statusCode: 200,
     });
   }
 
   @ApiOperation({ summary: 'Engineer 차단 프로필 리스트 조회' })
   @Get('/block/profile')
-  public async findAllBlock(@GetUser() user: User): Promise<any> {
+  public async findAllBlockProfile(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('block.findall.profile', user)
       .toPromise();
@@ -92,7 +95,7 @@ export default class InteractionController {
 
   @ApiOperation({ summary: 'Engineer 프로필 신고 등록' })
   @Post('/report/profile')
-  public async saveReport(
+  public async saveReportProfile(
     @GetUser() user: User,
     @Param() dto: RequestProfileReportDto,
   ): Promise<any> {
@@ -106,5 +109,83 @@ export default class InteractionController {
       statusCode: 200,
     });
   }
-  
+
+  @ApiOperation({ summary: '프로젝트 관심 등록/취소' })
+  @Post('/like/project')
+  public async saveLikeProject(
+    @GetUser() user: User,
+    @Body() dto: RequestProjectLikeDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('like.save.project', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 관심 등록/취소 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: ' 관심 프로젝트 리스트 조회' })
+  @Get('/like/project')
+  public async findAllLikeProject(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('like.findall.project', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '관심 플로젝트 리스트 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 차단 등록/취소' })
+  @Post('/block/project')
+  public async saveBlockProject(
+    @GetUser() user: User,
+    @Param() dto: RequestProjectBlockDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('block.save.project', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 차단 등록/취소 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 차단 리스트 조회' })
+  @Get('/block/project')
+  public async findAllBlockProject(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('block.findall.project', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 차단 리스트 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 신고 등록' })
+  @Post('/report/project')
+  public async saveReportProject(
+    @GetUser() user: User,
+    @Param() dto: RequestProjectReportDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('report.save.project', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 신고 등록 성공',
+      statusCode: 200,
+    });
+  }
 }

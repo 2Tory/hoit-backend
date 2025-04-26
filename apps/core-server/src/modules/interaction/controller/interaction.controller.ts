@@ -21,7 +21,7 @@ export default class InteractionController {
    * Engineer 프로필 관심 등록/취소
    */
   @MessagePattern('like.save.profile')
-  public async saveProfileInterest(
+  public async saveLikeProfile(
     @Payload() data: { user: User; dto: RequestProfileLikeDto },
   ) {}
 
@@ -29,23 +29,55 @@ export default class InteractionController {
    * Engineer 프로필 관심 리스트 조회
    */
   @MessagePattern('like.findall.profile')
-  public async findAllLike(user: User) {}
+  public async findAllLikeProfile(user: User) {}
 
   /**
    * Engineer 프로필 차단 등록/취소
    */
   @MessagePattern('block.save.profile')
-  public async saveProfileBlock() {}
+  public async saveBlockProfile() {}
 
   /**
    * Engineer 프로필 차단 리스트 조회
    */
   @MessagePattern('block.findall.profile')
-  public async findAllBlock(user: User) {}
+  public async findAllBlockProfile(user: User) {}
 
   /**
    * Engineer 프로필 신고 등록
    */
   @MessagePattern('report.save.profile')
-  public async saveProfileReport() {}
+  public async saveReportProfile() {}
+
+  /**
+   * 프로젝트 관심 등록/취소
+   */
+  @MessagePattern('like.save.project')
+  public async saveLikeProject(
+    @Payload() data: { user: User; dto: RequestProfileLikeDto },
+  ) {}
+
+  /**
+   * 프로젝트 관심 리스트 조회
+   */
+  @MessagePattern('like.findall.project')
+  public async findAllLikeProject(user: User) {}
+
+  /**
+   * 프로젝트 차단 등록/취소
+   */
+  @MessagePattern('block.save.project')
+  public async saveBlockProject() {}
+
+  /**
+   * 프로젝트 차단 리스트 조회
+   */
+  @MessagePattern('block.findall.project')
+  public async findAllBlockProject(user: User) {}
+
+  /**
+   * 프로젝트 신고 등록
+   */
+  @MessagePattern('report.save.project')
+  public async saveReportProject() {}
 }
