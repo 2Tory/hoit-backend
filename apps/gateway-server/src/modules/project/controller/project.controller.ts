@@ -124,7 +124,9 @@ export default class ProjectController {
     });
   }
 
-  @ApiOperation({ summary: '프로젝트 간단정보(프로젝트명, 수정일, 모집 포지션) 조회'})
+  @ApiOperation({
+    summary: '프로젝트 간단정보(프로젝트명, 수정일, 모집 포지션) 조회',
+  })
   @Get('/simple/:projectId')
   public async findSimple(
     @GetUser() user: User,
@@ -151,6 +153,20 @@ export default class ProjectController {
     return CommonResponse.createResponse({
       data,
       message: '참여중인 프로젝트 리스트 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 기술 스택 조회' })
+  @Get('/stack')
+  public async findAllStack(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.findall.stack', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 기술 스택 조회 성공',
       statusCode: 200,
     });
   }

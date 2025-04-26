@@ -97,6 +97,12 @@ export default class ProjectController {
   public async findAllParticipating(user: User) {}
 
   /**
+   * 프로젝트 기술 스택 조회
+   */
+  @MessagePattern('project.findall.stack')
+  public async findAllStack() {}
+
+  /**
    * 프로젝트 최근 검색어 조회
    */
   @MessagePattern('project.findall.search')

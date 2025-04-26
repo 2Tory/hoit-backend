@@ -111,6 +111,12 @@ export default class ProfileController {
   public async findSimple() {}
 
   /**
+   * Engineer 기술 스택 조회
+   */
+  @MessagePattern('profile.findall.stack')
+  public async findAllStack() {}
+
+  /**
    * 프로필 최근 검색어 조회
    */
   @MessagePattern('profile.findall.search')
@@ -139,5 +145,4 @@ export default class ProfileController {
       keyword: string;
     },
   ) {}
-
 }
