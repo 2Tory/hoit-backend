@@ -1,6 +1,6 @@
 // ** Nest Imports
 import { Controller } from '@nestjs/common';
-import { MessagePattern } from '@nestjs/microservices';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
 import UserService from '../service/user.service';
@@ -11,15 +11,14 @@ import { ApiResponse, ApiTags } from '@nestjs/swagger';
 // ** Utils Imports
 
 // ** Response Imports
-import {
-  createServerExceptionResponse,
-  createUnauthorizedResponse,
-} from 'common-nestjs';
+import { createServerExceptionResponse, createUnauthorizedResponse } from 'common-nestjs';
 import { RequestUserSaveDto } from 'common-nestjs';
+import { RequestUserUpdateDto } from 'common-nestjs';
 import { RequestUserLoginDto } from 'common-nestjs';
 import { RequestSendVerificationCodeDto } from 'common-nestjs';
 import { RequestVerifyCodeDto } from 'common-nestjs';
 import { RequestUserPasswordDto } from 'common-nestjs';
+import { RequestUserValidatePasswordDto } from 'common-nestjs';
 import User from '../domain/user.entity';
 
 @ApiTags('User')
@@ -45,6 +44,12 @@ export default class UserController {
   }
 
   /**
+   * 개인정보 수정
+   */
+  @MessagePattern('user.update')
+  public async update(data: RequestUserUpdateDto) {}
+
+  /**
    * 비밀번호 변경
    */
   @MessagePattern('user.update.password')
@@ -67,5 +72,16 @@ export default class UserController {
    */
   @MessagePattern('user.update.isportfolio')
   public async updateIsPortfolio(user: User) {}
-  
+
+  /**
+   * 비밀번호 확인
+   */
+  @MessagePattern('user.validate.password')
+  public async validatePassword(
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestUserValidatePasswordDto;
+    },
+  ) {}
 }

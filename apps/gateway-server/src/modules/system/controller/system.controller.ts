@@ -1,0 +1,193 @@
+// ** Nest Imports
+import { Body, Controller, Get, Inject, Param, Patch, Post } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
+
+// ** Custom Imports
+import { RequestUserValidatePasswordDto } from 'common-nestjs';
+import { RequestUserUpdateDto } from 'common-nestjs';
+import { RequestSystemUpdateThemeDto } from 'common-nestjs';
+import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
+import { RequestSystemUpdateLanguageDto } from 'common-nestjs';
+import { User } from 'common-nestjs';
+import { GetUser } from 'common-nestjs';
+
+// ** Swagger Imports
+import { ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
+
+// ** Utils Imports
+import { CommonResponse } from 'common-nestjs';
+
+// ** Response Imports
+import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common-nestjs';
+
+@ApiTags('System')
+@ApiResponse(createServerExceptionResponse())
+@ApiResponse(createUnauthorizedResponse())
+@Controller({ path: '/system', version: '1' })
+export default class SystemController {
+  constructor(
+    @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
+  ) {}
+
+  @ApiOperation({ summary: '비밀번호 확인' })
+  @ApiBody({ type: RequestUserValidatePasswordDto })
+  @Post('/user/password')
+  public async validatePassword(
+    @GetUser() user: User,
+    @Body() dto: RequestUserValidatePasswordDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('user.validate.password', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '비밀번호 확인 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '개인정보 수정' })
+  @ApiBody({ type: RequestUserUpdateDto })
+  @Patch('/user')
+  public async updateUser(
+    @GetUser() user: User,
+    @Body() dto: RequestUserValidatePasswordDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('user.update', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '개인정보 수정 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '테마 조회' })
+  @Get('/theme')
+  public async findTheme(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('setting.find.theme', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '테마 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '테마 수정' })
+  @ApiBody({ type: RequestSystemUpdateThemeDto })
+  @Patch('/theme')
+  public async updateTheme(
+    @GetUser() user: User,
+    @Body() dto: RequestSystemUpdateThemeDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('setting.update.theme', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '테마 수정 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '푸시알림 조회' })
+  @Get('/push')
+  public async findPush(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('setting.find.push', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '푸시알림 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '푸시알림 수정' })
+  @ApiBody({ type: RequestSystemUpdateAlarmDto })
+  @Patch('/push')
+  public async updatePush(
+    @GetUser() user: User,
+    @Body() dto: RequestSystemUpdateAlarmDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('setting.update.theme', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '테마 수정 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '언어 조회' })
+  @Get('/language')
+  public async findLanguage(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('setting.find.language', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '언어 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '언어 수정' })
+  @ApiBody({ type: RequestSystemUpdateLanguageDto })
+  @Patch('/language')
+  public async updateLanguage(
+    @GetUser() user: User,
+    @Body() dto: RequestSystemUpdateLanguageDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('setting.update.language', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '언어 수정 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: 'FAQ 리스트 조회' })
+  @Get('/faq')
+  public async findAllFaq(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('setting.findall.faq', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: 'FAQ 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '최신 버전 조회' })
+  @Get('/version')
+  public async findLatestVersion(
+    @GetUser() user: User,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('setting.find.latestversion', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '최신 버전 조회 성공',
+      statusCode: 200,
+    });
+  }
+}

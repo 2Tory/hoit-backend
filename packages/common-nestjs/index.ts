@@ -3,11 +3,13 @@ export * from './libs/dto/common/api.response';
 export * from './libs/dto/common/paging.dto';
 export * from './libs/dto/user/user/user.login.dto';
 export * from './libs/dto/user/user/user.save.dto';
+export * from './libs/dto/user/user/user.update.dto';
 export * from './libs/dto/user/user/user.verification.dto';
 export * from './libs/dto/user/user/user.verify.code.dto';
 export * from './libs/dto/user/user/user.password.dto';
 export * from './libs/dto/user/user/user.reissue.dto';
 export * from './libs/dto/user/user/user.dto';
+export * from './libs/dto/user/user/user.validate.password.dto';
 
 export * from './libs/dto/user/profile/profile.image.dto';
 export * from './libs/dto/user/profile/profile.save.dto';
@@ -26,6 +28,10 @@ export * from './libs/dto/user/interaction/profile.report.dto';
 export * from './libs/dto/user/interaction/project.like.dto';
 export * from './libs/dto/user/interaction/project.block.dto';
 export * from './libs/dto/user/interaction/project.report.dto';
+
+export * from './libs/dto/user/system/system.update.theme.dto';
+export * from './libs/dto/user/system/system.update.alarm.dto';
+export * from './libs/dto/user/system/system.update.language.dto';
 
 // ** utils
 export * from './libs/util/aes/index';
