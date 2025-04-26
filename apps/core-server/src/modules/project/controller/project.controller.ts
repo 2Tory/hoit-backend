@@ -79,6 +79,24 @@ export default class ProjectController {
   ) {}
 
   /**
+   * 프로젝트 간단정보(프로젝트명, 수정일, 모집 포지션) 조회
+   */
+  @MessagePattern('project.findall')
+  public async findSimple(
+    @Payload()
+    data: {
+      user: User;
+      projectId: number;
+    },
+  ) {}
+
+  /**
+   * 참여중인 프로젝트 리스트  조회
+   */
+  @MessagePattern('project.findall.participating')
+  public async findAllParticipating(user: User) {}
+
+  /**
    * 프로젝트 최근 검색어 조회
    */
   @MessagePattern('project.findall.search')

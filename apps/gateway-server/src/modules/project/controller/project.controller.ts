@@ -124,6 +124,37 @@ export default class ProjectController {
     });
   }
 
+  @ApiOperation({ summary: '프로젝트 간단정보(프로젝트명, 수정일, 모집 포지션) 조회'})
+  @Get('/simple/:projectId')
+  public async findSimple(
+    @GetUser() user: User,
+    @Param('projectId') projectId: number,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.find.simple', { user, projectId })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 간단정보(프로젝트명, 수정일, 모집 포지션) 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '참여중인 프로젝트 리스트 조회' })
+  @Get('/participating')
+  public async findAllParticipating(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.findall.participating', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '참여중인 프로젝트 리스트 조회 성공',
+      statusCode: 200,
+    });
+  }
+
   @ApiOperation({ summary: '프로젝트 최근 검색어 조회' })
   @Get('/search')
   public async findSearchKeyword(@GetUser() user: User): Promise<any> {
