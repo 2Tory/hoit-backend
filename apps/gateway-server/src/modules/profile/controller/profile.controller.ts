@@ -7,9 +7,6 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { RequestProfileImageDto } from 'common-nestjs';
 import { RequestProfileSaveDto } from 'common-nestjs';
 import { RequestProfileUpdateDto } from 'common-nestjs';
-import { RequestProfileLikeDto } from 'common-nestjs';
-import { RequestProfileBlockDto } from 'common-nestjs';
-import { RequestProfileReportDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
 

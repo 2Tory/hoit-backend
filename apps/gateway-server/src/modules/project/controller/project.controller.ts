@@ -1,0 +1,109 @@
+// ** Nest Imports
+import { Body, Controller, Delete, Get, Inject, Param, Patch, Post } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
+
+// ** Custom Imports
+import { RequestProjectSaveDto } from 'common-nestjs';
+import { RequestProjectUpdateDto } from 'common-nestjs';
+import { User } from 'common-nestjs';
+import { GetUser } from 'common-nestjs';
+
+// ** Swagger Imports
+import { ApiBody, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
+
+// ** Utils Imports
+import { CommonResponse } from 'common-nestjs';
+
+// ** Response Imports
+import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common-nestjs';
+
+@ApiTags('Project')
+@ApiResponse(createServerExceptionResponse())
+@ApiResponse(createUnauthorizedResponse())
+@Controller({ path: '/project', version: '1' })
+export default class ProjectController {
+  constructor(
+    @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
+  ) {}
+
+  @ApiOperation({ summary: '프로젝트 저장' })
+  @ApiBody({ type: RequestProjectSaveDto })
+  @Post('/')
+  public async save(
+    @GetUser() user: User,
+    @Body() dto: RequestProjectSaveDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.save', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 저장 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 수정' })
+  @ApiBody({ type: RequestProjectUpdateDto })
+  @Patch('/')
+  public async update(
+    @GetUser() user: User,
+    @Body() dto: RequestProjectUpdateDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.update', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 수정 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 삭제' })
+  @Delete('/:projectId')
+  public async softDelete(
+    @GetUser() user: User,
+    @Param() projectId: number,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.softdelete', { user, projectId })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 삭제 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 리스트 전체 조회' })
+  @Get('/')
+  public async findAll(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.findall', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 리스트 전체 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 단일 조회' })
+  @Get('/:projectId')
+  public async findOne(@GetUser() user: User, @Param('projectId') projectId: number): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.findall', {user, projectId})
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 단일 조회 성공',
+      statusCode: 200,
+    });
+  }
+}
