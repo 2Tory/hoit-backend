@@ -110,35 +110,4 @@ export default class ProfileController {
   @MessagePattern('profile.findone.simple')
   public async findOneSimple() {}
 
-  /**
-   * Engineer 프로필 관심 등록/취소
-   */
-  @MessagePattern('profile.like.save')
-  public async saveProfileInterest(
-    @Payload() data: { user: User; dto: RequestProfileLikeDto },
-  ) {}
-
-  /**
-   * Engineer 프로필 관심 리스트 조회
-   */
-  @MessagePattern('profile.like.findall')
-  public async findAllLike(user: User) {}
-
-  /**
-   * Engineer 프로필 차단 등록/취소
-   */
-  @MessagePattern('profile.block.save')
-  public async saveProfileBlock() {}
-
-  /**
-   * Engineer 프로필 차단 리스트 조회
-   */
-  @MessagePattern('profile.block.findall')
-  public async findAllBlock(user: User) {}
-
-  /**
-   * Engineer 프로필 신고 등록
-   */
-  @MessagePattern('profile.report.save')
-  public async saveProfileReport() {}
 }
