@@ -155,7 +155,7 @@ export default class ProfileController {
   @Get('/:profileId')
   public async findOne(
     @GetUser() user: User,
-    @Param() profileId: number,
+    @Param('profileId') profileId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
       .send('profile.findone', { user, profileId })
@@ -200,7 +200,7 @@ export default class ProfileController {
   @Get('/simple/:profileId')
   public async findOneSimple(
     @GetUser() user: User,
-    @Param() profileId: number,
+    @Param('profileId') profileId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
       .send('profile.findone.simple', { user, profileId })
