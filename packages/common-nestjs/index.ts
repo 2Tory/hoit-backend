@@ -3,6 +3,9 @@ export * from './libs/dto/common/api.response';
 export * from './libs/dto/common/paging.dto';
 export * from './libs/dto/user/user/user.login.dto';
 export * from './libs/dto/user/user/user.save.dto';
+export * from './libs/dto/user/user/user.verification.dto';
+export * from './libs/dto/user/user/user.verify.code.dto';
+export * from './libs/dto/user/user/user.password.dto';
 export * from './libs/dto/user/user/user.reissue.dto';
 
 // ** utils

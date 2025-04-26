@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Body, Controller, Get, Inject, Post } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Patch, Post } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
@@ -18,6 +18,9 @@ import {
 } from 'common-nestjs';
 import { RequestUserLoginDto } from 'common-nestjs';
 import { RequestUserSaveDto } from 'common-nestjs';
+import { RequestSendVerificationCodeDto } from 'common-nestjs';
+import { RequestVerifyCodeDto } from 'common-nestjs';
+import { RequestUserPasswordDto } from 'common-nestjs';
 
 @ApiTags('Auth')
 @ApiResponse(createServerExceptionResponse())
@@ -40,7 +43,7 @@ export default class AuthController {
 
     return CommonResponse.createResponse({
       data,
-      message: 'Save Success',
+      message: '회원가입 완료',
       statusCode: 200,
     });
   }
@@ -64,7 +67,92 @@ export default class AuthController {
         email: user.email,
         userId: user.id,
       },
-      message: 'Login Success',
+      message: '로그인 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '구글로그인' })
+  @ApiBody({ type: RequestUserLoginDto })
+  @Post('/googleLogin')
+  public async googleLogin(
+    @Body() dto: RequestSendVerificationCodeDto,
+  ): Promise<any> {
+    const user = await this.userServiceClient
+      .send('user.google.login', dto)
+      .toPromise();
+
+    const token = this.authService.generateToken({
+      userId: user.userId,
+      email: user.email,
+    });
+
+    return CommonResponse.createResponse({
+      data: {
+        token,
+        email: user.email,
+        userId: user.id,
+      },
+      message: '구글 로그인 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '비밀번호 변경' })
+  @ApiBody({ type: RequestVerifyCodeDto })
+  @Patch('/')
+  public async updatePassword(
+    @Body() dto: RequestUserPasswordDto,
+  ): Promise<any> {
+    const user = await this.userServiceClient
+      .send('user.update.password', dto)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data: {
+        email: user.email,
+      },
+      message: ' 비밀번호 변경 성공',
+      statusCode: 200,
+    });
+  }
+
+
+  @ApiOperation({ summary: '이메일 인증번호 발송' })
+  @ApiBody({ type: RequestSendVerificationCodeDto })
+  @Post('/send/verificationCode')
+  public async sendVerificationCode(
+    @Body() dto: RequestSendVerificationCodeDto,
+  ): Promise<any> {
+    const verification = await this.userServiceClient
+      .send('user.send.verification.code', dto)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data: {
+        email: verification.email,
+      },
+      message: '인증번호 발송 완료',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '이메일 인증번호 검증' })
+  @ApiBody({ type: RequestVerifyCodeDto })
+  @Post('/verifyCode')
+  public async verifyCode(
+    @Body() dto: RequestSendVerificationCodeDto,
+  ): Promise<any> {
+    const verification = await this.userServiceClient
+      .send('user.verify.code', dto)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data: {
+        email: verification.email,
+        code: verification.code,
+      },
+      message: '인증번호 확인 성공',
       statusCode: 200,
     });
   }

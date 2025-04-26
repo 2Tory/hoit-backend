@@ -17,6 +17,9 @@ import {
 } from 'common-nestjs';
 import { RequestUserSaveDto } from 'common-nestjs';
 import { RequestUserLoginDto } from 'common-nestjs';
+import { RequestSendVerificationCodeDto } from 'common-nestjs';
+import { RequestVerifyCodeDto } from 'common-nestjs';
+import { RequestUserPasswordDto } from 'common-nestjs';
 import User from '../domain/user.entity';
 
 @ApiTags('User')
@@ -31,8 +34,31 @@ export default class UserController {
     return await this.userService.login(data);
   }
 
+  @MessagePattern('user.google.login')
+  public async googleLogin(data: RequestUserLoginDto): Promise<User> {
+    return await this.userService.login(data);
+  }
+
   @MessagePattern('user.save')
   public async save(data: RequestUserSaveDto): Promise<User> {
     return await this.userService.save(data);
   }
+
+  /**
+   * 비밀번호 변경
+   */
+  @MessagePattern('user.update.password')
+  public async updatePassword(data: RequestUserPasswordDto) {}
+
+  /**
+   * 이메일 인증번호 발송
+   */
+  @MessagePattern('user.send.verification.code')
+  public async sendVerificationCode(data: RequestSendVerificationCodeDto)  {}
+
+  /**
+   * 인증번호 검증
+   */
+  @MessagePattern('user.verify.code')
+  public async verifyCode(data: RequestVerifyCodeDto) {}
 }
