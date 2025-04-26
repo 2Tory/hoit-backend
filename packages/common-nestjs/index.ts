@@ -28,6 +28,13 @@ export * from './libs/dto/user/interaction/profile.report.dto';
 export * from './libs/dto/user/interaction/project.like.dto';
 export * from './libs/dto/user/interaction/project.block.dto';
 export * from './libs/dto/user/interaction/project.report.dto';
+export * from './libs/dto/user/interaction/chat.block.dto';
+
+
+export * from './libs/dto/user/chat/chat.save.group.dto';
+export * from './libs/dto/user/chat/chat.save.user.dto';
+export * from './libs/dto/user/chat/chat.send.message.dto';
+
 
 export * from './libs/dto/user/system/system.update.theme.dto';
 export * from './libs/dto/user/system/system.update.alarm.dto';

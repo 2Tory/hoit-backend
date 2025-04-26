@@ -1,8 +1,16 @@
+import { Payload } from '@nestjs/microservices';
 // ** Nest Imports
-import { Controller } from "@nestjs/common";
+import { Controller } from '@nestjs/common';
+import { MessagePattern } from '@nestjs/microservices';
 
 // ** Module Imports
-import ChatService from "../service/chat.service";
+import ChatService from '../service/chat.service';
+
+// ** Custom Imports
+import { User } from 'common-nestjs';
+import { RequestChatSaveGroupDto } from 'common-nestjs';
+import { RequestChatSaveUserDto } from 'common-nestjs';
+import { RequestChatSendMessageDto } from 'common-nestjs';
 
 // ** Swagger Imports
 
@@ -10,7 +18,105 @@ import ChatService from "../service/chat.service";
 
 // ** Response Imports
 
-@Controller({ path : '/chat', version: '1'})
+@Controller({ path: '/chat', version: '1' })
 export default class ChatController {
-    constructor(private readonly chatService: ChatService){}
+  constructor(private readonly chatService: ChatService) {}
+
+  /**
+   * 채팅방 리스트 조회
+   */
+  @MessagePattern('chat.findall')
+  public async findAll(user: User) {}
+
+  /**
+   * 유저 채팅방 생성
+   */
+  @MessagePattern('chat.save.user')
+  public async saveUserRoome(
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestChatSaveUserDto;
+    },
+  ) {}
+
+  /**
+   * 유저 채팅방 조회
+   */
+  @MessagePattern('chat.find.user')
+  public async findUserRoom(
+    @Payload()
+    data: {
+      user: User;
+      chatRoomId: number;
+    },
+  ) {}
+
+  /**
+   * 단체 채팅방 생성
+   */
+  @MessagePattern('chat.save.group')
+  public async saveGroupRoome(
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestChatSaveGroupDto;
+    },
+  ) {}
+
+  /**
+   * 단체 채팅방 조회
+   */
+  @MessagePattern('chat.find.group')
+  public async findGroupRoom(
+    @Payload()
+    data: {
+      user: User;
+      chatRoomId: number;
+    },
+  ) {}
+
+  /**
+   * 채팅 전송
+   */
+  @MessagePattern('chat.send')
+  public async sendMessage(
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestChatSendMessageDto;
+    },
+  ) {}
+
+  /**
+   * 읽지 않은 채팅 조회
+   */
+  @MessagePattern('chat.unread')
+  public async findAllUnreadMessge(user: User) {}
+
+  /**
+   * 채팅방 나가기
+   */
+  @MessagePattern('chat.softdelete')
+  public async softDelete(
+    @Payload()
+    data: {
+      user: User;
+      chatRoomId: number;
+    },
+  ) {}
+
+  /**
+   * 채팅방 나가기
+   */
+  @MessagePattern('chat.softdelete.member')
+  public async softDeleteMember(
+    @Payload()
+    data: {
+      user: User;
+      chatRoomId: number;
+      userId: number;
+    },
+  ) {}
+
 }

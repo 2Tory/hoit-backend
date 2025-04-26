@@ -1,10 +1,10 @@
 // ** Nest Imports
 import { Controller } from "@nestjs/common";
+import { MessagePattern, Payload } from "@nestjs/microservices";
 
 // ** Module Imports
 import InteractionService from "../service/interaction.service";
-import { MessagePattern, Payload } from "@nestjs/microservices";
-import { User } from "common-nestjs";
+import { RequestChatBlockDto, RequestProfileBlockDto, RequestProjectBlockDto, RequestProjectReportDto, User } from "common-nestjs";
 import { RequestProfileLikeDto } from 'common-nestjs';
 
 // ** Swagger Imports
@@ -35,7 +35,9 @@ export default class InteractionController {
    * Engineer 프로필 차단 등록/취소
    */
   @MessagePattern('block.save.profile')
-  public async saveBlockProfile() {}
+  public async saveBlockProfile(
+    @Payload() data: { user: User; dto: RequestProfileBlockDto },
+  ) {}
 
   /**
    * Engineer 프로필 차단 리스트 조회
@@ -67,7 +69,9 @@ export default class InteractionController {
    * 프로젝트 차단 등록/취소
    */
   @MessagePattern('block.save.project')
-  public async saveBlockProject() {}
+  public async saveBlockProject(
+    @Payload() data: { user: User; dto: RequestProjectBlockDto },
+  ) {}
 
   /**
    * 프로젝트 차단 리스트 조회
@@ -79,5 +83,15 @@ export default class InteractionController {
    * 프로젝트 신고 등록
    */
   @MessagePattern('report.save.project')
-  public async saveReportProject() {}
+  public async saveReportProject(
+    @Payload() data: { user: User; dto: RequestProjectReportDto },
+  ) {}
+
+  /**
+   *  채팅방 차단 등록/취소
+   */
+  @MessagePattern('block.save.chat')
+  public async saveBlockChat(
+    @Payload() data: { user: User; dto: RequestChatBlockDto },
+  ) {}
 }
