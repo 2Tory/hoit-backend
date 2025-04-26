@@ -96,18 +96,18 @@ export default class ProfileController {
    * 내 프로필 정보 조회
    */
   @MessagePattern('profile.findone.me')
-  public async findOneMe(user: User) {}
+  public async findMe(user: User) {}
 
   /**
    * 내 프로필 스펙 요약 정보 조회
    */
   @MessagePattern('profile.findone.summary')
-  public async findOneSummary(user: User) {}
+  public async findSummary(user: User) {}
 
   /**
    * Engineer 프로필 최소정보(이름, 프로필명) 조회
    */
   @MessagePattern('profile.findone.simple')
-  public async findOneSimple() {}
+  public async findSimple() {}
 
 }

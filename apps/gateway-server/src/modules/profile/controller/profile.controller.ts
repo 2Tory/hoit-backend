@@ -167,7 +167,7 @@ export default class ProfileController {
 
   @ApiOperation({ summary: '내 프로필 정보 조회' })
   @Get('/me')
-  public async findOneMe(@GetUser() user: User): Promise<any> {
+  public async findMe(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('profile.findone.me', user)
       .toPromise();
@@ -181,7 +181,7 @@ export default class ProfileController {
 
   @ApiOperation({ summary: '내 프로필 스펙 요약 정보 조회' })
   @Get('/summary')
-  public async findOneSummary(@GetUser() user: User): Promise<any> {
+  public async findSummary(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('profile.findone.summary', user)
       .toPromise();
@@ -195,7 +195,7 @@ export default class ProfileController {
 
   @ApiOperation({ summary: 'Engineer 프로필 최소정보(이름, 프로필명) 조회' })
   @Get('/simple/:profileId')
-  public async findOneSimple(
+  public async findSimple(
     @GetUser() user: User,
     @Param('profileId') profileId: number,
   ): Promise<any> {
