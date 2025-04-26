@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Body, Controller, Get, Inject, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Patch, Post } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
@@ -9,7 +9,7 @@ import AuthService from '../service/auth.service';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
-import { CommonResponse } from 'common-nestjs';
+import { CommonResponse, GetUser, User } from 'common-nestjs';
 
 // ** Response Imports
 import {
@@ -98,6 +98,20 @@ export default class AuthController {
     });
   }
 
+  @ApiOperation({ summary: '로그아웃' })
+  @Post('/logout')
+  public async logout(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('user.logout', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '구글 로그인 성공',
+      statusCode: 200,
+    });
+  }
+
   @ApiOperation({ summary: '비밀번호 변경' })
   @ApiBody({ type: RequestVerifyCodeDto })
   @Patch('/')
@@ -117,6 +131,19 @@ export default class AuthController {
     });
   }
 
+  @ApiOperation({ summary: '회원 탈퇴' })
+  @Delete('/')
+  public async softDelete(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('user.softdelete', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '회원 탈퇴 성공',
+      statusCode: 200,
+    });
+  }
 
   @ApiOperation({ summary: '이메일 인증번호 발송' })
   @ApiBody({ type: RequestSendVerificationCodeDto })

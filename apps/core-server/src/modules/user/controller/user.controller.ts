@@ -44,6 +44,12 @@ export default class UserController {
   }
 
   /**
+   * 로그아웃
+   */
+  @MessagePattern('user.logout')
+  public async logout(user: User) {}
+
+  /**
    * 개인정보 수정
    */
   @MessagePattern('user.update')
@@ -54,6 +60,12 @@ export default class UserController {
    */
   @MessagePattern('user.update.password')
   public async updatePassword(data: RequestUserPasswordDto) {}
+
+  /**
+   * 회원탈퇴
+   */
+  @MessagePattern('user.softdelete')
+  public async softDelete(user: User) {}
 
   /**
    * 이메일 인증번호 발송
