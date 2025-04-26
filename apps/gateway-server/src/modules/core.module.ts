@@ -6,6 +6,7 @@ import UserModule from './user/user.module';
 import AuthModule from './auth/auth.module';
 import ProfileModule from './profile/profile.module';
 import InteractionModule from './interaction/interaction.module';
+import PortfolioModule from './portfolio/portfolio.module';
 import AlarmModule from '@/src/modules/alarm/alarm.module';
 import CommentModule from '@/src/modules/comment/comment.module';
 import HistoryModule from '@/src/modules/history/history.module';
@@ -21,6 +22,7 @@ import MentionModule from '@/src/modules/mention/mention.module';
     AuthModule,
     ProfileModule,
     InteractionModule,
+    PortfolioModule,
     AlarmModule,
     CommentModule,
     CommentModule,

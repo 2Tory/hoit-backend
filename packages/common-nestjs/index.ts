@@ -13,6 +13,12 @@ export * from './libs/dto/user/profile/profile.image.dto';
 export * from './libs/dto/user/profile/profile.save.dto';
 export * from './libs/dto/user/profile/profile.update.dto';
 
+export * from './libs/dto/user/portfolio/portfolio.save.dto';
+export * from './libs/dto/user/portfolio/portfolio.update.dto';
+export * from './libs/dto/user/portfolio/portfolio.priority.dto';
+
+export * from './libs/dto/user/project/project.save.dto';
+export * from './libs/dto/user/project/project.update.dto';
 
 export * from './libs/dto/user/interaction/profile.like.dto';
 export * from './libs/dto/user/interaction/profile.block.dto';
@@ -20,7 +26,6 @@ export * from './libs/dto/user/interaction/profile.report.dto';
 export * from './libs/dto/user/interaction/project.like.dto';
 export * from './libs/dto/user/interaction/project.block.dto';
 export * from './libs/dto/user/interaction/project.report.dto';
-
 
 // ** utils
 export * from './libs/util/aes/index';

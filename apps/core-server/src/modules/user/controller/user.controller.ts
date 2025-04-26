@@ -54,11 +54,18 @@ export default class UserController {
    * 이메일 인증번호 발송
    */
   @MessagePattern('user.send.verification.code')
-  public async sendVerificationCode(data: RequestSendVerificationCodeDto)  {}
+  public async sendVerificationCode(data: RequestSendVerificationCodeDto) {}
 
   /**
    * 인증번호 검증
    */
   @MessagePattern('user.verify.code')
   public async verifyCode(data: RequestVerifyCodeDto) {}
+
+  /**
+   * 포트폴리오 공개여부 수정
+   */
+  @MessagePattern('user.update.isportfolio')
+  public async updateIsPortfolio(user: User) {}
+  
 }
