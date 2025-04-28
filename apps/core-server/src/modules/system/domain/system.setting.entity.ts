@@ -58,6 +58,42 @@ export default class Setting extends BaseTimeEntity {
   })
   exitReason: ExitReasonType;
 
+  @Column({
+    type: 'boolean',
+    default: true,
+    name: 'chat',
+    nullable: false,
+    comment: '채팅 알림 여부',
+  })
+  chat: boolean
+
+  @Column({
+    type: 'boolean',
+    default: true,
+    name: 'request_sent',
+    nullable: false,
+    comment: '보낸 요청 알림 여부',
+  })
+  requestSent: boolean
+
+  @Column({
+    type: 'boolean',
+    default: true,
+    name: 'request_received',
+    nullable: false,
+    comment: '받은 요청 알림 여부',
+  })
+  requestReceived: boolean
+
+  @Column({
+    type: 'boolean',
+    default: true,
+    name: 'recommended_project',
+    nullable: false,
+    comment: '추천 프로젝트 알림 여부',
+  })
+  recommendedProject: boolean
+
   @ManyToOne(() => User, user => user.setting, {
     onDelete: 'CASCADE',
     nullable: false,

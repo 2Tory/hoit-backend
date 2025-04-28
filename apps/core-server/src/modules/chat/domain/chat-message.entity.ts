@@ -35,7 +35,7 @@ export default class ChatMessage extends BaseTimeEntity {
         nullable: false,
       })
     @JoinColumn({ name: 'chat_room_id' })
-    chatRoomId: ChatRoom;
+    chatRoom: ChatRoom;
 
     @ManyToOne(() => User, user => user.chatMessages, {
         onDelete: 'CASCADE',
