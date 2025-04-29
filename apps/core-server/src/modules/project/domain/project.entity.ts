@@ -20,9 +20,9 @@ export default class Project extends BaseTimeEntity {
     projectId: number;
     
     @Column({
-        type: 'varchar',
-        length: 100,
+        type: 'uuid',
         nullable: false,
+        default: () => 'uuid_generate_v4()',
         name: 'project_uid',
         comment: '프로젝트 uid',
       })
