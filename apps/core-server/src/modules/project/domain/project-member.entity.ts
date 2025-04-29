@@ -13,9 +13,9 @@ export default class ProjectMember extends BaseTimeEntity {
     projectMemberId: number;
 
     @Column({
-        type: 'varchar',
-        length: 100,
+        type: 'uuid',
         nullable: false,
+        default: () => 'uuid_generate_v4()',
         name: 'project_member_uid',
         comment: '프로젝트 멤버 uid',
     })

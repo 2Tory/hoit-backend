@@ -1,7 +1,5 @@
-import { Column, Entity, OneToMany, OneToOne, PrimaryGeneratedColumn, Unique } from 'typeorm';
+import { Column, DeleteDateColumn, Entity, OneToMany, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseTimeEntity } from 'common-nestjs';
-import { comparePassword } from 'common-nestjs';
-import { BadRequestException } from 'common-nestjs';
 import Project from '../../project/domain/project.entity';
 import Profile from '../../profile/domain/profile.entity';
 import Portfolio from '../../portfolio/domain/portfolio.entity';
@@ -16,44 +14,128 @@ import Share from '../../interaction/domain/share.entity';
 import Like from '../../interaction/domain/like.entity';
 import Block from '../../interaction/domain/block.entity';
 import Report from '../../interaction/domain/report.entity';
+import { GenderType } from '../enum/gender-type.enum';
+import AccountLocal from './account-local.entity';
+import AccountGoogle from './account-google.entity';
 
 @Entity({ name: 'TB_USER' })
-@Unique(['email'])
 export default class User extends BaseTimeEntity {
-  constructor(email: string, password: string, passwordSalts: string) {
-    super();
-    this.email = email;
-    this.password = password;
-    this.passwordSalts = passwordSalts;
-  }
 
   @PrimaryGeneratedColumn({ type: 'int', name: 'user_id' })
   userId: number;
 
   @Column({
-    type: 'varchar',
-    length: 50,
-    comment: '이메일',
+    type: 'uuid',
     nullable: false,
+    default: () => 'uuid_generate_v4()',
+    name: 'user_uid',
+    comment: '유저 식별자',
   })
-  email: string;
+  userUid: string;
 
   @Column({
-    type: 'varchar',
-    length: 150,
-    comment: '비밀번호',
+    type: 'boolean',
+    nullable: false,
+    name: 'remember_me',
+    comment: '자동 로그인 여부',
+  })
+  rememberMe: boolean
+
+  @Column({ 
+    type: 'boolean',
+    nullable: false,
+    name: 'conditions',
+    comment: '서비스 약관 동의 여부' 
+  })
+  conditions: boolean;
+
+  @Column({ 
+    type: 'boolean', 
+    nullable: false, 
+    name: 'course', 
+    comment: '개인정보 처리방침 동의 여부' 
+  })
+  course: boolean;
+
+  @Column({ 
+    type: 'varchar', 
+    length: 100, 
+    nullable: false,
+    name: 'name',  
+    comment: '이름' 
+  })
+  name: string;
+
+  @Column({ 
+    type: 'varchar', 
+    length: 100, 
+    nullable: false,
+    name: 'phone_number', 
+    comment: '전화번호' 
+  })
+  phoneNumber: string;
+
+  @Column({ 
+    type: 'date', 
+    nullable: false,
+    name: 'birth', 
+    comment: '생년월일' 
+  })
+  birth: Date;
+
+  @Column({ 
+    type: 'varchar', 
+    length: 255, 
     nullable: true,
+    name: 'profile_image',  
+    comment: '프로필 이미지' 
   })
-  password: string;
+  profileImage?: string;
+
+  @Column({ 
+    type: 'varchar', 
+    length: 255,
+    nullable: false,
+    name: 'country',  
+    comment: '국가' 
+  })
+  country: string;
+
+  @Column({ 
+    type: 'enum', 
+    enum: GenderType, 
+    nullable: false,
+    name: 'gender',
+    comment: '성별 (MALE, FEMALE)' 
+  })
+  gender: GenderType;
+
+  @Column({ 
+    type: 'boolean',
+    nullable: false,
+    default: true,
+    name: 'is_portfolio',
+    comment: '포트폴리오 공개 여부 설정'
+  })
+  isPortfolio: boolean;
+
+  @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+  deletedDate: Date;
 
   @Column({
-    type: 'varchar',
-    length: 255,
-    comment: '비밀번호 솔트',
-    name: 'password_salts',
-    nullable: false,
-  })
-  passwordSalts: string;
+      type: 'tinyint',
+      default: 0,
+      name: 'is_deleted',
+      nullable: false,
+      comment: '삭제 여부',
+    })
+  isDeleted: boolean;
+
+  @OneToOne(() => AccountLocal, accountLocal => accountLocal.userId)
+  accountLocal?: AccountLocal;
+
+  @OneToOne(() => AccountGoogle, accountGoogle => accountGoogle.userId)
+  accountGoogle?: AccountGoogle;
 
   @OneToMany(() => Project, project => project.userId)
   projectId: Project[];
@@ -96,16 +178,4 @@ export default class User extends BaseTimeEntity {
 
   @OneToMany(() => Block, block => block.userId)
   blocks: Block[];
-
-  /**
-   * 비밀번호 검증
-   * @description: 비밀번호를 검증합니다.
-   */
-  public async validationPassword(password: string): Promise<void> {
-    const isValid = await comparePassword(password, this.password);
-
-    if (!isValid) {
-      throw new BadRequestException('유저의 비밀번호가 일치하지 않습니다.');
-    }
-  }
 }
