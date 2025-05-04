@@ -1,4 +1,11 @@
-import { Column, DeleteDateColumn, Entity, OneToMany, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  DeleteDateColumn,
+  Entity,
+  OneToMany,
+  OneToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { BaseTimeEntity } from 'common-nestjs';
 import Project from '../../project/domain/project.entity';
 import Profile from '../../profile/domain/profile.entity';
@@ -20,14 +27,12 @@ import AccountGoogle from './account-google.entity';
 
 @Entity({ name: 'TB_USER' })
 export default class User extends BaseTimeEntity {
-
   @PrimaryGeneratedColumn({ type: 'int', name: 'user_id' })
   userId: number;
 
   @Column({
     type: 'uuid',
     nullable: false,
-    default: () => 'uuid_generate_v4()',
     name: 'user_uid',
     comment: '유저 식별자',
   })
@@ -39,83 +44,83 @@ export default class User extends BaseTimeEntity {
     name: 'remember_me',
     comment: '자동 로그인 여부',
   })
-  rememberMe: boolean
+  rememberMe: boolean;
 
-  @Column({ 
+  @Column({
     type: 'boolean',
     nullable: false,
     name: 'conditions',
-    comment: '서비스 약관 동의 여부' 
+    comment: '서비스 약관 동의 여부',
   })
   conditions: boolean;
 
-  @Column({ 
-    type: 'boolean', 
-    nullable: false, 
-    name: 'course', 
-    comment: '개인정보 처리방침 동의 여부' 
+  @Column({
+    type: 'boolean',
+    nullable: false,
+    name: 'course',
+    comment: '개인정보 처리방침 동의 여부',
   })
   course: boolean;
 
-  @Column({ 
-    type: 'varchar', 
-    length: 100, 
+  @Column({
+    type: 'varchar',
+    length: 100,
     nullable: false,
-    name: 'name',  
-    comment: '이름' 
+    name: 'name',
+    comment: '이름',
   })
   name: string;
 
-  @Column({ 
-    type: 'varchar', 
-    length: 100, 
+  @Column({
+    type: 'varchar',
+    length: 100,
     nullable: false,
-    name: 'phone_number', 
-    comment: '전화번호' 
+    name: 'phone_number',
+    comment: '전화번호',
   })
   phoneNumber: string;
 
-  @Column({ 
-    type: 'date', 
+  @Column({
+    type: 'date',
     nullable: false,
-    name: 'birth', 
-    comment: '생년월일' 
+    name: 'birth',
+    comment: '생년월일',
   })
   birth: Date;
 
-  @Column({ 
-    type: 'varchar', 
-    length: 255, 
+  @Column({
+    type: 'varchar',
+    length: 255,
     nullable: true,
-    name: 'profile_image',  
-    comment: '프로필 이미지' 
+    name: 'profile_image',
+    comment: '프로필 이미지',
   })
   profileImage?: string;
 
-  @Column({ 
-    type: 'varchar', 
+  @Column({
+    type: 'varchar',
     length: 255,
     nullable: false,
-    name: 'country',  
-    comment: '국가' 
+    name: 'country',
+    comment: '국가',
   })
   country: string;
 
-  @Column({ 
-    type: 'enum', 
-    enum: GenderType, 
+  @Column({
+    type: 'enum',
+    enum: GenderType,
     nullable: false,
     name: 'gender',
-    comment: '성별 (MALE, FEMALE)' 
+    comment: '성별 (MALE, FEMALE)',
   })
   gender: GenderType;
 
-  @Column({ 
+  @Column({
     type: 'boolean',
     nullable: false,
     default: true,
     name: 'is_portfolio',
-    comment: '포트폴리오 공개 여부 설정'
+    comment: '포트폴리오 공개 여부 설정',
   })
   isPortfolio: boolean;
 
@@ -123,59 +128,62 @@ export default class User extends BaseTimeEntity {
   deletedDate: Date;
 
   @Column({
-      type: 'tinyint',
-      default: 0,
-      name: 'is_deleted',
-      nullable: false,
-      comment: '삭제 여부',
-    })
+    type: 'tinyint',
+    default: 0,
+    name: 'is_deleted',
+    nullable: false,
+    comment: '삭제 여부',
+  })
   isDeleted: boolean;
 
-  @OneToOne(() => AccountLocal, accountLocal => accountLocal.userId)
+  @OneToOne(() => AccountLocal, (accountLocal) => accountLocal.userId)
   accountLocal?: AccountLocal;
 
-  @OneToOne(() => AccountGoogle, accountGoogle => accountGoogle.userId)
+  @OneToOne(() => AccountGoogle, (accountGoogle) => accountGoogle.userId)
   accountGoogle?: AccountGoogle;
 
-  @OneToMany(() => Project, project => project.userId)
+  @OneToMany(() => Project, (project) => project.userId)
   projectId: Project[];
 
-  @OneToMany(() => Portfolio, portfolio => portfolio.userId)
+  @OneToMany(() => Portfolio, (portfolio) => portfolio.userId)
   portfolioId: Portfolio[];
 
-  @OneToMany(() => ProjectMember, projectMember => projectMember.userId)
+  @OneToMany(() => ProjectMember, (projectMember) => projectMember.userId)
   projectMembers: ProjectMember[];
 
-  @OneToOne(() => Profile, profile => profile.userId)
+  @OneToOne(() => Profile, (profile) => profile.userId)
   profileId: Profile;
 
-  @OneToMany(() => EngineerSupport, engineerSupport => engineerSupport.userId)
+  @OneToMany(() => EngineerSupport, (engineerSupport) => engineerSupport.userId)
   engineerSupports: EngineerSupport[];
 
-  @OneToMany(() => EngineerProposal, engineerProposal => engineerProposal.userId)
+  @OneToMany(
+    () => EngineerProposal,
+    (engineerProposal) => engineerProposal.userId,
+  )
   engineerProposales: EngineerProposal[];
 
-  @OneToMany(() => ChatRoomMember, chatRoomMember => chatRoomMember.userId)
+  @OneToMany(() => ChatRoomMember, (chatRoomMember) => chatRoomMember.userId)
   chatRoomMembers: ChatRoomMember[];
 
-  @OneToMany(() => ChatMessage, chatMessage => chatMessage.userId)
+  @OneToMany(() => ChatMessage, (chatMessage) => chatMessage.userId)
   chatMessages: ChatMessage[];
 
-  @OneToMany(() => Notification, notification => notification.userId)
+  @OneToMany(() => Notification, (notification) => notification.userId)
   notifications: Notification[];
 
-  @OneToMany(() => Setting, setting => setting.userId)
+  @OneToMany(() => Setting, (setting) => setting.userId)
   setting: Setting[];
 
-  @OneToMany(() => Like, like => like.userId)
+  @OneToMany(() => Like, (like) => like.userId)
   likes: Like[];
 
-  @OneToMany(() => Share, share => share.userId)
+  @OneToMany(() => Share, (share) => share.userId)
   shares: Share[];
 
-  @OneToMany(() => Report, report => report.userId)
+  @OneToMany(() => Report, (report) => report.userId)
   reports: Report[];
 
-  @OneToMany(() => Block, block => block.userId)
+  @OneToMany(() => Block, (block) => block.userId)
   blocks: Block[];
 }
