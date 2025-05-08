@@ -1,4 +1,4 @@
-name: Deploy to Server
+name: Hoit Deploy
 
 on:
   push:
@@ -10,19 +10,47 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source code
+      - name: Checkout source
         uses: actions/checkout@v3
 
-      - name: Setup SSH
-        uses: webfactory/ssh-agent@v0.9.0
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v2
         with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          version: 8.9.0
 
-      - name: Deploy via SSH
+      - name: DockerHub Login
+        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+
+      - name: Build and Push All Services
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} -p ${{ secrets.SSH_PORT }} << 'EOF'
-            cd /home/${{ secrets.SSH_USER }}/hoit-infra
-            git pull origin main
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/core-server:latest -f apps/core-server/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/core-server:latest
+
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/task-server:latest -f apps/task-server/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/task-server:latest
+
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/log-server:latest -f apps/log-server/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/log-server:latest
+
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/push-server:latest -f apps/push-server/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/push-server:latest
+
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/gateway-server:latest -f apps/gateway-server/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/gateway-server:latest
+
+      - name: SSH Deploy to Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          port: ${{ secrets.SSH_PORT }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd ~/hoit-infra
             docker compose down
-            docker compose up -d --build
-          EOF
+            docker pull ${{ secrets.DOCKER_USERNAME }}/core-server:latest
+            docker pull ${{ secrets.DOCKER_USERNAME }}/task-server:latest
+            docker pull ${{ secrets.DOCKER_USERNAME }}/log-server:latest
+            docker pull ${{ secrets.DOCKER_USERNAME }}/push-server:latest
+            docker pull ${{ secrets.DOCKER_USERNAME }}/gateway-server:latest
+            docker compose up -d
