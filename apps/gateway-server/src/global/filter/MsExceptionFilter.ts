@@ -7,13 +7,14 @@ export class MsExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse();
 
-    const errorMessage =
-      exception.message || 'An error occurred in USER_SERVICE';
+    const res = exception.response ?? exception;
 
-    response.status(exception.statusCode).json({
-      statusCode: exception.statusCode,
+    const errorMessage = res.message || 'An error occurred in USER_SERVICE';
+
+    response.status(res.statusCode || 500).json({
+      statusCode: res.statusCode || 500,
       message: errorMessage,
-      errorCode: exception.errorCode,
+      errorCode: exception.errorCode ?? 'UNKNOWN',
     });
   }
 }

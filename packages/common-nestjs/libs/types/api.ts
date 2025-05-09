@@ -26,4 +26,9 @@ export interface IErrorResponse {
   statusCode?: number;
   message?: string;
   errorCode?: number;
-}
+  response?: {
+    statusCode: number;
+    message: string | string[];
+    error?: string;
+  };
+};
