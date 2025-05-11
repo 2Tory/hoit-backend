@@ -28,26 +28,61 @@ import User from '../domain/user.entity';
 export default class UserController {
   constructor(private readonly userService: UserService) {}
 
+  /**
+   * 로그인
+   */
   @MessagePattern('user.login')
-  public async login(data: RequestUserLoginDto): Promise<User> {
+  public async login(@Payload() data: RequestUserLoginDto): Promise<User> {
     return await this.userService.login(data);
   }
 
+  /**
+   * 구글 로그인
+   */
   @MessagePattern('user.google.login')
-  public async googleLogin(data: RequestUserLoginDto): Promise<User> {
-    return await this.userService.login(data);
+  public async googleLogin(@Payload() data: RequestUserLoginDto): Promise<User> {
+    return await this.userService.googleLogin(data);
   }
 
+  /**
+   * 회원가입
+   */
   @MessagePattern('user.save')
-  public async save(data: RequestUserSaveDto): Promise<User> {
+  public async save(@Payload() data: RequestUserSaveDto): Promise<User> {
     return await this.userService.save(data);
+  }
+  
+  /**
+  * 이메일 인증번호 발송
+  */
+  @MessagePattern('user.send.verification.code')
+  public async sendVerificationCode(@Payload() data: RequestSendVerificationCodeDto) {
+    return await this.userService.sendEmailCode(data);
+  }
+  
+  /**
+  * 인증번호 검증
+  */
+  @MessagePattern('user.verify.code')
+  public async verifyCode(@Payload() data: RequestVerifyCodeDto) {
+    return await this.userService.verifyEmailCode(data);
+  }
+
+  /**
+  * 비밀번호 변경
+  */
+  @MessagePattern('user.update.password')
+  public async updatePassword(@Payload() data: {userId: User, dto: RequestUserPasswordDto }) {
+    return await this.userService.updatePassword(data.userId, data.dto);
   }
 
   /**
    * 로그아웃
    */
   @MessagePattern('user.logout')
-  public async logout(user: User) {}
+  public async logout(user: User) {
+    
+  }
 
   /**
    * 개인정보 수정
@@ -56,28 +91,10 @@ export default class UserController {
   public async update(data: RequestUserUpdateDto) {}
 
   /**
-   * 비밀번호 변경
-   */
-  @MessagePattern('user.update.password')
-  public async updatePassword(data: RequestUserPasswordDto) {}
-
-  /**
    * 회원탈퇴
    */
   @MessagePattern('user.softdelete')
   public async softDelete(user: User) {}
-
-  /**
-   * 이메일 인증번호 발송
-   */
-  @MessagePattern('user.send.verification.code')
-  public async sendVerificationCode(data: RequestSendVerificationCodeDto) {}
-
-  /**
-   * 인증번호 검증
-   */
-  @MessagePattern('user.verify.code')
-  public async verifyCode(data: RequestVerifyCodeDto) {}
 
   /**
    * 포트폴리오 공개여부 수정
@@ -95,5 +112,7 @@ export default class UserController {
       user: User;
       dto: RequestUserValidatePasswordDto;
     },
-  ) {}
+  ) {
+    return await this.userService.validatePassword(data.user, data.dto);
+  }
 }

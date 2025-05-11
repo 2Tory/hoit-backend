@@ -10,11 +10,17 @@ import UserController from './controller/user.controller';
 import UserService from './service/user.service';
 import UserRepository from './repository/user.repository';
 import User from './domain/user.entity';
+import AccountGoogle from './domain/account-google.entity';
+import AccountLocal from './domain/account-local.entity';
+import AccountLocalRepository from './repository/account-local.repository';
+import AccountGoogleRepository from './repository/account-googole.repository';
+import { MailModule } from '../mail/mail.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User]),
-    TypeOrmExModule.forCustomRepository([UserRepository]),
+    TypeOrmModule.forFeature([User, AccountLocal, AccountGoogle]),
+    TypeOrmExModule.forCustomRepository([UserRepository, AccountLocalRepository, AccountGoogleRepository]),
+    MailModule,
   ],
   exports: [UserService],
   controllers: [UserController],
