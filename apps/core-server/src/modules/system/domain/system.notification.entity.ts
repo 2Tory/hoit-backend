@@ -31,7 +31,7 @@ export default class Notification extends BaseTimeEntity {
         type: 'varchar',
         length: 500,
         nullable: false,
-        name: 'title',
+        name: 'content',
         comment: '알림내용',
     })
     content: string
