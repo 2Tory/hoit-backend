@@ -59,7 +59,7 @@ export default class AuthController {
       .toPromise();
 
     const token = this.authService.generateToken({
-      userId: user.userId,
+      userId: user.userId.userId,
       email: user.email,
     });
 
@@ -67,7 +67,7 @@ export default class AuthController {
       data: {
         token,
         email: user.email,
-        userId: user.id,
+        userId: user.userId.userId,
       },
       message: '로그인 성공',
       statusCode: 200,
@@ -90,9 +90,9 @@ export default class AuthController {
     };
 
     const response = await this.userServiceClient
-    .send('user.google.login', user)
-    .toPromise()
-    .catch(() => null);
+      .send('user.google.login', user)
+      .toPromise()
+      .catch(() => null);
 
     if (!response) {
       return CommonResponse.createResponse({

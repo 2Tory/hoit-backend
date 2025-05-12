@@ -12,4 +12,9 @@ export class RequestUserLoginDto {
   @ApiProperty({ example: '1234', description: 'User password' })
   @IsString()
   password: string;
+
+  @ApiProperty({ example: 'google-key-123456', description: 'google-key', required: false})
+  @IsString()
+  @IsOptional()
+  googleKey: string;
 }

@@ -19,6 +19,7 @@ import { BadRequestException, NotFoundException } from 'common-nestjs';
 import { RequestUserLoginDto } from 'common-nestjs';
 import { GenderType } from '../enum/gender-type.enum';
 import { log } from 'console';
+import AccountLocal from '../domain/account-local.entity';
 
 @Injectable()
 export default class UserService {
@@ -39,11 +40,11 @@ export default class UserService {
    * 로그인
    * @description: 유저를 로그인합니다.
    */
-  public async login(dto: RequestUserLoginDto): Promise<User> {
+  public async login(dto: RequestUserLoginDto): Promise<AccountLocal> {
     const account = await this.accountLocalRepository.findByEmail(dto.email);
     if (!account) throw new NotFoundException('존재하지 않는 이메일입니다.');
     await account.validationPassword(dto.password);
-    return account.userId;
+    return account;
   }
 
   /**

@@ -20,6 +20,7 @@ import { RequestVerifyCodeDto } from 'common-nestjs';
 import { RequestUserPasswordDto } from 'common-nestjs';
 import { RequestUserValidatePasswordDto } from 'common-nestjs';
 import User from '../domain/user.entity';
+import AccountLocal from '../domain/account-local.entity';
 
 @ApiTags('User')
 @ApiResponse(createServerExceptionResponse())
@@ -33,7 +34,7 @@ export default class UserController {
    */
   @MessagePattern('user.login')
   public async login(@Payload() data: RequestUserLoginDto): Promise<User> {
-    return await this.userService.login(data);
+
   }
 
   /**

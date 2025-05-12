@@ -1,27 +1,30 @@
-// ** Nest Imports
-import { Body, Controller, Delete, Get, Inject, Param, Patch, UploadedFiles, UseInterceptors } from '@nestjs/common';
+// ** NestJS Imports
+import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { plainToInstance } from 'class-transformer';
-import { FilesInterceptor } from '@nestjs/platform-express';
-
-
-// ** Custom Imports
-import { RequestPortfolioSaveDto } from 'common-nestjs';
-import { RequestPortfolioUpdateDto } from 'common-nestjs';
-import { RequestPortfolioPriorityDto } from 'common-nestjs';
-import { User } from 'common-nestjs';
-import { GetUser } from 'common-nestjs';
 
 // ** Swagger Imports
-import { ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
-import { CommonResponse } from 'common-nestjs';
+import { GetUser, CommonResponse } from 'common-nestjs';
+
+// ** Guard Imports
+import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
+
+// ** DTO Imports
+import { RequestPortfolioSaveDto } from '../../../../../core-server/src/modules/portfolio/dto/portfolio.save.dto';
+import { RequestPortfolioPriorityDto } from '../../../../../core-server/src/modules/portfolio/dto/portfolio.priority.dto';
+import { RequestPortfolioUpdateDto } from '../../../../../core-server/src/modules/portfolio/dto/portfolio.update.dto';
+
+// ** Entity Imports
+import User from '../../../../../core-server/src/modules/user/domain/user.entity';
 
 // ** Response Imports
-import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common-nestjs';
+import { createServerExceptionResponse, createUnauthorizedResponse } from 'common-nestjs';
 
 @ApiTags('Portfolio')
+@ApiBearerAuth('access-token')
+@UseGuards(JwtAccessGuard)
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
 @Controller({ path: '/portfolio', version: '1' })
@@ -31,60 +34,32 @@ export default class PortfolioController {
   ) {}
 
   @ApiOperation({ summary: '포트폴리오 저장' })
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FilesInterceptor('portfolioImages', 10))
   @ApiBody({ type: RequestPortfolioSaveDto })
-  @Patch('/')
+  @Post('/')
   public async save(
     @GetUser() user: User,
-    @Body() dtoRaw: string,
-    @UploadedFiles() files?: Express.Multer.File[],
+    @Body() dto: RequestPortfolioSaveDto,
   ): Promise<any> {
-    const dto = plainToInstance(RequestPortfolioSaveDto, JSON.parse(dtoRaw));
-
-    const payload: any = { user, dto };
-    if (files && files.length > 0) {
-      payload.files = files.map((file) => ({
-        buffer: file.buffer,
-        originalname: file.originalname,
-        mimetype: file.mimetype,
-      }));
-    }
-
     const data = await this.userServiceClient
-      .send('portfolio.save', payload)
+      .send('portfolio.save', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse({
       data,
       message: '포트폴리오 저장 성공',
-      statusCode: 200,
+      statusCode: 201,
     });
   }
 
   @ApiOperation({ summary: '포트폴리오 수정' })
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FilesInterceptor('portfolioImages', 10))
   @ApiBody({ type: RequestPortfolioUpdateDto })
   @Patch('/')
   public async update(
     @GetUser() user: User,
-    @Body() dtoRaw: string,
-    @UploadedFiles() files?: Express.Multer.File[],
+    @Body() dto: RequestPortfolioUpdateDto,
   ): Promise<any> {
-    const dto = plainToInstance(RequestPortfolioUpdateDto, JSON.parse(dtoRaw));
-
-    const payload: any = { user, dto };
-    if (files && files.length > 0) {
-      payload.files = files.map((file) => ({
-        buffer: file.buffer,
-        originalname: file.originalname,
-        mimetype: file.mimetype,
-      }));
-    }
-
     const data = await this.userServiceClient
-      .send('portfolio.update', payload)
+      .send('portfolio.update', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -170,5 +145,4 @@ export default class PortfolioController {
       statusCode: 200,
     });
   }
-
 }

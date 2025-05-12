@@ -3,17 +3,19 @@ import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Custom Imports
-import { User } from 'common-nestjs';
-import { RequestPortfolioSaveDto } from 'common-nestjs';
-import { RequestPortfolioUpdateDto } from 'common-nestjs';
-import { RequestPortfolioPriorityDto } from 'common-nestjs';
+
 
 // ** Module Imports
 import PortfolioService from '../service/portfolio.service';
+import User from '../../user/domain/user.entity';
+import { RequestPortfolioPriorityDto } from '../dto/portfolio.priority.dto';
+import { RequestPortfolioUpdateDto } from '../dto/portfolio.update.dto';
+import { RequestPortfolioSaveDto } from '../dto/portfolio.save.dto';
 
 // ** Swagger Imports
 
 // ** Utils Imports
+import { plainToInstance } from 'class-transformer';
 
 // ** Response Imports
 
@@ -27,16 +29,10 @@ export default class PortfolioController {
   @MessagePattern('portfolio.save')
   public async save(
     @Payload()
-    data: {
-      user: User;
-      dto: RequestPortfolioSaveDto;
-      files?: {
-        buffer: Buffer;
-        originalname: string;
-        mimetype: string;
-      }[];
-    },
-  ) {}
+    data: { user: User; dto: RequestPortfolioSaveDto; },
+  ) {
+    return await this.portfolioService.save(data.user, plainToInstance(RequestPortfolioSaveDto,data. dto))
+  }
 
   /**
    * 포트폴리오 수정
@@ -44,16 +40,10 @@ export default class PortfolioController {
   @MessagePattern('portfolio.update')
   public async update(
     @Payload()
-    data: {
-      user: User;
-      dto: RequestPortfolioUpdateDto;
-      files?: {
-        buffer: Buffer;
-        originalname: string;
-        mimetype: string;
-      }[];
-    },
-  ) {}
+    data: { user: User; dto: RequestPortfolioUpdateDto;},
+  ) {
+    return await this.portfolioService.update(data.user, plainToInstance(RequestPortfolioUpdateDto, data.dto))
+  }
 
   /**
    * 포트폴리오 삭제
