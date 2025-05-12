@@ -78,3 +78,11 @@ export * from './libs/enum/content.level.enum';
 export * from './libs/enum/content.priority.enum';
 export * from './libs/enum/content.status.enum';
 export * from './libs/enum/history.status.enum';
+
+export * from './libs/enum/project/project.education.enum'
+export * from './libs/enum/project/project.form.enum'
+export * from './libs/enum/project/project.period.enum'
+export * from './libs/enum/project/project.personal.enum'
+export * from './libs/enum/project/project.role.enum'
+export * from './libs/enum/project/project.spot.enum'
+export * from './libs/enum/project/project.status.enum'
