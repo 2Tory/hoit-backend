@@ -1,6 +1,7 @@
 // ** Nest Imports
-import { Body, Controller, Delete, Get, Inject, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
+import { CommonResponse, GetUser, User } from 'common-nestjs';
 
 // ** Custom Imports
 import AuthService from '../service/auth.service';
@@ -9,7 +10,8 @@ import AuthService from '../service/auth.service';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
-import { CommonResponse, GetUser, User } from 'common-nestjs';
+import { GoogleAuthGuard } from '../passport/\bauth.google.guard';
+import JwtAccessGuard from '../passport/auth.jwt-access.guard';
 
 // ** Response Imports
 import {
@@ -72,31 +74,53 @@ export default class AuthController {
     });
   }
 
-  @ApiOperation({ summary: '구글로그인' })
-  @ApiBody({ type: RequestUserLoginDto })
-  @Post('/googleLogin')
-  public async googleLogin(
-    @Body() dto: RequestSendVerificationCodeDto,
-  ): Promise<any> {
-    const user = await this.userServiceClient
-      .send('user.google.login', dto)
-      .toPromise();
+  @ApiOperation({ summary: ' Google OAuth 로그인 페이지' })
+  @UseGuards(GoogleAuthGuard)
+  @Get('/google')
+  public async googleAuth() {}
+
+  @ApiOperation({ summary: '구글 로그인 콜백' })
+  @UseGuards(GoogleAuthGuard)
+  @Get('/google/callback')
+  public async googleAuthCallback(@Req() req: any): Promise<any> {
+    const user: RequestUserLoginDto = {
+      googleKey: req.user.googleKey,
+      email: req.user.email,
+      password: '',
+    };
+
+    const response = await this.userServiceClient
+    .send('user.google.login', user)
+    .toPromise()
+    .catch(() => null);
+
+    if (!response) {
+      return CommonResponse.createResponse({
+        data: {
+          googleKey: user.googleKey,
+          email: user.email,
+        },
+        message: '회원가입 필요',
+        statusCode: 200,
+      });
+    }
 
     const token = this.authService.generateToken({
-      userId: user.userId,
-      email: user.email,
+      userId: response.userId,
+      email: response.email,
     });
 
     return CommonResponse.createResponse({
       data: {
         token,
         email: user.email,
-        userId: user.id,
+        userId: response.userId,
       },
       message: '구글 로그인 성공',
       statusCode: 200,
     });
   }
+
 
   @ApiOperation({ summary: '로그아웃' })
   @Post('/logout')
@@ -107,24 +131,29 @@ export default class AuthController {
 
     return CommonResponse.createResponse({
       data,
-      message: '구글 로그인 성공',
+      message: '로그아웃 성공',
       statusCode: 200,
     });
   }
 
   @ApiOperation({ summary: '비밀번호 변경' })
   @ApiBody({ type: RequestVerifyCodeDto })
+  @UseGuards(JwtAccessGuard)
   @Patch('/')
   public async updatePassword(
+    @GetUser() user: User,
     @Body() dto: RequestUserPasswordDto,
   ): Promise<any> {
-    const user = await this.userServiceClient
-      .send('user.update.password', dto)
+    const response = await this.userServiceClient
+      .send('user.update.password', {
+        dto,
+        userId: user.userId,
+      })
       .toPromise();
 
     return CommonResponse.createResponse({
       data: {
-        email: user.email,
+        email: response.email,
       },
       message: ' 비밀번호 변경 성공',
       statusCode: 200,
