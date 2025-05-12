@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
@@ -7,6 +7,7 @@ import { RequestProjectSaveDto } from 'common-nestjs';
 import { RequestProjectUpdateDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
+import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Swagger Imports
 import { ApiBody, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
@@ -20,6 +21,7 @@ import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common
 @ApiTags('Project')
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
+@UseGuards(JwtAccessGuard)
 @Controller({ path: '/project', version: '1' })
 export default class ProjectController {
   constructor(
@@ -114,7 +116,7 @@ export default class ProjectController {
     @Param('projectId') projectId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.findall', { user, projectId })
+      .send('project.find.one', { user, projectId })
       .toPromise();
 
     return CommonResponse.createResponse({

@@ -1,12 +1,12 @@
 // ** Swagger Imports
-import { ProjectEducation } from '@/src/modules/project/enum/project.education.enum';
-import { ProjectForm } from '@/src/modules/project/enum/project.form.enum';
-import { ProjectPeriod } from '@/src/modules/project/enum/project.period.enum';
-import { ProjectPersonalHistory } from '@/src/modules/project/enum/project.personal.enum';
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
-import { ArrayMaxSize, IsArray, IsDateString, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsDateString, IsEnum, IsNotEmpty, IsNumber, IsString, MaxLength } from 'class-validator';
+import { ProjectForm } from '../../../enum/project/project.form.enum';
+import { ProjectPeriod } from '../../../enum/project/project.period.enum';
+import { ProjectEducation } from '../../../enum/project/project.education.enum';
+import { ProjectPersonalHistory } from '../../../enum/project/project.personal.enum';
 
 export class RequestProjectSaveDto {
     @ApiProperty({ description: '프로젝트 제목', example: '' })
@@ -15,7 +15,7 @@ export class RequestProjectSaveDto {
     @MaxLength(30)
     title: string;
   
-    @ApiProperty({ description: '프로젝트 소개', example: 'AI 기반의 캘린더 추천 및 스케줄링 자동화 시스템' })
+    @ApiProperty({ description: '프로젝트 소개', example: '현재 프로젝트는 ~' })
     @IsString()
     @IsNotEmpty()
     @MaxLength(500)

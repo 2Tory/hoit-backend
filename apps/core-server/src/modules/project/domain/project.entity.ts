@@ -109,27 +109,27 @@ export default class Project extends BaseTimeEntity {
   @Column({
     type: 'datetime',
     name: 'start_date',
-    nullable: false,
+    nullable: true,
     comment: '시작일',
   })
-  startDate: Date;
+  startDate?: Date;
 
   @Column({
     type: 'datetime',
     name: 'end_date',
-    nullable: false,
+    nullable: true,
     comment: '종료일',
   })
-  endDate: Date;
+  endDate?: Date;
 
   @Column({
     type: 'enum',
     enum: ProjectStatus,
-    nullable: false,
+    nullable: true,
     name: 'status',
     comment: '프로젝트 상태 temp = 임시저장',
   })
-  status: ProjectStatus;
+  status?: ProjectStatus;
 
   @DeleteDateColumn({ name: 'deleted_date', nullable: true })
   deletedDate: Date;
