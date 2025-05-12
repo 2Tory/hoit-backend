@@ -1,4 +1,4 @@
-import { BaseTimeEntity, ProjectEducation, ProjectForm, ProjectPeriod, ProjectPersonalHistory, ProjectStatus } from 'common-nestjs';
+import { BaseTimeEntity } from 'common-nestjs';
 import {
   Column,
   DeleteDateColumn,
@@ -8,6 +8,9 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { ProjectForm } from '../enum/project.form.enum';
+import { ProjectPeriod } from '../enum/project.period.enum';
+import { ProjectStatus } from '../enum/project.status.enum';
 import User from '../../user/domain/user.entity';
 import Competency from './competency.entity';
 import ProjectStack from './project-stack.entity';
@@ -16,6 +19,8 @@ import ProjectMember from './project-member.entity';
 import EngineerSupport from '../../engineer/domain/engineer-support.entity';
 import EngineerProposal from '../../engineer/domain/engineer-proposal.entity';
 import ChatRoom from '../../chat/domain/chat-room.entity';
+import { ProjectEducation } from '../enum/project.education.enum';
+import { ProjectPersonalHistory } from '../enum/project.personal.enum';
 import ProjectTag from './project-tag.entity';
 
 @Entity({ name: 'TB_PROJECT' })
