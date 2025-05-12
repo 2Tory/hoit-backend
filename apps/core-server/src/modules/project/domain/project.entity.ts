@@ -20,6 +20,8 @@ import ProjectMember from './project-member.entity';
 import EngineerSupport from '../../engineer/domain/engineer-support.entity';
 import EngineerProposal from '../../engineer/domain/engineer-proposal.entity';
 import ChatRoom from '../../chat/domain/chat-room.entity';
+import { ProjectEducation } from '../enum/project.education.enum';
+import { ProjectPersonalHistory } from '../enum/project.personal.enum';
 
 @Entity({ name: 'TB_PROJECT' })
 export default class Project extends BaseTimeEntity {
@@ -81,6 +83,24 @@ export default class Project extends BaseTimeEntity {
     comment: '프로젝트 진행 기간(1개월 미만, 3년 이상, 5년 이상, 10년 이상)',
   })
   progressPeriod: ProjectPeriod;
+
+  @Column({
+    type: 'enum',
+    enum: ProjectEducation,
+    nullable: false,
+    name: 'education',
+    comment: '희망 팀원 학력 (무관, 1년 이상, 3년 이상, 5년 이상, 10년 이상)',
+  })
+  education: ProjectEducation;
+
+  @Column({
+    type: 'enum',
+    enum: ProjectPersonalHistory,
+    nullable: false,
+    name: 'personal_history',
+    comment: '희망 팀원 경력 (무관, 고졸 이상, 초대졸 이상, 대졸 이상)',
+  })
+  personalHistory: ProjectPersonalHistory
 
   @Column({
     type: 'varchar',
