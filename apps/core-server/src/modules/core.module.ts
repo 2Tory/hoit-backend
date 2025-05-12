@@ -9,7 +9,6 @@ import EngineerModule from './engineer/engineer.module';
 import InteractionModule from './interaction/interaction.module';
 import PortfolioModule from './portfolio/portfolio.module';
 import SystemModule from './system/system.module';
-import TagModule from './tag/tag.module';
 
 @Module({
   imports: [
@@ -20,7 +19,6 @@ import TagModule from './tag/tag.module';
     PortfolioModule,
     ProfileModule,
     SystemModule,
-    TagModule,
   ],
   providers: [],
   exports: [],

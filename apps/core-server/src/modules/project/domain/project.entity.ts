@@ -14,7 +14,6 @@ import { ProjectStatus } from '../enum/project.status.enum';
 import User from '../../user/domain/user.entity';
 import Competency from './competency.entity';
 import ProjectStack from './project-stack.entity';
-import ProjectTag from '../../tag/domain/project-tag.entity';
 import Part from './part.entity';
 import ProjectMember from './project-member.entity';
 import EngineerSupport from '../../engineer/domain/engineer-support.entity';
@@ -22,6 +21,7 @@ import EngineerProposal from '../../engineer/domain/engineer-proposal.entity';
 import ChatRoom from '../../chat/domain/chat-room.entity';
 import { ProjectEducation } from '../enum/project.education.enum';
 import { ProjectPersonalHistory } from '../enum/project.personal.enum';
+import ProjectTag from './project-tag.entity';
 
 @Entity({ name: 'TB_PROJECT' })
 export default class Project extends BaseTimeEntity {
