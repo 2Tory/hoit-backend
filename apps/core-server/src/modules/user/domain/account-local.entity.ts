@@ -4,7 +4,6 @@ import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn, Unique } 
 import User from "./user.entity";
 
 @Entity({ name: 'TB_ACCOUNT_LOCAL' })
-@Unique(['email'])
 export default class AccountLocal extends BaseTimeEntity{
 
   @PrimaryGeneratedColumn({ type: 'int', name: 'account_local_id' })
