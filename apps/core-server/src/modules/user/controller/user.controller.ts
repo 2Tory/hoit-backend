@@ -33,8 +33,8 @@ export default class UserController {
    * 로그인
    */
   @MessagePattern('user.login')
-  public async login(@Payload() data: RequestUserLoginDto): Promise<User> {
-
+  public async login(@Payload() data: RequestUserLoginDto): Promise<AccountLocal> {
+    return await this.userService.login(data);
   }
 
   /**
