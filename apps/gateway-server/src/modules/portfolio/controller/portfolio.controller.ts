@@ -103,6 +103,7 @@ export default class PortfolioController {
   @ApiOperation({ summary: '내 포트폴리오 리스트 조회' })
   @Get('/')
   public async findAll(@GetUser() user: User): Promise<any> {
+
     const data = await this.userServiceClient
       .send('portfolio.findall', user)
       .toPromise();
@@ -117,13 +118,9 @@ export default class PortfolioController {
   @ApiOperation({ summary: '포트폴리오 상세 정보 조회' })
   @Get('/:portfolioId')
   public async findOne(
-    // @GetUser() user: User,
+    @GetUser() user: User,
     @Param('portfolioId') portfolioId: number,
   ): Promise<any> {
-    // testUser
-    const user = new User();
-    user.userId = 1;
-
     const data = await this.userServiceClient
       .send('portfolio.findone', { user, portfolioId })
       .toPromise();

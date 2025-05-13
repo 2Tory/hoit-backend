@@ -62,7 +62,9 @@ export default class PortfolioController {
    * 내 포트폴리오 리스트 조회
    */
   @MessagePattern('portfolio.findall')
-  public async findAll(user: User) {}
+  public async findAll(user: User) {
+    return await this.portfolioService.findAll(user)
+  }
 
   /**
    * 포트폴리오 상세 정보 조회

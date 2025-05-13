@@ -5,17 +5,19 @@ import { ApiProperty } from '@nestjs/swagger';
 import { RequestPortfolioImageSaveDto } from './portfolio.image.save.dto';
 import Portfolio from '../domain/portfolio.entity';
 import User from '../../user/domain/user.entity';
-import { RequestPortfolioUrlSaveDto } from './portfolio.url.save.dto';
 import { PortfolioBasicDto } from './portfolio.basic.dto';
+import { RequestPortfolioUrlSaveDto } from './portfolio.url.save.dto';
 
 // ** Pipe Imports
 import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsNumber,
   IsOptional,
   IsString,
   Length,
+  Matches,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -70,7 +72,7 @@ export class RequestPortfolioSaveDto extends PortfolioBasicDto {
   })
   portfolioImages: RequestPortfolioImageSaveDto[];
 
-  public toEntity(user: User): Portfolio {
+  public toEntity(user: User, displayOrder?: number): Portfolio {
     return new Portfolio({
       portfolioTitle: this.portfolioTitle,
       personnal: this.personnal,
@@ -80,6 +82,7 @@ export class RequestPortfolioSaveDto extends PortfolioBasicDto {
       deployment: this.deployment,
       performance: this.performance,
       userId: user,
+      displayOrder: displayOrder
     });
   }
 }

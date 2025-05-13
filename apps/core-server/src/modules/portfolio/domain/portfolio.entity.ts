@@ -108,7 +108,7 @@ export default class Portfolio extends BaseTimeEntity {
     onDelete: 'CASCADE',
     nullable: false,
   })
-  @JoinColumn({ name: 'profile_id' })
+  @JoinColumn({ name: 'user_id' })
   userId: User;
 
   @OneToMany(

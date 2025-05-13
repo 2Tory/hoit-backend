@@ -1,6 +1,6 @@
 // ** Nest Imports
-import { Injectable, Logger } from '@nestjs/common';
-import { DataSource, EntityManager, Equal } from 'typeorm';
+import { Injectable, Logger } from "@nestjs/common";
+import { DataSource, EntityManager, Equal } from "typeorm";
 
 // ** Custom Module Imports
 import PortfolioImageRepository from '../repository/portfolio-image.repository';
@@ -52,8 +52,11 @@ export default class PortfolioService {
    * 포트폴리오 저장
    * @description: 유저 포트폴리오 정보를 저장합니다
    */
-  public async save(user: User, dto: RequestPortfolioSaveDto): Promise<Portfolio> {
-    return await this.dataSource.transaction(async (manager) => {
+  public async save(
+    user: User,
+    dto: RequestPortfolioSaveDto,
+  ): Promise<Portfolio> {
+    const portfolioId =  await this.dataSource.transaction(async (manager) => {
       const {
         portfolioImageRepo,
         portfolioPositionRepo,
@@ -62,8 +65,11 @@ export default class PortfolioService {
         portfolioRepo,
       } = this.getRepositories(manager);
 
+      const count = await portfolioRepo.count({ where: { userId: Equal(user.userId) } });
+      const port = dto.toEntity(user, (count + 1));
+
       // 포트폴리오 저장
-      const portfolio = await portfolioRepo.save(dto.toEntity(user));
+      const portfolio = await portfolioRepo.save(port);
 
       // 포지션 저장
       for (const position of dto.positions) {
@@ -81,17 +87,16 @@ export default class PortfolioService {
 
       // 이미지 저장
       for (const image of dto.portfolioImages ?? []) {
-        await portfolioImageRepo.save(
-          image.toEntity(portfolio),
-        );
+        await portfolioImageRepo.save(image.toEntity(portfolio));
       }
 
       // url 저장
       for (const url of dto.urls ?? []) {
         await portfolioUrlRepo.save(url.toEntity(portfolio));
       }
-      return await this.findOne(user, portfolio.portfolioId)
+      return portfolio.portfolioId
     });
+    return await this.findOne(user, portfolioId);
   }
 
   /**
@@ -109,7 +114,7 @@ export default class PortfolioService {
       throw new NotFoundException('해당 포트폴리오가 존재하지 않습니다.');
     }
 
-    return await this.dataSource.transaction(async (manager) => {
+    const portfolioId = await this.dataSource.transaction(async (manager) => {
       const {
         portfolioImageRepo,
         portfolioPositionRepo,
@@ -275,8 +280,27 @@ export default class PortfolioService {
 
         await portfolioUrlRepo.save(info);
       }
+      return portfolio.portfolioId
+    });
+    return await this.findOne(user, portfolioId);
+  }
 
-      return await this.findOne(user, portfolio.portfolioId)
+  /**
+   * 포트폴리오 전체 조회
+   * @description: 유저 포트폴리오 저넻 정보를 조회합니다
+   */
+  public async findAll(user: User): Promise<any> {
+    return await this.portfolioRepository.find({
+      where: { userId: Equal(user.userId), deletedDate: null },
+      relations: [
+        'portfolioPositions',
+        'portfolioStacks',
+        'portfolioImages',
+        'portfolioUrls',
+      ],
+      order: {
+        displayOrder: 'ASC',
+      },
     });
   }
 
@@ -285,12 +309,10 @@ export default class PortfolioService {
    * @description: 유저 포트폴리오 단일 정보를 조회합니다
    */
   public async findOne(user: User, portfolioId: number): Promise<any> {
-    const portfolio = await this.portfolioRepository.findOne({
-      where: { portfolioId, deletedDate: null },
-      relations: ['portfolioPositions', 'portfolioStacks', 'portfolioImages', 'portfolioUrls'],
-    });
+    const portfolio = await this.portfolioRepository.findOneByPortfolioId(portfolioId)
 
-    if(!portfolio) throw new NotFoundException('존재하지 않는 포트폴리오입니다.');
+    if (!portfolio)
+      throw new NotFoundException('존재하지 않는 포트폴리오입니다.');
 
     return portfolio;
   }
