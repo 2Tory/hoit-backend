@@ -289,10 +289,39 @@ export default class PortfolioService {
   }
 
   /**
-   * 포트폴리오 전체 조회
-   * @description: 유저 포트폴리오 저넻 정보를 조회합니다
+   * 포트폴리오 soft 삭제
+   * @description: 유저 포트폴리오 정보를 soft 삭제합니다
    */
-  public async findAll(user: User): Promise<any> {
+  public async softDelete(user: User, portfolioId: number): Promise<any> {
+    return await this.dataSource.transaction(async (manager) => {
+      const { portfolioRepo } = this.getRepositories(manager);
+
+      const exist = await portfolioRepo.findOne({where: {userId: Equal(user.userId), portfolioId, deletedDate: null}})
+
+      if (!exist) throw new NotFoundException('해당 포트폴리오가 존재하지 않습니다.');
+
+      const displayOrder = exist.displayOrder
+      await portfolioRepo
+        .createQueryBuilder()
+        .update(Portfolio)
+        .set({ displayOrder: () => 'displayOrder - 1' })
+        .where('userId = :userId', { userId: user.userId })
+        .andWhere('displayOrder > :displayOrder', { displayOrder })
+        .execute();
+
+
+      // 포트폴리오 삭제.
+      await portfolioRepo.softDelete(portfolioId)
+
+
+    });
+  }
+
+  /**
+   * 포트폴리오 전체 조회
+   * @description: 유저 포트폴리오 전체 정보를 조회합니다
+   */
+  public async findAll(user: User): Promise<Portfolio[]> {
     return await this.portfolioRepository.find({
       where: { userId: Equal(user.userId), deletedDate: null },
       relations: [
@@ -311,7 +340,7 @@ export default class PortfolioService {
    * 포트폴리오 단일 조회
    * @description: 유저 포트폴리오 단일 정보를 조회합니다
    */
-  public async findOne(user: User, portfolioId: number): Promise<any> {
+  public async findOne(user: User, portfolioId: number): Promise<Portfolio> {
     const portfolio = await this.portfolioRepository.findOneByPortfolioId(
       portfolioId,
     );

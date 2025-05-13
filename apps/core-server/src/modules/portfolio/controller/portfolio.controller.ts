@@ -4,7 +4,6 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Custom Imports
 
-
 // ** Module Imports
 import PortfolioService from '../service/portfolio.service';
 import User from '../../user/domain/user.entity';
@@ -59,7 +58,9 @@ export default class PortfolioController {
       user: User;
       portfolioId: number;
     },
-  ) {}
+  ) {
+    return await this.portfolioService.softDelete(data.user, data.portfolioId)
+  }
 
   /**
    * 내 포트폴리오 리스트 조회
