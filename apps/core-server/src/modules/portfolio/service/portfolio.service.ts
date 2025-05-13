@@ -1,6 +1,6 @@
 // ** Nest Imports
-import { Injectable, Logger } from "@nestjs/common";
-import { DataSource, EntityManager, Equal } from "typeorm";
+import { Injectable, Logger } from '@nestjs/common';
+import { DataSource, EntityManager, Equal } from 'typeorm';
 
 // ** Custom Module Imports
 import PortfolioImageRepository from '../repository/portfolio-image.repository';
@@ -17,6 +17,7 @@ import User from '../../user/domain/user.entity';
 import { RequestPortfolioSaveDto } from '../dto/portfolio.save.dto';
 import { RequestPortfolioUpdateDto } from '../dto/portfolio.update.dto';
 import { BadRequestException, NotFoundException } from 'common-nestjs';
+import { RequestPortfolioDisplayOrderUpdateDto } from '../dto/portfolio.display.order.dto';
 
 // ** Utils Imports
 
@@ -56,7 +57,7 @@ export default class PortfolioService {
     user: User,
     dto: RequestPortfolioSaveDto,
   ): Promise<Portfolio> {
-    const portfolioId =  await this.dataSource.transaction(async (manager) => {
+    const portfolioId = await this.dataSource.transaction(async (manager) => {
       const {
         portfolioImageRepo,
         portfolioPositionRepo,
@@ -65,8 +66,10 @@ export default class PortfolioService {
         portfolioRepo,
       } = this.getRepositories(manager);
 
-      const count = await portfolioRepo.count({ where: { userId: Equal(user.userId) } });
-      const port = dto.toEntity(user, (count + 1));
+      const count = await portfolioRepo.count({
+        where: { userId: Equal(user.userId) },
+      });
+      const port = dto.toEntity(user, count + 1);
 
       // 포트폴리오 저장
       const portfolio = await portfolioRepo.save(port);
@@ -94,7 +97,7 @@ export default class PortfolioService {
       for (const url of dto.urls ?? []) {
         await portfolioUrlRepo.save(url.toEntity(portfolio));
       }
-      return portfolio.portfolioId
+      return portfolio.portfolioId;
     });
     return await this.findOne(user, portfolioId);
   }
@@ -280,7 +283,7 @@ export default class PortfolioService {
 
         await portfolioUrlRepo.save(info);
       }
-      return portfolio.portfolioId
+      return portfolio.portfolioId;
     });
     return await this.findOne(user, portfolioId);
   }
@@ -309,11 +312,72 @@ export default class PortfolioService {
    * @description: 유저 포트폴리오 단일 정보를 조회합니다
    */
   public async findOne(user: User, portfolioId: number): Promise<any> {
-    const portfolio = await this.portfolioRepository.findOneByPortfolioId(portfolioId)
+    const portfolio = await this.portfolioRepository.findOneByPortfolioId(
+      portfolioId,
+    );
 
     if (!portfolio)
       throw new NotFoundException('존재하지 않는 포트폴리오입니다.');
 
     return portfolio;
+  }
+
+  /**
+   * 포트폴리오 우선순위 수정
+   * @description: 유저 포트폴리오 리스트 우선순위를 수정합니다.
+   */
+  public async updateDisplayOrder(
+    user: User,
+    dto: RequestPortfolioDisplayOrderUpdateDto,
+  ): Promise<Portfolio[]> {
+    return await this.dataSource.transaction(async (manager) => {
+      const { portfolioRepo } = this.getRepositories(manager);
+
+      const ids = dto.portfolios.map((p) => p.portfolioId).sort();
+      const setIds = [...new Set(ids)];
+
+      // 포트폴리오 ID 중복 체크
+      if (ids.length !== setIds.length) {
+        throw new BadRequestException(
+          '중복된 포트폴리오 ID가 포함되어 있습니다.',
+        );
+      }
+
+      const orders = dto.portfolios.map((p) => p.displayOrder);
+      const uniqueOrders = [...new Set(orders)];
+      // 우선순위 중복 확인
+      if (orders.length !== uniqueOrders.length) {
+        throw new BadRequestException('중복된 우선순위가 있습니다.');
+      }
+
+      const exists = await portfolioRepo.find({
+        where: { userId: Equal(user.userId), deletedDate: null },
+      });
+
+      const existingIds = exists.map((port) => port.portfolioId).sort();
+      const isMatch =
+        existingIds.length === ids.length &&
+        existingIds.every((id, idx) => id === ids[idx]);
+
+      if (!isMatch) {
+        throw new BadRequestException(
+          '포트폴리오 목록이 현재와 일치하지 않습니다.',
+        );
+      }
+
+      const updatedPortfolios = exists.map((portfolio) => {
+        const matched = dto.portfolios.find(
+          (p) => p.portfolioId === portfolio.portfolioId,
+        );
+        return {
+          ...portfolio,
+          displayOrder: matched.displayOrder,
+        };
+      });
+
+      await portfolioRepo.save(updatedPortfolios);
+
+      return await this.findAll(user);
+    });
   }
 }

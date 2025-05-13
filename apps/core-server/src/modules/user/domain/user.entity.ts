@@ -27,6 +27,11 @@ import AccountGoogle from './account-google.entity';
 
 @Entity({ name: 'TB_USER' })
 export default class User extends BaseTimeEntity {
+  constructor(partial?: Partial<User>) {
+    super();
+    Object.assign(this, partial);
+  }
+
   @PrimaryGeneratedColumn({ type: 'int', name: 'user_id' })
   userId: number;
 

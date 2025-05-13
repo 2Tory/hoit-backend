@@ -1,5 +1,6 @@
 // ** Nest Imports
 import { Injectable, Logger } from '@nestjs/common';
+import { DataSource, EntityManager, Equal } from 'typeorm';
 
 // ** Custom Module Imports
 import UserRepository from '../repository/user.repository';
@@ -20,6 +21,7 @@ import { RequestUserLoginDto } from 'common-nestjs';
 import { GenderType } from '../enum/gender-type.enum';
 import { log } from 'console';
 import AccountLocal from '../domain/account-local.entity';
+import { RequestIsPortfolioDto } from '../dto/is.portfolio.update.dto';
 
 @Injectable()
 export default class UserService {
@@ -29,12 +31,17 @@ export default class UserService {
     private readonly accountGoogleRepository: AccountGoogleRepository,
     private readonly redisService: RedisService,
     private readonly mailService: MailService,
+    private readonly dataSource: DataSource,
   ) {
     this.redisClient = this.redisService.getClient();
   }
 
   private logger = new Logger(UserService.name);
   private readonly redisClient;
+
+  private getRepositories(manager: EntityManager) {
+    return {userRepo: manager.getRepository(User)};
+  }
 
   /**
    * 로그인
@@ -52,8 +59,11 @@ export default class UserService {
    * @description: 구글로 유저를 로그인합니다.
    */
   public async googleLogin(dto: RequestUserLoginDto): Promise<User> {
-    const account = await this.accountGoogleRepository.findByGoogleKey(dto.googleKey);
-    if (!account) throw new NotFoundException('Google 계정이 존재하지 않습니다.');
+    const account = await this.accountGoogleRepository.findByGoogleKey(
+      dto.googleKey,
+    );
+    if (!account)
+      throw new NotFoundException('Google 계정이 존재하지 않습니다.');
     return account.userId;
   }
 
@@ -66,9 +76,9 @@ export default class UserService {
     if (existing) {
       throw new BadRequestException('이미 인증번호가 발송되었습니다.');
     }
-  
+
     const code = Math.floor(100000 + Math.random() * 900000).toString();
-  
+
     await this.redisClient.set(`verify:${dto.email}`, code, 'EX', 300);
     await this.mailService.sendVerifyToken(dto.email, code);
 
@@ -79,19 +89,23 @@ export default class UserService {
    * 인증코드 컴증
    * @description: 인증코드를 검증합니다.
    */
-  public async verifyEmailCode(dto: RequestVerifyCodeDto): Promise<{ email: string }> {
+  public async verifyEmailCode(
+    dto: RequestVerifyCodeDto,
+  ): Promise<{ email: string }> {
     const storedCode = await this.redisClient.get(`verify:${dto.email}`);
-  
+
     if (!storedCode) {
-      throw new BadRequestException('인증 코드가 존재하지 않거나 만료되었습니다.');
+      throw new BadRequestException(
+        '인증 코드가 존재하지 않거나 만료되었습니다.',
+      );
     }
-  
+
     if (storedCode !== dto.code) {
       throw new BadRequestException('인증 코드가 일치하지 않습니다.');
     }
-  
+
     await this.redisClient.del(`verify:${dto.email}`);
-  
+
     return { email: dto.email };
   }
 
@@ -99,17 +113,16 @@ export default class UserService {
    * 비밀번호 변경
    * @description: 유저의 비밀번호를 변경합니다.
    */
-  public async updatePassword(userId:User, dto: RequestUserPasswordDto) {
-    
+  public async updatePassword(userId: User, dto: RequestUserPasswordDto) {
     const { password, passwordSalts } = await generatePassword(dto.password);
-    
+
     const local = await this.accountLocalRepository.findOne({
       where: { userId },
     });
 
-    console.log('local',local)
+    console.log('local', local);
     if (!local) throw new NotFoundException('로컬 계정을 찾을 수 없습니다.');
-    
+
     local.password = password;
     local.passwordSalts = passwordSalts;
     await this.accountLocalRepository.save(local);
@@ -117,13 +130,17 @@ export default class UserService {
     return { email: local.email };
   }
 
-
   /**
    * 비밀번호 검증
    * @description: 비밀번호를 검증합니다.
    */
-  public async validatePassword(user: User, dto: RequestUserValidatePasswordDto): Promise<void> {
-    const local = await this.accountLocalRepository.findOne({ where: { userId: user } });
+  public async validatePassword(
+    user: User,
+    dto: RequestUserValidatePasswordDto,
+  ): Promise<void> {
+    const local = await this.accountLocalRepository.findOne({
+      where: { userId: user },
+    });
     if (!local) throw new NotFoundException('계정 정보가 없습니다.');
     await local.validationPassword(dto.password);
   }
@@ -182,5 +199,27 @@ export default class UserService {
     }
 
     return user;
+  }
+
+  /**
+   * 포트폴리오 공개여부 수정
+   * @description: 유저 포트폴리오 공개여부 수정합니다
+   */
+  public async updateIsPortfolio(
+    user: User,
+    dto: RequestIsPortfolioDto,
+  ): Promise<void> {
+    return await this.dataSource.transaction(async (manager) => {
+      const { userRepo } = this.getRepositories(manager);
+      const userInfo = await userRepo.findOne({
+        where: { userId: user.userId, deletedDate: null },
+      });
+      if (!userInfo) throw new NotFoundException('유저 정보가 없습니다.');
+
+      if (userInfo.isPortfolio === dto.isPortfolio) {
+        return;
+      }
+      await userRepo.update(userInfo.userId, { isPortfolio: dto.isPortfolio });
+    });
   }
 }

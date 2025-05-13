@@ -11,7 +11,10 @@ import { ApiResponse, ApiTags } from '@nestjs/swagger';
 // ** Utils Imports
 
 // ** Response Imports
-import { createServerExceptionResponse, createUnauthorizedResponse } from 'common-nestjs';
+import {
+  createServerExceptionResponse,
+  createUnauthorizedResponse,
+} from 'common-nestjs';
 import { RequestUserSaveDto } from 'common-nestjs';
 import { RequestUserUpdateDto } from 'common-nestjs';
 import { RequestUserLoginDto } from 'common-nestjs';
@@ -20,6 +23,7 @@ import { RequestVerifyCodeDto } from 'common-nestjs';
 import { RequestUserPasswordDto } from 'common-nestjs';
 import { RequestUserValidatePasswordDto } from 'common-nestjs';
 import User from '../domain/user.entity';
+import { RequestIsPortfolioDto } from '../dto/is.portfolio.update.dto';
 import AccountLocal from '../domain/account-local.entity';
 
 @ApiTags('User')
@@ -101,7 +105,15 @@ export default class UserController {
    * 포트폴리오 공개여부 수정
    */
   @MessagePattern('user.update.isportfolio')
-  public async updateIsPortfolio(user: User) {}
+  public async updateIsPortfolio(
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestIsPortfolioDto;
+    },
+  ): Promise<void> {
+    await this.userService.updateIsPortfolio(data.user, data.dto);
+  }
 
   /**
    * 비밀번호 확인

@@ -8,9 +8,9 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 // ** Module Imports
 import PortfolioService from '../service/portfolio.service';
 import User from '../../user/domain/user.entity';
-import { RequestPortfolioPriorityDto } from '../dto/portfolio.priority.dto';
 import { RequestPortfolioSaveDto } from '../dto/portfolio.save.dto';
 import { RequestPortfolioUpdateDto } from '../dto/portfolio.update.dto';
+import { RequestPortfolioDisplayOrderUpdateDto } from '../dto/portfolio.display.order.dto';
 
 // ** Swagger Imports
 
@@ -30,9 +30,12 @@ export default class PortfolioController {
   @MessagePattern('portfolio.save')
   public async save(
     @Payload()
-    data: { user: User; dto: RequestPortfolioSaveDto; },
-  ) {
-    return await this.portfolioService.save(data.user, plainToInstance(RequestPortfolioSaveDto, data.dto))
+    data: {
+      user: User;
+      dto: RequestPortfolioSaveDto;
+    },
+  ): Promise<Portfolio> {
+    return await this.portfolioService.save(data.user, plainToInstance(RequestPortfolioSaveDto, data.dto));
   }
 
   /**
@@ -62,8 +65,8 @@ export default class PortfolioController {
    * 내 포트폴리오 리스트 조회
    */
   @MessagePattern('portfolio.findall')
-  public async findAll(user: User) {
-    return await this.portfolioService.findAll(user)
+  public async findAll(user: User): Promise<Portfolio[]> {
+    return await this.portfolioService.findAll(user);
   }
 
   /**
@@ -74,19 +77,21 @@ export default class PortfolioController {
     @Payload()
     data: { user: User; portfolioId: number;
     },
-  ) {
-    return await this.portfolioService.findOne(data.user, data.portfolioId)
+  ): Promise<Portfolio> {
+    return await this.portfolioService.findOne(data.user, data.portfolioId);
   }
 
   /**
    * 포트폴리오 우선순위 수정
    */
-  @MessagePattern('portfolio.update.priority')
+  @MessagePattern('portfolio.update.display.order')
   public async updatePriority(
     @Payload()
     data: {
       user: User;
-      dto: RequestPortfolioPriorityDto;
+      dto: RequestPortfolioDisplayOrderUpdateDto;
     },
-  ) {}
+  ): Promise<Portfolio[]> {
+    return await this.portfolioService.updateDisplayOrder(data.user, data.dto);
+  }
 }
