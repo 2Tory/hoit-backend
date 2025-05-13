@@ -1,7 +1,17 @@
-
-import { BadRequestException, BaseTimeEntity, comparePassword } from "common-nestjs";
-import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn, Unique } from "typeorm";
-import User from "./user.entity";
+import {
+  BadRequestException,
+  BaseTimeEntity,
+  comparePassword,
+} from 'common-nestjs';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  OneToOne,
+  PrimaryGeneratedColumn,
+  Unique,
+} from 'typeorm';
+import User from './user.entity';
 
 @Entity({ name: 'TB_ACCOUNT_LOCAL' })
 export default class AccountLocal extends BaseTimeEntity{
@@ -15,7 +25,7 @@ export default class AccountLocal extends BaseTimeEntity{
     nullable: false,
     name: 'email',
     unique: true,
-    comment: '이메일'
+    comment: '이메일',
   })
   email: string;
 
@@ -36,7 +46,7 @@ export default class AccountLocal extends BaseTimeEntity{
   })
   passwordSalts: string;
 
-  @OneToOne(() => User, user => user.accountLocal, { 
+  @OneToOne(() => User, (user) => user.accountLocal, {
     onDelete: 'CASCADE',
     nullable: false,
   })
@@ -44,14 +54,14 @@ export default class AccountLocal extends BaseTimeEntity{
   userId: User;
 
   /**
-     * 비밀번호 검증
-     * @description: 비밀번호를 검증합니다.
-     */
-    public async validationPassword(password: string): Promise<void> {
-      const isValid = await comparePassword(password, this.password);
-  
-      if (!isValid) {
-        throw new BadRequestException('유저의 비밀번호가 일치하지 않습니다.');
-      }
+   * 비밀번호 검증
+   * @description: 비밀번호를 검증합니다.
+   */
+  public async validationPassword(password: string): Promise<void> {
+    const isValid = await comparePassword(password, this.password);
+
+    if (!isValid) {
+      throw new BadRequestException('유저의 비밀번호가 일치하지 않습니다.');
     }
+  }
 }

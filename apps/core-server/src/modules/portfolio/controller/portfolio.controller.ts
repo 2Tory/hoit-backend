@@ -9,13 +9,14 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 import PortfolioService from '../service/portfolio.service';
 import User from '../../user/domain/user.entity';
 import { RequestPortfolioPriorityDto } from '../dto/portfolio.priority.dto';
-import { RequestPortfolioUpdateDto } from '../dto/portfolio.update.dto';
 import { RequestPortfolioSaveDto } from '../dto/portfolio.save.dto';
+import { RequestPortfolioUpdateDto } from '../dto/portfolio.update.dto';
 
 // ** Swagger Imports
 
 // ** Utils Imports
 import { plainToInstance } from 'class-transformer';
+import Portfolio from '../domain/portfolio.entity';
 
 // ** Response Imports
 
@@ -31,7 +32,7 @@ export default class PortfolioController {
     @Payload()
     data: { user: User; dto: RequestPortfolioSaveDto; },
   ) {
-    return await this.portfolioService.save(data.user, plainToInstance(RequestPortfolioSaveDto,data. dto))
+    return await this.portfolioService.save(data.user, plainToInstance(RequestPortfolioSaveDto, data.dto))
   }
 
   /**
@@ -41,7 +42,7 @@ export default class PortfolioController {
   public async update(
     @Payload()
     data: { user: User; dto: RequestPortfolioUpdateDto;},
-  ) {
+  ): Promise<Portfolio> {
     return await this.portfolioService.update(data.user, plainToInstance(RequestPortfolioUpdateDto, data.dto))
   }
 
@@ -69,11 +70,11 @@ export default class PortfolioController {
   @MessagePattern('portfolio.findone')
   public async findOne(
     @Payload()
-    data: {
-      user: User;
-      portfolioId: number;
+    data: { user: User; portfolioId: number;
     },
-  ) {}
+  ) {
+    return await this.portfolioService.findOne(data.user, data.portfolioId)
+  }
 
   /**
    * 포트폴리오 우선순위 수정

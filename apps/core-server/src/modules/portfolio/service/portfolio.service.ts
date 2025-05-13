@@ -52,7 +52,7 @@ export default class PortfolioService {
    * 포트폴리오 저장
    * @description: 유저 포트폴리오 정보를 저장합니다
    */
-  public async save(user: User, dto: RequestPortfolioSaveDto): Promise<any> {
+  public async save(user: User, dto: RequestPortfolioSaveDto): Promise<Portfolio> {
     return await this.dataSource.transaction(async (manager) => {
       const {
         portfolioImageRepo,
@@ -67,38 +67,30 @@ export default class PortfolioService {
 
       // 포지션 저장
       for (const position of dto.positions) {
-        const savePosition = await portfolioPositionRepo.save(
+        await portfolioPositionRepo.save(
           new PortfolioPosition({ portfolioId: portfolio, position }),
         );
       }
 
       // 스택 저장
       for (const stack of dto.stacks) {
-        const saveStack = await portfolioStackRepo.save(
+        await portfolioStackRepo.save(
           new PortfolioStack({ portfolioId: portfolio, stack }),
         );
       }
 
       // 이미지 저장
       for (const image of dto.portfolioImages ?? []) {
-        const saveImage = await portfolioImageRepo.save(
+        await portfolioImageRepo.save(
           image.toEntity(portfolio),
         );
       }
 
       // url 저장
       for (const url of dto.urls ?? []) {
-        const saveUrl = await portfolioUrlRepo.save(url.toEntity(portfolio));
+        await portfolioUrlRepo.save(url.toEntity(portfolio));
       }
-      return await portfolioRepo.findOne({
-        where: { portfolioId: portfolio.portfolioId, deletedDate: null },
-        relations: [
-          'portfolioPositions',
-          'portfolioStacks',
-          'portfolioImages',
-          'portfolioUrls',
-        ],
-      });
+      return await this.findOne(user, portfolio.portfolioId)
     });
   }
 
@@ -109,7 +101,7 @@ export default class PortfolioService {
   public async update(
     user: User,
     dto: RequestPortfolioUpdateDto,
-  ): Promise<any> {
+  ): Promise<Portfolio> {
     const exist = await this.portfolioRepository.findOneByPortfolioId(
       dto.portfolioId,
     );
@@ -284,15 +276,22 @@ export default class PortfolioService {
         await portfolioUrlRepo.save(info);
       }
 
-      return await portfolioRepo.findOne({
-        where: { portfolioId: portfolio.portfolioId, deletedDate: null },
-        relations: [
-          'portfolioPositions',
-          'portfolioStacks',
-          'portfolioImages',
-          'portfolioUrls',
-        ],
-      });
+      return await this.findOne(user, portfolio.portfolioId)
     });
+  }
+
+  /**
+   * 포트폴리오 단일 조회
+   * @description: 유저 포트폴리오 단일 정보를 조회합니다
+   */
+  public async findOne(user: User, portfolioId: number): Promise<any> {
+    const portfolio = await this.portfolioRepository.findOne({
+      where: { portfolioId, deletedDate: null },
+      relations: ['portfolioPositions', 'portfolioStacks', 'portfolioImages', 'portfolioUrls'],
+    });
+
+    if(!portfolio) throw new NotFoundException('존재하지 않는 포트폴리오입니다.');
+
+    return portfolio;
   }
 }

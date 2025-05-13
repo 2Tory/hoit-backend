@@ -74,6 +74,16 @@ export default class Portfolio extends BaseTimeEntity {
   deployment: string;
 
   @Column({
+    type: 'int',
+    default: 0,
+    name: 'display_order',
+    nullable: true,
+    comment: '순서',
+  })
+  displayOrder: number;
+
+
+  @Column({
     type: 'varchar',
     length: 500,
     nullable: false,
