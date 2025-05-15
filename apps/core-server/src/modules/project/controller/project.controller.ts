@@ -28,7 +28,9 @@ export default class ProjectController {
       user: User;
       dto: RequestProjectSaveDto;
     },
-  ) {}
+  ) {
+    return await this.projectService.saveProject(data.user, data.dto);
+  }
 
   /**
    * 프로젝트 수정
@@ -69,7 +71,7 @@ export default class ProjectController {
   /**
    * 프로젝트 단일 조회
    */
-  @MessagePattern('project.findall')
+  @MessagePattern('project.find.one')
   public async findOne(
     @Payload()
     data: {

@@ -5,7 +5,7 @@ import { Repository } from "typeorm";
 import { CustomRepository } from "common-nestjs";
 
 // ** Dto Imports
-import Tag from "../domain/tag.entity";
+import Part from "../domain/part.entity";
 
-@CustomRepository(Tag)
-export default class TagRepository extends Repository<Tag>{}
+@CustomRepository(Part)
+export default class ProjectPartRepository extends Repository<Part>{}
