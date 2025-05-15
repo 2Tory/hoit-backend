@@ -1,4 +1,4 @@
-import { BaseTimeEntity } from 'common-nestjs';
+import { BaseTimeEntity, ProjectEducation, ProjectForm, ProjectPeriod, ProjectPersonalHistory, ProjectStatus } from 'common-nestjs';
 import {
   Column,
   DeleteDateColumn,
@@ -8,18 +8,15 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { ProjectForm } from '../enum/project.form.enum';
-import { ProjectPeriod } from '../enum/project.period.enum';
-import { ProjectStatus } from '../enum/project.status.enum';
 import User from '../../user/domain/user.entity';
 import Competency from './competency.entity';
 import ProjectStack from './project-stack.entity';
-import ProjectTag from '../../tag/domain/project-tag.entity';
 import Part from './part.entity';
 import ProjectMember from './project-member.entity';
 import EngineerSupport from '../../engineer/domain/engineer-support.entity';
 import EngineerProposal from '../../engineer/domain/engineer-proposal.entity';
 import ChatRoom from '../../chat/domain/chat-room.entity';
+import ProjectTag from './project-tag.entity';
 
 @Entity({ name: 'TB_PROJECT' })
 export default class Project extends BaseTimeEntity {
@@ -83,6 +80,24 @@ export default class Project extends BaseTimeEntity {
   progressPeriod: ProjectPeriod;
 
   @Column({
+    type: 'enum',
+    enum: ProjectEducation,
+    nullable: false,
+    name: 'education',
+    comment: '희망 팀원 학력 (무관, 1년 이상, 3년 이상, 5년 이상, 10년 이상)',
+  })
+  education: ProjectEducation;
+
+  @Column({
+    type: 'enum',
+    enum: ProjectPersonalHistory,
+    nullable: false,
+    name: 'personal_history',
+    comment: '희망 팀원 경력 (무관, 고졸 이상, 초대졸 이상, 대졸 이상)',
+  })
+  personalHistory: ProjectPersonalHistory
+
+  @Column({
     type: 'varchar',
     length: 255,
     nullable: false,
@@ -94,27 +109,27 @@ export default class Project extends BaseTimeEntity {
   @Column({
     type: 'datetime',
     name: 'start_date',
-    nullable: false,
+    nullable: true,
     comment: '시작일',
   })
-  startDate: Date;
+  startDate?: Date;
 
   @Column({
     type: 'datetime',
     name: 'end_date',
-    nullable: false,
+    nullable: true,
     comment: '종료일',
   })
-  endDate: Date;
+  endDate?: Date;
 
   @Column({
     type: 'enum',
     enum: ProjectStatus,
-    nullable: false,
+    nullable: true,
     name: 'status',
     comment: '프로젝트 상태 temp = 임시저장',
   })
-  status: ProjectStatus;
+  status?: ProjectStatus;
 
   @DeleteDateColumn({ name: 'deleted_date', nullable: true })
   deletedDate: Date;

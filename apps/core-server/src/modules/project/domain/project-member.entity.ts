@@ -1,4 +1,4 @@
-import { BaseTimeEntity } from 'common-nestjs';
+import { BaseTimeEntity, ProjectMemberRole, ProjectMemberSpot } from 'common-nestjs';
 import {
   Column,
   DeleteDateColumn,
@@ -8,8 +8,6 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import Project from './project.entity';
-import { ProjectMemberSpot } from '../enum/project.spot.enum';
-import { ProjectMemberRole } from '../enum/project.role.enum';
 import Part from './part.entity';
 import User from '../../user/domain/user.entity';
 

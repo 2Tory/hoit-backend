@@ -1,9 +1,9 @@
 import { BaseTimeEntity } from "common-nestjs";
-import { Column, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
-import ProjectTag from "./project-tag.entity";
+import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import Project from "./project.entity";
 
-@Entity({ name: 'TB_TAG' })
-export default class Tag extends BaseTimeEntity {
+@Entity({ name: 'TB_PROJECT_TAG' })
+export default class ProjectTag extends BaseTimeEntity {
     
     @PrimaryGeneratedColumn({type: 'int', name: 'tag_id', comment: 'TB_TAG PK'})
     tagId: number;
@@ -29,6 +29,10 @@ export default class Tag extends BaseTimeEntity {
     })
     isDeleted: boolean;
 
-    @OneToMany(() => ProjectTag, projectTag => projectTag.tagId)
-    projectTags: ProjectTag[];
+    @ManyToOne(() => Project, project => project.projectTags, {
+                onDelete: 'CASCADE',
+                nullable: false,
+          })
+    @JoinColumn({ name: 'project_id' })
+    projectId: Project
 }
