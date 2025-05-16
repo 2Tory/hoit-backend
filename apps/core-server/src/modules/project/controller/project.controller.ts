@@ -42,7 +42,9 @@ export default class ProjectController {
       user: User;
       dto: RequestProjectUpdateDto;
     },
-  ) {}
+  ) {
+    return await this.projectService.updateProject(data.user, data.dto)
+  }
 
   /**
    * 프로젝트 삭제

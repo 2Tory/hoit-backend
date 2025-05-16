@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Injectable, Logger } from "@nestjs/common";
+import { ForbiddenException, Injectable, Logger } from "@nestjs/common";
 
 // ** Custom Module Imports
 import ProjectRepository from "../repository/project.repository";
@@ -12,7 +12,7 @@ import ProjectTagRepository from "../repository/project-tag.repository";
 // ** Utils Imports
 
 // ** Dto Imports
-import { NotFoundException, ProjectMemberRole, ProjectMemberSpot, RequestProjectSaveDto, SupportRole, User } from "common-nestjs";
+import { NotFoundException, ProjectMemberRole, ProjectMemberSpot, RequestProjectSaveDto, RequestProjectUpdateDto, SupportRole, User } from "common-nestjs";
 
 @Injectable()
 export default class ProjectService {
@@ -137,6 +137,51 @@ export default class ProjectService {
         education: project.education,
         personalHistory: project.personalHistory,
         location: project.location,
+    };
+    }
+
+    /**
+    * 프로젝트 수정
+    */
+    public async updateProject(user: User, dto: RequestProjectUpdateDto) {
+    const project = await this.projectRepository.findOne({
+        where: {
+        projectId: dto.projectId,
+        isDeleted: false,
+        },
+        relations: ["userId"],
+    });
+
+    if (!project) throw new NotFoundException("프로젝트가 존재하지 않습니다.");
+    if (+project.userId.userId !== +user.userId) throw new ForbiddenException("프로젝트를 수정할 권한이 없습니다.");
+
+    project.detail = dto.detail;
+    project.form = dto.form;
+    await this.projectRepository.save(project);
+
+    await this.projectStackRepository.delete({ projectId: { projectId: dto.projectId } });
+    const stacks = dto.stack.map(stack =>
+        this.projectStackRepository.create({ stack, projectId: project })
+    );
+    await this.projectStackRepository.save(stacks);
+
+    await this.projectPartRepository.delete({ projectId: { projectId: dto.projectId } });
+    const parts = dto.part.map((part, i) =>
+        this.projectPartRepository.create({
+        part,
+        personnel: dto.personnel[i],
+        projectId: project,
+        })
+    );
+    await this.projectPartRepository.save(parts);
+
+    return {
+        projectId: project.projectId,
+        detail: project.detail,
+        form: project.form,
+        stack: dto.stack,
+        part: dto.part,
+        personnel: dto.personnel,
     };
     }
 }
