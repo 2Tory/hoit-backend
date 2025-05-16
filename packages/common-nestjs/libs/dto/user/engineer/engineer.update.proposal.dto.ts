@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Enum Imports
-import { ProposalStatus } from './../../../../../../apps/core-server/src/modules/engineer/enum/engineer-proposal.status.enum';
+import { ProposalStatus } from '../../../enum/engineer/engineer-proposal.status.enum';
 
 // ** Pipe Imports
 import { IsEnum, IsNumber } from 'class-validator';

@@ -1,6 +1,5 @@
-import { BaseTimeEntity } from "common-nestjs";
+import { BaseTimeEntity, SystemNotificationType } from "common-nestjs";
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import { SystemNotificationType } from "../enum/system.notification-type.enum";
 import User from "../../user/domain/user.entity";
 
 @Entity({ name: 'TB_NOTIFICATION' })

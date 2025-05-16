@@ -1,7 +1,5 @@
-import { BaseTimeEntity } from "common-nestjs";
+import { BaseTimeEntity, SupportRole, SupportStatus } from "common-nestjs";
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import { SupportStatus } from "../enum/engineer-support.status.enum";
-import { SupportRole } from "../enum/engineer-support.role.enum";
 import Project from "../../project/domain/project.entity";
 import Part from "../../project/domain/part.entity";
 import User from "../../user/domain/user.entity";

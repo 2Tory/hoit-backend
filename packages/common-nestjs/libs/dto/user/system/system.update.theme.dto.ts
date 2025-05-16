@@ -2,8 +2,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Enum Imports
-import { ThemeType } from './../../../../../../apps/core-server/src/modules/system/enum/theme-type.enum';
-import { FontSizeType } from './../../../../../../apps/core-server/src/modules/system/enum/font-size-type.enum';
+import { ThemeType } from '../../../enum/system/theme-type.enum';
+import { FontSizeType } from '../../../enum/system/font-size-type.enum';
 
 // ** Pipe Imports
 import { IsEnum, IsOptional } from 'class-validator';
