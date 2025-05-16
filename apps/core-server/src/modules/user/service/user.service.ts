@@ -18,7 +18,6 @@ import { RequestUserSaveDto } from 'common-nestjs';
 import User from '../domain/user.entity';
 import { BadRequestException, NotFoundException } from 'common-nestjs';
 import { RequestUserLoginDto } from 'common-nestjs';
-import { GenderType } from '../enum/gender-type.enum';
 import { log } from 'console';
 import AccountLocal from '../domain/account-local.entity';
 import { RequestIsPortfolioDto } from '../dto/is.portfolio.update.dto';
@@ -160,12 +159,6 @@ export default class UserService {
       }
     }
 
-    const genderEnum = dto.gender.toUpperCase() as GenderType;
-
-    if (!Object.values(GenderType).includes(genderEnum)) {
-      throw new BadRequestException('성별 값이 유효하지 않습니다.');
-    }
-
     const user = this.userRepository.create({
       userUid: uuidv4(),
       name: dto.name,
@@ -173,7 +166,7 @@ export default class UserService {
       birth: dto.birth,
       profileImage: dto.profileImage,
       country: dto.country,
-      gender: genderEnum as GenderType,
+      gender: dto.gender,
       rememberMe: false,
       conditions: dto.conditions,
       course: dto.course,

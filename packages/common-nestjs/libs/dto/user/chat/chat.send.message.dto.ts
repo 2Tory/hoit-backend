@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Enum Imports
-import { ChatRoomType } from './../../../../../../apps/core-server/src/modules/chat/enum/chat-room.type.enum';
+import { ChatRoomType } from '../../../enum/chat/chat-room.type.enum';
 
 // ** Pipe Imports
 import { IsEnum, IsNumber, IsString } from 'class-validator';

@@ -3,6 +3,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
 import { IsBoolean, IsDateString, IsOptional, IsString } from 'class-validator';
+import { GenderType } from '../../../enum/user/gender-type.enum';
 
 export class RequestUserSaveDto {
   @ApiProperty({ example: 'test@test.com', description: '이메일' })
@@ -36,7 +37,7 @@ export class RequestUserSaveDto {
 
   @ApiProperty({ example: 'MALE', description: '성별 (MALE, FEMALE)' })
   @IsString()
-  gender: string;
+  gender: GenderType;
 
   @ApiProperty({ example: true, description: '서비스 약관 동의 여부' })
   @IsBoolean()

@@ -2,8 +2,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Enum Imports
-import { SupportStatus } from './../../../../../../apps/core-server/src/modules/engineer/enum/engineer-support.status.enum';
-import { SupportRole } from './../../../../../../apps/core-server/src/modules/engineer/enum/engineer-support.role.enum';
+import { SupportRole } from '../../../enum/engineer/engineer-support.role.enum';
+import { SupportStatus } from '../../../enum/engineer/engineer-support.status.enum';
 
 // ** Pipe Imports
 import { IsEnum, IsNumber } from 'class-validator';

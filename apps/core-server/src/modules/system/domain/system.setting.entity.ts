@@ -1,11 +1,6 @@
-import { BaseTimeEntity } from "common-nestjs";
+import { BaseTimeEntity, ExitReasonType, FontSizeType, LanguageType, QuestionType, ThemeType } from "common-nestjs";
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import User from "../../user/domain/user.entity";
-import { ThemeType } from "../enum/theme-type.enum";
-import { FontSizeType } from "../enum/font-size-type.enum";
-import { LanguageType } from "../enum/language-type.enum";
-import { QuestionType } from "../enum/question-type.enum";
-import { ExitReasonType } from "../enum/exit-reason-type.enum";
 
 @Entity({ name: 'TB_SETTING' })
 export default class Setting extends BaseTimeEntity {
