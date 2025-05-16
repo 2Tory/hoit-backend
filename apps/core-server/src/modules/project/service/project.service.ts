@@ -99,7 +99,8 @@ export default class ProjectService {
         "parts",
         "parts.engineerSupports",
         "competencys",
-        "projectMembers",
+        "projectMembers.userId",
+        "projectMembers.partId"
         ],
     });
 
@@ -107,13 +108,35 @@ export default class ProjectService {
 
     const partStatus = project.parts.map(part => ({
         partId: part.partId,
+        recruitment: part.personnel,
         support: part.engineerSupports.filter(es => es.support === SupportRole.SUPPORT).length,
         confirmed: part.engineerSupports.filter(es => es.support === SupportRole.CONFIRM).length,
     }));
 
+    const members = project.projectMembers.map(member => ({
+        name: member.userId.name,
+        part: member.partId.part,
+        role: member.role,
+        spot: member.spot,
+    }));
+
+    const leader = members.find(m => m.role === ProjectMemberRole.LEADER);
+
     return {
-        ...project,
+        projectId: project.projectId,
+        title: project.title,
+        detail: project.detail,
+        form: project.form,
+        leaderName: leader?.name ?? null,
+        stacks: project.projectStacks.map(s => s.stack),
+        tags: project.projectTags.map(t => t.tag),
+        competency: project.competencys.map(c => c.competency),
+        members,
         partStatus,
+        recruitmentPeriod: project.recruitmentPeriod,
+        education: project.education,
+        personalHistory: project.personalHistory,
+        location: project.location,
     };
     }
 }
