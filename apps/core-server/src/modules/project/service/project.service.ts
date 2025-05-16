@@ -12,7 +12,7 @@ import ProjectTagRepository from "../repository/project-tag.repository";
 // ** Utils Imports
 
 // ** Dto Imports
-import { ProjectMemberRole, ProjectMemberSpot, RequestProjectSaveDto, User } from "common-nestjs";
+import { NotFoundException, ProjectMemberRole, ProjectMemberSpot, RequestProjectSaveDto, SupportRole, User } from "common-nestjs";
 
 @Injectable()
 export default class ProjectService {
@@ -81,5 +81,39 @@ export default class ProjectService {
     await this.projectMemeberRepository.save(createrMember);
         
     return savedProject;
+    }
+
+    /**
+    * 프로젝트 정보 조회
+    */
+    public async findOneProject(user: User, projectId: number) {
+    const project = await this.projectRepository.findOne({
+        where: {
+        projectId,
+        userId: +user.userId as any,
+        isDeleted: false,
+        },
+        relations: [
+        "projectStacks",
+        "projectTags",
+        "parts",
+        "parts.engineerSupports",
+        "competencys",
+        "projectMembers",
+        ],
+    });
+
+    if (!project) throw new NotFoundException("프로젝트가 존재하지 않습니다.");
+
+    const partStatus = project.parts.map(part => ({
+        partId: part.partId,
+        support: part.engineerSupports.filter(es => es.support === SupportRole.SUPPORT).length,
+        confirmed: part.engineerSupports.filter(es => es.support === SupportRole.CONFIRM).length,
+    }));
+
+    return {
+        ...project,
+        partStatus,
+    };
     }
 }

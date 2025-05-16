@@ -69,7 +69,7 @@ export default class ProjectController {
   public async findAll(user: User) {}
 
   /**
-   * 프로젝트 단일 조회
+   * 프로젝트 정보 조회
    */
   @MessagePattern('project.find.one')
   public async findOne(
@@ -78,7 +78,9 @@ export default class ProjectController {
       user: User;
       projectId: number;
     },
-  ) {}
+  ) {
+    return await this.projectService.findOneProject(data.user, data.projectId);
+  }
 
   /**
    * 프로젝트 간단정보(프로젝트명, 수정일, 모집 포지션) 조회
