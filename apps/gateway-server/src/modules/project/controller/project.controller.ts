@@ -68,7 +68,7 @@ export default class ProjectController {
   @Delete('/:projectId')
   public async softDelete(
     @GetUser() user: User,
-    @Param() projectId: number,
+    @Param('projectId') projectId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
       .send('project.softdelete', { user, projectId })
