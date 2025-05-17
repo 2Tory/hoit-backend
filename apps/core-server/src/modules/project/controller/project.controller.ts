@@ -56,7 +56,9 @@ export default class ProjectController {
       user: User;
       projectId: number;
     },
-  ) {}
+  ) {
+    return await this.projectService.softDeleteProject(data.user, data.projectId)
+  }
 
   /**
    * 내가 생성한 프로젝트 리스트 전체 조회

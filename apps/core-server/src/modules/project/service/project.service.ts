@@ -184,4 +184,27 @@ export default class ProjectService {
         personnel: dto.personnel,
     };
     }
+
+    /**
+    * 프로젝트 삭제
+    */
+    public async softDeleteProject(user: User, projectId: number) {
+    
+        const project = await this.projectRepository.findOne({
+        where: { 
+            projectId: projectId, 
+            isDeleted: false 
+        },
+        relations: ["userId"],
+        });
+
+        if (!project) throw new NotFoundException("프로젝트가 존재하지 않습니다.");
+
+        if (+project.userId.userId !== +user.userId) {
+            throw new ForbiddenException("프로젝트를 삭제할 권한이 없습니다.");
+        }
+
+        await this.projectRepository.softDelete(projectId);
+        await this.projectRepository.update(projectId, { isDeleted: true });
+    }
 }
