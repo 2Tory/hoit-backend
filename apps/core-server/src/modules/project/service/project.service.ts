@@ -8,21 +8,26 @@ import ProjectPartRepository from "../repository/project-part.repository";
 import CompetencyRepository from "../repository/competency.repository";
 import ProjectMemberRepository from "../repository/project-member.repository";
 import ProjectTagRepository from "../repository/project-tag.repository";
+import EngineerSupportRepository from "../../engineer/repository/engineer-support.repository";
+import EngineerProposalRepository from "../../engineer/repository/engineer-proposal.repository";
 
 // ** Utils Imports
 
 // ** Dto Imports
-import { NotFoundException, ProjectMemberRole, ProjectMemberSpot, RequestProjectSaveDto, RequestProjectUpdateDto, SupportRole, User } from "common-nestjs";
+import { NotFoundException, ProjectMemberRole, ProjectMemberSpot, ProposalStatus, RequestProjectSaveDto, RequestProjectUpdateDto, SupportRole, SupportStatus, User } from "common-nestjs";
+import Project from "../domain/project.entity";
 
 @Injectable()
 export default class ProjectService {
     constructor(
         private readonly projectRepository: ProjectRepository,
-        private readonly projectMemeberRepository: ProjectMemberRepository,
+        private readonly projectMemberRepository: ProjectMemberRepository,
         private readonly projectStackRepository: ProjectStackRepository,
         private readonly projectPartRepository: ProjectPartRepository,
         private readonly projectCompetencyRepository: CompetencyRepository,
-        private readonly projectTagRepository: ProjectTagRepository
+        private readonly projectTagRepository: ProjectTagRepository,
+        private readonly engineerSupportRepository: EngineerSupportRepository,
+        private readonly engineerProposalRepository: EngineerProposalRepository,
     ){}
 
     private logger = new Logger(ProjectService.name);
@@ -70,7 +75,7 @@ export default class ProjectService {
     );
     await this.projectCompetencyRepository.save(competencies);
 
-    const createrMember = this.projectMemeberRepository.create({
+    const createrMember = this.projectMemberRepository.create({
         projectMemberUid: crypto.randomUUID(),
         userId: { userId: +user.userId },
         projectId: savedProject,
@@ -78,7 +83,7 @@ export default class ProjectService {
         spot: ProjectMemberSpot.MAKER,
         role: ProjectMemberRole.CREATER,
     });
-    await this.projectMemeberRepository.save(createrMember);
+    await this.projectMemberRepository.save(createrMember);
         
     return savedProject;
     }
@@ -138,6 +143,59 @@ export default class ProjectService {
         personalHistory: project.personalHistory,
         location: project.location,
     };
+    }
+
+    /**
+    * 참여중인 프로젝트 리스트  조회
+    */
+    public async findAllParticipating(user: User) {
+
+        const supports = await this.engineerSupportRepository.find({
+            where: { userId: +user.userId as any },
+            relations: ['projectId'],
+        });
+
+        const proposals = await this.engineerProposalRepository.find({
+            where: { userId: +user.userId as any },
+            relations: ['projectId'],
+        });
+
+        const projectMap = new Map<number, { project: Project; status: string }>();
+
+        supports.forEach(support => {
+            projectMap.set(support.projectId.projectId, {
+            project: support.projectId,
+            status: support.status,
+            });
+        });
+
+        proposals.forEach(proposal => {
+            projectMap.set(proposal.projectId.projectId, {
+            project: proposal.projectId,
+            status: proposal.proposalStatus,
+            });
+        });
+
+        const results = Array.from(projectMap.values()).map(({ project, status }) => {
+        const dDay = this.calculateDday(project.recruitmentPeriod);
+        const recruitmentStatus = dDay === '마감' ? '모집완료' : dDay;
+
+        return {
+            projectId: project.projectId,
+            title: project.title,
+            progressPeriod: project.progressPeriod,
+            detail: project.detail,
+            currentStatus: status,
+            recruitmentStatus,
+            recruitmentPeriod: project.recruitmentPeriod,
+        };
+    });
+
+    results.sort((a, b) =>
+        new Date(a.recruitmentPeriod).getTime() - new Date(b.recruitmentPeriod).getTime(),
+    );
+
+    return results;
     }
 
     /**
@@ -206,5 +264,14 @@ export default class ProjectService {
 
         await this.projectRepository.softDelete(projectId);
         await this.projectRepository.update(projectId, { isDeleted: true });
+    }
+
+    /**
+    * 프로젝트 지원 듀데이트 계산
+    */
+    private calculateDday(date: Date): string {
+        const today = new Date();
+        const d = Math.ceil((new Date(date).getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        return d === 0 ? 'D-DAY' : d > 0 ? `D-${d}` : '마감';
     }
 }

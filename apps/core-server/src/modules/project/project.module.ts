@@ -20,6 +20,7 @@ import ProjectMemberRepository from "./repository/project-member.repository";
 import ProjectTagRepository from "./repository/project-tag.repository";
 import ProjectService from "./service/project.service";
 import ProjectController from "./controller/project.controller";
+import EngineerModule from "../engineer/engineer.module";
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import ProjectController from "./controller/project.controller";
       ProjectPartRepository, 
       ProjectMemberRepository, 
       ProjectTagRepository]),
+      EngineerModule
   ],
   exports: [ProjectService],
   controllers: [ProjectController],
