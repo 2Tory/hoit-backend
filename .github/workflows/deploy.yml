@@ -1,0 +1,46 @@
+name: HOIT Servers PM2
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v3
+
+      - name: SSH Deploy & PM2 Restart
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            export NVM_DIR="$HOME/.nvm"
+            source "$NVM_DIR/nvm.sh"
+            nvm use 18
+
+            cd ${{ secrets.APP_PATH }}
+            git pull origin main
+
+            pnpm install
+            pnpm turbo run build
+
+            echo "${{ secrets.CORE_ENV_PROD }}" > apps/core-server/.env.production
+            echo "${{ secrets.GATEWAY_ENV_PROD }}" > apps/gateway-server/.env.production
+            echo "${{ secrets.LOG_ENV_PROD }}" > apps/log-server/.env.production
+            echo "${{ secrets.PUSH_ENV_PROD }}" > apps/push-server/.env.production
+            echo "${{ secrets.TASK_ENV_PROD }}" > apps/task-server/.env.production
+            echo "${{ secrets.CHAT_ENV_PROD }}" > apps/chat-server/.env.production
+
+            pm2 restart chat-server || pm2 start dist/apps/chat-server/main.js --name chat-server
+            pm2 restart core-server || pm2 start dist/apps/core-server/main.js --name core-server
+            pm2 restart task-server || pm2 start dist/apps/task-server/main.js --name task-server
+            pm2 restart log-server || pm2 start dist/apps/log-server/main.js --name log-server
+            pm2 restart push-server || pm2 start dist/apps/push-server/main.js --name push-server
+            pm2 restart gateway-server || pm2 start dist/apps/gateway-server/main.js --name gateway-server
