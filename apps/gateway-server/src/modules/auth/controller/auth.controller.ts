@@ -10,7 +10,6 @@ import AuthService from '../service/auth.service';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
-import { GoogleAuthGuard } from '../passport/\bauth.google.guard';
 import JwtAccessGuard from '../passport/auth.jwt-access.guard';
 
 // ** Response Imports
@@ -74,53 +73,42 @@ export default class AuthController {
     });
   }
 
-  @ApiOperation({ summary: ' Google OAuth 로그인 페이지' })
-  @UseGuards(GoogleAuthGuard)
-  @Get('/google')
-  public async googleAuth() {}
-
-  @ApiOperation({ summary: '구글 로그인 콜백' })
-  @UseGuards(GoogleAuthGuard)
-  @Get('/google/callback')
-  public async googleAuthCallback(@Req() req: any): Promise<any> {
-    const user: RequestUserLoginDto = {
-      googleKey: req.user.googleKey,
-      email: req.user.email,
-      password: '',
-    };
-
-    const response = await this.userServiceClient
-      .send('user.google.login', user)
+  @ApiOperation({ summary: '구글 로그인' })
+  @ApiBody({ type: RequestUserLoginDto })
+  @Post('/google/login')
+  public async googleLogin(@Body() dto: RequestUserLoginDto): Promise<any> {
+    const user = await this.userServiceClient
+      .send('user.google.login', dto)
       .toPromise()
-      .catch(() => null);
 
-    if (!response) {
+    if (!user) {
       return CommonResponse.createResponse({
         data: {
-          googleKey: user.googleKey,
-          email: user.email,
+          googleKey: dto.googleKey,
+          email: dto.email,
         },
         message: '회원가입 필요',
         statusCode: 200,
       });
     }
 
+    const account = user.userId
+
     const token = this.authService.generateToken({
-      userId: response.userId,
-      email: response.email,
+      userId: account.userId,
+      email: account.email,
     });
 
     return CommonResponse.createResponse({
       data: {
         token,
-        email: user.email,
-        userId: response.userId,
+        email: account.email,
+        userId: account.userId,
       },
       message: '구글 로그인 성공',
       statusCode: 200,
     });
   }
-
 
   @ApiOperation({ summary: '로그아웃' })
   @Post('/logout')
