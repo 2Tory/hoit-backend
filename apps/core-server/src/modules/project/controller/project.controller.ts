@@ -42,7 +42,9 @@ export default class ProjectController {
       user: User;
       dto: RequestProjectUpdateDto;
     },
-  ) {}
+  ) {
+    return await this.projectService.updateProject(data.user, data.dto)
+  }
 
   /**
    * 프로젝트 삭제
@@ -54,7 +56,9 @@ export default class ProjectController {
       user: User;
       projectId: number;
     },
-  ) {}
+  ) {
+    return await this.projectService.softDeleteProject(data.user, data.projectId)
+  }
 
   /**
    * 내가 생성한 프로젝트 리스트 전체 조회
@@ -69,7 +73,7 @@ export default class ProjectController {
   public async findAll(user: User) {}
 
   /**
-   * 프로젝트 단일 조회
+   * 프로젝트 정보 조회
    */
   @MessagePattern('project.find.one')
   public async findOne(
@@ -78,12 +82,14 @@ export default class ProjectController {
       user: User;
       projectId: number;
     },
-  ) {}
+  ) {
+    return await this.projectService.findOneProject(data.user, data.projectId);
+  }
 
   /**
    * 프로젝트 간단정보(프로젝트명, 수정일, 모집 포지션) 조회
    */
-  @MessagePattern('project.findall')
+  @MessagePattern('project.find.simple')
   public async findSimple(
     @Payload()
     data: {
@@ -96,7 +102,9 @@ export default class ProjectController {
    * 참여중인 프로젝트 리스트  조회
    */
   @MessagePattern('project.findall.participating')
-  public async findAllParticipating(user: User) {}
+  public async findAllParticipating(user: User) {
+    return await this.projectService.findAllParticipating(user);
+  }
 
   /**
    * 프로젝트 기술 스택 조회

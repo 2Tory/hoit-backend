@@ -80,3 +80,24 @@ export * from './libs/enum/project/project.personal.enum';
 export * from './libs/enum/project/project.role.enum';
 export * from './libs/enum/project/project.spot.enum';
 export * from './libs/enum/project/project.status.enum';
+
+export * from './libs/enum/engineer/engineer-proposal.status.enum';
+export * from './libs/enum/engineer/engineer-support.role.enum';
+export * from './libs/enum/engineer/engineer-support.status.enum';
+
+export * from './libs/enum/chat/chat-room.type.enum';
+
+export * from './libs/enum/interaction/target-type.enum';
+
+export * from './libs/enum/profile/profile.employment-status.enum';
+export * from './libs/enum/profile/profile.level.enum';
+export * from './libs/enum/profile/profile.status.enum';
+
+export * from './libs/enum/system/exit-reason-type.enum';
+export * from './libs/enum/system/font-size-type.enum';
+export * from './libs/enum/system/language-type.enum';
+export * from './libs/enum/system/question-type.enum';
+export * from './libs/enum/system/system.notification-type.enum';
+export * from './libs/enum/system/theme-type.enum';
+
+export * from './libs/enum/user/gender-type.enum';

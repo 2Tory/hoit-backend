@@ -1,7 +1,6 @@
-import { BaseTimeEntity } from "common-nestjs";
+import { BaseTimeEntity, TargetType } from "common-nestjs";
 import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import User from "../../user/domain/user.entity";
-import { TargetType } from "../enum/target-type.enum";
 
 @Entity({ name: 'TB_SHARE' })
 export default class Share extends BaseTimeEntity {

@@ -1,6 +1,5 @@
-import { BaseTimeEntity } from "common-nestjs";
+import { BaseTimeEntity, ProposalStatus } from "common-nestjs";
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import { ProposalStatus } from "../enum/engineer-proposal.status.enum";
 import Project from "../../project/domain/project.entity";
 import Part from "../../project/domain/part.entity";
 import User from "../../user/domain/user.entity";

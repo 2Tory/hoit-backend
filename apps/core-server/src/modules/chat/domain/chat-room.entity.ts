@@ -1,6 +1,5 @@
-import { BaseTimeEntity } from "common-nestjs";
+import { BaseTimeEntity, ChatRoomType } from "common-nestjs";
 import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
-import { ChatRoomType } from "../enum/chat-room.type.enum";
 import Project from "../../project/domain/project.entity";
 import ChatRoomMember from "./chat-room.member.entity";
 import ChatMessage from "./chat-message.entity";

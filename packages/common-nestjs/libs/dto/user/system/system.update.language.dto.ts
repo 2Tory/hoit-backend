@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Enum Imports
-import { LanguageType } from './../../../../../../apps/core-server/src/modules/system/enum/language-type.enum';
+import { LanguageType } from '../../../enum/system/language-type.enum';
 
 // ** Pipe Imports
 import { IsEnum, IsOptional } from 'class-validator';

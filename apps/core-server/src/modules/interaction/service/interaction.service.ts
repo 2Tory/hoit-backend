@@ -10,6 +10,7 @@ import ShareRepository from "../repository/share.repository";
 // ** Utils Imports
 
 // ** Dto Imports
+import { RequestProjectBlockDto, RequestProjectLikeDto, RequestProjectReportDto, TargetType, User } from "common-nestjs";
 
 @Injectable()
 export default class InteractionService {
@@ -21,4 +22,109 @@ export default class InteractionService {
     ){}
 
     private logger = new Logger(InteractionService.name);
+
+
+    /**
+    * 프로젝트 관심 등록
+    */
+    public async saveLikeProject(user: User, dto: RequestProjectLikeDto) {
+      const existing = await this.likeRepository.findOne({
+        where: {
+            userId: +user.userId as any,
+            targetType: TargetType.PROJECT,
+            targetId: dto.projectId,
+            },
+        });
+
+        if (existing) {
+           return { liked: true, projectId: dto.projectId };
+        }
+
+        const softDeleted = await this.likeRepository.findOne({
+            where: {
+                userId: user.userId as any,
+                targetType: TargetType.PROJECT,
+                targetId: dto.projectId,
+                isDeleted: true,
+            },
+            withDeleted: true,
+        });
+
+        if (softDeleted) {
+            softDeleted.isDeleted = false;
+            softDeleted.deletedDate = null;
+            await this.likeRepository.save(softDeleted);
+            return { liked: true, projectId: dto.projectId };
+        }
+
+        const newLike = this.likeRepository.create({
+            userId: user.userId as any,
+            targetType: TargetType.PROJECT,
+            targetId: dto.projectId,
+        });
+        
+        await this.likeRepository.save(newLike);
+        return { liked: true, projectId: dto.projectId };
+    }
+
+    /**
+     * 프로젝트 차단 등록
+     */
+    public async saveBlockProject(user: User, dto: RequestProjectBlockDto) {
+
+        const existing = await this.blockRepository.findOne({
+            where: {
+                userId: user.userId as any,
+                targetType: TargetType.PROJECT,
+                targetId: dto.projectId,
+                isDeleted: false,
+            },
+        });
+
+        if (existing) {
+            return { blocked: true, projectId: dto.projectId };
+        }
+
+        const softDeleted = await this.blockRepository.findOne({
+            where: {
+                userId: user.userId as any,
+                targetType: TargetType.PROJECT,
+                targetId: dto.projectId,
+                isDeleted: true,
+            },
+            withDeleted: true,
+        });
+
+        if (softDeleted) {
+            softDeleted.isDeleted = false;
+            softDeleted.deletedDate = null;
+            await this.blockRepository.save(softDeleted);
+            return { blocked: true, projectId: dto.projectId };
+        }
+
+        const newBlock = this.blockRepository.create({
+            userId: user.userId as any,
+            targetType: TargetType.PROJECT,
+            targetId: dto.projectId,
+        });
+
+        await this.blockRepository.save(newBlock);
+        return { blocked: true, projectId: dto.projectId };
+    }
+
+    /**
+    * 프로젝트 신고 등록
+    */
+    public async saveReportProject(user: User, dto: RequestProjectReportDto) {
+        const newReport = this.reportRepository.create({
+            userId: user.userId as any,
+            targetType: TargetType.PROJECT,
+            targetId: dto.projectId,
+            reason: dto.reason,
+        });
+
+        await this.reportRepository.save(newReport);
+
+        return { reported: true, profileId: dto.projectId };
+    }
 }

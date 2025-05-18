@@ -18,7 +18,7 @@ import EngineerSupportRepository from "./repository/engineer-support.repository"
     TypeOrmModule.forFeature([EngineerProposal, EngineerSupport]),
     TypeOrmExModule.forCustomRepository([EngineerProposalRepository, EngineerSupportRepository]),
   ],
-  exports: [EngineerService],
+  exports: [EngineerService, TypeOrmExModule],
   controllers: [EngineerController],
   providers: [EngineerService],
 })

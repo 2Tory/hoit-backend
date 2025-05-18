@@ -6,7 +6,7 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { BaseTimeEntity } from 'common-nestjs';
+import { BaseTimeEntity, GenderType } from 'common-nestjs';
 import Project from '../../project/domain/project.entity';
 import Profile from '../../profile/domain/profile.entity';
 import Portfolio from '../../portfolio/domain/portfolio.entity';
@@ -21,7 +21,6 @@ import Share from '../../interaction/domain/share.entity';
 import Like from '../../interaction/domain/like.entity';
 import Block from '../../interaction/domain/block.entity';
 import Report from '../../interaction/domain/report.entity';
-import { GenderType } from '../enum/gender-type.enum';
 import AccountLocal from './account-local.entity';
 import AccountGoogle from './account-google.entity';
 
@@ -31,7 +30,7 @@ export default class User extends BaseTimeEntity {
     super();
     Object.assign(this, partial);
   }
-
+  
   @PrimaryGeneratedColumn({ type: 'int', name: 'user_id' })
   userId: number;
 

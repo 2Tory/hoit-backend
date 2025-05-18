@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Body, Controller, Get, Inject, Param, Patch, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Patch, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { FileInterceptor } from '@nestjs/platform-express';
 
@@ -18,6 +18,7 @@ import { ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags, } from '@nest
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
+import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Response Imports
 import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common-nestjs';
@@ -25,6 +26,7 @@ import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common
 @ApiTags('Interaction')
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
+@UseGuards(JwtAccessGuard)
 @Controller({ path: '/interaction', version: '1' })
 export default class InteractionController {
   constructor(
@@ -110,7 +112,7 @@ export default class InteractionController {
     });
   }
 
-  @ApiOperation({ summary: '프로젝트 관심 등록/취소' })
+  @ApiOperation({ summary: '프로젝트 관심 등록' })
   @Post('/like/project')
   public async saveLikeProject(
     @GetUser() user: User,
@@ -122,7 +124,7 @@ export default class InteractionController {
 
     return CommonResponse.createResponse({
       data,
-      message: '프로젝트 관심 등록/취소 성공',
+      message: '프로젝트 관심 등록 성공',
       statusCode: 200,
     });
   }
@@ -141,11 +143,11 @@ export default class InteractionController {
     });
   }
 
-  @ApiOperation({ summary: '프로젝트 차단 등록/취소' })
+  @ApiOperation({ summary: '프로젝트 차단 등록' })
   @Post('/block/project')
   public async saveBlockProject(
     @GetUser() user: User,
-    @Param() dto: RequestProjectBlockDto,
+    @Body() dto: RequestProjectBlockDto,
   ): Promise<any> {
     const data = await this.userServiceClient
       .send('block.save.project', { user, dto })
@@ -153,7 +155,7 @@ export default class InteractionController {
 
     return CommonResponse.createResponse({
       data,
-      message: '프로젝트 차단 등록/취소 성공',
+      message: '프로젝트 차단 등록 성공',
       statusCode: 200,
     });
   }
@@ -176,7 +178,7 @@ export default class InteractionController {
   @Post('/report/project')
   public async saveReportProject(
     @GetUser() user: User,
-    @Param() dto: RequestProjectReportDto,
+    @Body() dto: RequestProjectReportDto,
   ): Promise<any> {
     const data = await this.userServiceClient
       .send('report.save.project', { user, dto })

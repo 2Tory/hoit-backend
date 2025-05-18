@@ -68,7 +68,7 @@ export default class ProjectController {
   @Delete('/:projectId')
   public async softDelete(
     @GetUser() user: User,
-    @Param() projectId: number,
+    @Param('projectId') projectId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
       .send('project.softdelete', { user, projectId })
@@ -146,7 +146,7 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '참여중인 프로젝트 리스트 조회' })
-  @Get('/participating')
+  @Get('/my/participating')
   public async findAllParticipating(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('project.findall.participating', user)

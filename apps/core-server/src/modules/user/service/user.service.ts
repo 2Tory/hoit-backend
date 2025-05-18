@@ -18,10 +18,9 @@ import { RequestUserSaveDto } from 'common-nestjs';
 import User from '../domain/user.entity';
 import { BadRequestException, NotFoundException } from 'common-nestjs';
 import { RequestUserLoginDto } from 'common-nestjs';
-import { GenderType } from '../enum/gender-type.enum';
-import { log } from 'console';
 import AccountLocal from '../domain/account-local.entity';
 import { RequestIsPortfolioDto } from '../dto/is.portfolio.update.dto';
+import AccountGoogle from '../domain/account-google.entity';
 
 @Injectable()
 export default class UserService {
@@ -58,13 +57,10 @@ export default class UserService {
    * 구글 로그인
    * @description: 구글로 유저를 로그인합니다.
    */
-  public async googleLogin(dto: RequestUserLoginDto): Promise<User> {
-    const account = await this.accountGoogleRepository.findByGoogleKey(
-      dto.googleKey,
-    );
-    if (!account)
-      throw new NotFoundException('Google 계정이 존재하지 않습니다.');
-    return account.userId;
+  public async googleLogin(dto: RequestUserLoginDto): Promise<AccountGoogle> {
+    const account = await this.accountGoogleRepository.findByGoogleKey(dto.googleKey);
+    if (!account) throw new NotFoundException('Google 계정이 존재하지 않습니다.');
+    return account
   }
 
   /**
@@ -160,12 +156,6 @@ export default class UserService {
       }
     }
 
-    const genderEnum = dto.gender.toUpperCase() as GenderType;
-
-    if (!Object.values(GenderType).includes(genderEnum)) {
-      throw new BadRequestException('성별 값이 유효하지 않습니다.');
-    }
-
     const user = this.userRepository.create({
       userUid: uuidv4(),
       name: dto.name,
@@ -173,7 +163,7 @@ export default class UserService {
       birth: dto.birth,
       profileImage: dto.profileImage,
       country: dto.country,
-      gender: genderEnum as GenderType,
+      gender: dto.gender,
       rememberMe: false,
       conditions: dto.conditions,
       course: dto.course,
