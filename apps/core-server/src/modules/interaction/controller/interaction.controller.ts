@@ -89,7 +89,9 @@ export default class InteractionController {
   @MessagePattern('report.save.project')
   public async saveReportProject(
     @Payload() data: { user: User; dto: RequestProjectReportDto },
-  ) {}
+  ) {
+    return await this.interactionService.saveReportProject(data.user, data.dto);
+  }
 
   /**
    *  채팅방 차단 등록/취소
