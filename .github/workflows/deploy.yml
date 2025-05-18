@@ -29,7 +29,7 @@ jobs:
             git pull origin main
 
             pnpm install
-            pnpm turbo run build
+            pnpm remove @types/bcryptjs || true
 
             echo "${{ secrets.CORE_ENV_PROD }}" > apps/core-server/.env.production
             echo "${{ secrets.GATEWAY_ENV_PROD }}" > apps/gateway-server/.env.production
@@ -38,9 +38,11 @@ jobs:
             echo "${{ secrets.TASK_ENV_PROD }}" > apps/task-server/.env.production
             echo "${{ secrets.CHAT_ENV_PROD }}" > apps/chat-server/.env.production
 
-            pm2 restart chat-server || pm2 start dist/apps/chat-server/main.js --name chat-server
-            pm2 restart core-server || pm2 start dist/apps/core-server/main.js --name core-server
-            pm2 restart task-server || pm2 start dist/apps/task-server/main.js --name task-server
-            pm2 restart log-server || pm2 start dist/apps/log-server/main.js --name log-server
-            pm2 restart push-server || pm2 start dist/apps/push-server/main.js --name push-server
-            pm2 restart gateway-server || pm2 start dist/apps/gateway-server/main.js --name gateway-server
+            pnpm turbo run build
+
+            npx pm2 restart chat-server || npx pm2 start dist/apps/chat-server/main.js --name chat-server
+            npx pm2 restart core-server || npx pm2 start dist/apps/core-server/main.js --name core-server
+            npx pm2 restart task-server || npx pm2 start dist/apps/task-server/main.js --name task-server
+            npx pm2 restart log-server || npx pm2 start dist/apps/log-server/main.js --name log-server
+            npx pm2 restart push-server || npx pm2 start dist/apps/push-server/main.js --name push-server
+            npx pm2 restart gateway-server || npx pm2 start dist/apps/gateway-server/main.js --name gateway-server
