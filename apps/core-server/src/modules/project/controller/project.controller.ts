@@ -89,7 +89,7 @@ export default class ProjectController {
   /**
    * 프로젝트 간단정보(프로젝트명, 수정일, 모집 포지션) 조회
    */
-  @MessagePattern('project.findall')
+  @MessagePattern('project.find.simple')
   public async findSimple(
     @Payload()
     data: {
@@ -102,7 +102,9 @@ export default class ProjectController {
    * 참여중인 프로젝트 리스트  조회
    */
   @MessagePattern('project.findall.participating')
-  public async findAllParticipating(user: User) {}
+  public async findAllParticipating(user: User) {
+    return await this.projectService.findAllParticipating(user);
+  }
 
   /**
    * 프로젝트 기술 스택 조회
