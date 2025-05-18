@@ -10,7 +10,6 @@ import AuthService from './service/auth.service';
 import JwtAccessStrategy from './passport/auth.jwt-access.strategy';
 import JwtRefreshStrategy from './passport/auth.jwt-refresh.strategy';
 import { ClientProxyModule } from '../proxy/proxy.module';
-import { GoogleStrategy } from './passport/auth.google.strategy';
 
 @Module({
   imports: [
@@ -28,6 +27,6 @@ import { GoogleStrategy } from './passport/auth.google.strategy';
   ],
   exports: [],
   controllers: [AuthController],
-  providers: [AuthService, JwtAccessStrategy, JwtRefreshStrategy, GoogleStrategy],
+  providers: [AuthService, JwtAccessStrategy, JwtRefreshStrategy],
 })
 export default class AuthModule {}

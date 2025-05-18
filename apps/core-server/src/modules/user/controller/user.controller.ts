@@ -25,6 +25,7 @@ import { RequestUserValidatePasswordDto } from 'common-nestjs';
 import User from '../domain/user.entity';
 import { RequestIsPortfolioDto } from '../dto/is.portfolio.update.dto';
 import AccountLocal from '../domain/account-local.entity';
+import AccountGoogle from '../domain/account-google.entity';
 
 @ApiTags('User')
 @ApiResponse(createServerExceptionResponse())
@@ -45,7 +46,7 @@ export default class UserController {
    * 구글 로그인
    */
   @MessagePattern('user.google.login')
-  public async googleLogin(@Payload() data: RequestUserLoginDto): Promise<User> {
+  public async googleLogin(@Payload() data: RequestUserLoginDto): Promise<AccountGoogle> {
     return await this.userService.googleLogin(data);
   }
 
