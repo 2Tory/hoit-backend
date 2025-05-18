@@ -19,7 +19,7 @@ export default class ProfileController {
   constructor(private readonly profileService: ProfileService) {}
 
   /**
-   * 프로필 이미지 저장
+   * 프로필 이미지 저장/
    */
   @MessagePattern('profile.save.image')
   public async updateProfileImage(
