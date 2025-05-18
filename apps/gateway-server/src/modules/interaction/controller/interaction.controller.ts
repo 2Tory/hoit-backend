@@ -143,11 +143,11 @@ export default class InteractionController {
     });
   }
 
-  @ApiOperation({ summary: '프로젝트 차단 등록/취소' })
+  @ApiOperation({ summary: '프로젝트 차단 등록' })
   @Post('/block/project')
   public async saveBlockProject(
     @GetUser() user: User,
-    @Param() dto: RequestProjectBlockDto,
+    @Body() dto: RequestProjectBlockDto,
   ): Promise<any> {
     const data = await this.userServiceClient
       .send('block.save.project', { user, dto })
@@ -155,7 +155,7 @@ export default class InteractionController {
 
     return CommonResponse.createResponse({
       data,
-      message: '프로젝트 차단 등록/취소 성공',
+      message: '프로젝트 차단 등록 성공',
       statusCode: 200,
     });
   }

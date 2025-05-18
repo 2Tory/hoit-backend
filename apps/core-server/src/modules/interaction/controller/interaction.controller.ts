@@ -68,12 +68,14 @@ export default class InteractionController {
   public async findAllLikeProject(user: User) {}
 
   /**
-   * 프로젝트 차단 등록/취소
+   * 프로젝트 차단 등록
    */
   @MessagePattern('block.save.project')
   public async saveBlockProject(
     @Payload() data: { user: User; dto: RequestProjectBlockDto },
-  ) {}
+  ) {
+    return await this.interactionService.saveBlockProject(data.user, data.dto)
+  }
 
   /**
    * 프로젝트 차단 리스트 조회

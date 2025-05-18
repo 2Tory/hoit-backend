@@ -10,7 +10,7 @@ import ShareRepository from "../repository/share.repository";
 // ** Utils Imports
 
 // ** Dto Imports
-import { RequestProjectLikeDto, TargetType, User } from "common-nestjs";
+import { RequestProjectBlockDto, RequestProjectLikeDto, TargetType, User } from "common-nestjs";
 
 @Injectable()
 export default class InteractionService {
@@ -66,4 +66,50 @@ export default class InteractionService {
         await this.likeRepository.save(newLike);
         return { liked: true, projectId: dto.projectId };
     }
+
+    /**
+     * 프로젝트 차단 등록
+     */
+    public async saveBlockProject(user: User, dto: RequestProjectBlockDto) {
+
+        const existing = await this.blockRepository.findOne({
+            where: {
+                userId: user.userId as any,
+                targetType: TargetType.PROJECT,
+                targetId: dto.projectId,
+                isDeleted: false,
+            },
+        });
+
+        if (existing) {
+            return { blocked: true, projectId: dto.projectId };
+        }
+
+        const softDeleted = await this.blockRepository.findOne({
+            where: {
+                userId: user.userId as any,
+                targetType: TargetType.PROJECT,
+                targetId: dto.projectId,
+                isDeleted: true,
+            },
+            withDeleted: true,
+        });
+
+        if (softDeleted) {
+            softDeleted.isDeleted = false;
+            softDeleted.deletedDate = null;
+            await this.blockRepository.save(softDeleted);
+            return { blocked: true, projectId: dto.projectId };
+        }
+
+        const newBlock = this.blockRepository.create({
+            userId: user.userId as any,
+            targetType: TargetType.PROJECT,
+            targetId: dto.projectId,
+        });
+
+        await this.blockRepository.save(newBlock);
+        return { blocked: true, projectId: dto.projectId };
+    }
+
 }
