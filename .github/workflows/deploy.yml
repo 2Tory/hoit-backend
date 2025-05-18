@@ -36,11 +36,9 @@ jobs:
             echo "${{ secrets.LOG_ENV_PROD }}" > apps/log-server/.env.production
             echo "${{ secrets.PUSH_ENV_PROD }}" > apps/push-server/.env.production
             echo "${{ secrets.TASK_ENV_PROD }}" > apps/task-server/.env.production
-            echo "${{ secrets.CHAT_ENV_PROD }}" > apps/chat-server/.env.production
 
             pnpm turbo run build
 
-            npx pm2 restart chat-server || npx pm2 start dist/apps/chat-server/main.js --name chat-server
             npx pm2 restart core-server || npx pm2 start dist/apps/core-server/main.js --name core-server
             npx pm2 restart task-server || npx pm2 start dist/apps/task-server/main.js --name task-server
             npx pm2 restart log-server || npx pm2 start dist/apps/log-server/main.js --name log-server
