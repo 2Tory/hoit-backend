@@ -10,7 +10,7 @@ import ShareRepository from "../repository/share.repository";
 // ** Utils Imports
 
 // ** Dto Imports
-import { RequestProjectBlockDto, RequestProjectLikeDto, TargetType, User } from "common-nestjs";
+import { RequestProjectBlockDto, RequestProjectLikeDto, RequestProjectReportDto, TargetType, User } from "common-nestjs";
 
 @Injectable()
 export default class InteractionService {
@@ -112,4 +112,19 @@ export default class InteractionService {
         return { blocked: true, projectId: dto.projectId };
     }
 
+    /**
+    * 프로젝트 신고 등록
+    */
+    public async saveReportProject(user: User, dto: RequestProjectReportDto) {
+        const newReport = this.reportRepository.create({
+            userId: user.userId as any,
+            targetType: TargetType.PROJECT,
+            targetId: dto.projectId,
+            reason: dto.reason,
+        });
+
+        await this.reportRepository.save(newReport);
+
+        return { reported: true, profileId: dto.projectId };
+    }
 }

@@ -178,7 +178,7 @@ export default class InteractionController {
   @Post('/report/project')
   public async saveReportProject(
     @GetUser() user: User,
-    @Param() dto: RequestProjectReportDto,
+    @Body() dto: RequestProjectReportDto,
   ): Promise<any> {
     const data = await this.userServiceClient
       .send('report.save.project', { user, dto })
