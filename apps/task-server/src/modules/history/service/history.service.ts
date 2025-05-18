@@ -2,7 +2,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 // ** Custom Module Imports
-import HistoryRepository from '@/src/modules/history/repository/history.repository';
+import HistoryRepository from '../repository/history.repository';
 
 // ** Utils Imports
 

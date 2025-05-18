@@ -6,10 +6,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { TypeOrmExModule } from 'common-nestjs';
 
 // ** Custom Module Imports
-import TicketService from '@/src/modules/ticket/service/ticket.service';
-import TicketRepository from '@/src/modules/ticket/repository/ticket.repository';
-import TicketController from '@/src/modules/ticket/controller/ticket.controller';
-import Ticket from '@/src/modules/ticket/domain/ticket.entity';
+import TicketService from './service/ticket.service';
+import TicketRepository from './repository/ticket.repository';
+import TicketController from './controller/ticket.controller';
+import Ticket from './domain/ticket.entity';
 
 @Module({
   imports: [

@@ -1,5 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { BaseTimeEntity } from '../../../../../../packages/common/dist';
+import { BaseTimeEntity } from 'common-nestjs';
 
 @Entity({ name: 'TB_TEMPLATE' })
 export default class Template extends BaseTimeEntity {
@@ -26,5 +26,4 @@ export default class Template extends BaseTimeEntity {
     comment: '삭제 여부',
   })
   isDeleted: boolean;
-
 }

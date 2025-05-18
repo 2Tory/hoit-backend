@@ -5,9 +5,9 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { BaseTimeEntity } from '../../../../../../packages/common/dist';
-import Content from '@/src/modules/content/domain/content.entity';
-import Comment from '@/src/modules/comment/domain/comment.entity';
+import { BaseTimeEntity } from 'common-nestjs';
+import Content from '../../content/domain/content.entity';
+import Comment from '../../comment/domain/comment.entity';
 
 @Entity({ name: 'TB_MENTION' })
 export default class Mention extends BaseTimeEntity {
@@ -63,7 +63,6 @@ export default class Mention extends BaseTimeEntity {
     comment: '삭제 여부',
   })
   isDeleted: boolean;
-
 
   @ManyToOne(() => Content, (Content) => Content.mentions)
   @JoinColumn({ name: 'content_id' })

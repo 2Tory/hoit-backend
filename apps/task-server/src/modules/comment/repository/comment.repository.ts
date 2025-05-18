@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import { CustomRepository } from 'common-nestjs';
 
 // ** Dto Imports
-import Comment from '@/src/modules/comment/domain/comment.entity';
+import Comment from '../domain/comment.entity';
 
 @CustomRepository(Comment)
 export default class CommentRepository extends Repository<Comment> {}

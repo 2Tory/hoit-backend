@@ -1,4 +1,4 @@
-enum AlarmTypeEnum {
+export enum AlarmTypeEnum {
   Work = 'Work',
   StatusChange = 'StatusChange',
   ClosingDueDate = 'ClosingDueDate',
@@ -7,5 +7,3 @@ enum AlarmTypeEnum {
   IssueMention = 'IssueMention',
   OverDueDate = 'OverDueDate',
 }
-
-export default AlarmTypeEnum;

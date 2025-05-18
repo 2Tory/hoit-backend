@@ -3,7 +3,7 @@ import { Module, forwardRef } from '@nestjs/common';
 
 // ** Custom Module Imports
 import { ClientProxyModule } from '../proxy/proxy.module';
-import IssueController from '@/src/modules/issue/controller/issue.controller';
+import IssueController from './controller/issue.controller';
 
 @Module({
   imports: [forwardRef(() => ClientProxyModule)],

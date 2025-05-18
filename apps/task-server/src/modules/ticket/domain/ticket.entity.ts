@@ -8,10 +8,10 @@ import {
   PrimaryGeneratedColumn,
   Relation,
 } from 'typeorm';
-import { BaseTimeEntity } from '../../../../../../packages/common/dist';
-import Wbs from '@/src/modules/wbs/domain/wbs.entity';
-import Issue from '@/src/modules/issue/domain/issue.entity';
-import Content from '@/src/modules/content/domain/content.entity';
+import { BaseTimeEntity } from 'common-nestjs';
+import Wbs from '../../wbs/domain/wbs.entity';
+import Issue from '../../issue/domain/issue.entity';
+import Content from '../../content/domain/content.entity';
 
 @Entity({ name: 'TB_TICKET' })
 export default class Ticket extends BaseTimeEntity {
@@ -80,7 +80,6 @@ export default class Ticket extends BaseTimeEntity {
     comment: '삭제 여부',
   })
   isDeleted: boolean;
-
 
   @ManyToOne(() => Wbs, (Wbs) => Wbs.tickets, { nullable: false })
   @JoinColumn({ name: 'wbs_id' })

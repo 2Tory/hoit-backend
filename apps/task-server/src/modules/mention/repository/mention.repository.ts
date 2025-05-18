@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import { CustomRepository } from 'common-nestjs';
 
 // ** Dto Imports
-import Mention from '@/src/modules/mention/domain/mention.entity';
+import Mention from '../domain/mention.entity';
 
 @CustomRepository(Mention)
 export default class MentionRepository extends Repository<Mention> {}

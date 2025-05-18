@@ -6,10 +6,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { TypeOrmExModule } from 'common-nestjs';
 
 // ** Custom Module Imports
-import Mention from '@/src/modules/mention/domain/mention.entity';
-import MentionRepository from '@/src/modules/mention/repository/mention.repository';
-import MentionService from '@/src/modules/mention/service/mention.service';
-import MentionController from '@/src/modules/mention/controller/mention.controller';
+import Mention from './domain/mention.entity';
+import MentionRepository from './repository/mention.repository';
+import MentionService from './service/mention.service';
+import MentionController from './controller/mention.controller';
 
 @Module({
   imports: [

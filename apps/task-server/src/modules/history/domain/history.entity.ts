@@ -5,9 +5,8 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { BaseTimeEntity } from '../../../../../../packages/common/dist';
-import HistoryStatusEnum from '../../../../../../packages/common-nestjs/libs/enum/history.status.enum';
-import Content from '@/src/modules/content/domain/content.entity';
+import { BaseTimeEntity, HistoryStatusEnum } from 'common-nestjs';
+import Content from '../../content/domain/content.entity';
 
 @Entity({ name: 'TB_HISTORY' })
 export default class History extends BaseTimeEntity {
@@ -69,7 +68,6 @@ export default class History extends BaseTimeEntity {
     comment: '삭제 여부',
   })
   isDeleted: boolean;
-
 
   @ManyToOne(() => Content, (Content) => Content.historys, { nullable: false })
   @JoinColumn({ name: 'content_id' })

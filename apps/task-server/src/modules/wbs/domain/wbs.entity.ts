@@ -1,6 +1,6 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
-import { BaseTimeEntity } from '../../../../../../packages/common/dist';
-import Ticket from '@/src/modules/ticket/domain/ticket.entity';
+import { BaseTimeEntity } from 'common-nestjs';
+import Ticket from '../../ticket/domain/ticket.entity';
 
 @Entity({ name: 'TB_WBS' })
 export default class Wbs extends BaseTimeEntity {

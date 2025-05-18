@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import { CustomRepository } from 'common-nestjs';
 
 // ** Dto Imports
-import Wbs from '@/src/modules/wbs/domain/wbs.entity';
+import Wbs from '../domain/wbs.entity';
 
 @CustomRepository(Wbs)
 export default class WbsRepository extends Repository<Wbs> {}

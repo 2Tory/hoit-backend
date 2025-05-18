@@ -2,7 +2,7 @@
 import { Controller } from '@nestjs/common';
 
 // ** Module Imports
-import ContentService from '@/src/modules/content/service/content.service';
+import ContentService from '../service/content.service';
 
 // ** Swagger Imports
 

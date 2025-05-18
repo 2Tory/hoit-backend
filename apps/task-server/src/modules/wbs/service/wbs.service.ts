@@ -2,7 +2,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 // ** Custom Module Imports
-import WbsRepository from '@/src/modules/wbs/repository/wbs.repository';
+import WbsRepository from '../repository/wbs.repository';
 
 // ** Utils Imports
 

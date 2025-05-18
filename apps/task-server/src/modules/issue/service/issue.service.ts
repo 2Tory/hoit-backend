@@ -2,7 +2,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 // ** Custom Module Imports
-import IssueRepository from '@/src/modules/issue/repository/issue.repository';
+import IssueRepository from '../repository/issue.repository';
 
 // ** Utils Imports
 

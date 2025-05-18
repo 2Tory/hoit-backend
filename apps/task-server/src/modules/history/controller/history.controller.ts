@@ -2,7 +2,7 @@
 import { Controller } from '@nestjs/common';
 
 // ** Module Imports
-import HistoryService from '@/src/modules/history/service/history.service';
+import HistoryService from '../service/history.service';
 
 // ** Swagger Imports
 

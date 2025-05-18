@@ -7,16 +7,18 @@ import {
   PrimaryGeneratedColumn,
   Relation,
 } from 'typeorm';
-import { BaseTimeEntity } from '../../../../../../packages/common/dist';
-import ContentPriority from '../../../../../../packages/common-nestjs/libs/enum/content.priority.enum';
-import ContentStatusEnum from '../../../../../../packages/common-nestjs/libs/enum/content.status.enum';
-import ContentLevelEnum from '../../../../../../packages/common-nestjs/libs/enum/content.level.enum';
-import Ticket from '@/src/modules/ticket/domain/ticket.entity';
-import Issue from '@/src/modules/issue/domain/issue.entity';
-import History from '@/src/modules/history/domain/history.entity';
-import Comment from '@/src/modules/comment/domain/comment.entity';
-import Mention from '@/src/modules/mention/domain/mention.entity';
-import Alarm from '@/src/modules/alarm/domain/alarm.entity';
+import {
+  BaseTimeEntity,
+  ContentPriorityEnum,
+  ContentLevelEnum,
+  ContentStatusEnum,
+} from 'common-nestjs';
+import Ticket from '../../ticket/domain/ticket.entity';
+import Issue from '../../issue/domain/issue.entity';
+import History from '../../history/domain/history.entity';
+import Comment from '../../comment/domain/comment.entity';
+import Mention from '../../mention/domain/mention.entity';
+import Alarm from '../../alarm/domain/alarm.entity';
 
 @Entity({ name: 'TB_CONTENT' })
 export default class Content extends BaseTimeEntity {
@@ -71,10 +73,10 @@ export default class Content extends BaseTimeEntity {
 
   @Column({
     type: 'enum',
-    enum: ContentPriority,
+    enum: ContentPriorityEnum,
     comment: '중요도',
   })
-  priority: ContentPriority;
+  priority: ContentPriorityEnum;
 
   @Column({
     type: 'enum',
@@ -90,7 +92,7 @@ export default class Content extends BaseTimeEntity {
     default: ContentStatusEnum.Ready,
     comment: '상태',
   })
-  status: ContentPriority;
+  status: ContentStatusEnum;
 
   @Column({
     type: 'tinyint',

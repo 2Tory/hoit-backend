@@ -3,7 +3,7 @@ import { Module, forwardRef } from '@nestjs/common';
 
 // ** Custom Module Imports
 import { ClientProxyModule } from '../proxy/proxy.module';
-import WbsController from '@/src/modules/wbs/controller/wbs.controller';
+import WbsController from './controller/wbs.controller';
 
 @Module({
   imports: [forwardRef(() => ClientProxyModule)],

@@ -7,9 +7,9 @@ import {
   PrimaryGeneratedColumn,
   Relation,
 } from 'typeorm';
-import { BaseTimeEntity } from '../../../../../../packages/common/dist';
-import Ticket from '@/src/modules/ticket/domain/ticket.entity';
-import Content from '@/src/modules/content/domain/content.entity';
+import { BaseTimeEntity } from 'common-nestjs';
+import Ticket from '../../ticket/domain/ticket.entity';
+import Content from '../../content/domain/content.entity';
 
 @Entity({ name: 'TB_ISSUE' })
 export default class Issue extends BaseTimeEntity {
@@ -56,7 +56,6 @@ export default class Issue extends BaseTimeEntity {
     comment: '삭제 여부',
   })
   isDeleted: boolean;
-
 
   @ManyToOne(() => Ticket, (Ticket) => Ticket.issues, { nullable: false })
   @JoinColumn({ name: 'ticket_id' })

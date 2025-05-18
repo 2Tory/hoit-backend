@@ -6,10 +6,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { TypeOrmExModule } from 'common-nestjs';
 
 // ** Custom Module Imports
-import Alarm from '@/src/modules/alarm/domain/alarm.entity';
-import AlarmRepository from '@/src/modules/alarm/repository/alarm.repository';
-import AlarmService from '@/src/modules/alarm/service/alarm.service';
-import AlarmController from '@/src/modules/alarm/controller/alarm.controller';
+import Alarm from './domain/alarm.entity';
+import AlarmRepository from './repository/alarm.repository';
+import AlarmService from './service/alarm.service';
+import AlarmController from './controller/alarm.controller';
 
 @Module({
   imports: [

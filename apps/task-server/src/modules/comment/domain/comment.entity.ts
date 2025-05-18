@@ -6,10 +6,10 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { BaseTimeEntity } from '../../../../../../packages/common/dist';
-import Content from '@/src/modules/content/domain/content.entity';
-import Mention from '@/src/modules/mention/domain/mention.entity';
-import Alarm from '@/src/modules/alarm/domain/alarm.entity';
+import { BaseTimeEntity } from 'common-nestjs';
+import Content from '../../content/domain/content.entity';
+import Mention from '../../mention/domain/mention.entity';
+import Alarm from '../../alarm/domain/alarm.entity';
 
 @Entity({ name: 'TB_COMMENT' })
 export default class Comment extends BaseTimeEntity {

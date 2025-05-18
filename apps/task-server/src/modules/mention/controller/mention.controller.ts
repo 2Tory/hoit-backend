@@ -2,7 +2,7 @@
 import { Controller } from '@nestjs/common';
 
 // ** Module Imports
-import MentionService from '@/src/modules/mention/service/mention.service';
+import MentionService from '../service/mention.service';
 
 // ** Swagger Imports
 

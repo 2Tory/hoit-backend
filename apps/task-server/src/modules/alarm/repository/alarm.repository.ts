@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import { CustomRepository } from 'common-nestjs';
 
 // ** Dto Imports
-import Alarm from '@/src/modules/alarm/domain/alarm.entity';
+import Alarm from '../domain/alarm.entity';
 
 @CustomRepository(Alarm)
 export default class AlarmRepository extends Repository<Alarm> {}

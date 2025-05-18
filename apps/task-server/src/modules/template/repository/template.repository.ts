@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import { CustomRepository } from 'common-nestjs';
 
 // ** Dto Imports
-import Template from '@/src/modules/template/domain/template.entity';
+import Template from '../domain/template.entity';
 
 @CustomRepository(Template)
 export default class TemplateRepository extends Repository<Template> {}

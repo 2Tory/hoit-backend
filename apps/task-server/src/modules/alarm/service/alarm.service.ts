@@ -2,7 +2,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 // ** Custom Module Imports
-import AlarmRepository from '@/src/modules/alarm/repository/alarm.repository';
+import AlarmRepository from '../repository/alarm.repository';
 
 // ** Utils Imports
 

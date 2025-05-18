@@ -2,7 +2,7 @@
 import { Controller } from '@nestjs/common';
 
 // ** Module Imports
-import TemplateService from '@/src/modules/template/service/template.service';
+import TemplateService from '../service/template.service';
 
 // ** Swagger Imports
 

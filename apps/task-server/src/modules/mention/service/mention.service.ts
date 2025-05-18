@@ -2,7 +2,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 // ** Custom Module Imports
-import MentionRepository from '@/src/modules/mention/repository/mention.repository';
+import MentionRepository from '../repository/mention.repository';
 
 // ** Utils Imports
 

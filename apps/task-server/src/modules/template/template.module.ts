@@ -6,10 +6,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { TypeOrmExModule } from 'common-nestjs';
 
 // ** Custom Module Imports
-import Template from '@/src/modules/template/domain/template.entity';
-import TemplateRepository from '@/src/modules/template/repository/template.repository';
-import TemplateService from '@/src/modules/template/service/template.service';
-import TicketController from '@/src/modules/ticket/controller/ticket.controller';
+import Template from './domain/template.entity';
+import TemplateRepository from './repository/template.repository';
+import TemplateService from './service/template.service';
+import TemplateController from './controller/template.controller';
 
 @Module({
   imports: [
@@ -17,7 +17,7 @@ import TicketController from '@/src/modules/ticket/controller/ticket.controller'
     TypeOrmExModule.forCustomRepository([TemplateRepository]),
   ],
   exports: [TypeOrmExModule, TypeOrmModule, TemplateService],
-  controllers: [TicketController],
+  controllers: [TemplateController],
   providers: [TemplateService],
 })
 export default class TemplateModule {}

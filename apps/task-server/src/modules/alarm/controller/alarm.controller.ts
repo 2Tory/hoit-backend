@@ -2,7 +2,7 @@
 import { Controller } from '@nestjs/common';
 
 // ** Module Imports
-import AlarmService from '@/src/modules/alarm/service/alarm.service';
+import AlarmService from '../service/alarm.service';
 
 // ** Swagger Imports
 

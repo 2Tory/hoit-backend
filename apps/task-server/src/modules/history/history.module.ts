@@ -6,10 +6,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { TypeOrmExModule } from 'common-nestjs';
 
 // ** Custom Module Imports
-import History from '@/src/modules/history/domain/history.entity';
-import HistoryRepository from '@/src/modules/history/repository/history.repository';
-import HistoryService from '@/src/modules/history/service/history.service';
-import HistoryController from '@/src/modules/history/controller/history.controller';
+import History from './domain/history.entity';
+import HistoryRepository from './repository/history.repository';
+import HistoryService from './service/history.service';
+import HistoryController from './controller/history.controller';
 
 @Module({
   imports: [

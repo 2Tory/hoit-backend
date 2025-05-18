@@ -5,10 +5,10 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { BaseTimeEntity } from '../../../../../../packages/common/dist';
-import AlarmTypeEnum from '../../../../../../packages/common-nestjs/libs/enum/alarm.type.enum';
-import Content from '@/src/modules/content/domain/content.entity';
-import Comment from '@/src/modules/comment/domain/comment.entity';
+import { BaseTimeEntity } from 'common-nestjs';
+import { AlarmTypeEnum } from 'common-nestjs';
+import Content from '../../content/domain/content.entity';
+import Comment from '../../comment/domain/comment.entity';
 
 @Entity({ name: 'TB_ALARM' })
 export default class Alarm extends BaseTimeEntity {

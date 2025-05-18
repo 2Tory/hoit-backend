@@ -1,5 +1,15 @@
 // ** Nest Imports
-import { Body, Controller, Delete, Get, Inject, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  Patch,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { CommonResponse, GetUser, User } from 'common-nestjs';
 
@@ -15,14 +25,15 @@ import JwtAccessGuard from '../passport/auth.jwt-access.guard';
 
 // ** Response Imports
 import {
+  RequestVerifyCodeDto,
+  RequestUserPasswordDto,
+  LoginResponseDto,
+  RequestSendVerificationCodeDto,
+  RequestUserSaveDto,
+  RequestUserLoginDto,
   createServerExceptionResponse,
   createUnauthorizedResponse,
 } from 'common-nestjs';
-import { RequestUserLoginDto } from 'common-nestjs';
-import { RequestUserSaveDto } from 'common-nestjs';
-import { RequestSendVerificationCodeDto } from 'common-nestjs';
-import { RequestVerifyCodeDto } from 'common-nestjs';
-import { RequestUserPasswordDto } from 'common-nestjs';
 
 @ApiTags('Auth')
 @ApiResponse(createServerExceptionResponse())
@@ -52,6 +63,7 @@ export default class AuthController {
 
   @ApiOperation({ summary: '로그인' })
   @ApiBody({ type: RequestUserLoginDto })
+  @ApiResponse({ type: LoginResponseDto })
   @Post('/login')
   public async login(@Body() dto: RequestUserLoginDto): Promise<any> {
     const user = await this.userServiceClient
@@ -120,7 +132,6 @@ export default class AuthController {
       statusCode: 200,
     });
   }
-
 
   @ApiOperation({ summary: '로그아웃' })
   @Post('/logout')
