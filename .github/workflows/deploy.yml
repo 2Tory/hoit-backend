@@ -31,6 +31,7 @@ jobs:
             pnpm install
             pnpm remove @types/bcryptjs || true
 
+            echo "${{ secrets.CHAT_ENV_PROD }}" > apps/chat-server/.env.production
             echo "${{ secrets.CORE_ENV_PROD }}" > apps/core-server/.env.production
             echo "${{ secrets.GATEWAY_ENV_PROD }}" > apps/gateway-server/.env.production
             echo "${{ secrets.LOG_ENV_PROD }}" > apps/log-server/.env.production
@@ -39,6 +40,7 @@ jobs:
 
             pnpm turbo run build
 
+            npx pm2 restart chat-server || npx pm2 start dist/apps/chat-server/main.js --name chat-server
             npx pm2 restart core-server || npx pm2 start dist/apps/core-server/main.js --name core-server
             npx pm2 restart task-server || npx pm2 start dist/apps/task-server/main.js --name task-server
             npx pm2 restart log-server || npx pm2 start dist/apps/log-server/main.js --name log-server
