@@ -1,47 +1,48 @@
 // ** Nest Imports
-import { Module } from "@nestjs/common";
+import { forwardRef, Module } from '@nestjs/common';
 
 // ** Typeorm Imports
-import { TypeOrmModule } from "@nestjs/typeorm";
-import { TypeOrmExModule } from "common-nestjs";
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { TypeOrmExModule } from 'common-nestjs';
 
 // ** Custom Module Imports
-import Project from "./domain/project.entity";
-import ProjectRepository from "./repository/project.repository";
-import CompetencyRepository from "./repository/competency.repository";
-import Competency from "./domain/competency.entity";
-import ProjectStack from "./domain/project-stack.entity";
-import ProjectStackRepository from "./repository/project-stack.repository";
-import Part from "./domain/part.entity";
-import ProjectMember from "./domain/project-member.entity";
-import ProjectTag from "./domain/project-tag.entity";
-import ProjectPartRepository from "./repository/project-part.repository";
-import ProjectMemberRepository from "./repository/project-member.repository";
-import ProjectTagRepository from "./repository/project-tag.repository";
-import ProjectService from "./service/project.service";
-import ProjectController from "./controller/project.controller";
-import EngineerModule from "../engineer/engineer.module";
+import Project from './domain/project.entity';
+import ProjectRepository from './repository/project.repository';
+import CompetencyRepository from './repository/competency.repository';
+import Competency from './domain/competency.entity';
+import ProjectStack from './domain/project-stack.entity';
+import ProjectStackRepository from './repository/project-stack.repository';
+import Part from './domain/part.entity';
+import ProjectMember from './domain/project-member.entity';
+import ProjectTag from './domain/project-tag.entity';
+import ProjectPartRepository from './repository/project-part.repository';
+import ProjectMemberRepository from './repository/project-member.repository';
+import ProjectTagRepository from './repository/project-tag.repository';
+import ProjectService from './service/project.service';
+import ProjectController from './controller/project.controller';
+import EngineerModule from '../engineer/engineer.module';
 
 @Module({
   imports: [
+    forwardRef(() => EngineerModule),
     TypeOrmModule.forFeature([
-      Project, 
-      Competency, 
-      ProjectStack, 
-      Part, 
-      ProjectMember, 
-      ProjectTag, 
+      Project,
+      Competency,
+      ProjectStack,
+      Part,
+      ProjectMember,
+      ProjectTag,
     ]),
     TypeOrmExModule.forCustomRepository([
-      ProjectRepository, 
-      CompetencyRepository, 
-      ProjectStackRepository, 
-      ProjectPartRepository, 
-      ProjectMemberRepository, 
-      ProjectTagRepository]),
-      EngineerModule
+      ProjectRepository,
+      CompetencyRepository,
+      ProjectStackRepository,
+      ProjectPartRepository,
+      ProjectMemberRepository,
+      ProjectTagRepository,
+    ]),
   ],
-  exports: [ProjectService],
+  exports: [ProjectService, TypeOrmExModule],
   controllers: [ProjectController],
   providers: [ProjectService],
 })

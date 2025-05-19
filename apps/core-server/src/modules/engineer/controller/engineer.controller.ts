@@ -4,7 +4,11 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
 import EngineerService from '../service/engineer.service';
-import { RequestSaveProposalDto, RequestUpdateProposalDto, User } from 'common-nestjs';
+import {
+  RequestSaveProposalDto,
+  RequestUpdateProposalDto,
+  User,
+} from 'common-nestjs';
 
 // ** Swagger Imports
 
@@ -32,7 +36,9 @@ export default class EngineerController {
       user: User;
       dto: RequestSaveProposalDto;
     },
-  ) {}
+  ) {
+    return await this.engineerService.saveProposal(data.user, data.dto);
+  }
 
   /**
    * 프로젝트 참여 제안 상태 변경
