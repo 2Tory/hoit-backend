@@ -29,8 +29,6 @@ jobs:
             
             git pull --no-rebase origin develop
 
-            pnpm install
-
             echo "${{ secrets.CHAT_ENV_PROD }}" > apps/chat-server/.env.production
             echo "${{ secrets.CORE_ENV_PROD }}" > apps/core-server/.env.production
             echo "${{ secrets.GATEWAY_ENV_PROD }}" > apps/gateway-server/.env.production
@@ -38,6 +36,7 @@ jobs:
             echo "${{ secrets.PUSH_ENV_PROD }}" > apps/push-server/.env.production
             echo "${{ secrets.TASK_ENV_PROD }}" > apps/task-server/.env.production
 
+            pnpm install
             pnpm turbo run build
 
             npx pm2 restart hoit-chat-server || npx pm2 start dist/apps/chat-server/src/main.js --name hoit-chat-server
