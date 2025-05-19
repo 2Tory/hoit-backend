@@ -27,7 +27,7 @@ jobs:
 
             cd ${{ secrets.APP_PATH }}
             
-            git pull origin develop
+            git pull --no-rebase origin develop
 
             pnpm install
 
