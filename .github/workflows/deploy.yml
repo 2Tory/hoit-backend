@@ -37,11 +37,11 @@ jobs:
             echo "${{ secrets.TASK_ENV_PROD }}" > apps/task-server/.env.production
 
             pnpm install
-            pnpm turbo run build
+            pnpm turbo run build --no-cache
 
-            npx pm2 restart hoit-chat-server || npx pm2 start dist/apps/chat-server/src/main.js --name hoit-chat-server
-            npx pm2 restart hoit-core-server || npx pm2 start dist/apps/core-server/src/main.js --name hoit-core-server
-            npx pm2 restart hoit-task-server || npx pm2 start dist/apps/task-server/src/main.js --name hoit-task-server
-            npx pm2 restart hoit-log-server || npx pm2 start dist/apps/log-server/src/main.js --name hoit-log-server
-            npx pm2 restart hoit-push-server || npx pm2 start dist/apps/push-server/src/main.js --name hoit-push-server
-            npx pm2 restart hoit-gateway-server || npx pm2 start dist/apps/gateway-server/src/main.js --name hoit-gateway-server
+            npx pm2 restart hoit-chat-server || npx pm2 start dist/apps/chat-server/main.js --name hoit-chat-server
+            npx pm2 restart hoit-core-server || npx pm2 start dist/apps/core-server/main.js --name hoit-core-server
+            npx pm2 restart hoit-task-server || npx pm2 start dist/apps/task-server/main.js --name hoit-task-server
+            npx pm2 restart hoit-log-server || npx pm2 start dist/apps/log-server/main.js --name hoit-log-server
+            npx pm2 restart hoit-push-server || npx pm2 start dist/apps/push-server/main.js --name hoit-push-server
+            npx pm2 restart hoit-gateway-server || npx pm2 start dist/apps/gateway-server/main.js --name hoit-gateway-server
