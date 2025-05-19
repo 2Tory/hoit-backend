@@ -1,5 +1,15 @@
 // ** Nest Imports
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
@@ -11,17 +21,22 @@ import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
 
 // ** Swagger Imports
-import { ApiBody, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
 
 // ** Response Imports
-import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common-nestjs';
+import {
+  createServerExceptionResponse,
+  createUnauthorizedResponse,
+} from 'common-nestjs';
+import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 @ApiTags('Engineer')
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
+@UseGuards(JwtAccessGuard)
 @Controller({ path: '/engineer', version: '1' })
 export default class EngineerController {
   constructor(
@@ -31,9 +46,7 @@ export default class EngineerController {
   @ApiOperation({ summary: '매칭 프로젝트 리스트 조회' })
   @ApiBody({ type: RequestSaveProposalDto })
   @Get('/')
-  public async findAll(
-    @GetUser() user: User,
-  ): Promise<any> {
+  public async findAll(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('enginner.findall', user)
       .toPromise();
@@ -44,7 +57,6 @@ export default class EngineerController {
       statusCode: 200,
     });
   }
-
 
   @ApiOperation({ summary: '프로젝트 참여 제안 요청' })
   @ApiBody({ type: RequestSaveProposalDto })
