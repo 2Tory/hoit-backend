@@ -22,6 +22,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             export NVM_DIR="$HOME/.nvm"
+            export PM2_HOME="$HOME/.pm2"
             source "$NVM_DIR/nvm.sh"
             nvm use 18
 
@@ -45,3 +46,5 @@ jobs:
             npx pm2 restart hoit-log-server || npx pm2 start dist/apps/log-server/main.js --name hoit-log-server
             npx pm2 restart hoit-push-server || npx pm2 start dist/apps/push-server/main.js --name hoit-push-server
             npx pm2 restart hoit-gateway-server || npx pm2 start dist/apps/gateway-server/main.js --name hoit-gateway-server
+
+            PM2_HOME="$HOME/.pm2" pm2 save
