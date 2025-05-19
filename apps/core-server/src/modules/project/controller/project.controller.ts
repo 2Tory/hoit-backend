@@ -19,7 +19,7 @@ export default class ProjectController {
   constructor(private readonly projectService: ProjectService) {}
 
   /**
-   * 프로젝트 저장
+   * /프로젝트 저장
    */
   @MessagePattern('project.save')
   public async save(
@@ -43,7 +43,7 @@ export default class ProjectController {
       dto: RequestProjectUpdateDto;
     },
   ) {
-    return await this.projectService.updateProject(data.user, data.dto)
+    return await this.projectService.updateProject(data.user, data.dto);
   }
 
   /**
@@ -57,7 +57,10 @@ export default class ProjectController {
       projectId: number;
     },
   ) {
-    return await this.projectService.softDeleteProject(data.user, data.projectId)
+    return await this.projectService.softDeleteProject(
+      data.user,
+      data.projectId,
+    );
   }
 
   /**
