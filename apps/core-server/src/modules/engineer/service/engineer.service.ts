@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Injectable, Logger } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
 
 // ** Custom Module Imports
 import EngineerProposalRepository from '../repository/engineer-proposal.repository';
@@ -14,6 +14,7 @@ import {
   NotFoundException,
   ProposalStatus,
   RequestSaveProposalDto,
+  RequestUpdateProposalDto,
   User,
 } from 'common-nestjs';
 
@@ -86,6 +87,52 @@ export default class EngineerService {
     return {
       projectId: dto.projectId,
       parts,
+    };
+  }
+
+  /**
+   * 프로젝트 참여 제안 상태 변경
+   */
+  public async updateProposal(user: User, dto: RequestUpdateProposalDto) {
+    const proposal = await this.engineerProposalRepository.findOne({
+      where: {
+        engineerProposalId: dto.engineerProposalId,
+      },
+      relations: ['userId', 'projectId', 'projectId.userId', 'partId'],
+    });
+
+    if (!proposal) {
+      throw new NotFoundException('해당 제안을 찾을 수 없습니다.');
+    }
+    if (dto.proposalStatus === ProposalStatus.PROPOSED) {
+      throw new BadRequestException(
+        '제안 상태(PROPOSED)로 변경할 수 없습니다.',
+      );
+    }
+
+    const isMaker = proposal.projectId.userId.userId === +user.userId;
+    const isEngineer = proposal.userId.userId === +user.userId;
+
+    const makerStatuses = [ProposalStatus.CANCELLED, ProposalStatus.APPROVED];
+
+    const engineerStatuses = [ProposalStatus.ACCEPTED, ProposalStatus.REJECTED];
+
+    if (makerStatuses.includes(dto.proposalStatus) && !isMaker) {
+      throw new ForbiddenException('해당 상태로 변경할 권한이 없습니다.');
+    }
+
+    if (engineerStatuses.includes(dto.proposalStatus) && !isEngineer) {
+      throw new ForbiddenException('해당 상태로 변경할 권한이 없습니다.');
+    }
+
+    proposal.proposalStatus = dto.proposalStatus;
+    await this.engineerProposalRepository.save(proposal);
+
+    return {
+      engineerProposalId: proposal.engineerProposalId,
+      partId: proposal.partId.partId,
+      part: proposal.partId.part,
+      status: proposal.proposalStatus,
     };
   }
 }
