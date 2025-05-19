@@ -26,6 +26,7 @@ jobs:
             nvm use 18
 
             cd ${{ secrets.APP_PATH }}
+            git config pull.rebase false
             git pull origin develop
 
             pnpm install
