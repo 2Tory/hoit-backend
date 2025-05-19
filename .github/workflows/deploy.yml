@@ -40,9 +40,9 @@ jobs:
 
             pnpm turbo run build
 
-            npx pm2 restart chat-server || npx pm2 start dist/apps/chat-server/src/main.js --name hoit-chat-server
-            npx pm2 restart core-server || npx pm2 start dist/apps/core-server/src/main.js --name hoit-core-server
-            npx pm2 restart task-server || npx pm2 start dist/apps/task-server/src/main.js --name hoit-task-server
-            npx pm2 restart log-server || npx pm2 start dist/apps/log-server/src/main.js --name hoit-log-server
-            npx pm2 restart push-server || npx pm2 start dist/apps/push-server/src/main.js --name hoit-push-server
-            npx pm2 restart gateway-server || npx pm2 start dist/apps/gateway-server/src/main.js --name hoit-gateway-server
+            npx pm2 restart hoit-chat-server || npx pm2 start dist/apps/chat-server/src/main.js --name hoit-chat-server
+            npx pm2 restart hoit-core-server || npx pm2 start dist/apps/core-server/src/main.js --name hoit-core-server
+            npx pm2 restart hoit-task-server || npx pm2 start dist/apps/task-server/src/main.js --name hoit-task-server
+            npx pm2 restart hoit-log-server || npx pm2 start dist/apps/log-server/src/main.js --name hoit-log-server
+            npx pm2 restart hoit-push-server || npx pm2 start dist/apps/push-server/src/main.js --name hoit-push-server
+            npx pm2 restart hoit-gateway-server || npx pm2 start dist/apps/gateway-server/src/main.js --name hoit-gateway-server
