@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** enum Imports
-import { ProfileLevel } from './../../../../../../apps/core-server/src/modules/profile/enum/profile.level.enum';
+import { ProfileLevel } from '../../../../../../apps/core-server/src/modules/profile/enum/profile.level.enum';
 
 // ** Pipe Imports
 import { IsEnum, IsString } from 'class-validator';

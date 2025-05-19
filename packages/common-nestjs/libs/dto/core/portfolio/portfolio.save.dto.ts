@@ -3,8 +3,6 @@ import { ApiProperty } from '@nestjs/swagger';
 
 // ** Dto, Enum, Entity Imports
 import { RequestPortfolioImageSaveDto } from './portfolio.image.save.dto';
-import Portfolio from '../domain/portfolio.entity';
-import User from '../../user/domain/user.entity';
 import { PortfolioBasicDto } from './portfolio.basic.dto';
 import { RequestPortfolioUrlSaveDto } from './portfolio.url.save.dto';
 
@@ -72,17 +70,4 @@ export class RequestPortfolioSaveDto extends PortfolioBasicDto {
   })
   portfolioImages: RequestPortfolioImageSaveDto[];
 
-  public toEntity(user: User, displayOrder?: number): Portfolio {
-    return new Portfolio({
-      portfolioTitle: this.portfolioTitle,
-      personnal: this.personnal,
-      startPeriod: this.startPeriod,
-      endPeriod: this.endPeriod,
-      description: this.description,
-      deployment: this.deployment,
-      performance: this.performance,
-      userId: user,
-      displayOrder: displayOrder
-    });
-  }
 }

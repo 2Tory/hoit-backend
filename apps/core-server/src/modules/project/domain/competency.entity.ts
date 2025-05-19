@@ -1,6 +1,6 @@
-import { BaseTimeEntity } from "common-nestjs";
 import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import Project from "./project.entity";
+import { BaseTimeEntity } from "common-nestjs";
 
 @Entity({ name: 'TB_COMPETENCY' })
 export default class Competency extends BaseTimeEntity {

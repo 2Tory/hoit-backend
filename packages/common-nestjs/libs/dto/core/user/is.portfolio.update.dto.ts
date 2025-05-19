@@ -5,7 +5,6 @@ import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
 import { IsBoolean } from 'class-validator';
-import User from '../domain/user.entity';
 
 export class RequestIsPortfolioDto {
   @ApiProperty({
@@ -14,11 +13,4 @@ export class RequestIsPortfolioDto {
   })
   @IsBoolean()
   isPortfolio: boolean;
-
-  public toEntity(userId: number): User {
-    return new User({
-      userId: userId,
-      isPortfolio: this.isPortfolio,
-    });
-  }
 }

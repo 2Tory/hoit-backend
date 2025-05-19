@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** enum, dto Imports
-import { ProfileStatus } from './../../../../../../apps/core-server/src/modules/profile/enum/profile.status.enum';
+import { ProfileStatus } from '../../../../../../apps/core-server/src/modules/profile/enum/profile.status.enum';
 import { RequestBasicInfoSaveDto } from './basic.info.save.dto';
 
 // ** Pipe Imports

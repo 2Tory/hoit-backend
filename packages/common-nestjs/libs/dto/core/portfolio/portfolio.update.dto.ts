@@ -3,8 +3,8 @@ import { ApiProperty } from '@nestjs/swagger';
 
 // ** Dto, Enum, Entity Imports
 import { RequestPortfolioImageUpdateDto } from './portfolio.image.update.dto';
-import Portfolio from '../domain/portfolio.entity';
-import User from '../../user/domain/user.entity';
+import Portfolio from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio.entity';
+import User from '../../../../../../apps/core-server/src/modules/user/domain/user.entity';
 import { RequestPortfolioUrlUpdateDto } from './portfolio.url.update.dto';
 import { PortfolioBasicDto } from './portfolio.basic.dto';
 
@@ -76,18 +76,4 @@ export class RequestPortfolioUpdateDto extends PortfolioBasicDto {
     message: '포트폴리오 이미지는 최대 10개까지만 허용됩니다.',
   })
   portfolioImages: RequestPortfolioImageUpdateDto[];
-
-  public toEntity(user: User): Portfolio {
-    return new Portfolio({
-      portfolioId: this.portfolioId,
-      portfolioTitle: this.portfolioTitle,
-      personnal: this.personnal,
-      startPeriod: this.startPeriod,
-      endPeriod: this.endPeriod,
-      description: this.description,
-      deployment: this.deployment,
-      performance: this.performance,
-      userId: user,
-    });
-  }
 }

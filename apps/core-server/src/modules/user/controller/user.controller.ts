@@ -24,7 +24,7 @@ import { RequestVerifyCodeDto } from 'common-nestjs';
 import { RequestUserPasswordDto } from 'common-nestjs';
 import { RequestUserValidatePasswordDto } from 'common-nestjs';
 import User from '../domain/user.entity';
-import { RequestIsPortfolioDto } from '../dto/is.portfolio.update.dto';
+import { RequestIsPortfolioDto } from 'common-nestjs';
 import AccountLocal from '../domain/account-local.entity';
 import AccountGoogle from '../domain/account-google.entity';
 

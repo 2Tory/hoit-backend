@@ -1,6 +1,5 @@
 // ** Nest Imports
 import { Injectable, Logger } from '@nestjs/common';
-import { DataSource, EntityManager, Equal } from 'typeorm';
 
 // ** Custom Module Imports
 import UserRepository from '../repository/user.repository';
@@ -26,7 +25,7 @@ import User from '../domain/user.entity';
 import { BadRequestException, NotFoundException } from 'common-nestjs';
 import { RequestUserLoginDto } from 'common-nestjs';
 import AccountLocal from '../domain/account-local.entity';
-import { RequestIsPortfolioDto } from '../dto/is.portfolio.update.dto';
+import { RequestIsPortfolioDto } from 'common-nestjs';
 import AccountGoogle from '../domain/account-google.entity';
 
 @Injectable()
@@ -37,17 +36,12 @@ export default class UserService {
     private readonly accountGoogleRepository: AccountGoogleRepository,
     private readonly redisService: RedisService,
     private readonly mailService: MailService,
-    private readonly dataSource: DataSource,
   ) {
     this.redisClient = this.redisService.getClient();
   }
 
   private logger = new Logger(UserService.name);
   private readonly redisClient;
-
-  private getRepositories(manager: EntityManager) {
-    return { userRepo: manager.getRepository(User) };
-  }
 
   /**
    * 로그인
@@ -209,17 +203,15 @@ export default class UserService {
     user: User,
     dto: RequestIsPortfolioDto,
   ): Promise<void> {
-    return await this.dataSource.transaction(async (manager) => {
-      const { userRepo } = this.getRepositories(manager);
-      const userInfo = await userRepo.findOne({
-        where: { userId: user.userId, deletedDate: null },
-      });
-      if (!userInfo) throw new NotFoundException('유저 정보가 없습니다.');
-
-      if (userInfo.isPortfolio === dto.isPortfolio) {
-        return;
-      }
-      await userRepo.update(userInfo.userId, { isPortfolio: dto.isPortfolio });
+    const userInfo = await this.userRepository.findOne({
+      where: { userId: user.userId, deletedDate: null },
     });
+
+    if (!userInfo) throw new NotFoundException('유저 정보가 없습니다.');
+
+    await this.userRepository.update(userInfo.userId, {
+      isPortfolio: dto.isPortfolio,
+    });
+
   }
 }

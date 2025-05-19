@@ -2,8 +2,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Dto, Entity Imports
-import Portfolio from '../domain/portfolio.entity';
-import PortfolioImage from '../domain/portfolio-image.entity';
+import Portfolio from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio.entity';
+import PortfolioImage from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio-image.entity';
 
 // ** Pipe Imports
 import { IsBoolean, IsNumber, IsOptional } from 'class-validator';
@@ -28,13 +28,4 @@ export class RequestPortfolioImageUpdateDto extends RequestPortfolioImageSaveDto
   @IsBoolean()
   isDeleted: boolean;
 
-  public toEntity(portfolio: Portfolio): PortfolioImage {
-    return new PortfolioImage({
-      portfolioId: portfolio,
-      portfolioImageId: this.portfolioImageId,
-      imageFileName: this.imageFileName,
-      imageFilePath: this.imageFilePath,
-      isDeleted: this.isDeleted,
-    });
-  }
 }

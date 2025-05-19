@@ -8,16 +8,17 @@ import { ClientProxy } from '@nestjs/microservices';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
-import { GetUser, CommonResponse } from 'common-nestjs';
+import { GetUser, CommonResponse, RequestIsPortfolioDto } from 'common-nestjs';
 
 // ** Guard Imports
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** DTO Imports
-import { RequestPortfolioSaveDto } from '../../../../../core-server/src/modules/portfolio/dto/portfolio.save.dto';
-import { RequestPortfolioUpdateDto } from '../../../../../core-server/src/modules/portfolio/dto/portfolio.update.dto';
-import { RequestIsPortfolioDto } from '../../../../../core-server/src/modules/user/dto/is.portfolio.update.dto';
-import { RequestPortfolioDisplayOrderUpdateDto } from './../../../../../core-server/src/modules/portfolio/dto/portfolio.display.order.dto';
+import {
+  RequestPortfolioSaveDto,
+  RequestPortfolioUpdateDto,
+  RequestPortfolioDisplayOrderUpdateDto,
+} from 'common-nestjs';
 
 // ** Entity Imports
 import User from '../../../../../core-server/src/modules/user/domain/user.entity';

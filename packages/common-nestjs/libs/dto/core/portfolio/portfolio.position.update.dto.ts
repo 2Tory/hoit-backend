@@ -2,11 +2,17 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
-import { IsBoolean, IsNumber, IsOptional, IsString, Length } from 'class-validator';
-import Portfolio from '../domain/portfolio.entity';
-import PortfolioImage from '../domain/portfolio-image.entity';
-import PortfolioStack from '../domain/portfolio-stack.entity';
-import PortfolioPosition from '../domain/portfolio-position.entity';
+import {
+  IsBoolean,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Length,
+} from 'class-validator';
+import Portfolio from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio.entity';
+import PortfolioImage from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio-image.entity';
+import PortfolioStack from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio-stack.entity';
+import PortfolioPosition from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio-position.entity';
 
 export class RequestPortfolioPositionUpdateDto {
   @ApiProperty({
@@ -35,12 +41,4 @@ export class RequestPortfolioPositionUpdateDto {
   @IsBoolean()
   isDeleted: boolean;
 
-  public toEntity(portfolio: Portfolio): PortfolioPosition {
-    return new PortfolioPosition({
-      portfolioId: portfolio,
-      portfolioPositionId: this.portfolioPositionId,
-      position: this.position,
-      isDeleted: this.isDeleted,
-    });
-  }
 }

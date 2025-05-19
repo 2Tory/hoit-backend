@@ -2,8 +2,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** enum Imports
-import Portfolio from '../domain/portfolio.entity';
-import PortfolioUrl from '../domain/portfolio-url.entity';
+import Portfolio from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio.entity';
+import PortfolioUrl from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio-url.entity';
 
 // ** Pipe Imports
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
@@ -27,14 +27,4 @@ export class RequestPortfolioUrlUpdateDto extends RequestPortfolioUrlSaveDto {
   @IsOptional()
   @IsBoolean()
   isDeleted: boolean;
-
-  public toEntity(portfolio: Portfolio): PortfolioUrl {
-    return new PortfolioUrl({
-      portfolioId: portfolio,
-      portfolioUrlId: this.portfolioUrlId,
-      urlName: this.urlName,
-      urlPath: this.urlPath,
-      isDeleted: this.isDeleted,
-    });
-  }
 }

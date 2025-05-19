@@ -2,10 +2,16 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
-import { IsBoolean, IsNumber, IsOptional, IsString, Length } from 'class-validator';
-import Portfolio from '../domain/portfolio.entity';
-import PortfolioImage from '../domain/portfolio-image.entity';
-import PortfolioStack from '../domain/portfolio-stack.entity';
+import {
+  IsBoolean,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Length,
+} from 'class-validator';
+import Portfolio from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio.entity';
+import PortfolioImage from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio-image.entity';
+import PortfolioStack from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio-stack.entity';
 
 export class RequestPortfolioStackUpdateDto {
   @ApiProperty({
@@ -33,12 +39,4 @@ export class RequestPortfolioStackUpdateDto {
   @IsBoolean()
   isDeleted?: boolean;
 
-  public toEntity(portfolio: Portfolio): PortfolioStack {
-    return new PortfolioStack({
-      portfolioId: portfolio,
-      portfolioStackId: this.portfolioStackId,
-      stack: this.stack,
-      isDeleted: this.isDeleted,
-    });
-  }
 }

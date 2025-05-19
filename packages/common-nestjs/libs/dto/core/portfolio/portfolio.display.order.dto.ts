@@ -3,8 +3,8 @@ import { ApiConsumes, ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
 import { IsArray, IsNumber, IsOptional, ValidateNested } from 'class-validator';
-import User from '../../user/domain/user.entity';
-import Portfolio from '../domain/portfolio.entity';
+import User from '../../../../../../apps/core-server/src/modules/user/domain/user.entity';
+import Portfolio from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio.entity';
 import { Type } from 'class-transformer';
 
 export class PortfolioDisplayOrderDto {
@@ -22,13 +22,6 @@ export class PortfolioDisplayOrderDto {
   @IsNumber()
   displayOrder: number;
 
-  public toEntity(user: User): Portfolio {
-    return new Portfolio({
-      userId: user,
-      portfolioId: this.portfolioId,
-      displayOrder: this.displayOrder
-    })
-  }
 }
 
 export class RequestPortfolioDisplayOrderUpdateDto {
@@ -37,7 +30,7 @@ export class RequestPortfolioDisplayOrderUpdateDto {
     type: [PortfolioDisplayOrderDto],
   })
   @IsArray()
-  @ValidateNested({each: true})
+  @ValidateNested({ each: true })
   @Type(() => PortfolioDisplayOrderDto)
   portfolios: PortfolioDisplayOrderDto[];
 }

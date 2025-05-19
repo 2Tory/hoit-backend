@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** enum, dto Imports
-import { EmploymentStatus } from './../../../../../../apps/core-server/src/modules/profile/enum/profile.employment-status.enum';
+import { EmploymentStatus } from '../../../../../../apps/core-server/src/modules/profile/enum/profile.employment-status.enum';
 
 // ** Pipe Imports
 import { IsEnum, IsString, Matches } from 'class-validator';
@@ -40,6 +40,6 @@ export class RequestExperienceSaveDto {
     description: '재직여부',
     enum: EmploymentStatus,
   })
-  @IsEnum(EmploymentStatus, {message: '재직여부는 유요한 값이어야합니다.'})
+  @IsEnum(EmploymentStatus, { message: '재직여부는 유요한 값이어야합니다.' })
   employmentStatus: EmploymentStatus;
 }

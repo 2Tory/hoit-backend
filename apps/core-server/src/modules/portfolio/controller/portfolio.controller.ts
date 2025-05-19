@@ -7,9 +7,9 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 // ** Module Imports
 import PortfolioService from '../service/portfolio.service';
 import User from '../../user/domain/user.entity';
-import { RequestPortfolioSaveDto } from '../dto/portfolio.save.dto';
-import { RequestPortfolioUpdateDto } from '../dto/portfolio.update.dto';
-import { RequestPortfolioDisplayOrderUpdateDto } from '../dto/portfolio.display.order.dto';
+import { RequestPortfolioSaveDto } from 'common-nestjs';
+import { RequestPortfolioUpdateDto } from 'common-nestjs';
+import { RequestPortfolioDisplayOrderUpdateDto } from 'common-nestjs';
 
 // ** Swagger Imports
 
