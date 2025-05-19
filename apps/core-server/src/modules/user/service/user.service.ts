@@ -10,7 +10,14 @@ import { RedisService } from '@liaoliaots/nestjs-redis';
 import { MailService } from '../../mail/service/mail.service';
 
 // ** Utils Imports
-import { generatePassword, RequestSendVerificationCodeDto, RequestUserPasswordDto, RequestUserValidatePasswordDto, RequestVerifyCodeDto } from 'common-nestjs';
+import {
+  generatePassword,
+  RequestGoogleLoginDto,
+  RequestSendVerificationCodeDto,
+  RequestUserPasswordDto,
+  RequestUserValidatePasswordDto,
+  RequestVerifyCodeDto,
+} from 'common-nestjs';
 import { v4 as uuidv4 } from 'uuid';
 
 // ** Dto Imports
@@ -39,7 +46,7 @@ export default class UserService {
   private readonly redisClient;
 
   private getRepositories(manager: EntityManager) {
-    return {userRepo: manager.getRepository(User)};
+    return { userRepo: manager.getRepository(User) };
   }
 
   /**
@@ -57,10 +64,13 @@ export default class UserService {
    * 구글 로그인
    * @description: 구글로 유저를 로그인합니다.
    */
-  public async googleLogin(dto: RequestUserLoginDto): Promise<AccountGoogle> {
-    const account = await this.accountGoogleRepository.findByGoogleKey(dto.googleKey);
-    if (!account) throw new NotFoundException('Google 계정이 존재하지 않습니다.');
-    return account
+  public async googleLogin(dto: RequestGoogleLoginDto): Promise<AccountGoogle> {
+    const account = await this.accountGoogleRepository.findByGoogleKey(
+      dto.googleKey,
+    );
+    if (!account)
+      throw new NotFoundException('Google 계정이 존재하지 않습니다.');
+    return account;
   }
 
   /**

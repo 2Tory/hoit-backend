@@ -14,6 +14,7 @@ import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
+  RequestGoogleLoginDto,
 } from 'common-nestjs';
 import { RequestUserSaveDto } from 'common-nestjs';
 import { RequestUserUpdateDto } from 'common-nestjs';
@@ -38,7 +39,9 @@ export default class UserController {
    * 로그인
    */
   @MessagePattern('user.login')
-  public async login(@Payload() data: RequestUserLoginDto): Promise<AccountLocal> {
+  public async login(
+    @Payload() data: RequestUserLoginDto,
+  ): Promise<AccountLocal> {
     return await this.userService.login(data);
   }
 
@@ -46,7 +49,9 @@ export default class UserController {
    * 구글 로그인
    */
   @MessagePattern('user.google.login')
-  public async googleLogin(@Payload() data: RequestUserLoginDto): Promise<AccountGoogle> {
+  public async googleLogin(
+    @Payload() data: RequestGoogleLoginDto,
+  ): Promise<AccountGoogle> {
     return await this.userService.googleLogin(data);
   }
 
@@ -57,28 +62,32 @@ export default class UserController {
   public async save(@Payload() data: RequestUserSaveDto): Promise<User> {
     return await this.userService.save(data);
   }
-  
+
   /**
-  * 이메일 인증번호 발송
-  */
+   * 이메일 인증번호 발송
+   */
   @MessagePattern('user.send.verification.code')
-  public async sendVerificationCode(@Payload() data: RequestSendVerificationCodeDto) {
+  public async sendVerificationCode(
+    @Payload() data: RequestSendVerificationCodeDto,
+  ) {
     return await this.userService.sendEmailCode(data);
   }
-  
+
   /**
-  * 인증번호 검증
-  */
+   * 인증번호 검증
+   */
   @MessagePattern('user.verify.code')
   public async verifyCode(@Payload() data: RequestVerifyCodeDto) {
     return await this.userService.verifyEmailCode(data);
   }
 
   /**
-  * 비밀번호 변경
-  */
+   * 비밀번호 변경
+   */
   @MessagePattern('user.update.password')
-  public async updatePassword(@Payload() data: {userId: User, dto: RequestUserPasswordDto }) {
+  public async updatePassword(
+    @Payload() data: { userId: User; dto: RequestUserPasswordDto },
+  ) {
     return await this.userService.updatePassword(data.userId, data.dto);
   }
 
@@ -86,9 +95,7 @@ export default class UserController {
    * 로그아웃
    */
   @MessagePattern('user.logout')
-  public async logout(user: User) {
-    
-  }
+  public async logout(user: User) {}
 
   /**
    * 개인정보 수정
