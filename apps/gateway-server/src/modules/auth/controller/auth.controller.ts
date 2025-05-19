@@ -11,7 +11,12 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { CommonResponse, GetUser, User } from 'common-nestjs';
+import {
+  CommonResponse,
+  GetUser,
+  RequestGoogleLoginDto,
+  User,
+} from 'common-nestjs';
 
 // ** Custom Imports
 import AuthService from '../service/auth.service';
@@ -86,12 +91,12 @@ export default class AuthController {
   }
 
   @ApiOperation({ summary: '구글 로그인' })
-  @ApiBody({ type: RequestUserLoginDto })
+  @ApiBody({ type: RequestGoogleLoginDto })
   @Post('/google/login')
-  public async googleLogin(@Body() dto: RequestUserLoginDto): Promise<any> {
+  public async googleLogin(@Body() dto: RequestGoogleLoginDto): Promise<any> {
     const user = await this.userServiceClient
       .send('user.google.login', dto)
-      .toPromise()
+      .toPromise();
 
     if (!user) {
       return CommonResponse.createResponse({
@@ -104,7 +109,7 @@ export default class AuthController {
       });
     }
 
-    const account = user.userId
+    const account = user.userId;
 
     const token = this.authService.generateToken({
       userId: account.userId,

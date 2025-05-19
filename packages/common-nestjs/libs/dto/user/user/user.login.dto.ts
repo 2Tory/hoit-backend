@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
-import { IsOptional, IsString } from 'class-validator';
+import { IsString } from 'class-validator';
 
 export class RequestUserLoginDto {
   @ApiProperty({ example: 'admin@gmail.com', description: 'User email' })
@@ -11,9 +11,5 @@ export class RequestUserLoginDto {
 
   @ApiProperty({ example: '1234', description: 'User password' })
   @IsString()
-  password?: string;
-
-  @ApiProperty({ example: '1234', description: 'Google Key' })
-  @IsString()
-  googleKey?: string;
+  password: string;
 }

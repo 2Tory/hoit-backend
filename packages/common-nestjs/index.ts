@@ -2,6 +2,7 @@
 export * from './libs/dto/common/api.response';
 export * from './libs/dto/common/paging.dto';
 export * from './libs/dto/user/user/user.login.dto';
+export * from './libs/dto/user/user/user.google.login.dto';
 export * from './libs/dto/user/user/user.save.dto';
 export * from './libs/dto/user/user/user.update.dto';
 export * from './libs/dto/user/user/user.verification.dto';

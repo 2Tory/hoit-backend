@@ -50,7 +50,9 @@ export default class EngineerController {
       user: User;
       dto: RequestUpdateProposalDto;
     },
-  ) {}
+  ) {
+    return await this.engineerService.updateProposal(data.user, data.dto);
+  }
 
   /**
    * 프로젝트 참여 지원 요청
