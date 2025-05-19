@@ -26,10 +26,9 @@ jobs:
             nvm use 18
 
             cd ${{ secrets.APP_PATH }}
-            git pull origin main
+            git pull origin develop
 
             pnpm install
-            pnpm remove @types/bcryptjs || true
 
             echo "${{ secrets.CHAT_ENV_PROD }}" > apps/chat-server/.env.production
             echo "${{ secrets.CORE_ENV_PROD }}" > apps/core-server/.env.production
@@ -40,9 +39,9 @@ jobs:
 
             pnpm turbo run build
 
-            npx pm2 restart hoit-chat-server || npx pm2 start dist/apps/chat-server/src/main.ts --name hoit-chat-server
-            npx pm2 restart hoit-core-server || npx pm2 start dist/apps/core-server/src/main.ts --name hoit-core-server
-            npx pm2 restart hoit-task-server || npx pm2 start dist/apps/task-server/src/main.ts --name hoit-task-server
-            npx pm2 restart hoit-log-server || npx pm2 start dist/apps/log-server/src/main.ts --name hoit-log-server
-            npx pm2 restart hoit-push-server || npx pm2 start dist/apps/push-server/src/main.ts --name hoit-push-server
-            npx pm2 restart hoit-gateway-server || npx pm2 start dist/apps/gateway-server/src/main.ts --name hoit-gateway-server
+            npx pm2 restart hoit-chat-server || npx pm2 start dist/apps/chat-server/src/main.js --name hoit-chat-server
+            npx pm2 restart hoit-core-server || npx pm2 start dist/apps/core-server/src/main.js --name hoit-core-server
+            npx pm2 restart hoit-task-server || npx pm2 start dist/apps/task-server/src/main.js --name hoit-task-server
+            npx pm2 restart hoit-log-server || npx pm2 start dist/apps/log-server/src/main.js --name hoit-log-server
+            npx pm2 restart hoit-push-server || npx pm2 start dist/apps/push-server/src/main.js --name hoit-push-server
+            npx pm2 restart hoit-gateway-server || npx pm2 start dist/apps/gateway-server/src/main.js --name hoit-gateway-server
