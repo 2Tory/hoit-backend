@@ -8,10 +8,6 @@ import PortfolioPositionRepository from '../repository/portfolio-position.reposi
 import PortfolioStackRepository from '../repository/portfolio-stack.repository';
 import PortfolioUrlRepository from '../repository/portfolio-url.repository';
 import PortfolioRepository from '../repository/portfolio.repository';
-import PortfolioImage from '../domain/portfolio-image.entity';
-import PortfolioPosition from '../domain/portfolio-position.entity';
-import PortfolioStack from '../domain/portfolio-stack.entity';
-import PortfolioUrl from '../domain/portfolio-url.entity';
 import Portfolio from '../domain/portfolio.entity';
 import User from '../../user/domain/user.entity';
 import { BadRequestException, NotFoundException } from 'common-nestjs';
@@ -58,16 +54,14 @@ export default class PortfolioService {
 
     // 포지션 저장
     for (const position of dto.positions) {
-      await this.portfolioPositionRepository.save(
-        new PortfolioPosition({ portfolioId: portfolio, position }),
-      );
+      const info = this.mapper.toEntityFromSavePortfolioPosition(portfolio, position)
+      await this.portfolioPositionRepository.save(info);
     }
 
     // 스택 저장
     for (const stack of dto.stacks) {
-      await this.portfolioStackRepository.save(
-        new PortfolioStack({ portfolioId: portfolio, stack }),
-      );
+      const info = this.mapper.toEntityFromSavePortfolioStack(portfolio, stack)
+      await this.portfolioStackRepository.save(info);
     }
 
     // 이미지 저장
@@ -200,7 +194,7 @@ export default class PortfolioService {
         continue;
       }
 
-      await this.portfolioStackRepository.save(new PortfolioStack(info));
+      await this.portfolioStackRepository.save(info);
     }
 
     // 이미지 수정

@@ -53,6 +53,16 @@ export default class PortfolioMapper {
     });
   }
 
+  public toEntityFromSavePortfolioStack(
+    portfolio: Portfolio,
+    stack: string,
+  ): PortfolioStack {
+    return new PortfolioStack({
+      portfolioId: portfolio,
+      stack: stack,
+    });
+  }
+
   public toEntityFromUpdatePortfolioStack(
     portfolio: Portfolio,
     dto: RequestPortfolioStackUpdateDto,
@@ -62,6 +72,16 @@ export default class PortfolioMapper {
       portfolioStackId: dto.portfolioStackId,
       stack: dto.stack,
       isDeleted: dto.isDeleted,
+    });
+  }
+
+  public toEntityFromSavePortfolioPosition(
+    portfolio: Portfolio,
+    position: string,
+  ): PortfolioPosition {
+    return new PortfolioPosition({
+      portfolioId: portfolio,
+      position: position,
     });
   }
 
