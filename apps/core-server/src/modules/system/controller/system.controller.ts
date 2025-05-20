@@ -78,7 +78,9 @@ export default class SystemController {
       user: User;
       dto: RequestSystemUpdateLanguageDto;
     },
-  ) {}
+  ) {
+    return await this.systemService.updateLanguage(data.user, data.dto);
+  }
 
   /**
    * FAQ 리스트 조회

@@ -7,7 +7,7 @@ import SettingRepository from '../repository/system.setting.repository';
 import Setting from '../domain/system.setting.entity';
 import User from '../../user/domain/user.entity';
 import { SystemMapper } from '../mapper/system.mapper';
-import { BadRequestException, NotFoundException } from 'common-nestjs';
+import { BadRequestException, NotFoundException, RequestSystemUpdateLanguageDto } from 'common-nestjs';
 
 // ** Utils Imports
 
@@ -80,4 +80,28 @@ export default class SystemService {
 
     return setting;
   }
+
+  /**
+   * 유저 언어 정보 수정
+   * @description: 유저의 언어 정보를 수정합니다.
+   */
+  public async updateLanguage(
+    user: User,
+    dto: RequestSystemUpdateLanguageDto,
+  ): Promise<Setting> {
+    const setting = await this.findOneLanguage(user);
+
+    if (dto.settingId && dto.settingId !== setting.settingId) {
+      throw new BadRequestException(
+        '요청의 설정 ID가 사용자 설정과 일치하지 않습니다.',
+      );
+    }
+
+    Object.assign(setting, {
+      language: dto.language,
+    });
+
+    return await this.settingRepository.save(setting);
+  }
+
 }
