@@ -96,7 +96,7 @@ export default class EngineerController {
 
   @ApiOperation({ summary: '프로젝트 참여 지원 요청' })
   @ApiBody({ type: RequestSaveSupportDto })
-  @Post('/')
+  @Post('/support')
   public async saveSupport(
     @GetUser() user: User,
     @Body() dto: RequestSaveSupportDto,

@@ -14,7 +14,10 @@ import {
   NotFoundException,
   ProposalStatus,
   RequestSaveProposalDto,
+  RequestSaveSupportDto,
   RequestUpdateProposalDto,
+  SupportRole,
+  SupportStatus,
   User,
 } from 'common-nestjs';
 
@@ -134,5 +137,81 @@ export default class EngineerService {
       part: proposal.partId.part,
       status: proposal.proposalStatus,
     };
+  }
+
+  /**
+   * 프로젝트 참여 지원 요청
+   */
+  public async saveSupport(user: User, dto: RequestSaveSupportDto) {
+    const project = await this.validateProjectAndParts(
+      dto.projectId,
+      dto.partIds,
+    );
+    const parts = [];
+
+    for (const partId of dto.partIds) {
+      const partName = project.validPart.get(partId);
+
+      const existing = await this.engineerSupportRepository.findOne({
+        where: {
+          userId: dto.engineerId as any,
+          projectId: dto.projectId as any,
+          partId: partId as any,
+        },
+      });
+
+      if (existing) {
+        parts.push({
+          partId,
+          part: partName,
+          status: existing.status,
+          message: '이미 지원한 파트',
+        });
+        continue;
+      }
+
+      const support = this.engineerSupportRepository.create({
+        userId: { userId: dto.engineerId },
+        projectId: { projectId: dto.projectId },
+        partId: { partId },
+        status: SupportStatus.REQUEST,
+      });
+
+      await this.engineerSupportRepository.save(support);
+      parts.push({
+        partId,
+        part: partName,
+        status: SupportStatus.REQUEST,
+        message: '지원 완료',
+      });
+    }
+
+    return {
+      projectId: dto.projectId,
+      parts,
+    };
+  }
+
+  private async validateProjectAndParts(projectId: number, partIds: number[]) {
+    const project = await this.projectRepository.findOne({
+      where: {
+        projectId,
+      },
+      relations: ['parts'],
+    });
+
+    if (!project) throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+
+    if (project.recruitmentPeriod < new Date()) {
+      throw new BadRequestException('해당 프로젝트는 모집이 마감되었습니다.');
+    }
+
+    const validPart = new Map(project.parts.map((p) => [p.partId, p.part]));
+    const invalid = partIds.filter((id) => !validPart.has(id));
+    if (invalid.length > 0) {
+      throw new BadRequestException(`잘못된 포지션 ID: ${invalid.join(', ')}`);
+    }
+
+    return { validPart };
   }
 }

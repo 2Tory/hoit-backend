@@ -6,7 +6,9 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 import EngineerService from '../service/engineer.service';
 import {
   RequestSaveProposalDto,
+  RequestSaveSupportDto,
   RequestUpdateProposalDto,
+  RequestUpdateSupportDto,
   User,
 } from 'common-nestjs';
 
@@ -62,9 +64,11 @@ export default class EngineerController {
     @Payload()
     data: {
       user: User;
-      dto: RequestSaveProposalDto;
+      dto: RequestSaveSupportDto;
     },
-  ) {}
+  ) {
+    return await this.engineerService.saveSupport(data.user, data.dto);
+  }
   /**
    * 프로젝트 참여 지원 상태 변경
    */
@@ -73,7 +77,7 @@ export default class EngineerController {
     @Payload()
     data: {
       user: User;
-      dto: RequestUpdateProposalDto;
+      dto: RequestUpdateSupportDto;
     },
   ) {}
 }
