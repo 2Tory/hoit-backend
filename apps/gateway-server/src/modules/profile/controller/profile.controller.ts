@@ -4,7 +4,7 @@ import { ClientProxy } from '@nestjs/microservices';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 // ** Custom Imports
-import { RequestProfileImageDto } from 'common-nestjs';
+import { RequestPortfolioUpdateDto, RequestProfileImageDto } from 'common-nestjs';
 import { RequestProfileSaveDto } from 'common-nestjs';
 import { RequestProfileUpdateDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
@@ -33,10 +33,9 @@ export default class ProfileController {
   ) {}
 
   @ApiOperation({ summary: '프로필 이미지 저장' })
-  @ApiConsumes('multipart/form-data')
   @UseInterceptors(FileInterceptor('profileImage'))
   @ApiBody({ type: RequestProfileImageDto })
-  @Patch('/')
+  @Patch('/image')
   public async updateProfileImage(
     @GetUser() user: User,
     @UploadedFile() file: Express.Multer.File,
@@ -78,28 +77,14 @@ export default class ProfileController {
   }
 
   @ApiOperation({ summary: '프로필 수정' })
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('profileImage'))
   @ApiBody({ type: RequestProfileUpdateDto })
   @Patch('/')
   public async update(
     @GetUser() user: User,
-    @Body() dtoRaw: string,
-    @UploadedFile() file?: Express.Multer.File,
+    @Body() dto: RequestProfileUpdateDto,
   ): Promise<any> {
-    const dto = plainToInstance(RequestProfileUpdateDto, JSON.parse(dtoRaw));
-
-    const payload: any = { user, dto };
-    if (file) {
-      payload.file = {
-        buffer: file.buffer,
-        originalname: file.originalname,
-        mimetype: file.mimetype,
-      };
-    }
-
     const data = await this.userServiceClient
-      .send('profile.update', payload)
+      .send('profile.update', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse({

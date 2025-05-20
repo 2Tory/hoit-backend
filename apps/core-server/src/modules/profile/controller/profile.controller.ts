@@ -11,7 +11,8 @@ import User from '../../user/domain/user.entity';
 // ** Utils Imports
 
 // ** Dto Imports
-import { RequestProfileSaveDto } from 'common-nestjs';
+import { RequestProfileSaveDto, RequestProfileUpdateDto } from 'common-nestjs';
+import Profile from '../domain/profile.entity';
 
 // ** Response Imports
 
@@ -45,7 +46,7 @@ export default class ProfileController {
       user: User;
       dto: RequestProfileSaveDto;
     },
-  ) {
+  ): Promise<Profile> {
     return await this.profileService.save(data.user, data.dto);
   }
 
@@ -57,14 +58,11 @@ export default class ProfileController {
     @Payload()
     data: {
       user: User;
-      dto: RequestProfileSaveDto;
-      file?: {
-        buffer: Buffer;
-        originalname: string;
-        mimetype: string;
-      };
+      dto: RequestProfileUpdateDto;
     },
-  ) {}
+  ): Promise<Profile> {
+    return await this.profileService.update(data.user, data.dto)
+  }
 
   /**
    * 내 프로필 공개여부 수정

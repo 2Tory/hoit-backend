@@ -25,16 +25,22 @@ export * from './libs/dto/core/portfolio/portfolio.url.save.dto';
 export * from './libs/dto/core/portfolio/portfolio.url.update.dto';
 
 export * from './libs/dto/core/profile/activity.save.dto';
+export * from './libs/dto/core/profile/activity.update.dto';
 export * from './libs/dto/core/profile/awards.save.dto';
+export * from './libs/dto/core/profile/awards.update.dto';
 export * from './libs/dto/core/profile/certificates.save.dto';
+export * from './libs/dto/core/profile/certificates.update.dto';
 export * from './libs/dto/core/profile/experience.save.dto';
+export * from './libs/dto/core/profile/experience.update.dto';
 export * from './libs/dto/core/profile/profile.basic.save.dto';
+export * from './libs/dto/core/profile/profile.basic.update.dto';
 export * from './libs/dto/core/profile/profile.image.dto';
 export * from './libs/dto/core/profile/profile.save.dto';
 export * from './libs/dto/core/profile/profile.update.dto';
 export * from './libs/dto/core/profile/profile.stack.save.dto';
-export * from './libs/dto/core/profile/profile.stack.save.dto';
+export * from './libs/dto/core/profile/profile.stack.update.dto';
 export * from './libs/dto/core/profile/profile.url.save.dto';
+export * from './libs/dto/core/profile/profile.url.update.dto';
 
 export * from './libs/dto/core/project/project.save.dto';
 export * from './libs/dto/core/project/project.update.dto';

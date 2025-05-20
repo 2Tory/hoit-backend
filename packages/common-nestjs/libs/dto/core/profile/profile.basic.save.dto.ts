@@ -37,7 +37,11 @@ export class RequestProfileBasicSaveDto extends RequestUserUpdateDto {
   })
   @IsOptional()
   @IsArray({ message: '현재 직업상태를 선택해주세요.' })
-  @IsEnum(ProfileStatus, { each: true })
+  @IsEnum(ProfileStatus, {
+    each: true,
+    message:
+      '회원 상태는 유효한 값이어야 합니다.(학생, 프리랜서, 직장인, 무직)',
+  })
   status: ProfileStatus[];
 
   @ApiProperty({

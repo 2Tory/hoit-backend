@@ -2,15 +2,17 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
-import { IsArray, IsNumber, IsOptional, IsString } from 'class-validator';
-import { RequestExperienceSaveDto } from './experience.save.dto';
-import { RequestActivitySaveDto } from './activity.save.dto';
-import { RequestAwardsSaveDto } from './awards.save.dto';
-import { RequestCertificatesSaveDto } from './certificates.save.dto';
-import { RequestProfileStackSaveDto } from './profile.stack.save.dto';
-import { RequestProfileUrlSaveDto } from './profile.url.save.dto';
+import { IsArray, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { RequestProfileBasicUpdateDto } from './profile.basic.update.dto';
+import { RequestExperienceUpdateDto } from './experience.update.dto';
+import { RequestProfileStackUpdateDto } from './profile.stack.update.dto';
+import { RequestAwardsUpdateDto } from './awards.update.dto';
+import { RequestCertificatesUpdateDto } from './certificates.update.dto';
+import { RequestActivityUpdateDto } from './activity.update.dto';
+import { RequestProfileUrlUpdateDto } from './profile.url.update.dto';
+import { Type } from 'class-transformer';
 
-export class RequestProfileUpdateDto {
+export class RequestProfileUpdateDto extends RequestProfileBasicUpdateDto {
   @ApiProperty({
     example: ['백엔드 개발', '기획'],
     description: '추가할 포지션 배열',
@@ -35,52 +37,89 @@ export class RequestProfileUpdateDto {
 
   @ApiProperty({
     description: '사용자 경력 정보 목록',
-    type: [RequestExperienceSaveDto],
+    type: [RequestExperienceUpdateDto],
+    required: false,
   })
+  @IsOptional()
   @IsArray()
-  experiences: RequestExperienceSaveDto[];
+  @ValidateNested({ each: true })
+  @Type(() => RequestExperienceUpdateDto)
+  experiences: RequestExperienceUpdateDto[];
 
   @ApiProperty({
     description: '사용자 스택 정보 목록',
-    type: [RequestProfileStackSaveDto],
+    type: [RequestProfileStackUpdateDto],
+    required: false,
   })
+  @IsOptional()
   @IsArray()
-  stacks: RequestProfileStackSaveDto[];
+  @ValidateNested({ each: true })
+  @Type(() => RequestProfileStackUpdateDto)
+  stacks: RequestProfileStackUpdateDto[];
 
   @ApiProperty({
     description: '사용자 수상 정보 목록',
-    type: [RequestAwardsSaveDto],
+    type: [RequestAwardsUpdateDto],
+    required: false,
   })
+  @IsOptional()
   @IsArray()
-  awards: RequestAwardsSaveDto[];
+  @ValidateNested({ each: true })
+  @Type(() => RequestAwardsUpdateDto)
+  awards: RequestAwardsUpdateDto[];
 
   @ApiProperty({
     description: '사용자 자격증 정보 목록',
-    type: [RequestCertificatesSaveDto],
+    type: [RequestCertificatesUpdateDto],
+    required: false,
   })
+  @IsOptional()
   @IsArray()
-  certificates: RequestCertificatesSaveDto[];
+  @ValidateNested({ each: true })
+  @Type(() => RequestCertificatesUpdateDto)
+  certificates: RequestCertificatesUpdateDto[];
 
   @ApiProperty({
     description: '사용자 자격증 정보 목록',
-    type: [RequestActivitySaveDto],
+    type: [RequestActivityUpdateDto],
+    required: false,
   })
+  @IsOptional()
   @IsArray()
-  activityHistories: RequestActivitySaveDto[];
+  @ValidateNested({ each: true })
+  @Type(() => RequestActivityUpdateDto)
+  activityHistories: RequestActivityUpdateDto[];
 
   @ApiProperty({
     example: ['새로운 사람들과 협업', '깔끔한 코딩'],
     description: '관심분야',
     type: [String],
+    required: false,
   })
+  @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  interested: string[];
+  addInterested: string[];
+
+  @ApiProperty({
+    example: [1, 2],
+    description: '삭제할 관심분야 ID 목록',
+    required: false,
+    type: [Number],
+  })
+  @IsOptional()
+  @IsArray()
+  @IsNumber({}, { each: true })
+  delInterested?: number[];
 
   @ApiProperty({
     description: 'url 정보 목록',
-    type: [RequestProfileUrlSaveDto],
+    type: [RequestProfileUrlUpdateDto],
+    required: false,
   })
+  @IsOptional()
   @IsArray()
-  urls: RequestProfileUrlSaveDto[];
+  @ValidateNested({ each: true })
+  @Type(() => RequestProfileUrlUpdateDto)
+  urls: RequestProfileUrlUpdateDto[];
 }

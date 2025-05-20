@@ -1,7 +1,7 @@
-import { comparePassword } from 'common-nestjs';
+import { comparePassword, NotFoundException, RequestProfileUpdateDto } from 'common-nestjs';
 // ** Nest Imports
-import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { ForbiddenException, forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
+import { DataSource, Equal } from 'typeorm';
 
 // ** Custom Module Imports
 import ProfileRepository from '../repository/profile.repository';
@@ -60,9 +60,8 @@ export default class ProfileService {
     }
 
     // 프로필 저장
-    const profileInfo = this.mapper.toEntityFromSaveProfile(user, dto)
-    console.log(profileInfo)
-    const profile = await this.profileRepository.save(profileInfo)
+    const profileInfo = this.mapper.toEntityFromSaveProfile(user, dto);
+    const profile = await this.profileRepository.save(profileInfo);
 
     // 포지션 저장
     for (const position of dto.addPositions ?? []) {
@@ -135,12 +134,219 @@ export default class ProfileService {
     return await this.findOne(user);
   }
 
-  
+  /**
+   * 프로필 수정
+   * @description: 유저 프로필 정보를 수정합니다.
+   */
+  public async update(user:User, dto:RequestProfileUpdateDto): Promise<Profile> {
+    // user 기본정보 수정
+    const basic = await this.userService.update(user, dto);
+
+    // 기존 프로필 존재 여부 확인
+    const existingProfile = await this.profileRepository.findOneByUserId(user);
+
+    if (!existingProfile) {
+      throw new NotFoundException('해당 프로필이 존재하지 않습니다.');
+    }
+
+    if(existingProfile.userId.userId !== user.userId) {
+      throw new ForbiddenException('해당 프로필에 대한 권한이 없습니다.')
+    }
+
+    // 프로필 수정
+    const profileInfo = this.mapper.toEntityFromUpdateProfile(existingProfile, dto)
+    const profile = await this.profileRepository.save(profileInfo)
+    // 포지션 추가 및 수정
+    for (const position of dto.addPositions ?? []) {
+      const exists = await this.profilePositionRepository.findOne({
+        where: {profileId: Equal(profile.profileId), position, deletedDate: null}
+      })
+      if (!exists){
+        const info = this.mapper.toEntityFromSaveProfilePosition(profile, position);
+        await this.profilePositionRepository.save(info)
+      }
+    }
+
+    // 포지션 삭제
+    for (const profilePositionId of dto.delPositionIds ?? []) {
+      await this.profilePositionRepository.softDelete({profileId: Equal(profile.profileId), profilePositionId})
+    }
+
+    // 경력 추가 및 수정
+    let badge = dto.experiences && dto.experiences.length > 0 ? false : profile.badge;
+    for (const info of dto.experiences ?? []) {
+      const experience = this.mapper.toEntityFromUpdateCareer(profile, info)
+      if (experience.careerId) {
+        const exists = await this.careerRepository.findOne({
+          where: {careerId: experience.careerId, deletedDate: null}
+        })
+
+        if (!exists)
+          throw new NotFoundException('해당 경력은 존재하지 않습니다.');
+
+        // 경력 삭제
+        if (experience.isDeleted) {
+          await this.careerRepository.softDelete(experience.careerId);
+          continue;
+        } else badge = true;
+      }
+
+      await this.careerRepository.save(experience);
+    }
+
+    // 기술스택 수정
+    for (const info of dto.stacks ?? []) {
+      const stack = this.mapper.toEntityFromUpdateProfileStack(profile, info)
+      const existingStack = !stack.profileStackId &&
+        (await this.profileStackRepository.findOne({
+          where: {
+            profileId: Equal(profile.profileId), stack: stack.stack, deletedDate: null
+          }
+        }));
+
+      if (existingStack) stack.profileStackId = existingStack.profileStackId;
+
+      if (stack.profileStackId) {
+        const exists = await this.profileStackRepository.findOne({
+          where: { profileStackId: stack.profileStackId, deletedDate: null },
+        });
+
+        if (!exists)
+          throw new NotFoundException('해당 스택은 존재하지 않습니다.');
+
+        // 기술스택 삭제
+        if (stack.isDeleted) {
+          await this.profileStackRepository.softDelete(stack.profileStackId);
+          continue;
+        }
+      }
+        await this.profileStackRepository.save(info);
+    }
+
+    // 수상경력 수정
+    for (const info of dto.awards ?? []) {
+      const award = this.mapper.toEntityFromUpdateAwards(profile, info)
+      // 존재 여부 확인
+      const exists = award.awardsId &&
+        (await this.awardsRepository.findOne({
+          where: { awardsId: award.awardsId, deletedDate: null },
+      }));
+
+      if (award.awardsId && !exists) {
+        throw new NotFoundException('해당 수상경력은 존재하지 않습니다.');
+      }
+
+      // 수상경력 삭제
+      if (award.awardsId && award.isDeleted) {
+        await this.awardsRepository.softDelete(award.awardsId);
+        continue;
+      }
+      await this.awardsRepository.save(award)
+    }
+
+    // 자격증 수정
+    for (const info of dto.certificates ?? []) {
+      const certificate = this.mapper.toEntityFromUpdateCertificates(profile, info)
+
+      // 존재 여부 확인
+      const exists = certificate.certificateId &&
+        (await this.certificateRepository.findOne({
+          where: {
+            certificateId: certificate.certificateId,
+            deletedDate: null,
+          },
+        }));
+
+      if (certificate.certificateId && !exists) {
+        throw new NotFoundException('해당 자격증 이력은 존재하지 않습니다.');
+      }
+
+      // 자격증 삭제
+      if (certificate.certificateId && certificate.isDeleted) {
+        await this.certificateRepository.softDelete(certificate.certificateId);
+        continue;
+      }
+      await this.certificateRepository.save(certificate);
+    }
+
+    // 활동 경력 수정
+    for (const info of dto.activityHistories ?? []) {
+      const activity = this.mapper.toEntityFromUpdateActivityHistory(profile, info);
+
+      // 존재 여부 확인
+      const exists = activity.activityHistoryId &&
+        (await this.activityHistoryRepository.findOne({
+          where: { activityHistoryId: activity.activityHistoryId, deletedDate: null },
+        }));
+
+      if (activity.activityHistoryId && !exists) {
+        throw new NotFoundException('해당 활동 이력은 존재하지 않습니다.');
+      }
+
+      // 활동 이력 삭제
+      if (activity.activityHistoryId && activity.isDeleted) {
+        await this.activityHistoryRepository.softDelete(activity.activityHistoryId);
+        continue;
+      }
+      await this.activityHistoryRepository.save(activity)
+    }
+
+    // 관심분야 수정
+    for (const info of dto.addInterested ?? []) {
+      const exists = await this.interestedRepository.findOne({
+        where: {
+          profileId: Equal(profile.profileId),
+          field: info,
+          deletedDate: null,
+        },
+      });
+      if (!exists) {
+        const interest = this.mapper.toEntityFromSaveProfileInterested(profile, info)
+        await this.interestedRepository.save(interest);
+      }
+    }
+    // 관심분야 삭제
+    for (const interestedId of dto.delInterested ?? []) {
+      const exists = await this.interestedRepository.findOne({
+        where: {
+          profileId: Equal(profile.profileId),
+          interestedId,
+          deletedDate: null,
+        },
+      });
+      if (!exists)
+        throw new NotFoundException('해당 관심내역이 존재하지 않습니다.');
+      await this.interestedRepository.softDelete({ profileId: profile, interestedId,});
+    }
+
+    // URL 수정
+    for (const info of dto.urls ?? []) {
+      const url = this.mapper.toEntityFromUpdateProfileUrls(profile, info)
+      const exists = url.profileUrlId &&
+        (await this.profileUrlRepository.findOne({
+          where: { profileUrlId: url.profileUrlId, deletedDate: null },
+        }));
+
+      if (url.profileUrlId && !exists) {
+        throw new NotFoundException('해당 url 정보는 존재하지 않습니다.');
+      }  
+
+      // url 삭제
+      if (url.profileUrlId && url.isDeleted) {
+        await this.profileUrlRepository.softDelete(url.profileUrlId);
+        continue;
+      }
+      await this.profileUrlRepository.save(url);
+    }
+    
+    return await this.findOne(user);
+  }
+
   /**
    * 프로필 조회
    * @description: 유저 프로필 정보를 조회합니다.
    */
   public async findOne(user: User): Promise<Profile> {
-    return await this.profileRepository.findOneByUserId(user)
+    return await this.profileRepository.findOneByUserId(user);
   }
 }

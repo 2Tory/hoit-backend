@@ -10,6 +10,13 @@ import {
   RequestProfileStackSaveDto,
   RequestUserUpdateDto,
   RequestProfileUrlSaveDto,
+  RequestProfileUpdateDto,
+  RequestExperienceUpdateDto,
+  RequestProfileStackUpdateDto,
+  RequestAwardsUpdateDto,
+  RequestCertificatesUpdateDto,
+  RequestActivityUpdateDto,
+  RequestProfileUrlUpdateDto,
 } from 'common-nestjs';
 import Profile from '../domain/profile.entity';
 import User from '../../user/domain/user.entity';
@@ -38,6 +45,22 @@ export class ProfileMapper {
     });
   }
 
+  public toEntityFromUpdateProfile(
+    profile: Profile,
+    dto: RequestProfileUpdateDto,
+  ): Profile {
+    Object.entries(dto).forEach(([key, value]) => {
+      if (value !== undefined) {
+        (profile as any)[key] = value;
+      }
+    });
+
+    profile.badge =
+      dto.experiences?.some((exp) => exp.isDeleted === false) ?? false;
+
+      return profile
+  }
+
   public toEntityFromSaveProfilePosition(
     profile: Profile,
     position: string,
@@ -61,6 +84,21 @@ export class ProfileMapper {
     });
   }
 
+  public toEntityFromUpdateCareer(
+    profile: Profile,
+    dto: RequestExperienceUpdateDto,
+  ): Career {
+    return new Career({
+      careerId: dto.careerId,
+      profile: profile,
+      company: dto.company,
+      startCareer: dto.startCareer,
+      endCareer: dto.endCareer,
+      status: dto.employmentStatus,
+      isDeleted: dto.isDeleted,
+    });
+  }
+
   public toEntityFromSaveProfileStack(
     profile: Profile,
     dto: RequestProfileStackSaveDto,
@@ -69,6 +107,19 @@ export class ProfileMapper {
       profileId: profile,
       level: dto.level,
       stack: dto.stack,
+    });
+  }
+
+  public toEntityFromUpdateProfileStack(
+    profile: Profile,
+    dto: RequestProfileStackUpdateDto,
+  ): ProfileStack {
+    return new ProfileStack({
+      profileStackId: dto.profileStackId,
+      profileId: profile,
+      level: dto.level,
+      stack: dto.stack,
+      isDeleted: dto.isDeleted,
     });
   }
 
@@ -85,6 +136,21 @@ export class ProfileMapper {
     });
   }
 
+  public toEntityFromUpdateAwards(
+    profile: Profile,
+    dto: RequestAwardsUpdateDto,
+  ): Awards {
+    return new Awards({
+      awardsId: dto.awardsId,
+      profileId: profile,
+      awards: dto.awards,
+      awardsDate: dto.awardsDate,
+      awardsDetail: dto.awardsDetail,
+      awardsOrganization: dto.awardsOrganization,
+      isDeleted: dto.isDeleted,
+    });
+  }
+
   public toEntityFromSaveCertificates(
     profile: Profile,
     dto: RequestCertificatesSaveDto,
@@ -96,8 +162,22 @@ export class ProfileMapper {
     });
   }
 
+  public toEntityFromUpdateCertificates(
+    profile: Profile,
+    dto: RequestCertificatesUpdateDto,
+  ): Certificate {
+    return new Certificate({
+      profileId: profile,
+      certificateId: dto.certificateId,
+      acquisitionDate: dto.acquisitionDate,
+      certificateName: dto.certificateName,
+      isDeleted: dto.isDeleted,
+    });
+  }
+
   public toEntityFromSaveActivityHistory(
-    profile: Profile, dto: RequestActivitySaveDto
+    profile: Profile,
+    dto: RequestActivitySaveDto,
   ): ActivityHistory {
     return new ActivityHistory({
       profile: profile,
@@ -109,22 +189,53 @@ export class ProfileMapper {
     });
   }
 
+  public toEntityFromUpdateActivityHistory(
+    profile: Profile,
+    dto: RequestActivityUpdateDto,
+  ): ActivityHistory {
+    return new ActivityHistory({
+      profile: profile,
+      activityHistoryId: dto.activityHistoryId,
+      activityName: dto.activityName,
+      activityDetail: dto.activityDetail,
+      startActivityPeriod: dto.startActivityPeriod,
+      endActivityPeriod: dto.endActivityPeriod,
+      relatedOrganizations: dto.relatedOrganizations,
+      isDeleted: dto.isDeleted,
+    });
+  }
+
   public toEntityFromSaveProfileInterested(
-    profile: Profile, field: string
+    profile: Profile,
+    field: string,
   ): Interested {
     return new Interested({
       profileId: profile,
-      field: field
-    })
+      field: field,
+    });
   }
 
   public toEntityFromSaveProfileUrls(
-    profile: Profile, dto: RequestProfileUrlSaveDto
+    profile: Profile,
+    dto: RequestProfileUrlSaveDto,
   ): ProfileUrl {
     return new ProfileUrl({
       profileId: profile,
       profileUrl: dto.profileUrl,
-      profileUrlName: dto.profileUrlName
-    })
+      profileUrlName: dto.profileUrlName,
+    });
+  }
+
+  public toEntityFromUpdateProfileUrls(
+    profile: Profile,
+    dto: RequestProfileUrlUpdateDto,
+  ): ProfileUrl {
+    return new ProfileUrl({
+      profileId: profile,
+      profileUrlId: dto.profileUrlId,
+      profileUrl: dto.profileUrl,
+      profileUrlName: dto.profileUrlName,
+      isDeleted: dto.isDeleted
+    });
   }
 }
