@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { FileInterceptor } from '@nestjs/platform-express';
 
@@ -11,16 +11,19 @@ import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
 
 // ** Swagger Imports
-import { ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
+import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Response Imports
 import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common-nestjs';
 import { plainToInstance } from 'class-transformer';
 
 @ApiTags('Profile')
+@ApiBearerAuth('access-token')
+@UseGuards(JwtAccessGuard)
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
 @Controller({ path: '/profile', version: '1' })
@@ -57,28 +60,14 @@ export default class ProfileController {
   }
 
   @ApiOperation({ summary: '프로필 저장' })
-  @ApiConsumes('multipart/form-data')
-  @UseInterceptors(FileInterceptor('profileImage'))
   @ApiBody({ type: RequestProfileSaveDto })
   @Post('/')
   public async save(
     @GetUser() user: User,
-    @Body() dtoRaw: string,
-    @UploadedFile() file?: Express.Multer.File,
+    @Body() dto: RequestProfileSaveDto,
   ): Promise<any> {
-    const dto = plainToInstance(RequestProfileSaveDto, JSON.parse(dtoRaw));
-
-    const payload: any = { user, dto };
-    if (file) {
-      payload.file = {
-        buffer: file.buffer,
-        originalname: file.originalname,
-        mimetype: file.mimetype,
-      };
-    }
-
     const data = await this.userServiceClient
-      .send('profile.save', payload)
+      .send('profile.save', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse({

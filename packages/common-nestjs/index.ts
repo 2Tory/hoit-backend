@@ -13,7 +13,6 @@ export * from './libs/dto/core/user/user.dto';
 export * from './libs/dto/core/user/user.validate.password.dto';
 export * from './libs/dto/core/user/is.portfolio.update.dto';
 
-// ** request
 export * from './libs/dto/core/portfolio/portfolio.basic.dto';
 export * from './libs/dto/core/portfolio/portfolio.display.order.dto';
 export * from './libs/dto/core/portfolio/portfolio.image.save.dto';
@@ -25,10 +24,17 @@ export * from './libs/dto/core/portfolio/portfolio.update.dto';
 export * from './libs/dto/core/portfolio/portfolio.url.save.dto';
 export * from './libs/dto/core/portfolio/portfolio.url.update.dto';
 
-
+export * from './libs/dto/core/profile/activity.save.dto';
+export * from './libs/dto/core/profile/awards.save.dto';
+export * from './libs/dto/core/profile/certificates.save.dto';
+export * from './libs/dto/core/profile/experience.save.dto';
+export * from './libs/dto/core/profile/profile.basic.save.dto';
 export * from './libs/dto/core/profile/profile.image.dto';
 export * from './libs/dto/core/profile/profile.save.dto';
 export * from './libs/dto/core/profile/profile.update.dto';
+export * from './libs/dto/core/profile/profile.stack.save.dto';
+export * from './libs/dto/core/profile/profile.stack.save.dto';
+export * from './libs/dto/core/profile/profile.url.save.dto';
 
 export * from './libs/dto/core/project/project.save.dto';
 export * from './libs/dto/core/project/project.update.dto';

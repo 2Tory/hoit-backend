@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
-import { IsString, Matches } from 'class-validator';
+import { IsString, Length, Matches } from 'class-validator';
 
 export class RequestActivitySaveDto {
   @ApiProperty({
@@ -26,6 +26,7 @@ export class RequestActivitySaveDto {
   @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, {
     message: '활동일자는 YYYY-MM 형식이어야 합니다.',
   })
+  @Length(7)
   @IsString()
   startActivityPeriod: string;
 
@@ -36,6 +37,7 @@ export class RequestActivitySaveDto {
   @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, {
     message: '활동일자는 YYYY-MM 형식이어야 합니다.',
   })
+  @Length(7)
   @IsString()
   endActivityPeriod: string;
 

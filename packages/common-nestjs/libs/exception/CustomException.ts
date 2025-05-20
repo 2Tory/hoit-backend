@@ -28,6 +28,24 @@ export class NotFoundException extends CustomRpcException {
   }
 }
 
+export class ConflictException extends CustomRpcException{
+  private errorCode: number;
+  constructor(message: string, errorCode?: number){
+    super({
+      statusCode: 409,
+      message,
+    });
+    this. errorCode = errorCode ?? 409;
+  }
+  getError(): IErrorResponse {
+      return {
+        statusCode: 409,
+        message: this.message,
+        errorCode: this.errorCode
+      }
+  }
+}
+
 export class BadRequestException extends CustomRpcException {
   private errorCode: number;
   constructor(message: string, errorCode?: number) {

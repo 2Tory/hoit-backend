@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
-import { IsString, Matches } from 'class-validator';
+import { IsString, Length, Matches } from 'class-validator';
 
 export class RequestAwardsSaveDto {
   @ApiProperty({
@@ -31,8 +31,9 @@ export class RequestAwardsSaveDto {
     description: '수상일자',
   })
   @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, {
-    message: '수상일자는 YYYY-MM 형식이어야 합니다.',
+    message: '활동일자는 YYYY-MM 형식이어야 합니다.',
   })
+  @Length(7)
   @IsString()
   awardsDate: string;
 }

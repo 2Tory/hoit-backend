@@ -14,6 +14,7 @@ import {
   RequestGoogleLoginDto,
   RequestSendVerificationCodeDto,
   RequestUserPasswordDto,
+  RequestUserUpdateDto,
   RequestUserValidatePasswordDto,
   RequestVerifyCodeDto,
 } from 'common-nestjs';
@@ -27,6 +28,7 @@ import { RequestUserLoginDto } from 'common-nestjs';
 import AccountLocal from '../domain/account-local.entity';
 import { RequestIsPortfolioDto } from 'common-nestjs';
 import AccountGoogle from '../domain/account-google.entity';
+import { UserMapper } from '../mapper/user.mapper';
 
 @Injectable()
 export default class UserService {
@@ -42,6 +44,8 @@ export default class UserService {
 
   private logger = new Logger(UserService.name);
   private readonly redisClient;
+
+  private mapper = new UserMapper();
 
   /**
    * 로그인
@@ -196,6 +200,16 @@ export default class UserService {
   }
 
   /**
+   * 유저 정보 수정
+   * @description: 유저 정보를 수정합니다.
+   */
+  public async update(user: User, dto: RequestUserUpdateDto): Promise<User> {
+    const info = this.mapper.toEntityFromSaveUser(user.userId, dto);
+
+    return await this.userRepository.save(info);
+  }
+
+  /**
    * 포트폴리오 공개여부 수정
    * @description: 유저 포트폴리오 공개여부 수정합니다
    */
@@ -212,6 +226,5 @@ export default class UserService {
     await this.userRepository.update(userInfo.userId, {
       isPortfolio: dto.isPortfolio,
     });
-
   }
 }

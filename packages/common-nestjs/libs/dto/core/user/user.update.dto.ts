@@ -2,14 +2,27 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
-import { IsString } from 'class-validator';
+import { IsDateString, IsNumber, IsString } from 'class-validator';
 
 export class RequestUserUpdateDto {
-  @ApiProperty({ example: 'test@test.com', description: '이메일' })
+  @ApiProperty({
+    example: '이름',
+    description: '이름',
+  })
   @IsString()
-  email: string;
+  name: string;
 
-  @ApiProperty({ example: '1234', description: '비밀번호' })
+  @ApiProperty({
+    example: '010-1111-2222',
+    description: '핸드폰번호',
+  })
   @IsString()
-  password: string;
+  phoneNumber: string;
+
+  @ApiProperty({
+    example: '2002-01-11',
+    description: '생년월일',
+  })
+  @IsDateString()
+  birth: Date;
 }

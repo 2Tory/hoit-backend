@@ -26,31 +26,33 @@ import ProfilePositionRepository from "./repository/profile-position.repository"
 import ProfileStackRepository from "./repository/profile-stack.repository";
 import ProfileUrlRepository from "./repository/profile-url.repository";
 import ProfileRepository from "./repository/profile.repository";
+import UserModule from "../user/user.module";
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-        ActivityHistory,
-        Awards, 
-        Career, 
-        Certificate, 
-        Interested, 
-        ProfilePosition, 
-        ProfileStack, 
-        ProfileUrl, 
-        Profile
+      ActivityHistory,
+      Awards,
+      Career,
+      Certificate,
+      Interested,
+      ProfilePosition,
+      ProfileStack,
+      ProfileUrl,
+      Profile,
     ]),
     TypeOrmExModule.forCustomRepository([
-        ActivityHistoryRepository,
-        AwardsRepository,
-        CareerRepository,
-        CertificateRepository,
-        InterestedRepository,
-        ProfilePositionRepository,
-        ProfileStackRepository,
-        ProfileUrlRepository,
-        ProfileRepository
+      ActivityHistoryRepository,
+      AwardsRepository,
+      CareerRepository,
+      CertificateRepository,
+      InterestedRepository,
+      ProfilePositionRepository,
+      ProfileStackRepository,
+      ProfileUrlRepository,
+      ProfileRepository,
     ]),
+    UserModule,
   ],
   exports: [ProfileService],
   controllers: [ProfileController],

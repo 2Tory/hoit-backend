@@ -1,5 +1,5 @@
 // ** Swagger Imports
-import { ApiConsumes, ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
 import { IsOptional } from 'class-validator';

@@ -2,12 +2,11 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** enum Imports
-import { EmploymentStatus } from '../../../../../../apps/core-server/src/modules/profile/enum/profile.employment-status.enum';
 
 // ** Pipe Imports
-import { IsArray, IsBoolean, IsDateString, IsEnum, IsNumber, IsOptional, IsString, Length, Matches } from 'class-validator';
+import { IsString } from 'class-validator';
 
-export class RequestUrlSaveDto {
+export class RequestProfileUrlSaveDto {
   @ApiProperty({
     example: 'url 명',
     description: 'url 명',
@@ -21,5 +20,4 @@ export class RequestUrlSaveDto {
   })
   @IsString()
   profileUrl: string;
-
 }

@@ -2,13 +2,14 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** enum, dto Imports
-import { ProfileStatus } from '../../../../../../apps/core-server/src/modules/profile/enum/profile.status.enum';
-import { RequestBasicInfoSaveDto } from './basic.info.save.dto';
+import { ProfileStatus } from '../../../enum/profile/profile.status.enum';
+import { RequestUserUpdateDto } from '../user/user.update.dto';
+
 
 // ** Pipe Imports
-import { IsEnum, IsString, Length } from 'class-validator';
+import { IsArray, IsEnum, IsOptional, IsString, Length } from 'class-validator';
 
-export class RequestProfileBasicSaveDto extends RequestBasicInfoSaveDto {
+export class RequestProfileBasicSaveDto extends RequestUserUpdateDto {
   @ApiProperty({
     example: '프로필 제목',
     description: '프로필 제목',
@@ -17,22 +18,27 @@ export class RequestProfileBasicSaveDto extends RequestBasicInfoSaveDto {
   @Length(1, 60, {
     message: '프로필 제목은 60자 이내로 작성 부탁드립니다.',
   })
-  @IsString()
+  @IsString({ message: 'profileTitle은 문자열이어야 합니다.' })
   profileTitle: string;
 
   @ApiProperty({
     example: 'https://minio.com/profile/images/aaa.img',
     description: '프로필 이미지 url',
+    required: false,
   })
-  @IsString()
+  @IsOptional()
+  @IsString({ message: 'profileImage 주소를 입력해주세요.' })
   profileImage: string;
 
   @ApiProperty({
-    example: ProfileStatus.STUDENT,
-    description: '신분',
+    example: [ProfileStatus.STUDENT, ProfileStatus.OFFICE_WORKER],
+    description: '신분 (배열)',
+    required: false,
   })
-  @IsEnum(ProfileStatus)
-  status: string;
+  @IsOptional()
+  @IsArray({ message: '현재 직업상태를 선택해주세요.' })
+  @IsEnum(ProfileStatus, { each: true })
+  status: ProfileStatus[];
 
   @ApiProperty({
     example: '간단 소개',
@@ -42,13 +48,15 @@ export class RequestProfileBasicSaveDto extends RequestBasicInfoSaveDto {
   @Length(1, 200, {
     message: '간단소개는 200자 이내로 작성 부탁드립니다.',
   })
-  @IsString()
+  @IsString({ message: '소개글은 문자열이어야 합니다.' })
   detail: string;
 
   @ApiProperty({
     example: 'https://minio.com/profile/videos/aaa.img',
     description: '비디오 url',
+    required: false,
   })
-  @IsString()
+  @IsOptional()
+  @IsString({ message: 'video 주소를 입력해주세요.' })
   video: string;
 }

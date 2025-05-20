@@ -4,12 +4,13 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
 import ProfileService from '../service/profile.service';
+import User from '../../user/domain/user.entity';
 
 // ** Swagger Imports
 
 // ** Utils Imports
-import { User } from 'common-nestjs';
-import { RequestProfileLikeDto } from 'common-nestjs';
+
+// ** Dto Imports
 import { RequestProfileSaveDto } from 'common-nestjs';
 
 // ** Response Imports
@@ -43,13 +44,10 @@ export default class ProfileController {
     data: {
       user: User;
       dto: RequestProfileSaveDto;
-      file?: {
-        buffer: Buffer;
-        originalname: string;
-        mimetype: string;
-      };
     },
-  ) {}
+  ) {
+    return await this.profileService.save(data.user, data.dto);
+  }
 
   /**
    * 프로필 수정

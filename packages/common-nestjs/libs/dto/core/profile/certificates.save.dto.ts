@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
-import { IsString, Matches } from 'class-validator';
+import { IsString, Length, Matches } from 'class-validator';
 
 export class RequestCertificatesSaveDto {
   @ApiProperty({
@@ -19,6 +19,7 @@ export class RequestCertificatesSaveDto {
   @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, {
     message: '자격증 취득일은 YYYY-MM 형식이어야 합니다.',
   })
+  @Length(7)
   @IsString()
   acquisitionDate: string;
 }

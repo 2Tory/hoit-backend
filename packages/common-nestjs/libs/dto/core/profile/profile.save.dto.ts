@@ -3,18 +3,17 @@ import { ApiProperty } from '@nestjs/swagger';
 
 // ** enum, dto Imports
 import { RequestProfileBasicSaveDto } from './profile.basic.save.dto';
-import { RequestUrlSaveDto } from './url.save.dto';
+import { RequestProfileUrlSaveDto } from './profile.url.save.dto';
 import { RequestActivitySaveDto } from './activity.save.dto';
 import { RequestCertificatesSaveDto } from './certificates.save.dto';
 import { RequestAwardsSaveDto } from './awards.save.dto';
-import { RequestStackSaveDto } from './stack.save.dto';
+import { RequestProfileStackSaveDto } from './profile.stack.save.dto';
 import { RequestExperienceSaveDto } from './experience.save.dto';
 
 // ** Pipe Imports
-import { IsArray, IsNumber, IsOptional, IsString, Length } from 'class-validator';
+import { IsArray, IsOptional, IsString, Length } from 'class-validator';
 
 export class RequestProfileSaveDto extends RequestProfileBasicSaveDto {
-
   @ApiProperty({
     example: ['백엔드 개발', '기획'],
     description: '추가할 포지션 배열',
@@ -27,64 +26,67 @@ export class RequestProfileSaveDto extends RequestProfileBasicSaveDto {
   addPositions: string[];
 
   @ApiProperty({
-    example: [1, 2],
-    description: '삭제할 포지션 ID 목록',
-    required: false,
-    type: [Number],
-  })
-  @IsOptional()
-  @IsArray()
-  @IsNumber({}, { each: true })
-  delPositionIds?: number[];
-
-  @ApiProperty({
     description: '사용자 경력 정보 목록',
     type: [RequestExperienceSaveDto],
+    required: false,
   })
   @IsArray()
+  @IsOptional()
   experiences: RequestExperienceSaveDto[];
 
   @ApiProperty({
     description: '사용자 스택 정보 목록',
-    type: [RequestStackSaveDto],
+    type: [RequestProfileStackSaveDto],
+    required: false,
   })
   @IsArray()
-  stacks: RequestStackSaveDto[];
+  @IsOptional()
+  stacks: RequestProfileStackSaveDto[];
 
   @ApiProperty({
     description: '사용자 수상 정보 목록',
     type: [RequestAwardsSaveDto],
+    required: false,
   })
   @IsArray()
+  @IsOptional()
   awards: RequestAwardsSaveDto[];
 
   @ApiProperty({
     description: '사용자 자격증 정보 목록',
     type: [RequestCertificatesSaveDto],
+    required: false,
   })
   @IsArray()
+  @IsOptional()
   certificates: RequestCertificatesSaveDto[];
 
   @ApiProperty({
     description: '사용자 자격증 정보 목록',
     type: [RequestActivitySaveDto],
+    required: false,
   })
   @IsArray()
+  @IsOptional()
   activityHistories: RequestActivitySaveDto[];
 
   @ApiProperty({
     example: ['새로운 사람들과 협업', '깔끔한 코딩'],
     description: '관심분야',
     type: [String],
+    required: false,
   })
   @IsArray()
   @IsString({ each: true })
+  @IsOptional()
   interested: string[];
 
   @ApiProperty({
     description: 'url 정보 목록',
-    type: [RequestUrlSaveDto],
+    type: [RequestProfileUrlSaveDto],
+    required: false,
   })
+  @IsOptional()
   @IsArray()
-  urls: RequestUrlSaveDto[];
+  urls: RequestProfileUrlSaveDto[];
 }
