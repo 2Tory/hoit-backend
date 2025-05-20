@@ -35,29 +35,15 @@ export default class EngineerService {
    * 프로젝트 참여 제안 요청
    */
   public async saveProposal(user: User, dto: RequestSaveProposalDto) {
-    const project = await this.projectRepository.findOne({
-      where: {
-        projectId: dto.projectId,
-      },
-      relations: ['parts'],
-    });
-
-    if (!project) throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
-
-    if (project.recruitmentPeriod < new Date()) {
-      throw new BadRequestException('해당 프로젝트는 모집이 마감되었습니다.');
-    }
-
-    const validPart = new Map(project.parts.map((p) => [p.partId, p.part]));
-    const invalid = dto.partIds.filter((id) => !validPart.has(id));
-    if (invalid.length > 0) {
-      throw new BadRequestException(`잘못된 포지션 ID: ${invalid.join(', ')}`);
-    }
+    const project = await this.validateProjectAndParts(
+      dto.projectId,
+      dto.partIds,
+    );
 
     const parts = [];
 
     for (const partId of dto.partIds) {
-      const partName = validPart.get(partId);
+      const partName = project.validPart.get(partId);
 
       const existing = await this.engineerProposalRepository.findOne({
         where: {
@@ -68,11 +54,12 @@ export default class EngineerService {
       });
 
       if (existing) {
-        const status =
-          existing.proposalStatus === ProposalStatus.ACCEPTED
-            ? ProposalStatus.ACCEPTED
-            : existing.proposalStatus;
-        parts.push({ partId, part: partName, status });
+        parts.push({
+          partId,
+          part: partName,
+          status: existing.proposalStatus,
+          message: '이미 제안한 파트',
+        });
         continue;
       }
 
@@ -84,7 +71,12 @@ export default class EngineerService {
       });
 
       await this.engineerProposalRepository.save(proposal);
-      parts.push({ partId, part: partName, status: ProposalStatus.PROPOSED });
+      parts.push({
+        partId,
+        part: partName,
+        status: ProposalStatus.PROPOSED,
+        message: '제안 완료',
+      });
     }
 
     return {

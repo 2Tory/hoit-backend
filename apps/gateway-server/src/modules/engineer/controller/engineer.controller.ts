@@ -60,7 +60,7 @@ export default class EngineerController {
 
   @ApiOperation({ summary: '프로젝트 참여 제안 요청' })
   @ApiBody({ type: RequestSaveProposalDto })
-  @Post('/')
+  @Post('/proposal')
   public async saveProposal(
     @GetUser() user: User,
     @Body() dto: RequestSaveProposalDto,
