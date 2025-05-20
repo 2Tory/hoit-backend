@@ -7,7 +7,8 @@ import SystemService from '../service/system.service';
 import { RequestSystemUpdateThemeDto } from 'common-nestjs';
 import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
 import { RequestSystemUpdateLanguageDto } from 'common-nestjs';
-import { User } from 'common-nestjs';
+import Setting from '../domain/system.setting.entity';
+import User from '../../user/domain/user.entity';
 
 // ** Swagger Imports
 
@@ -22,13 +23,15 @@ export default class SystemController {
   /**
    * 테마 조회
    */
-  @MessagePattern('user.find.theme')
-  public async findTheme(user: User) {}
+  @MessagePattern('setting.find.theme')
+  public async findTheme(user: User): Promise<Setting> {
+    return await this.systemService.findOneTheme(user)
+  }
 
   /**
    * 테마 수정
    */
-  @MessagePattern('user.update.theme')
+  @MessagePattern('setting.update.theme')
   public async updateTheme(
     @Payload()
     data: {
@@ -40,13 +43,13 @@ export default class SystemController {
   /**
    * 푸시알림 조회
    */
-  @MessagePattern('setting.find.theme')
+  @MessagePattern('setting.find.push')
   public async findPush(user: User) {}
 
   /**
    * 푸시알림 수정
    */
-  @MessagePattern('setting.update.theme')
+  @MessagePattern('setting.update.push')
   public async updatePush(
     @Payload()
     data: {

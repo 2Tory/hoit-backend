@@ -7,6 +7,7 @@ import SettingRepository from '../repository/system.setting.repository';
 import Setting from '../domain/system.setting.entity';
 import User from '../../user/domain/user.entity';
 import { SystemMapper } from '../mapper/system.mapper';
+import { NotFoundException } from 'common-nestjs';
 
 // ** Utils Imports
 
@@ -27,7 +28,19 @@ export default class SystemService {
    * @description: 유저의 기본 세팅을 저장합니다.
    */
   public async save(user: User): Promise<Setting> {
-    const system = this.mapper.toEntityDefaultSystem(user)
-    return await this.settingRepository.save(system)
+    const system = this.mapper.toEntityDefaultSystem(user);
+    return await this.settingRepository.save(system);
+  }
+
+  /**
+   * 기본 세팅 조회
+   * @description: 유저의 기본 세팅 정보를 조회합니다.
+   */
+  public async findOneTheme(user: User): Promise<Setting> {
+    const setting = await this.settingRepository.findOneByUserId(user);
+    if (!setting)
+      throw new NotFoundException('사용자의 기본 설정이 존재하지 않습니다.');
+
+    return setting;
   }
 }

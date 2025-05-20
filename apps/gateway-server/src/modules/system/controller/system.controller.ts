@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Body, Controller, Get, Inject, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
@@ -10,9 +10,10 @@ import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
 import { RequestSystemUpdateLanguageDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
+import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Swagger Imports
-import { ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
@@ -21,6 +22,8 @@ import { CommonResponse } from 'common-nestjs';
 import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common-nestjs';
 
 @ApiTags('System')
+@ApiBearerAuth('access-token')
+@UseGuards(JwtAccessGuard)
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
 @Controller({ path: '/system', version: '1' })
@@ -71,7 +74,7 @@ export default class SystemController {
     const data = await this.userServiceClient
       .send('setting.find.theme', user)
       .toPromise();
-
+    
     return CommonResponse.createResponse({
       data,
       message: '테마 조회 성공',
@@ -119,12 +122,12 @@ export default class SystemController {
     @Body() dto: RequestSystemUpdateAlarmDto,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('setting.update.theme', { user, dto })
+      .send('setting.update.push', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse({
       data,
-      message: '테마 수정 성공',
+      message: '푸시알림 수정 성공',
       statusCode: 200,
     });
   }
