@@ -64,7 +64,9 @@ export default class SystemController {
    * 언어 조회
    */
   @MessagePattern('setting.find.language')
-  public async findLanguage(user: User) {}
+  public async findLanguage(user: User): Promise<Setting>{
+    return await this.systemService.findOneLanguage(user)
+  }
 
   /**
    * 언어 수정

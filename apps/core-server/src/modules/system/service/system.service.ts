@@ -34,26 +34,31 @@ export default class SystemService {
   }
 
   /**
-   * 기본 세팅 조회
-   * @description: 유저의 기본 세팅 정보를 조회합니다.
+   * 유저 테마 정보 조회
+   * @description: 유저의 테마 정보를 조회합니다.
    */
   public async findOneTheme(user: User): Promise<Setting> {
-    const setting = await this.settingRepository.findOneByUserId(user);
+    const setting = await this.settingRepository.findOneThemeByUserId(user);
     if (!setting)
-      throw new NotFoundException('사용자의 기본 설정이 존재하지 않습니다.');
+      throw new NotFoundException('사용자의 테마 정보가 존재하지 않습니다.');
 
     return setting;
   }
 
   /**
-   * 기본 세팅 조회
-   * @description: 유저의 기본 세팅 정보를 조회합니다.
+   * 유저 테마 정보 수정
+   * @description: 유저의 테마 정보를 수정합니다.
    */
-  public async updateTheme(user: User, dto: RequestSystemUpdateThemeDto): Promise<Setting> {
+  public async updateTheme(
+    user: User,
+    dto: RequestSystemUpdateThemeDto,
+  ): Promise<Setting> {
     const setting = await this.findOneTheme(user);
 
     if (dto.settingId && dto.settingId !== setting.settingId) {
-      throw new BadRequestException('요청의 설정 ID가 사용자 설정과 일치하지 않습니다.');
+      throw new BadRequestException(
+        '요청의 설정 ID가 사용자 설정과 일치하지 않습니다.',
+      );
     }
 
     Object.assign(setting, {
@@ -62,6 +67,17 @@ export default class SystemService {
     });
 
     return await this.settingRepository.save(setting);
+  }
 
+  /**
+   * 유저 언어 정보 조회
+   * @description: 유저의 언어 정보를 조회합니다.
+   */
+  public async findOneLanguage(user: User): Promise<Setting> {
+    const setting = await this.settingRepository.findOneLangaugeByUserId(user);
+    if (!setting)
+      throw new NotFoundException('사용자의 언어 정보가 존재하지 않습니다.');
+
+    return setting;
   }
 }
