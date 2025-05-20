@@ -7,11 +7,12 @@ import SettingRepository from '../repository/system.setting.repository';
 import Setting from '../domain/system.setting.entity';
 import User from '../../user/domain/user.entity';
 import { SystemMapper } from '../mapper/system.mapper';
-import { NotFoundException } from 'common-nestjs';
+import { BadRequestException, NotFoundException } from 'common-nestjs';
 
 // ** Utils Imports
 
 // ** Dto Imports
+import { RequestSystemUpdateThemeDto } from 'common-nestjs';
 
 @Injectable()
 export default class SystemService {
@@ -42,5 +43,25 @@ export default class SystemService {
       throw new NotFoundException('사용자의 기본 설정이 존재하지 않습니다.');
 
     return setting;
+  }
+
+  /**
+   * 기본 세팅 조회
+   * @description: 유저의 기본 세팅 정보를 조회합니다.
+   */
+  public async updateTheme(user: User, dto: RequestSystemUpdateThemeDto): Promise<Setting> {
+    const setting = await this.findOneTheme(user);
+
+    if (dto.settingId && dto.settingId !== setting.settingId) {
+      throw new BadRequestException('요청의 설정 ID가 사용자 설정과 일치하지 않습니다.');
+    }
+
+    Object.assign(setting, {
+      theme: dto.theme,
+      fontSize: dto.fontSize,
+    });
+
+    return await this.settingRepository.save(setting);
+
   }
 }

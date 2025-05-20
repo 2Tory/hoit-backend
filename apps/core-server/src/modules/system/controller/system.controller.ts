@@ -38,7 +38,9 @@ export default class SystemController {
       user: User;
       dto: RequestSystemUpdateThemeDto;
     },
-  ) {}
+  ): Promise<Setting> {
+    return await this.systemService.updateTheme(data.user, data.dto)
+  }
 
   /**
    * 푸시알림 조회

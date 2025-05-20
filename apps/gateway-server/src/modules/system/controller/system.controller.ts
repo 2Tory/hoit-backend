@@ -74,7 +74,7 @@ export default class SystemController {
     const data = await this.userServiceClient
       .send('setting.find.theme', user)
       .toPromise();
-    
+
     return CommonResponse.createResponse({
       data,
       message: '테마 조회 성공',
@@ -180,9 +180,7 @@ export default class SystemController {
 
   @ApiOperation({ summary: '최신 버전 조회' })
   @Get('/version')
-  public async findLatestVersion(
-    @GetUser() user: User,
-  ): Promise<any> {
+  public async findLatestVersion(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('setting.find.latestversion', user)
       .toPromise();
