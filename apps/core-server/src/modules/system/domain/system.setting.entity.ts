@@ -4,7 +4,11 @@ import User from "../../user/domain/user.entity";
 
 @Entity({ name: 'TB_SETTING' })
 export default class Setting extends BaseTimeEntity {
-    
+  constructor(partial?: Partial<Setting>) {
+    super();
+    Object.assign(this, partial);
+  }
+
   @PrimaryGeneratedColumn({ type: 'int', name: 'setting_id', comment: 'TB_SETTING PK' })
   settingId: number;
 

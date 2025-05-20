@@ -15,12 +15,14 @@ import AccountLocal from './domain/account-local.entity';
 import AccountLocalRepository from './repository/account-local.repository';
 import AccountGoogleRepository from './repository/account-googole.repository';
 import { MailModule } from '../mail/mail.module';
+import SystemModule from '../system/system.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User, AccountLocal, AccountGoogle]),
     TypeOrmExModule.forCustomRepository([UserRepository, AccountLocalRepository, AccountGoogleRepository]),
     MailModule,
+    SystemModule,
   ],
   exports: [UserService],
   controllers: [UserController],

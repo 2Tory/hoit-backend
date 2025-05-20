@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Injectable, Logger } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 
 // ** Custom Module Imports
 import UserRepository from '../repository/user.repository';
@@ -7,6 +7,8 @@ import AccountLocalRepository from '../repository/account-local.repository';
 import AccountGoogleRepository from '../repository/account-googole.repository';
 import { RedisService } from '@liaoliaots/nestjs-redis';
 import { MailService } from '../../mail/service/mail.service';
+import SystemService from '../../system/service/system.service';
+import { UserMapper } from '../mapper/user.mapper';
 
 // ** Utils Imports
 import {
@@ -28,7 +30,6 @@ import { RequestUserLoginDto } from 'common-nestjs';
 import AccountLocal from '../domain/account-local.entity';
 import { RequestIsPortfolioDto } from 'common-nestjs';
 import AccountGoogle from '../domain/account-google.entity';
-import { UserMapper } from '../mapper/user.mapper';
 
 @Injectable()
 export default class UserService {
@@ -38,6 +39,8 @@ export default class UserService {
     private readonly accountGoogleRepository: AccountGoogleRepository,
     private readonly redisService: RedisService,
     private readonly mailService: MailService,
+    @Inject(forwardRef(() => SystemService))
+    private readonly systemService: SystemService,
   ) {
     this.redisClient = this.redisService.getClient();
   }
@@ -196,6 +199,9 @@ export default class UserService {
       });
     }
 
+    // 기본 세팅 저장
+    await this.systemService.save(user);
+    
     return user;
   }
 
