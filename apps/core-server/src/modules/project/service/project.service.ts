@@ -117,12 +117,13 @@ export default class ProjectService {
         isDeleted: false,
       },
       relations: [
-        'projectStacks',
+        'projectStacks.stackId',
         'projectTags',
         'parts',
         'parts.engineerSupports',
         'competencys',
         'projectMembers.userId',
+        'projectMembers.userId.profileId',
         'projectMembers.partId',
       ],
     });
@@ -142,7 +143,7 @@ export default class ProjectService {
 
     const members = project.projectMembers.map((member) => ({
       name: member.userId.name,
-      part: member.partId.part,
+      part: member.partId.part ?? null,
       role: member.role,
       spot: member.spot,
     }));
@@ -155,7 +156,7 @@ export default class ProjectService {
       detail: project.detail,
       form: project.form,
       leaderName: leader?.name ?? null,
-      stacks: project.projectStacks.map((s) => s.stack),
+      stacks: project.projectStacks.map((s) => s.stackId.stack),
       tags: project.projectTags.map((t) => t.tag),
       competency: project.competencys.map((c) => c.competency),
       members,
