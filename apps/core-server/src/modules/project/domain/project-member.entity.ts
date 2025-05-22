@@ -1,4 +1,8 @@
-import { BaseTimeEntity, ProjectMemberRole, ProjectMemberSpot } from 'common-nestjs';
+import {
+  BaseTimeEntity,
+  ProjectMemberRole,
+  ProjectMemberSpot,
+} from 'common-nestjs';
 import {
   Column,
   DeleteDateColumn,
@@ -84,7 +88,7 @@ export default class ProjectMember extends BaseTimeEntity {
 
   @ManyToOne(() => Part, (part) => part.projectMembers, {
     onDelete: 'CASCADE',
-    nullable: false,
+    nullable: true,
   })
   @JoinColumn({ name: 'part_id' })
   partId: Part;
