@@ -246,8 +246,11 @@ export default class ProjectService {
     await this.projectStackRepository.delete({
       projectId: { projectId: dto.projectId },
     });
-    const stacks = dto.stack.map((stack) =>
-      this.projectStackRepository.create({ stack, projectId: project }),
+    const stacks = dto.stack.map((stackId) =>
+      this.projectStackRepository.create({
+        projectId: project,
+        stackId: { stackId },
+      }),
     );
     await this.projectStackRepository.save(stacks);
 
