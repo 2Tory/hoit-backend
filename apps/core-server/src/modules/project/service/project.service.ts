@@ -64,8 +64,11 @@ export default class ProjectService {
 
     const savedProject = await this.projectRepository.save(project);
 
-    const stacks = dto.stack.map((stack) =>
-      this.projectStackRepository.create({ stack, projectId: savedProject }),
+    const stacks = dto.stack.map((stackId) =>
+      this.projectStackRepository.create({
+        projectId: savedProject,
+        stackId: { stackId },
+      }),
     );
     await this.projectStackRepository.save(stacks);
 
@@ -95,7 +98,6 @@ export default class ProjectService {
       projectMemberUid: crypto.randomUUID(),
       userId: { userId: +user.userId },
       projectId: savedProject,
-      partId: { partId: parts[0].partId },
       spot: ProjectMemberSpot.MAKER,
       role: ProjectMemberRole.CREATER,
     });
