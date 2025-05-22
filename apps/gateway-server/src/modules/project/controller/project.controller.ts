@@ -1,5 +1,16 @@
 // ** Nest Imports
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
@@ -10,13 +21,16 @@ import { GetUser } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Swagger Imports
-import { ApiBody, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
 
 // ** Response Imports
-import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common-nestjs';
+import {
+  createServerExceptionResponse,
+  createUnauthorizedResponse,
+} from 'common-nestjs';
 
 @ApiTags('Project')
 @ApiResponse(createServerExceptionResponse())
@@ -160,10 +174,14 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 기술 스택 조회' })
-  @Get('/stack')
-  public async findAllStack(@GetUser() user: User): Promise<any> {
+  @Get('/all/stack')
+  public async findAllStack(
+    @GetUser() user: User,
+    @Query('keyword') keyword: string,
+  ): Promise<any> {
+    console.log(keyword);
     const data = await this.userServiceClient
-      .send('project.findall.stack', user)
+      .send('project.findall.stack', { user, keyword })
       .toPromise();
 
     return CommonResponse.createResponse({

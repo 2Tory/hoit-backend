@@ -1,277 +1,324 @@
 // ** Nest Imports
-import { ForbiddenException, Injectable, Logger } from "@nestjs/common";
+import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
 
 // ** Custom Module Imports
-import ProjectRepository from "../repository/project.repository";
-import ProjectStackRepository from "../repository/project-stack.repository";
-import ProjectPartRepository from "../repository/project-part.repository";
-import CompetencyRepository from "../repository/competency.repository";
-import ProjectMemberRepository from "../repository/project-member.repository";
-import ProjectTagRepository from "../repository/project-tag.repository";
-import EngineerSupportRepository from "../../engineer/repository/engineer-support.repository";
-import EngineerProposalRepository from "../../engineer/repository/engineer-proposal.repository";
+import ProjectRepository from '../repository/project.repository';
+import ProjectStackRepository from '../repository/project-stack.repository';
+import ProjectPartRepository from '../repository/project-part.repository';
+import CompetencyRepository from '../repository/competency.repository';
+import ProjectMemberRepository from '../repository/project-member.repository';
+import ProjectTagRepository from '../repository/project-tag.repository';
+import EngineerSupportRepository from '../../engineer/repository/engineer-support.repository';
+import EngineerProposalRepository from '../../engineer/repository/engineer-proposal.repository';
 
 // ** Utils Imports
 
 // ** Dto Imports
-import { NotFoundException, ProjectMemberRole, ProjectMemberSpot, ProposalStatus, RequestProjectSaveDto, RequestProjectUpdateDto, SupportRole, SupportStatus, User } from "common-nestjs";
-import Project from "../domain/project.entity";
+import {
+  NotFoundException,
+  ProjectMemberRole,
+  ProjectMemberSpot,
+  ProposalStatus,
+  RequestProjectSaveDto,
+  RequestProjectUpdateDto,
+  SupportRole,
+  SupportStatus,
+  User,
+} from 'common-nestjs';
+import Project from '../domain/project.entity';
+import { ILike } from 'typeorm';
+import StackRepository from '../repository/stack.repository';
 
 @Injectable()
 export default class ProjectService {
-    constructor(
-        private readonly projectRepository: ProjectRepository,
-        private readonly projectMemberRepository: ProjectMemberRepository,
-        private readonly projectStackRepository: ProjectStackRepository,
-        private readonly projectPartRepository: ProjectPartRepository,
-        private readonly projectCompetencyRepository: CompetencyRepository,
-        private readonly projectTagRepository: ProjectTagRepository,
-        private readonly engineerSupportRepository: EngineerSupportRepository,
-        private readonly engineerProposalRepository: EngineerProposalRepository,
-    ){}
+  constructor(
+    private readonly projectRepository: ProjectRepository,
+    private readonly projectMemberRepository: ProjectMemberRepository,
+    private readonly projectStackRepository: ProjectStackRepository,
+    private readonly projectPartRepository: ProjectPartRepository,
+    private readonly projectCompetencyRepository: CompetencyRepository,
+    private readonly projectTagRepository: ProjectTagRepository,
+    private readonly engineerSupportRepository: EngineerSupportRepository,
+    private readonly engineerProposalRepository: EngineerProposalRepository,
+    private readonly stackRepository: StackRepository,
+  ) {}
 
-    private logger = new Logger(ProjectService.name);
+  private logger = new Logger(ProjectService.name);
 
-    /**
-    * 프로젝트 저장
-    */
-    public async saveProject(user: User, dto: RequestProjectSaveDto) {
+  /**
+   * 프로젝트 저장
+   */
+  public async saveProject(user: User, dto: RequestProjectSaveDto) {
     const project = this.projectRepository.create({
-        projectUid: crypto.randomUUID(),
-        title: dto.title,
-        detail: dto.detail,
-        form: dto.form,
-        recruitmentPeriod: dto.recruitmentPeriod,
-        progressPeriod: dto.progressPeriod,
-        education: dto.education,
-        personalHistory: dto.personalHistory,
-        location: dto.location,
-        userId: { userId: +user.userId }
+      projectUid: crypto.randomUUID(),
+      title: dto.title,
+      detail: dto.detail,
+      form: dto.form,
+      recruitmentPeriod: dto.recruitmentPeriod,
+      progressPeriod: dto.progressPeriod,
+      education: dto.education,
+      personalHistory: dto.personalHistory,
+      location: dto.location,
+      userId: { userId: +user.userId },
     });
 
     const savedProject = await this.projectRepository.save(project);
 
-    const stacks = dto.stack.map(stack =>
-        this.projectStackRepository.create({ stack, projectId: savedProject }),
+    const stacks = dto.stack.map((stack) =>
+      this.projectStackRepository.create({ stack, projectId: savedProject }),
     );
     await this.projectStackRepository.save(stacks);
 
     const parts = dto.part.map((part, i) =>
-        this.projectPartRepository.create({
+      this.projectPartRepository.create({
         part,
         personnel: dto.personnel[i],
         projectId: savedProject,
-        }),
+      }),
     );
     await this.projectPartRepository.save(parts);
 
-    const tags = dto.tag.map(tag =>
-        this.projectTagRepository.create({ tag, projectId: savedProject }),
+    const tags = dto.tag.map((tag) =>
+      this.projectTagRepository.create({ tag, projectId: savedProject }),
     );
     await this.projectTagRepository.save(tags);
 
-    const competencies = dto.competency.map(competency =>
-        this.projectCompetencyRepository.create({ competency, projectId: savedProject }),
+    const competencies = dto.competency.map((competency) =>
+      this.projectCompetencyRepository.create({
+        competency,
+        projectId: savedProject,
+      }),
     );
     await this.projectCompetencyRepository.save(competencies);
 
     const createrMember = this.projectMemberRepository.create({
-        projectMemberUid: crypto.randomUUID(),
-        userId: { userId: +user.userId },
-        projectId: savedProject,
-        partId: { partId: parts[0].partId },
-        spot: ProjectMemberSpot.MAKER,
-        role: ProjectMemberRole.CREATER,
+      projectMemberUid: crypto.randomUUID(),
+      userId: { userId: +user.userId },
+      projectId: savedProject,
+      partId: { partId: parts[0].partId },
+      spot: ProjectMemberSpot.MAKER,
+      role: ProjectMemberRole.CREATER,
     });
     await this.projectMemberRepository.save(createrMember);
-        
-    return savedProject;
-    }
 
-    /**
-    * 프로젝트 정보 조회
-    */
-    public async findOneProject(user: User, projectId: number) {
+    return savedProject;
+  }
+
+  /**
+   * 프로젝트 정보 조회
+   */
+  public async findOneProject(user: User, projectId: number) {
     const project = await this.projectRepository.findOne({
-        where: {
+      where: {
         projectId,
         userId: +user.userId as any,
         isDeleted: false,
-        },
-        relations: [
-        "projectStacks",
-        "projectTags",
-        "parts",
-        "parts.engineerSupports",
-        "competencys",
-        "projectMembers.userId",
-        "projectMembers.partId"
-        ],
+      },
+      relations: [
+        'projectStacks',
+        'projectTags',
+        'parts',
+        'parts.engineerSupports',
+        'competencys',
+        'projectMembers.userId',
+        'projectMembers.partId',
+      ],
     });
 
-    if (!project) throw new NotFoundException("프로젝트가 존재하지 않습니다.");
+    if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
 
-    const partStatus = project.parts.map(part => ({
-        partId: part.partId,
-        recruitment: part.personnel,
-        support: part.engineerSupports.filter(es => es.support === SupportRole.SUPPORT).length,
-        confirmed: part.engineerSupports.filter(es => es.support === SupportRole.CONFIRM).length,
+    const partStatus = project.parts.map((part) => ({
+      partId: part.partId,
+      recruitment: part.personnel,
+      support: part.engineerSupports.filter(
+        (es) => es.support === SupportRole.SUPPORT,
+      ).length,
+      confirmed: part.engineerSupports.filter(
+        (es) => es.support === SupportRole.CONFIRM,
+      ).length,
     }));
 
-    const members = project.projectMembers.map(member => ({
-        name: member.userId.name,
-        part: member.partId.part,
-        role: member.role,
-        spot: member.spot,
+    const members = project.projectMembers.map((member) => ({
+      name: member.userId.name,
+      part: member.partId.part,
+      role: member.role,
+      spot: member.spot,
     }));
 
-    const leader = members.find(m => m.role === ProjectMemberRole.LEADER);
+    const leader = members.find((m) => m.role === ProjectMemberRole.LEADER);
 
     return {
-        projectId: project.projectId,
-        title: project.title,
-        detail: project.detail,
-        form: project.form,
-        leaderName: leader?.name ?? null,
-        stacks: project.projectStacks.map(s => s.stack),
-        tags: project.projectTags.map(t => t.tag),
-        competency: project.competencys.map(c => c.competency),
-        members,
-        partStatus,
-        recruitmentPeriod: project.recruitmentPeriod,
-        education: project.education,
-        personalHistory: project.personalHistory,
-        location: project.location,
+      projectId: project.projectId,
+      title: project.title,
+      detail: project.detail,
+      form: project.form,
+      leaderName: leader?.name ?? null,
+      stacks: project.projectStacks.map((s) => s.stack),
+      tags: project.projectTags.map((t) => t.tag),
+      competency: project.competencys.map((c) => c.competency),
+      members,
+      partStatus,
+      recruitmentPeriod: project.recruitmentPeriod,
+      education: project.education,
+      personalHistory: project.personalHistory,
+      location: project.location,
     };
-    }
+  }
 
-    /**
-    * 참여중인 프로젝트 리스트  조회
-    */
-    public async findAllParticipating(user: User) {
+  /**
+   * 참여중인 프로젝트 리스트  조회
+   */
+  public async findAllParticipating(user: User) {
+    const supports = await this.engineerSupportRepository.find({
+      where: { userId: +user.userId as any },
+      relations: ['projectId'],
+    });
 
-        const supports = await this.engineerSupportRepository.find({
-            where: { userId: +user.userId as any },
-            relations: ['projectId'],
-        });
+    const proposals = await this.engineerProposalRepository.find({
+      where: { userId: +user.userId as any },
+      relations: ['projectId'],
+    });
 
-        const proposals = await this.engineerProposalRepository.find({
-            where: { userId: +user.userId as any },
-            relations: ['projectId'],
-        });
+    const projectMap = new Map<number, { project: Project; status: string }>();
 
-        const projectMap = new Map<number, { project: Project; status: string }>();
+    supports.forEach((support) => {
+      projectMap.set(support.projectId.projectId, {
+        project: support.projectId,
+        status: support.status,
+      });
+    });
 
-        supports.forEach(support => {
-            projectMap.set(support.projectId.projectId, {
-            project: support.projectId,
-            status: support.status,
-            });
-        });
+    proposals.forEach((proposal) => {
+      projectMap.set(proposal.projectId.projectId, {
+        project: proposal.projectId,
+        status: proposal.proposalStatus,
+      });
+    });
 
-        proposals.forEach(proposal => {
-            projectMap.set(proposal.projectId.projectId, {
-            project: proposal.projectId,
-            status: proposal.proposalStatus,
-            });
-        });
-
-        const results = Array.from(projectMap.values()).map(({ project, status }) => {
+    const results = Array.from(projectMap.values()).map(
+      ({ project, status }) => {
         const dDay = this.calculateDday(project.recruitmentPeriod);
         const recruitmentStatus = dDay === '마감' ? '모집완료' : dDay;
 
         return {
-            projectId: project.projectId,
-            title: project.title,
-            progressPeriod: project.progressPeriod,
-            detail: project.detail,
-            currentStatus: status,
-            recruitmentStatus,
-            recruitmentPeriod: project.recruitmentPeriod,
+          projectId: project.projectId,
+          title: project.title,
+          progressPeriod: project.progressPeriod,
+          detail: project.detail,
+          currentStatus: status,
+          recruitmentStatus,
+          recruitmentPeriod: project.recruitmentPeriod,
         };
-    });
+      },
+    );
 
-    results.sort((a, b) =>
-        new Date(a.recruitmentPeriod).getTime() - new Date(b.recruitmentPeriod).getTime(),
+    results.sort(
+      (a, b) =>
+        new Date(a.recruitmentPeriod).getTime() -
+        new Date(b.recruitmentPeriod).getTime(),
     );
 
     return results;
-    }
+  }
 
-    /**
-    * 프로젝트 수정
-    */
-    public async updateProject(user: User, dto: RequestProjectUpdateDto) {
+  /**
+   * 프로젝트 수정
+   */
+  public async updateProject(user: User, dto: RequestProjectUpdateDto) {
     const project = await this.projectRepository.findOne({
-        where: {
+      where: {
         projectId: dto.projectId,
         isDeleted: false,
-        },
-        relations: ["userId"],
+      },
+      relations: ['userId'],
     });
 
-    if (!project) throw new NotFoundException("프로젝트가 존재하지 않습니다.");
-    if (+project.userId.userId !== +user.userId) throw new ForbiddenException("프로젝트를 수정할 권한이 없습니다.");
+    if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
+    if (+project.userId.userId !== +user.userId)
+      throw new ForbiddenException('프로젝트를 수정할 권한이 없습니다.');
 
     project.detail = dto.detail;
     project.form = dto.form;
     await this.projectRepository.save(project);
 
-    await this.projectStackRepository.delete({ projectId: { projectId: dto.projectId } });
-    const stacks = dto.stack.map(stack =>
-        this.projectStackRepository.create({ stack, projectId: project })
+    await this.projectStackRepository.delete({
+      projectId: { projectId: dto.projectId },
+    });
+    const stacks = dto.stack.map((stack) =>
+      this.projectStackRepository.create({ stack, projectId: project }),
     );
     await this.projectStackRepository.save(stacks);
 
-    await this.projectPartRepository.delete({ projectId: { projectId: dto.projectId } });
+    await this.projectPartRepository.delete({
+      projectId: { projectId: dto.projectId },
+    });
     const parts = dto.part.map((part, i) =>
-        this.projectPartRepository.create({
+      this.projectPartRepository.create({
         part,
         personnel: dto.personnel[i],
         projectId: project,
-        })
+      }),
     );
     await this.projectPartRepository.save(parts);
 
     return {
-        projectId: project.projectId,
-        detail: project.detail,
-        form: project.form,
-        stack: dto.stack,
-        part: dto.part,
-        personnel: dto.personnel,
+      projectId: project.projectId,
+      detail: project.detail,
+      form: project.form,
+      stack: dto.stack,
+      part: dto.part,
+      personnel: dto.personnel,
     };
+  }
+
+  /**
+   * 프로젝트 삭제
+   */
+  public async softDeleteProject(user: User, projectId: number) {
+    const project = await this.projectRepository.findOne({
+      where: {
+        projectId: projectId,
+        isDeleted: false,
+      },
+      relations: ['userId'],
+    });
+
+    if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
+
+    if (+project.userId.userId !== +user.userId) {
+      throw new ForbiddenException('프로젝트를 삭제할 권한이 없습니다.');
     }
 
-    /**
-    * 프로젝트 삭제
-    */
-    public async softDeleteProject(user: User, projectId: number) {
-    
-        const project = await this.projectRepository.findOne({
-        where: { 
-            projectId: projectId, 
-            isDeleted: false 
-        },
-        relations: ["userId"],
-        });
+    await this.projectRepository.softDelete(projectId);
+    await this.projectRepository.update(projectId, { isDeleted: true });
+  }
 
-        if (!project) throw new NotFoundException("프로젝트가 존재하지 않습니다.");
+  /**
+   * 프로젝트 지원 듀데이트 계산
+   */
+  private calculateDday(date: Date): string {
+    const today = new Date();
+    const d = Math.ceil(
+      (new Date(date).getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
+    );
+    return d === 0 ? 'D-DAY' : d > 0 ? `D-${d}` : '마감';
+  }
 
-        if (+project.userId.userId !== +user.userId) {
-            throw new ForbiddenException("프로젝트를 삭제할 권한이 없습니다.");
-        }
+  /**
+   * 프로젝트 기술 스택 조회
+   */
+  public async findAllStack(user: User, keyword?: string) {
+    const stacks = await this.stackRepository.find({
+      where: {
+        stack: ILike(`%${keyword ?? ''}%`),
+        isDeleted: false,
+      },
+      take: 10,
+    });
 
-        await this.projectRepository.softDelete(projectId);
-        await this.projectRepository.update(projectId, { isDeleted: true });
-    }
-
-    /**
-    * 프로젝트 지원 듀데이트 계산
-    */
-    private calculateDday(date: Date): string {
-        const today = new Date();
-        const d = Math.ceil((new Date(date).getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-        return d === 0 ? 'D-DAY' : d > 0 ? `D-${d}` : '마감';
-    }
+    return stacks.map((s) => ({
+      stackId: s.stackId,
+      stack: s.stack,
+    }));
+  }
 }
