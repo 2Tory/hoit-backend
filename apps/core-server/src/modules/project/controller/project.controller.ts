@@ -113,7 +113,15 @@ export default class ProjectController {
    * 프로젝트 기술 스택 조회
    */
   @MessagePattern('project.findall.stack')
-  public async findAllStack() {}
+  public async findAllStack(
+    @Payload()
+    data: {
+      user: User;
+      keyword: string;
+    },
+  ) {
+    return await this.projectService.findAllStack(data.user, data.keyword);
+  }
 
   /**
    * 프로젝트 최근 검색어 조회
