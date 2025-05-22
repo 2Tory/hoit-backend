@@ -2,12 +2,11 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   Inject,
-  Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
@@ -21,7 +20,13 @@ import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
 
 // ** Swagger Imports
-import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiOperation,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
@@ -44,11 +49,17 @@ export default class EngineerController {
   ) {}
 
   @ApiOperation({ summary: '매칭 프로젝트 리스트 조회' })
+  @ApiQuery({ name: 'careers', required: false, isArray: true, type: String })
+  @ApiQuery({ name: 'stacks', required: false, isArray: true, type: String })
   @ApiBody({ type: RequestSaveProposalDto })
   @Get('/')
-  public async findAll(@GetUser() user: User): Promise<any> {
+  public async findAll(
+    @GetUser() user: User,
+    @Query('careers') career?: string,
+    @Query('stacks') stack?: string,
+  ): Promise<any> {
     const data = await this.userServiceClient
-      .send('enginner.findall', user)
+      .send('enginner.findall', { user, career, stack })
       .toPromise();
 
     return CommonResponse.createResponse({

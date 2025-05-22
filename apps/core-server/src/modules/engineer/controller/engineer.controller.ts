@@ -26,7 +26,15 @@ export default class EngineerController {
    * 매칭 프로젝트 리스트 조회
    */
   @MessagePattern('enginner.findall')
-  public async findAll(user: User) {}
+  public async findAll(
+    @Payload() data: { user: User; career?: string; stack?: string },
+  ) {
+    return await this.engineerService.findAll(
+      data.user,
+      data.career,
+      data.stack,
+    );
+  }
 
   /**
    * 프로젝트 참여 제안 요청
