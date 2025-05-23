@@ -7,7 +7,7 @@ import SettingRepository from '../repository/system.setting.repository';
 import Setting from '../domain/system.setting.entity';
 import User from '../../user/domain/user.entity';
 import { SystemMapper } from '../mapper/system.mapper';
-import { BadRequestException, NotFoundException, RequestSystemUpdateLanguageDto, SystemAlarmDto } from 'common-nestjs';
+import { BadRequestException, NotFoundException, RequestSystemUpdateAlarmDto, RequestSystemUpdateLanguageDto, SystemAlarmDto } from 'common-nestjs';
 
 // ** Utils Imports
 
@@ -73,12 +73,38 @@ export default class SystemService {
    * 유저 알림 정보 조회
    * @description: 유저의 알림 정보를 조회합니다.
    */
-  public async findOneAlarm(user: User): Promise<SystemAlarmDto> {
+  public async findOneAlarm(user: User): Promise<Setting> {
     const setting = await this.settingRepository.findOneAlarmByUserId(user);
     if (!setting)
       throw new NotFoundException('사용자의 언어 정보가 존재하지 않습니다.');
 
-    return this.mapper.toSystemAlarmDto(setting);
+    return setting;
+  }
+
+  /**
+   * 유저 알림 정보 수정
+   * @description: 유저의 알림 정보를 수정합니다.
+   */
+  public async updateAlarm(
+    user: User,
+    dto: RequestSystemUpdateAlarmDto,
+  ): Promise<Setting> {
+    const setting = await this.findOneAlarm(user);
+
+    if (dto.settingId && dto.settingId !== setting.settingId) {
+      throw new BadRequestException(
+        '요청의 설정 ID가 사용자 설정과 일치하지 않습니다.',
+      );
+    }
+
+    Object.assign(setting, {
+      chat: dto.chat,
+      requestSent: dto.requestSent,
+      requestReceived: dto.requestReceived,
+      recommendedProject: dto.recommendedProject
+    });
+
+    return await this.settingRepository.save(setting);
   }
 
   /**

@@ -53,9 +53,9 @@ export default class SystemController {
    */
   @MessagePattern('setting.find.alarm')
   public async findAlarm(user: User): Promise<SystemAlarmDto> {
-    return await this.systemService.findOneAlarm(user);
+    const setting = await this.systemService.findOneAlarm(user);
+    return this.mapper.toSystemAlarmDto(setting);
   }
-
   /**
    * 푸시알림 수정
    */
@@ -66,7 +66,10 @@ export default class SystemController {
       user: User;
       dto: RequestSystemUpdateAlarmDto;
     },
-  ) {}
+  ) {
+    const setting = await this.systemService.updateAlarm(data.user, data.dto);
+    return this.mapper.toSystemAlarmDto(setting)
+  }
 
   /**
    * 언어 조회

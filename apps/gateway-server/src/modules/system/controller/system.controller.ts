@@ -155,6 +155,7 @@ export default class SystemController {
 
   @ApiOperation({ summary: '언어 수정' })
   @ApiBody({ type: RequestSystemUpdateLanguageDto })
+  @ApiResponse({type: SystemLanguageResponseDto})
   @Patch('/language')
   public async updateLanguage(
     @GetUser() user: User,
