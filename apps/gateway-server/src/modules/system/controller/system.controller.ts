@@ -3,7 +3,7 @@ import { Body, Controller, Get, Inject, Patch, Post, UseGuards } from '@nestjs/c
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
-import { RequestUserValidatePasswordDto, SystemAlarmResponseDto, SystemThemeResponseDto } from 'common-nestjs';
+import { RequestUserValidatePasswordDto, SystemAlarmResponseDto, SystemLanguageResponseDto, SystemThemeResponseDto } from 'common-nestjs';
 import { RequestUserUpdateDto } from 'common-nestjs';
 import { RequestSystemUpdateThemeDto } from 'common-nestjs';
 import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
@@ -69,6 +69,7 @@ export default class SystemController {
   }
 
   @ApiOperation({ summary: '테마 조회' })
+  @ApiResponse({ type: SystemThemeResponseDto })
   @Get('/theme')
   public async findTheme(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -134,13 +135,14 @@ export default class SystemController {
   }
 
   @ApiOperation({ summary: '언어 조회' })
+  @ApiResponse({ type: SystemLanguageResponseDto })
   @Get('/language')
   public async findLanguage(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('setting.find.language', user)
       .toPromise();
 
-    return CommonResponse.createResponse({
+    return CommonResponse.createResponse<SystemLanguageResponseDto>({
       data,
       message: '언어 조회 성공',
       statusCode: 200,
@@ -158,7 +160,7 @@ export default class SystemController {
       .send('setting.update.language', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse({
+    return CommonResponse.createResponse<Response>({
       data,
       message: '언어 수정 성공',
       statusCode: 200,

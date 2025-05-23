@@ -32,10 +32,11 @@ export default class SettingRepository extends Repository<Setting> {
     });
   }
 
-  public async findOneLangaugeByUserId(user: User): Promise<Setting> {
+  public async findOneLanguageByUserId(user: User): Promise<Setting> {
     return await this.findOne({
       where: { userId: Equal(user.userId) },
-      select: ['settingId', 'userId', 'language'],
+      select: ['settingId', 'language'],
+      relations: ['userId']
     });
   }
 }

@@ -2,6 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import { ResponseDto } from '../../../types/index';
+import { LanguageType } from '../../../enum/system/language-type.enum';
 
 export class SystemLanguageDto {
   @ApiProperty({
@@ -17,28 +18,11 @@ export class SystemLanguageDto {
   userId: number;
 
   @ApiProperty({
-    example: true,
-    description: '채팅 알림',
-  })
-  chat: boolean;
-
-  @ApiProperty({
-    example: false,
-    description: '보낸 요청',
-  })
-  requestSent: boolean;
-
-  @ApiProperty({
-    example: true,
-    description: '받은 요청',
-  })
-  requestReceived: boolean;
-
-  @ApiProperty({
-    example: false,
+    example: LanguageType.KOREAN,
     description: '프로젝트 추천',
+    enum: LanguageType
   })
-  recommendedProject: boolean;
+  language: LanguageType;
 }
 
 // ** PATCH : /api/v1/system/language

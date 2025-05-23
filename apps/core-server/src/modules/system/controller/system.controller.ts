@@ -4,7 +4,7 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
 import SystemService from '../service/system.service';
-import { RequestSystemUpdateThemeDto, SystemAlarmDto, SystemThemeDto } from 'common-nestjs';
+import { RequestSystemUpdateThemeDto, SystemAlarmDto, SystemLanguageDto, SystemThemeDto } from 'common-nestjs';
 import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
 import { RequestSystemUpdateLanguageDto } from 'common-nestjs';
 import Setting from '../domain/system.setting.entity';
@@ -21,8 +21,7 @@ import { SystemMapper } from '../mapper/system.mapper';
 export default class SystemController {
   constructor(private readonly systemService: SystemService) {}
 
-    private mapper = new SystemMapper();
-  
+  private mapper = new SystemMapper();
 
   /**
    * 테마 조회
@@ -71,8 +70,9 @@ export default class SystemController {
    * 언어 조회
    */
   @MessagePattern('setting.find.language')
-  public async findLanguage(user: User): Promise<Setting> {
-    return await this.systemService.findOneLanguage(user);
+  public async findLanguage(user: User): Promise<SystemLanguageDto> {
+    const setting =  await this.systemService.findOneLanguage(user);
+    return this.mapper.toSystemLanguageDto(setting)
   }
 
   /**

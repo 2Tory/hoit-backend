@@ -86,7 +86,7 @@ export default class SystemService {
    * @description: 유저의 언어 정보를 조회합니다.
    */
   public async findOneLanguage(user: User): Promise<Setting> {
-    const setting = await this.settingRepository.findOneLangaugeByUserId(user);
+    const setting = await this.settingRepository.findOneLanguageByUserId(user);
     if (!setting)
       throw new NotFoundException('사용자의 언어 정보가 존재하지 않습니다.');
 
