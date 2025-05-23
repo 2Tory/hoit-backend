@@ -3,7 +3,7 @@ import {
   RequestActivitySaveDto,
   RequestAwardsSaveDto,
   RequestCertificatesSaveDto,
-  RequestExperienceSaveDto,
+  RequestCareerSaveDto,
   RequestIsPortfolioDto,
   RequestProfileBasicSaveDto,
   RequestProfileSaveDto,
@@ -11,7 +11,7 @@ import {
   RequestUserUpdateDto,
   RequestProfileUrlSaveDto,
   RequestProfileUpdateDto,
-  RequestExperienceUpdateDto,
+  RequestCareerUpdateDto,
   RequestProfileStackUpdateDto,
   RequestAwardsUpdateDto,
   RequestCertificatesUpdateDto,
@@ -41,7 +41,7 @@ export class ProfileMapper {
       status: dto.status,
       detail: dto.detail,
       video: dto.video,
-      badge: dto.experiences && dto.experiences.length > 0,
+      badge: dto.careers && dto.careers.length > 0,
     });
   }
 
@@ -49,16 +49,16 @@ export class ProfileMapper {
     profile: Profile,
     dto: RequestProfileUpdateDto,
   ): Profile {
-    Object.entries(dto).forEach(([key, value]) => {
-      if (value !== undefined) {
-        (profile as any)[key] = value;
-      }
+    return new Profile({
+      profileId: profile.profileId,
+      userId: profile.userId,
+      profileTitle: dto.profileTitle,
+      profileImage: dto.profileImage,
+      status: dto.status,
+      detail: dto.detail,
+      video: dto.video,
+      badge: dto.careers?.some((exp) => exp.isDeleted === false) ?? false,
     });
-
-    profile.badge =
-      dto.experiences?.some((exp) => exp.isDeleted === false) ?? false;
-
-      return profile
   }
 
   public toEntityFromSaveProfilePosition(
@@ -73,7 +73,7 @@ export class ProfileMapper {
 
   public toEntityFromSaveCareer(
     profile: Profile,
-    dto: RequestExperienceSaveDto,
+    dto: RequestCareerSaveDto,
   ): Career {
     return new Career({
       profile: profile,
@@ -86,7 +86,7 @@ export class ProfileMapper {
 
   public toEntityFromUpdateCareer(
     profile: Profile,
-    dto: RequestExperienceUpdateDto,
+    dto: RequestCareerUpdateDto,
   ): Career {
     return new Career({
       careerId: dto.careerId,
@@ -235,7 +235,7 @@ export class ProfileMapper {
       profileUrlId: dto.profileUrlId,
       profileUrl: dto.profileUrl,
       profileUrlName: dto.profileUrlName,
-      isDeleted: dto.isDeleted
+      isDeleted: dto.isDeleted,
     });
   }
 }

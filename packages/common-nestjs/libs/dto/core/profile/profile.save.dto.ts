@@ -8,7 +8,7 @@ import { RequestActivitySaveDto } from './activity.save.dto';
 import { RequestCertificatesSaveDto } from './certificates.save.dto';
 import { RequestAwardsSaveDto } from './awards.save.dto';
 import { RequestProfileStackSaveDto } from './profile.stack.save.dto';
-import { RequestExperienceSaveDto } from './experience.save.dto';
+import { RequestCareerSaveDto } from './career.save.dto'; 
 
 // ** Pipe Imports
 import { IsArray, IsOptional, IsString, Length } from 'class-validator';
@@ -27,12 +27,12 @@ export class RequestProfileSaveDto extends RequestProfileBasicSaveDto {
 
   @ApiProperty({
     description: '사용자 경력 정보 목록',
-    type: [RequestExperienceSaveDto],
+    type: [RequestCareerSaveDto],
     required: false,
   })
   @IsArray()
   @IsOptional()
-  experiences: RequestExperienceSaveDto[];
+  careers: RequestCareerSaveDto[];
 
   @ApiProperty({
     description: '사용자 스택 정보 목록',

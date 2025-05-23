@@ -30,8 +30,8 @@ export * from './libs/dto/core/profile/awards.save.dto';
 export * from './libs/dto/core/profile/awards.update.dto';
 export * from './libs/dto/core/profile/certificates.save.dto';
 export * from './libs/dto/core/profile/certificates.update.dto';
-export * from './libs/dto/core/profile/experience.save.dto';
-export * from './libs/dto/core/profile/experience.update.dto';
+export * from './libs/dto/core/profile/career.save.dto';
+export * from './libs/dto/core/profile/career.update.dto';
 export * from './libs/dto/core/profile/profile.basic.save.dto';
 export * from './libs/dto/core/profile/profile.basic.update.dto';
 export * from './libs/dto/core/profile/profile.image.dto';
@@ -78,6 +78,18 @@ export * from './libs/types';
 // ** response
 export * from './libs/response/common';
 export * from './libs/response/auth/auth.response.dto';
+
+export * from './libs/response/core/user/user.response.dto';
+
+export * from './libs/response/core/profile/profile.response.dto';
+export * from './libs/response/core/profile/activity.response.dto';
+export * from './libs/response/core/profile/awards.response.dto';
+export * from './libs/response/core/profile/certificates.response.dto';
+export * from './libs/response/core/profile/career.response.dto';
+export * from './libs/response/core/profile/interested.response.dto';
+export * from './libs/response/core/profile/profile.position.response.dto';
+export * from './libs/response/core/profile/profile.stack.response.dto';
+export * from './libs/response/core/profile/profile.url.response.dto';
 
 export * from './libs/response/core/system/system.alarm.dto';
 export * from './libs/response/core/system/system.language.dto';

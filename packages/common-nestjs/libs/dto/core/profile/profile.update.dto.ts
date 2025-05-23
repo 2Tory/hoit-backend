@@ -2,9 +2,15 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
-import { IsArray, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
+import {
+  IsArray,
+  IsNumber,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 import { RequestProfileBasicUpdateDto } from './profile.basic.update.dto';
-import { RequestExperienceUpdateDto } from './experience.update.dto';
+import { RequestCareerUpdateDto } from './career.update.dto';
 import { RequestProfileStackUpdateDto } from './profile.stack.update.dto';
 import { RequestAwardsUpdateDto } from './awards.update.dto';
 import { RequestCertificatesUpdateDto } from './certificates.update.dto';
@@ -37,14 +43,14 @@ export class RequestProfileUpdateDto extends RequestProfileBasicUpdateDto {
 
   @ApiProperty({
     description: '사용자 경력 정보 목록',
-    type: [RequestExperienceUpdateDto],
+    type: [RequestCareerUpdateDto],
     required: false,
   })
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => RequestExperienceUpdateDto)
-  experiences: RequestExperienceUpdateDto[];
+  @Type(() => RequestCareerUpdateDto)
+  careers: RequestCareerUpdateDto[];
 
   @ApiProperty({
     description: '사용자 스택 정보 목록',

@@ -11,14 +11,17 @@ import User from '../../user/domain/user.entity';
 // ** Utils Imports
 
 // ** Dto Imports
-import { RequestProfileSaveDto, RequestProfileUpdateDto } from 'common-nestjs';
+import { ProfileDto, RequestProfileSaveDto, RequestProfileUpdateDto } from 'common-nestjs';
 import Profile from '../domain/profile.entity';
+import { ProfileResponseMapper } from '../mapper/profile.response.mapper';
 
 // ** Response Imports
 
 @Controller({ path: '/profile', version: '1' })
 export default class ProfileController {
   constructor(private readonly profileService: ProfileService) {}
+
+  private mapper = new ProfileResponseMapper();
 
   /**
    * 프로필 이미지 저장
@@ -46,8 +49,9 @@ export default class ProfileController {
       user: User;
       dto: RequestProfileSaveDto;
     },
-  ): Promise<Profile> {
-    return await this.profileService.save(data.user, data.dto);
+  ): Promise<ProfileDto> {
+    const profile = await this.profileService.save(data.user, data.dto);
+    return await this.mapper.toProfileDto(profile);
   }
 
   /**
@@ -60,8 +64,9 @@ export default class ProfileController {
       user: User;
       dto: RequestProfileUpdateDto;
     },
-  ): Promise<Profile> {
-    return await this.profileService.update(data.user, data.dto)
+  ): Promise<ProfileDto> {
+    const profile = await this.profileService.update(data.user, data.dto);
+    return await this.mapper.toProfileDto(profile);
   }
 
   /**

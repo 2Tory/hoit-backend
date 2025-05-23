@@ -1,0 +1,42 @@
+// ** Swagger Imports
+import { ApiProperty } from '@nestjs/swagger';
+
+// ** Pipe Imports
+import { GenderType } from '../../../enum/user/gender-type.enum';
+import { Expose } from 'class-transformer';
+
+export class UserResponseDto {
+  @Expose()
+  @ApiProperty({ example: 'test@test.com', description: '이메일' })
+  email: string;
+
+  @Expose()
+  @ApiProperty({ example: '홍길동', description: '이름' })
+  name: string;
+
+  @Expose()
+  @ApiProperty({ example: '01012345678', description: '전화번호' })
+  phoneNumber: string;
+
+  @Expose()
+  @ApiProperty({ example: '2025-01-01', description: '생년월일' })
+  birth: Date;
+
+  @Expose()
+  @ApiProperty({
+    example: 'https://example.com/image.jpg',
+    description: '프로필 이미지 URL',
+  })
+  profileImage?: string;
+
+  @Expose()
+  @ApiProperty({
+    example: 'Republic of Korea, Seoul',
+    description: '활동 지역 (국가, 도시)',
+  })
+  country: string;
+
+  @Expose()
+  @ApiProperty({ example: 'MALE', description: '성별 (MALE, FEMALE)' })
+  gender: GenderType;
+}

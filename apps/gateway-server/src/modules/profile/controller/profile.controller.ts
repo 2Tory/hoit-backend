@@ -4,7 +4,7 @@ import { ClientProxy } from '@nestjs/microservices';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 // ** Custom Imports
-import { RequestPortfolioUpdateDto, RequestProfileImageDto } from 'common-nestjs';
+import { ProfileResponseDto, RequestPortfolioUpdateDto, RequestProfileImageDto } from 'common-nestjs';
 import { RequestProfileSaveDto } from 'common-nestjs';
 import { RequestProfileUpdateDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
@@ -69,11 +69,11 @@ export default class ProfileController {
       .send('profile.save', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse({
-      data,
-      message: '프로필 저장 성공',
-      statusCode: 200,
-    });
+      return CommonResponse.createResponse<ProfileResponseDto>({
+        data,
+        message: '프로필 저장 성공',
+        statusCode: 200,
+      });
   }
 
   @ApiOperation({ summary: '프로필 수정' })
@@ -87,11 +87,11 @@ export default class ProfileController {
       .send('profile.update', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse({
-      data,
-      message: '프로필 수정 성공',
-      statusCode: 200,
-    });
+      return CommonResponse.createResponse<ProfileResponseDto>({
+        data,
+        message: '프로필 수정 성공',
+        statusCode: 200,
+      });
   }
 
   @ApiOperation({ summary: '내 프로필 공개여부 수정' })
