@@ -12,6 +12,7 @@ import ProjectRepository from '../../project/repository/project.repository';
 import {
   BadRequestException,
   NotFoundException,
+  ProjectEducation,
   ProjectMemberSpot,
   ProposalStatus,
   RequestSaveProposalDto,
@@ -48,12 +49,14 @@ export default class EngineerService {
         isDeleted: false,
       },
       relations: [
-        'projectStacks',
+        'projectStacks.stackId',
         'engineerProposales.userId.profileId.careers',
         'engineerProposales.userId.profileId.profileStacks',
+        'engineerProposales.userId.profileId.profilePositions',
         'engineerProposales.partId',
         'engineerSupports.userId.profileId.careers',
         'engineerSupports.userId.profileId.profileStacks',
+        'engineerSupports.userId.profileId.profilePositions',
         'engineerSupports.partId',
         'projectMembers',
         'projectMembers.userId.profileId.careers',
@@ -70,39 +73,47 @@ export default class EngineerService {
         throw new ForbiddenException('해당 프로젝트를 조회할 권한이 없습니다.');
       }
 
-      const requiredStacks = project.projectStacks.map((s) => s.stack);
+      const stacks = Array.isArray(stack) ? stack : [stack].filter(Boolean);
+      const careers = Array.isArray(career) ? career : [career].filter(Boolean);
+
+      const requiredStacks = project.projectStacks.map((s) => s.stackId.stack);
       const requiredEducation = project.education;
 
       const filterPerson = (profile) => {
         if (!profile) return false;
 
-        const personStacks = profile.profileStacks?.map((s) => s.stack) ?? [];
-        const maxCareer = this.resolveMaxCareerFromEntity(
-          profile.careers ?? [],
-        );
+        const personStacks =
+          profile.profileStacks?.map((s) => s.stack.toLowerCase().trim()) ?? [];
 
-        const stackPass =
-          Array.isArray(stack) && stack.length > 0
-            ? stack.every((required) => personStacks.includes(required))
-            : true;
+        const stackPass = stacks.length
+          ? stacks.every((required) => personStacks.includes(required))
+          : true;
 
-        const careerPass =
-          Array.isArray(career) && career.length > 0
-            ? career.every((required) =>
-                this.isCareerQualified(requiredEducation, maxCareer, required),
-              )
-            : true;
+        const maxCareer = this.resolveMaxCareerFromEntity(profile.careers);
+
+        const careerPass = careers.length
+          ? careers.some((required) =>
+              this.isCareerQualified(requiredEducation, maxCareer, required),
+            )
+          : true;
 
         return stackPass && careerPass;
       };
+
+      const getPositions = (profile): string[] =>
+        profile?.profilePositions?.map((p) => p.position) ?? [];
 
       const proposals = project.engineerProposales
         .filter((p) => filterPerson(p.userId.profileId))
         .map((p) => ({
           name: p.userId.name,
           profileId: p.userId.profileId?.profileId,
-          status: p.proposalStatus,
           part: p.partId.part,
+          positions: getPositions(p.userId.profileId),
+          stack: p.userId.profileId?.profileStacks,
+          detail: p.userId.profileId?.detail,
+          profileImage: p.userId.profileId?.profileImage ?? null,
+          status: p.proposalStatus,
         }));
 
       const supports = project.engineerSupports
@@ -110,8 +121,12 @@ export default class EngineerService {
         .map((s) => ({
           name: s.userId.name,
           profileId: s.userId.profileId?.profileId,
-          status: s.status,
           part: s.partId.part,
+          position: getPositions(s.userId.profileId),
+          stack: s.userId.profileId?.profileStacks,
+          detail: s.userId.profileId?.detail,
+          profileImage: s.userId.profileId?.profileImage ?? null,
+          status: s.status,
         }));
 
       const members = project.projectMembers
@@ -125,13 +140,15 @@ export default class EngineerService {
           name: m.userId.name,
           profileId: m.userId.profileId?.profileId,
           part: m.partId.part,
+          position: getPositions(m.userId.profileId),
+          detail: m.userId.profileId?.detail,
+          profileImage: m.userId.profileId?.profileImage ?? null,
           role: m.role,
           spot: m.spot,
         }));
 
       results.push({
         projectId: project.projectId,
-        title: project.title,
         stacks: requiredStacks,
         education: requiredEducation,
         proposals,
@@ -322,53 +339,50 @@ export default class EngineerService {
   /**
    * 커리어 목록을 기반으로 경력 수준(무관 ~ 10년 이상) 계산
    */
-  private resolveMaxCareerFromEntity(careers: Career[]): string {
-    const order = ['무관', '1년 이상', '3년 이상', '5년 이상', '10년 이상'];
+  resolveMaxCareerFromEntity(careers: Career[]): ProjectEducation {
+    const order: ProjectEducation[] = [
+      ProjectEducation.IRRELEVANT,
+      ProjectEducation.YEAR_1,
+      ProjectEducation.YEAR_3,
+      ProjectEducation.YEAR_5,
+      ProjectEducation.YEAR_10,
+    ];
 
     if (!careers || careers.length === 0) {
-      return '무관';
+      return ProjectEducation.IRRELEVANT;
     }
 
     const totalMonths = careers.reduce((sum, c) => {
-      if (!c || !c.startCareer) {
-        return sum;
-      }
-
+      if (!c || !c.startCareer) return sum;
       const start = new Date(c.startCareer + '-01');
       const end = c.endCareer ? new Date(c.endCareer + '-01') : new Date();
-
       const months =
         (end.getFullYear() - start.getFullYear()) * 12 +
         (end.getMonth() - start.getMonth());
-
       return sum + Math.max(months, 0);
     }, 0);
 
     const years = totalMonths / 12;
 
-    return years >= 10
-      ? '10년 이상'
-      : years >= 5
-      ? '5년 이상'
-      : years >= 3
-      ? '3년 이상'
-      : years >= 1
-      ? '1년 이상'
-      : '무관';
+    if (years >= 10) return ProjectEducation.YEAR_10;
+    if (years >= 5) return ProjectEducation.YEAR_5;
+    if (years >= 3) return ProjectEducation.YEAR_3;
+    if (years >= 1) return ProjectEducation.YEAR_1;
+    return ProjectEducation.IRRELEVANT;
   }
 
   /**
    * 사용자의 실제 경력이 프로젝트 요구 경력 및 필터 기준을 모두 만족하는지 검증
    */
   private isCareerQualified(
-    required: string,
-    actual: string,
-    filter: string,
+    required: ProjectEducation,
+    actual: ProjectEducation,
+    filter: ProjectEducation,
   ): boolean {
-    const order = ['무관', '1년 이상', '3년 이상', '5년 이상', '10년 이상'];
+    const order = Object.values(ProjectEducation);
     return (
       order.indexOf(actual) >= order.indexOf(required) &&
-      order.indexOf(actual) >= order.indexOf(filter)
+      order.indexOf(actual) === order.indexOf(filter)
     );
   }
 }
