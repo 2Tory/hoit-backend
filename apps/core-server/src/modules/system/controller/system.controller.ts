@@ -88,9 +88,9 @@ export default class SystemController {
       dto: RequestSystemUpdateLanguageDto;
     },
   ) {
-    return await this.systemService.updateLanguage(data.user, data.dto);
+    const setting = await this.systemService.updateLanguage(data.user, data.dto);
+    return this.mapper.toSystemLanguageDto(setting)
   }
-
   /**
    * FAQ 리스트 조회
    */

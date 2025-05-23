@@ -164,7 +164,7 @@ export default class SystemController {
       .send('setting.update.language', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse<Response>({
+    return CommonResponse.createResponse<SystemLanguageResponseDto>({
       data,
       message: '언어 수정 성공',
       statusCode: 200,
