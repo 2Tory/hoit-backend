@@ -1,4 +1,4 @@
-import { comparePassword, NotFoundException, RequestProfileUpdateDto } from 'common-nestjs';
+import { comparePassword, InternalServerErrorException, NotFoundException, RequestProfileUpdateDto } from 'common-nestjs';
 // ** Nest Imports
 import { ForbiddenException, forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 import { DataSource, Equal } from 'typeorm';
@@ -23,6 +23,7 @@ import { ConflictException } from 'common-nestjs';
 // ** Dto, Enum Imports
 import { RequestProfileSaveDto } from 'common-nestjs';
 import Profile from '../domain/profile.entity';
+import { Transactional } from 'typeorm-transactional';
 
 @Injectable()
 export default class ProfileService {
@@ -48,90 +49,95 @@ export default class ProfileService {
    * 프로필 저장
    * @description: 유저 프로필 정보를 저장합니다
    */
+  @Transactional()
   public async save(user: User, dto: RequestProfileSaveDto): Promise<Profile> {
-    // user 기본정보 수정
-    const basic = await this.userService.update(user, dto);
+    try{
+      // user 기본정보 수정
+      const basic = await this.userService.update(user, dto);
 
-    // 기존 프로필 존재 여부 확인
-    const existingProfile = await this.profileRepository.findOneByUserId(user);
+      // 기존 프로필 존재 여부 확인
+      const existingProfile = await this.profileRepository.findOneByUserId(user);
 
-    if (existingProfile) {
-      throw new ConflictException('이미 프로필이 존재합니다.');
+      if (existingProfile) {
+        throw new ConflictException('이미 프로필이 존재합니다.');
+      }
+
+      // 프로필 저장
+      const profileInfo = this.mapper.toEntityFromSaveProfile(user, dto);
+      const profile = await this.profileRepository.save(profileInfo);
+
+      // 포지션 저장
+      for (const position of dto.addPositions ?? []) {
+        const positionInfo = this.mapper.toEntityFromSaveProfilePosition(
+          profile,
+          position,
+        );
+        await this.profilePositionRepository.save(positionInfo);
+      }
+
+      // 경력 저장
+      for (const experience of dto.experiences ?? []) {
+        const experienceInfo = this.mapper.toEntityFromSaveCareer(
+          profile,
+          experience,
+        );
+        await this.careerRepository.save(experienceInfo);
+      }
+
+      // 기술스택 저장
+      for (const stack of dto.stacks ?? []) {
+        const stackInfo = this.mapper.toEntityFromSaveProfileStack(
+          profile,
+          stack,
+        );
+        await this.profileStackRepository.save(stackInfo);
+      }
+
+      // 수상경력 저장
+      for (const award of dto.awards ?? []) {
+        const awardInfo = this.mapper.toEntityFromSaveAwards(profile, award);
+        await this.awardsRepository.save(awardInfo);
+      }
+
+      // 자격증 저장
+      for (const certificate of dto.certificates ?? []) {
+        certificate['profileId'] = profile;
+        const certificateInfo = this.mapper.toEntityFromSaveCertificates(
+          profile,
+          certificate,
+        );
+        await this.certificateRepository.save(certificateInfo);
+      }
+
+      // 활동 경력 저장
+      for (const activity of dto.activityHistories ?? []) {
+        const activityInfo = this.mapper.toEntityFromSaveActivityHistory(
+          profile,
+          activity,
+        );
+        await this.activityHistoryRepository.save(activityInfo);
+      }
+
+      // 관심분야 저장
+      for (const interest of dto.interested ?? []) {
+        const interestedInfo = this.mapper.toEntityFromSaveProfileInterested(
+          profile,
+          interest,
+        );
+        await this.interestedRepository.save(interestedInfo);
+      }
+
+      // URL 저장
+      for (const url of dto.urls ?? []) {
+        url['profileId'] = profile;
+        const urlInfo = this.mapper.toEntityFromSaveProfileUrls(profile, url);
+        await this.profileUrlRepository.save(urlInfo);
+      }
+
+      return await this.findOne(user);
+    } catch (error) {
+      throw new InternalServerErrorException('프로필 저장 중 문제가 발생했습니다.')
     }
-
-    // 프로필 저장
-    const profileInfo = this.mapper.toEntityFromSaveProfile(user, dto);
-    const profile = await this.profileRepository.save(profileInfo);
-
-    // 포지션 저장
-    for (const position of dto.addPositions ?? []) {
-      const positionInfo = this.mapper.toEntityFromSaveProfilePosition(
-        profile,
-        position,
-      );
-      await this.profilePositionRepository.save(positionInfo);
-    }
-
-    // 경력 저장
-    for (const experience of dto.experiences ?? []) {
-      const experienceInfo = this.mapper.toEntityFromSaveCareer(
-        profile,
-        experience,
-      );
-      await this.careerRepository.save(experienceInfo);
-    }
-
-    // 기술스택 저장
-    for (const stack of dto.stacks ?? []) {
-      const stackInfo = this.mapper.toEntityFromSaveProfileStack(
-        profile,
-        stack,
-      );
-      await this.profileStackRepository.save(stackInfo);
-    }
-
-    // 수상경력 저장
-    for (const award of dto.awards ?? []) {
-      const awardInfo = this.mapper.toEntityFromSaveAwards(profile, award);
-      await this.awardsRepository.save(awardInfo);
-    }
-
-    // 자격증 저장
-    for (const certificate of dto.certificates ?? []) {
-      certificate['profileId'] = profile;
-      const certificateInfo = this.mapper.toEntityFromSaveCertificates(
-        profile,
-        certificate,
-      );
-      await this.certificateRepository.save(certificateInfo);
-    }
-
-    // 활동 경력 저장
-    for (const activity of dto.activityHistories ?? []) {
-      const activityInfo = this.mapper.toEntityFromSaveActivityHistory(
-        profile,
-        activity,
-      );
-      await this.activityHistoryRepository.save(activityInfo);
-    }
-
-    // 관심분야 저장
-    for (const interest of dto.interested ?? []) {
-      const interestedInfo = this.mapper.toEntityFromSaveProfileInterested(
-        profile,
-        interest,
-      );
-      await this.interestedRepository.save(interestedInfo);
-    }
-
-    // URL 저장
-    for (const url of dto.urls ?? []) {
-      url['profileId'] = profile;
-      const urlInfo = this.mapper.toEntityFromSaveProfileUrls(profile, url);
-      await this.profileUrlRepository.save(urlInfo);
-    }
-
-    return await this.findOne(user);
   }
 
   /**
