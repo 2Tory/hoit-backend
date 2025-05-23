@@ -17,6 +17,20 @@ export default class SettingRepository extends Repository<Setting> {
     });
   }
 
+  public async findOneAlarmByUserId(user: User): Promise<Setting> {
+    return await this.findOne({
+      where: { userId: Equal(user.userId) },
+      select: [
+        'settingId',
+        'chat',
+        'requestSent',
+        'requestReceived',
+        'recommendedProject',
+      ],
+      relations:['userId']
+    });
+  }
+
   public async findOneLangaugeByUserId(user: User): Promise<Setting> {
     return await this.findOne({
       where: { userId: Equal(user.userId) },

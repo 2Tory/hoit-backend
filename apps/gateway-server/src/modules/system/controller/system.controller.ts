@@ -1,9 +1,9 @@
 // ** Nest Imports
-import { Body, Controller, Get, Inject, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Patch, Post, UseGuards } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
-import { RequestUserValidatePasswordDto } from 'common-nestjs';
+import { RequestUserValidatePasswordDto, SystemAlarmResponseDto } from 'common-nestjs';
 import { RequestUserUpdateDto } from 'common-nestjs';
 import { RequestSystemUpdateThemeDto } from 'common-nestjs';
 import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
@@ -13,7 +13,7 @@ import { GetUser } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Swagger Imports
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
@@ -101,14 +101,15 @@ export default class SystemController {
   }
 
   @ApiOperation({ summary: '푸시알림 조회' })
-  @Get('/push')
-  public async findPush(@GetUser() user: User): Promise<any> {
+  @ApiResponse({ type: SystemAlarmResponseDto })
+  @Get('/alarm')
+  public async findAlarm(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('setting.find.push', user)
+      .send('setting.find.alarm', user)
       .toPromise();
 
-    return CommonResponse.createResponse({
-      data,
+    return CommonResponse.createResponse<SystemAlarmResponseDto>({
+      data: data,
       message: '푸시알림 조회 성공',
       statusCode: 200,
     });
@@ -116,13 +117,13 @@ export default class SystemController {
 
   @ApiOperation({ summary: '푸시알림 수정' })
   @ApiBody({ type: RequestSystemUpdateAlarmDto })
-  @Patch('/push')
-  public async updatePush(
+  @Patch('/alarm')
+  public async updateAlarm(
     @GetUser() user: User,
     @Body() dto: RequestSystemUpdateAlarmDto,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('setting.update.push', { user, dto })
+      .send('setting.update.alarm', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse({

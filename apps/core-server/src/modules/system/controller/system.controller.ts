@@ -4,7 +4,7 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
 import SystemService from '../service/system.service';
-import { RequestSystemUpdateThemeDto } from 'common-nestjs';
+import { RequestSystemUpdateThemeDto, SystemAlarmDto } from 'common-nestjs';
 import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
 import { RequestSystemUpdateLanguageDto } from 'common-nestjs';
 import Setting from '../domain/system.setting.entity';
@@ -25,7 +25,7 @@ export default class SystemController {
    */
   @MessagePattern('setting.find.theme')
   public async findTheme(user: User): Promise<Setting> {
-    return await this.systemService.findOneTheme(user)
+    return await this.systemService.findOneTheme(user);
   }
 
   /**
@@ -39,20 +39,22 @@ export default class SystemController {
       dto: RequestSystemUpdateThemeDto;
     },
   ): Promise<Setting> {
-    return await this.systemService.updateTheme(data.user, data.dto)
+    return await this.systemService.updateTheme(data.user, data.dto);
   }
 
   /**
    * 푸시알림 조회
    */
-  @MessagePattern('setting.find.push')
-  public async findPush(user: User) {}
+  @MessagePattern('setting.find.alarm')
+  public async findAlarm(user: User): Promise<SystemAlarmDto> {
+    return await this.systemService.findOneAlarm(user);
+  }
 
   /**
    * 푸시알림 수정
    */
-  @MessagePattern('setting.update.push')
-  public async updatePush(
+  @MessagePattern('setting.update.alarm')
+  public async updateAlarm(
     @Payload()
     data: {
       user: User;
@@ -64,8 +66,8 @@ export default class SystemController {
    * 언어 조회
    */
   @MessagePattern('setting.find.language')
-  public async findLanguage(user: User): Promise<Setting>{
-    return await this.systemService.findOneLanguage(user)
+  public async findLanguage(user: User): Promise<Setting> {
+    return await this.systemService.findOneLanguage(user);
   }
 
   /**

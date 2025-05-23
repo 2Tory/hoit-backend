@@ -2,16 +2,23 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
-import { IsBoolean, IsOptional } from 'class-validator';
+import { IsBoolean, IsNumber, IsOptional } from 'class-validator';
 
 export class RequestSystemUpdateAlarmDto {
+  @ApiProperty({
+    example: 1,
+    description: '세팅 Id',
+  })
+  @IsNumber()
+  settingId: number;
+
   @ApiProperty({
     example: true,
     description: '채팅 알림',
   })
   @IsBoolean()
   @IsOptional()
-  isChatting: boolean;
+  chat: boolean;
 
   @ApiProperty({
     example: false,
@@ -19,7 +26,7 @@ export class RequestSystemUpdateAlarmDto {
   })
   @IsBoolean()
   @IsOptional()
-  isSend: boolean;
+  requestSent: boolean;
 
   @ApiProperty({
     example: true,
@@ -27,7 +34,7 @@ export class RequestSystemUpdateAlarmDto {
   })
   @IsBoolean()
   @IsOptional()
-  isReceive: boolean;
+  requestReceived: boolean;
 
   @ApiProperty({
     example: false,
@@ -35,5 +42,5 @@ export class RequestSystemUpdateAlarmDto {
   })
   @IsBoolean()
   @IsOptional()
-  isProjectRecommendation: boolean;
+  recommendedProject: boolean;
 }

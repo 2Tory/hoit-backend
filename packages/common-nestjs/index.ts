@@ -79,6 +79,10 @@ export * from './libs/types';
 export * from './libs/response/common';
 export * from './libs/response/auth/auth.response.dto';
 
+export * from './libs/response/core/system/system.alarm.dto';
+export * from './libs/response/core/system/system.language.dto';
+export * from './libs/response/core/system/system.theme.dto';
+
 // ** repository
 export * from './libs/repository/typeorm-ex.decorator';
 export * from './libs/repository/typeorm-ex.module';
