@@ -4,11 +4,12 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
 import SystemService from '../service/system.service';
-import { RequestSystemUpdateThemeDto, SystemAlarmDto } from 'common-nestjs';
+import { RequestSystemUpdateThemeDto, SystemAlarmDto, SystemThemeDto } from 'common-nestjs';
 import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
 import { RequestSystemUpdateLanguageDto } from 'common-nestjs';
 import Setting from '../domain/system.setting.entity';
 import User from '../../user/domain/user.entity';
+import { SystemMapper } from '../mapper/system.mapper';
 
 // ** Swagger Imports
 
@@ -20,12 +21,16 @@ import User from '../../user/domain/user.entity';
 export default class SystemController {
   constructor(private readonly systemService: SystemService) {}
 
+    private mapper = new SystemMapper();
+  
+
   /**
    * 테마 조회
    */
   @MessagePattern('setting.find.theme')
-  public async findTheme(user: User): Promise<Setting> {
-    return await this.systemService.findOneTheme(user);
+  public async findTheme(user: User): Promise<SystemThemeDto> {
+    const setting = await this.systemService.findOneTheme(user);
+    return this.mapper.toSystemThemeDto(setting);
   }
 
   /**

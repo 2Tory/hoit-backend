@@ -2,6 +2,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import { ResponseDto } from '../../../types/index';
+import { ThemeType } from '../../../enum/system/theme-type.enum';
+import { FontSizeType } from '../../../enum/system/font-size-type.enum';
 
 export class SystemThemeDto {
   @ApiProperty({
@@ -17,28 +19,18 @@ export class SystemThemeDto {
   userId: number;
 
   @ApiProperty({
-    example: true,
-    description: '채팅 알림',
+    example: ThemeType.DARK,
+    description: '테마 타입',
+    enum: ThemeType,
   })
-  chat: boolean;
+  theme: ThemeType;
 
   @ApiProperty({
-    example: false,
+    example: FontSizeType.NORMAL,
     description: '보낸 요청',
+    enum: FontSizeType,
   })
-  requestSent: boolean;
-
-  @ApiProperty({
-    example: true,
-    description: '받은 요청',
-  })
-  requestReceived: boolean;
-
-  @ApiProperty({
-    example: false,
-    description: '프로젝트 추천',
-  })
-  recommendedProject: boolean;
+  fontSize: FontSizeType;
 }
 
 // ** PATCH : /api/v1/system/theme

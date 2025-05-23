@@ -13,7 +13,8 @@ export default class SettingRepository extends Repository<Setting> {
   public async findOneThemeByUserId(user: User): Promise<Setting> {
     return await this.findOne({
       where: { userId: Equal(user.userId) },
-      select: ['settingId', 'userId', 'theme', 'fontSize'],
+      select: ['settingId', 'theme', 'fontSize'],
+      relations: ['userId']
     });
   }
 

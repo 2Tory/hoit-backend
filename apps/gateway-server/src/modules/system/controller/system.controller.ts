@@ -3,7 +3,7 @@ import { Body, Controller, Get, Inject, Patch, Post, UseGuards } from '@nestjs/c
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
-import { RequestUserValidatePasswordDto, SystemAlarmResponseDto } from 'common-nestjs';
+import { RequestUserValidatePasswordDto, SystemAlarmResponseDto, SystemThemeResponseDto } from 'common-nestjs';
 import { RequestUserUpdateDto } from 'common-nestjs';
 import { RequestSystemUpdateThemeDto } from 'common-nestjs';
 import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
@@ -75,7 +75,7 @@ export default class SystemController {
       .send('setting.find.theme', user)
       .toPromise();
 
-    return CommonResponse.createResponse({
+    return CommonResponse.createResponse<SystemThemeResponseDto>({
       data,
       message: '테마 조회 성공',
       statusCode: 200,

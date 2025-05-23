@@ -2,7 +2,7 @@
 // ** Dto, Enum, Entity Imports
 import User from '../../user/domain/user.entity';
 import Setting from '../domain/system.setting.entity';
-import { FontSizeType, LanguageType, SystemAlarmDto, ThemeType } from 'common-nestjs';
+import { FontSizeType, LanguageType, SystemAlarmDto, SystemThemeDto, ThemeType } from 'common-nestjs';
 
 export class SystemMapper {
   public toEntityDefaultSystem(user: User): Setting {
@@ -12,6 +12,15 @@ export class SystemMapper {
       fontSize: FontSizeType.NORMAL,
       language: LanguageType.KOREAN,
     });
+  }
+
+  public toSystemThemeDto(setting: Setting): SystemThemeDto {
+    return {
+      settingId: setting.settingId,
+      userId: setting.userId.userId,
+      theme: setting.theme,
+      fontSize: setting.fontSize
+    };
   }
 
   public toSystemAlarmDto(setting: Setting): SystemAlarmDto {
