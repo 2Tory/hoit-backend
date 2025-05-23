@@ -93,7 +93,11 @@ export default class EngineerService {
 
         const careerPass = careers.length
           ? careers.some((required) =>
-              this.isCareerQualified(requiredEducation, maxCareer, required),
+              this.isCareerQualified(
+                requiredEducation,
+                maxCareer,
+                required as ProjectEducation,
+              ),
             )
           : true;
 
