@@ -33,9 +33,7 @@ export class RequestProfileBasicSaveDto extends RequestUserUpdateDto {
   @ApiProperty({
     example: [ProfileStatus.STUDENT, ProfileStatus.OFFICE_WORKER],
     description: '신분 (배열)',
-    required: false,
   })
-  @IsOptional()
   @IsArray({ message: '현재 직업상태를 선택해주세요.' })
   @IsEnum(ProfileStatus, {
     each: true,
