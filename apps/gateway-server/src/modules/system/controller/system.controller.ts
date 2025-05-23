@@ -85,6 +85,7 @@ export default class SystemController {
 
   @ApiOperation({ summary: '테마 수정' })
   @ApiBody({ type: RequestSystemUpdateThemeDto })
+  @ApiResponse({ type: SystemThemeResponseDto})
   @Patch('/theme')
   public async updateTheme(
     @GetUser() user: User,
@@ -94,11 +95,14 @@ export default class SystemController {
       .send('setting.update.theme', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse({
-      data,
-      message: '테마 수정 성공',
-      statusCode: 200,
-    });
+    return (
+      CommonResponse.createResponse <
+      SystemThemeResponseDto>({
+        data,
+        message: '테마 수정 성공',
+        statusCode: 200,
+      })
+    );
   }
 
   @ApiOperation({ summary: '푸시알림 조회' })

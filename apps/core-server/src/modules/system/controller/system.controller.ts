@@ -42,8 +42,10 @@ export default class SystemController {
       user: User;
       dto: RequestSystemUpdateThemeDto;
     },
-  ): Promise<Setting> {
-    return await this.systemService.updateTheme(data.user, data.dto);
+  ): Promise<SystemThemeDto> {
+    const setting = await this.systemService.updateTheme(data.user, data.dto);
+
+    return this.mapper.toSystemThemeDto(setting);
   }
 
   /**
@@ -71,8 +73,8 @@ export default class SystemController {
    */
   @MessagePattern('setting.find.language')
   public async findLanguage(user: User): Promise<SystemLanguageDto> {
-    const setting =  await this.systemService.findOneLanguage(user);
-    return this.mapper.toSystemLanguageDto(setting)
+    const setting = await this.systemService.findOneLanguage(user);
+    return this.mapper.toSystemLanguageDto(setting);
   }
 
   /**
