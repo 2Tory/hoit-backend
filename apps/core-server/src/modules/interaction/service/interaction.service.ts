@@ -6,6 +6,8 @@ import BlockRepository from '../repository/block.repository';
 import LikeRepository from '../repository/like.repository';
 import ReportRepository from '../repository/report.repository';
 import ShareRepository from '../repository/share.repository';
+import ProjectRepository from '../../project/repository/project.repository';
+import ProfileRepository from '../../profile/repository/profile.repository';
 
 // ** Utils Imports
 
@@ -22,7 +24,6 @@ import {
   TargetType,
   User,
 } from 'common-nestjs';
-import ProjectRepository from '../../project/repository/project.repository';
 
 @Injectable()
 export default class InteractionService {
@@ -32,6 +33,7 @@ export default class InteractionService {
     private readonly reportRepository: ReportRepository,
     private readonly shareRepository: ShareRepository,
     private readonly projectRepository: ProjectRepository,
+    private readonly profileRepository: ProfileRepository,
   ) {}
 
   private logger = new Logger(InteractionService.name);
@@ -40,6 +42,17 @@ export default class InteractionService {
    * Engineer 프로필 관심 등록
    */
   public async saveLikeProfile(user: User, dto: RequestProfileLikeDto) {
+    const profile = await this.profileRepository.findOne({
+      where: {
+        profileId: dto.profileId,
+        isDeleted: false,
+      },
+    });
+
+    if (!profile) {
+      throw new NotFoundException('존재하지 않는 프로필입니다.');
+    }
+
     const blocked = await this.blockRepository.findOne({
       where: {
         userId: +user.userId as any,
