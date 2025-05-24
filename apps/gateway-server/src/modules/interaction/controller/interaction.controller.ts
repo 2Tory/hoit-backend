@@ -1,5 +1,16 @@
 // ** Nest Imports
-import { Body, Controller, Get, Inject, Param, Patch, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { FileInterceptor } from '@nestjs/platform-express';
 
@@ -14,14 +25,23 @@ import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
 
 // ** Swagger Imports
-import { ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Response Imports
-import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common-nestjs';
+import {
+  createServerExceptionResponse,
+  createUnauthorizedResponse,
+} from 'common-nestjs';
 
 @ApiTags('Interaction')
 @ApiResponse(createServerExceptionResponse())
@@ -33,19 +53,21 @@ export default class InteractionController {
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
   ) {}
 
-  @ApiOperation({ summary: 'Engineer 프로필 관심 등록/취소' })
+  @ApiOperation({ summary: 'Engineer 프로필 관심 등록' })
   @Post('/like/profile')
   public async saveLikeProfile(
     @GetUser() user: User,
     @Body() dto: RequestProfileLikeDto,
   ): Promise<any> {
+    console.log(user, dto);
     const data = await this.userServiceClient
       .send('like.save.profile', { user, dto })
       .toPromise();
 
+    console.log(data);
     return CommonResponse.createResponse({
       data,
-      message: 'Engineer 프로필 관심 등록/취소 성공',
+      message: 'Engineer 프로필 관심 등록 성공',
       statusCode: 200,
     });
   }
