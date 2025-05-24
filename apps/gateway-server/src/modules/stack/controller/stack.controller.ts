@@ -55,7 +55,7 @@ export default class StackController {
   @Get('/')
   public async findAllStack(
     @GetUser() user: User,
-    @Param('keyword') keyword?: string,
+    @Query('keyword') keyword: string,
   ): Promise<any> {
     const data = await this.userServiceClient
       .send('stack.find.all', { user, keyword })
