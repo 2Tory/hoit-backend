@@ -12,11 +12,12 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v3
-        
+
       - name: Init SSH Known Hosts
         run: |
           mkdir -p ~/.ssh
           touch ~/.ssh/known_hosts
+          ssh-keyscan -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
 
       - name: Add SSH Private Key
         run: |
@@ -25,6 +26,6 @@ jobs:
 
       - name: Deploy to Staging
         run: |
-          ssh -i ~/.ssh/id_rsa ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "rm -rf ~/hoit-backend/*"
-          rsync -av -e "ssh -i ~/.ssh/id_rsa" --exclude='node_modules' ./ ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/hoit-backend/
-          ssh -i ~/.ssh/id_rsa ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "source /home/${{ secrets.SSH_USER }}/.nvm/nvm.sh && nvm use 18 && cd ~/hoit-backend && pnpm install && pnpm run build:stg --no-cache && pm2 start ecosystem.config.js --env staging && pm2 save"
+          ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "rm -rf ~/hoit-backend/*"
+          rsync -av -e "ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }}" --exclude='node_modules' ./ ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/hoit-backend/
+          ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "source /home/${{ secrets.SSH_USER }}/.nvm/nvm.sh && nvm use 18 && cd ~/hoit-backend && pnpm install && pnpm run build:stg --no-cache && pm2 start ecosystem.config.js --env staging && pm2 save"
