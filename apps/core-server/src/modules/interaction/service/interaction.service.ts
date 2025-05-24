@@ -12,6 +12,7 @@ import ShareRepository from '../repository/share.repository';
 // ** Dto Imports
 import {
   ConflictException,
+  NotFoundException,
   RequestProfileBlockDto,
   RequestProfileLikeDto,
   RequestProfileReportDto,
@@ -21,6 +22,7 @@ import {
   TargetType,
   User,
 } from 'common-nestjs';
+import ProjectRepository from '../../project/repository/project.repository';
 
 @Injectable()
 export default class InteractionService {
@@ -29,6 +31,7 @@ export default class InteractionService {
     private readonly likeRepository: LikeRepository,
     private readonly reportRepository: ReportRepository,
     private readonly shareRepository: ShareRepository,
+    private readonly projectRepository: ProjectRepository,
   ) {}
 
   private logger = new Logger(InteractionService.name);
@@ -170,6 +173,29 @@ export default class InteractionService {
    * 프로젝트 관심 등록
    */
   public async saveLikeProject(user: User, dto: RequestProjectLikeDto) {
+    const project = await this.projectRepository.findOne({
+      where: { projectId: dto.projectId, isDeleted: false },
+    });
+
+    if (!project) {
+      throw new NotFoundException('존재하지 않는 프로젝트입니다.');
+    }
+
+    const blocked = await this.blockRepository.findOne({
+      where: {
+        userId: +user.userId as any,
+        targetType: TargetType.PROJECT,
+        targetId: dto.projectId,
+        isDeleted: false,
+      },
+    });
+
+    if (blocked) {
+      throw new ConflictException(
+        '해당 프로젝트는 차단되어 있어 관심 등록할 수 없습니다.',
+      );
+    }
+
     const existing = await this.likeRepository.findOne({
       where: {
         userId: +user.userId as any,
