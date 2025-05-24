@@ -26,6 +26,7 @@ import {
   TargetType,
   User,
   InternalServerErrorException,
+  BlockProjectDto,
 } from 'common-nestjs';
 import ProjectService from '../../project/service/project.service';
 import { InteractionResponseMapper } from '../mapper/interaction.response.mapper';
@@ -228,22 +229,30 @@ export default class InteractionService {
       await this.projectService.findOneById(projectId);
 
       await this.checkBlocked(userId, projectId, TargetType.PROJECT);
-      
-      const existing = await this.findExistingLike(userId, projectId, TargetType.PROJECT)
-      
+
+      const existing = await this.findExistingLike(
+        userId,
+        projectId,
+        TargetType.PROJECT,
+      );
+
       if (existing) {
-        await this.cancelLikeProject(existing)
-        return 'cancel'
+        await this.cancelLikeProject(existing);
+        return 'cancel';
       }
-      
-      const softDeleted = await this.restoreSoftDeletedLike(userId, projectId, TargetType.PROJECT)
-      
-      if(softDeleted) return 'save'
-      
+
+      const softDeleted = await this.restoreSoftDeletedLike(
+        userId,
+        projectId,
+        TargetType.PROJECT,
+      );
+
+      if (softDeleted) return 'save';
+
       const newLike = this.mapper.toEntityFromProjectLikeDto(userId, dto);
 
       await this.likeRepository.save(newLike);
-      return 'save'
+      return 'save';
     } catch (error) {
       if (
         error instanceof NotFoundException ||
@@ -262,7 +271,7 @@ export default class InteractionService {
    * @describe 프로젝트 관심 취소합니다.
    */
   public async cancelLikeProject(like: Like): Promise<void> {
-    await this.likeRepository.update(like.likeId, {isDeleted: true})
+    await this.likeRepository.update(like.likeId, { isDeleted: true });
     await this.likeRepository.softDelete(like.likeId);
   }
 
@@ -271,7 +280,7 @@ export default class InteractionService {
    * @describe 관심 프로젝트 리스트를 조회합니다.
    */
   public async findAllLikeProject(user: User): Promise<LikeProjectDto[]> {
-    const likes = await this.likeRepository.findLikeProjectByUserId(
+    const likes = await this.likeRepository.findAllProjectByUserId(
       +user.userId,
     );
     const targetIds = likes.map((like) => like.targetId);
@@ -339,11 +348,17 @@ export default class InteractionService {
     return { blocked: true, projectId: dto.projectId };
   }
 
+  public async findAllBlockProject(user: User): Promise<BlockProjectDto[]> {
+    const blocks = await this.blockRepository.findAllProjectByUserId(+user.userId);
+    const targetIds = blocks.map((block) => block.targetId);
+    const projects = await this.projectService.findByIds(targetIds);
+    return this.responseMapper.toBlockProjectDto(projects);
+  }
+
   /**
    * 프로젝트 신고 등록
    */
   public async saveReportProject(user: User, dto: RequestProjectReportDto) {
-
     const project = await this.projectService.findOneById(dto.projectId);
 
     const newReport = this.reportRepository.create({
@@ -364,10 +379,14 @@ export default class InteractionService {
    * @param targetId 타겟ID(프로필ID 혹은 프로젝트ID)
    * @param targetType ENUM TargetType(프로필, 프로젝트)
    */
-  private async checkBlocked(userId: number, targetId: number, targetType: TargetType): Promise<void> {
+  private async checkBlocked(
+    userId: number,
+    targetId: number,
+    targetType: TargetType,
+  ): Promise<void> {
     const blocked = await this.blockRepository.findOne({
-      where: {userId: Equal(userId), targetType, targetId, deletedDate: null }
-    })
+      where: { userId: Equal(userId), targetType, targetId, deletedDate: null },
+    });
     if (blocked) {
       const message =
         targetType === TargetType.PROFILE
@@ -378,10 +397,14 @@ export default class InteractionService {
     }
   }
 
-  private async findExistingLike(userId: number, targetId: number, targetType: TargetType): Promise<Like> {
+  private async findExistingLike(
+    userId: number,
+    targetId: number,
+    targetType: TargetType,
+  ): Promise<Like> {
     return this.likeRepository.findOne({
-      where: {userId: Equal(userId), targetId, targetType, deletedDate: null}
-    })
+      where: { userId: Equal(userId), targetId, targetType, deletedDate: null },
+    });
   }
   /**
    * 삭제된 like(프로젝트, 프로필) 복구
@@ -390,18 +413,22 @@ export default class InteractionService {
    * @param targetType Enum TargetType
    * @returns Boolean
    */
-  private async restoreSoftDeletedLike(userId: number, targetId: number, targetType: TargetType): Promise<boolean> {
+  private async restoreSoftDeletedLike(
+    userId: number,
+    targetId: number,
+    targetType: TargetType,
+  ): Promise<boolean> {
     const softDeleted = await this.likeRepository.findOne({
-      where: {userId: Equal(userId), targetId, targetType, isDeleted: true },
+      where: { userId: Equal(userId), targetId, targetType, isDeleted: true },
       withDeleted: true,
     });
 
-    if (!softDeleted) return false
-    
+    if (!softDeleted) return false;
+
     softDeleted.isDeleted = false;
     softDeleted.deletedDate = null;
     await this.likeRepository.save(softDeleted);
 
-    return true
+    return true;
   }
 }

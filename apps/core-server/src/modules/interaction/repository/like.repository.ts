@@ -10,7 +10,7 @@ import Like from '../domain/like.entity';
 
 @CustomRepository(Like)
 export default class LikeRepository extends Repository<Like> {
-  public async findLikeProjectByUserId(userId: number): Promise<Like[]> {
+  public async findAllProjectByUserId(userId: number): Promise<Like[]> {
     return await this.find({
       where: {
         userId: Equal(userId),

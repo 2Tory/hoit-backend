@@ -1,14 +1,36 @@
 // ** Nest Imports
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
 
 // ** Swagger Imports
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 // ** Utils Imports
-import { GetUser, CommonResponse, RequestIsPortfolioDto, PortfolioResponseDto, PortfolioListResponseDto } from 'common-nestjs';
+import {
+  GetUser,
+  CommonResponse,
+  RequestIsPortfolioDto,
+  PortfolioResponseDto,
+  PortfolioListResponseDto,
+} from 'common-nestjs';
 
 // ** Guard Imports
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
@@ -24,7 +46,10 @@ import {
 import User from '../../../../../core-server/src/modules/user/domain/user.entity';
 
 // ** Response Imports
-import { createServerExceptionResponse, createUnauthorizedResponse } from 'common-nestjs';
+import {
+  createServerExceptionResponse,
+  createUnauthorizedResponse,
+} from 'common-nestjs';
 
 @ApiTags('Portfolio')
 @ApiBearerAuth('access-token')
@@ -111,7 +136,7 @@ export default class PortfolioController {
   @Get('/me')
   public async findAll(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('portfolio.findall.me', user)
+      .send('portfolio.find.all.me', user)
       .toPromise();
 
     return CommonResponse.createResponse<PortfolioListResponseDto>({
@@ -129,7 +154,7 @@ export default class PortfolioController {
     @Param('portfolioId') portfolioId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('portfolio.findone', { user, portfolioId })
+      .send('portfolio.find.one', { user, portfolioId })
       .toPromise();
 
     return CommonResponse.createResponse<PortfolioResponseDto>({

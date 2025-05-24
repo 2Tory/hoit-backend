@@ -66,13 +66,13 @@ export default class ProjectController {
   /**
    * 내가 생성한 프로젝트 리스트 전체 조회
    */
-  @MessagePattern('project.findall.me')
+  @MessagePattern('project.find.all.me')
   public async findAllMe(user: User) {}
 
   /**
    * 프로젝트 리스트 전체 조회
    */
-  @MessagePattern('project.findall')
+  @MessagePattern('project.find.all')
   public async findAll(user: User) {}
 
   /**
@@ -104,7 +104,7 @@ export default class ProjectController {
   /**
    * 참여중인 프로젝트 리스트  조회
    */
-  @MessagePattern('project.findall.participating')
+  @MessagePattern('project.find.all.participating')
   public async findAllParticipating(user: User) {
     return await this.projectService.findAllParticipating(user);
   }
@@ -112,7 +112,7 @@ export default class ProjectController {
   /**
    * 프로젝트 기술 스택 조회
    */
-  @MessagePattern('project.findall.stack')
+  @MessagePattern('project.find.all.stack')
   public async findAllStack(
     @Payload()
     data: {
@@ -126,7 +126,7 @@ export default class ProjectController {
   /**
    * 프로젝트 최근 검색어 조회
    */
-  @MessagePattern('project.findall.search')
+  @MessagePattern('project.find.all.search')
   public async findSearchKeyword(user: User) {}
 
   /**

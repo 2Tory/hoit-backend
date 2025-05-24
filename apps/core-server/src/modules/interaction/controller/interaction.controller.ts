@@ -39,7 +39,7 @@ export default class InteractionController {
   /**
    * Engineer 프로필 관심 리스트 조회
    */
-  @MessagePattern('like.findall.profile')
+  @MessagePattern('like.find.all.profile')
   public async findAllLikeProfile(user: User) {}
 
   /**
@@ -56,7 +56,7 @@ export default class InteractionController {
   /**
    * Engineer 프로필 차단 리스트 조회
    */
-  @MessagePattern('block.findall.profile')
+  @MessagePattern('block.find.all.profile')
   public async findAllBlockProfile(user: User) {}
 
   /**
@@ -82,7 +82,7 @@ export default class InteractionController {
   /**
    * 프로젝트 관심 리스트 조회
    */
-  @MessagePattern('like.findall.project')
+  @MessagePattern('like.find.all.project')
   public async findAllLikeProject(user: User): Promise<LikeProjectDto[]> {
     return await this.interactionService.findAllLikeProject(user);
   }
@@ -100,8 +100,10 @@ export default class InteractionController {
   /**
    * 프로젝트 차단 리스트 조회
    */
-  @MessagePattern('block.findall.project')
-  public async findAllBlockProject(user: User) {}
+  @MessagePattern('block.find.all.project')
+  public async findAllBlockProject(user: User) {
+    return await this.interactionService.findAllBlockProject(user);
+  }
 
   /**
    * 프로젝트 신고 등록

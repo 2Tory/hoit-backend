@@ -1,24 +1,51 @@
 // ** Nest Imports
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 // ** Custom Imports
-import { ProfileResponseDto, RequestPortfolioUpdateDto, RequestProfileImageDto } from 'common-nestjs';
+import {
+  ProfileResponseDto,
+  RequestPortfolioUpdateDto,
+  RequestProfileImageDto,
+} from 'common-nestjs';
 import { RequestProfileSaveDto } from 'common-nestjs';
 import { RequestProfileUpdateDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
 
 // ** Swagger Imports
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Response Imports
-import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common-nestjs';
+import {
+  createServerExceptionResponse,
+  createUnauthorizedResponse,
+} from 'common-nestjs';
 import { plainToInstance } from 'class-transformer';
 
 @ApiTags('Profile')
@@ -69,11 +96,11 @@ export default class ProfileController {
       .send('profile.save', { user, dto })
       .toPromise();
 
-      return CommonResponse.createResponse<ProfileResponseDto>({
-        data,
-        message: '프로필 저장 성공',
-        statusCode: 200,
-      });
+    return CommonResponse.createResponse<ProfileResponseDto>({
+      data,
+      message: '프로필 저장 성공',
+      statusCode: 200,
+    });
   }
 
   @ApiOperation({ summary: '프로필 수정' })
@@ -87,11 +114,11 @@ export default class ProfileController {
       .send('profile.update', { user, dto })
       .toPromise();
 
-      return CommonResponse.createResponse<ProfileResponseDto>({
-        data,
-        message: '프로필 수정 성공',
-        statusCode: 200,
-      });
+    return CommonResponse.createResponse<ProfileResponseDto>({
+      data,
+      message: '프로필 수정 성공',
+      statusCode: 200,
+    });
   }
 
   @ApiOperation({ summary: '내 프로필 공개여부 수정' })
@@ -112,7 +139,7 @@ export default class ProfileController {
   @Get('/')
   public async findAll(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('profile.findall', user)
+      .send('profile.find.all', user)
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -129,7 +156,7 @@ export default class ProfileController {
     @Param('profileId') profileId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('profile.findone', { user, profileId })
+      .send('profile.find.one', { user, profileId })
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -143,7 +170,7 @@ export default class ProfileController {
   @Get('/me')
   public async findMe(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('profile.findone.me', user)
+      .send('profile.find.one.me', user)
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -157,7 +184,7 @@ export default class ProfileController {
   @Get('/summary')
   public async findSummary(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('profile.findone.summary', user)
+      .send('profile.find.one.summary', user)
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -174,7 +201,7 @@ export default class ProfileController {
     @Param('profileId') profileId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('profile.findone.simple', { user, profileId })
+      .send('profile.find.one.simple', { user, profileId })
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -188,7 +215,7 @@ export default class ProfileController {
   @Get('/stack')
   public async findAllStack(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('profile.findall.stack', user)
+      .send('profile.find.all.stack', user)
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -202,7 +229,7 @@ export default class ProfileController {
   @Get('/search')
   public async findSearchKeyword(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('profile.findall.search', user)
+      .send('profile.find.all.search', user)
       .toPromise();
 
     return CommonResponse.createResponse({

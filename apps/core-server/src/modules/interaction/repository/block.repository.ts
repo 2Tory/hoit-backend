@@ -1,11 +1,22 @@
 // ** Typeorm Imports
-import { Repository } from "typeorm";
+import { Equal, Repository } from "typeorm";
 
 // ** Custom Module Imports
-import { CustomRepository } from "common-nestjs";
+import { CustomRepository, TargetType } from "common-nestjs";
 
 // ** Dto Imports
 import Block from "../domain/block.entity";
 
 @CustomRepository(Block)
-export default class BlockRepository extends Repository<Block>{}
+export default class BlockRepository extends Repository<Block>{
+  public async findAllProjectByUserId(userId: number): Promise<Block[]> {
+      return await this.find({
+        where: {
+          userId: Equal(userId),
+          targetType: TargetType.PROJECT,
+          deletedDate: null,
+        },
+        select: ['targetId'],
+      });
+    }
+}

@@ -7,7 +7,11 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 // ** Module Imports
 import PortfolioService from '../service/portfolio.service';
 import User from '../../user/domain/user.entity';
-import { PortfolioDto, PortfolioListDto, RequestPortfolioSaveDto } from 'common-nestjs';
+import {
+  PortfolioDto,
+  PortfolioListDto,
+  RequestPortfolioSaveDto,
+} from 'common-nestjs';
 import { RequestPortfolioUpdateDto } from 'common-nestjs';
 import { RequestPortfolioDisplayOrderUpdateDto } from 'common-nestjs';
 import PortfolioResponseMapper from '../mapper/portfolio.response.mapper';
@@ -24,7 +28,7 @@ import Portfolio from '../domain/portfolio.entity';
 export default class PortfolioController {
   constructor(private readonly portfolioService: PortfolioService) {}
 
-  private responseMapper = new PortfolioResponseMapper()
+  private responseMapper = new PortfolioResponseMapper();
 
   /**
    * 포트폴리오 저장
@@ -38,7 +42,7 @@ export default class PortfolioController {
     },
   ): Promise<PortfolioDto> {
     const portfolio = await this.portfolioService.save(data.user, data.dto);
-    return this.responseMapper.toPortfolioDto(portfolio)
+    return this.responseMapper.toPortfolioDto(portfolio);
   }
 
   /**
@@ -47,7 +51,10 @@ export default class PortfolioController {
   @MessagePattern('portfolio.update')
   public async update(
     @Payload()
-    data: { user: User; dto: RequestPortfolioUpdateDto;},
+    data: {
+      user: User;
+      dto: RequestPortfolioUpdateDto;
+    },
   ): Promise<PortfolioDto> {
     const portfolio = await this.portfolioService.update(data.user, data.dto);
     return this.responseMapper.toPortfolioDto(portfolio);
@@ -64,13 +71,13 @@ export default class PortfolioController {
       portfolioId: number;
     },
   ) {
-    return await this.portfolioService.softDelete(data.user, data.portfolioId)
+    return await this.portfolioService.softDelete(data.user, data.portfolioId);
   }
 
   /**
    * 내 포트폴리오 리스트 조회
    */
-  @MessagePattern('portfolio.findall.me')
+  @MessagePattern('portfolio.find.all.me')
   public async findAllMe(user: User): Promise<PortfolioListDto> {
     return await this.portfolioService.findAllMe(user);
   }
@@ -78,14 +85,19 @@ export default class PortfolioController {
   /**
    * 포트폴리오 상세 정보 조회
    */
-  @MessagePattern('portfolio.findone')
+  @MessagePattern('portfolio.find.one')
   public async findOne(
     @Payload()
-    data: { user: User; portfolioId: number;
+    data: {
+      user: User;
+      portfolioId: number;
     },
   ): Promise<PortfolioDto> {
-    const portfolio =  await this.portfolioService.findOne(data.user, data.portfolioId);
-    return this.responseMapper.toPortfolioDto(portfolio)
+    const portfolio = await this.portfolioService.findOne(
+      data.user,
+      data.portfolioId,
+    );
+    return this.responseMapper.toPortfolioDto(portfolio);
   }
 
   /**

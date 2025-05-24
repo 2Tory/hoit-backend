@@ -15,7 +15,11 @@ import { ClientProxy } from '@nestjs/microservices';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 // ** Custom Imports
-import { LikeProjectResponseDto, RequestProfileLikeDto } from 'common-nestjs';
+import {
+  BlockProjectResponseDto,
+  LikeProjectResponseDto,
+  RequestProfileLikeDto,
+} from 'common-nestjs';
 import { RequestProfileBlockDto } from 'common-nestjs';
 import { RequestProfileReportDto } from 'common-nestjs';
 import { RequestProjectLikeDto } from 'common-nestjs';
@@ -76,7 +80,7 @@ export default class InteractionController {
   @Get('/like/profile')
   public async findAllLikeProfile(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('like.findall.profile', user)
+      .send('like.find.all.profile', user)
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -107,7 +111,7 @@ export default class InteractionController {
   @Get('/block/profile')
   public async findAllBlockProfile(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('block.findall.profile', user)
+      .send('block.find.all.profile', user)
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -144,7 +148,10 @@ export default class InteractionController {
       .send('like.save.project', { user, dto })
       .toPromise();
 
-    const message = code === 'save' ? '프로젝트 관심 등록 완료' : '프로젝트 관심 등록 취소 완료'
+    const message =
+      code === 'save'
+        ? '프로젝트 관심 등록 완료'
+        : '프로젝트 관심 등록 취소 완료';
 
     return CommonResponse.createResponseMessage({
       message,
@@ -153,11 +160,11 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: ' 관심 프로젝트 리스트 조회' })
-  @ApiResponse({type: LikeProjectResponseDto})
+  @ApiResponse({ type: LikeProjectResponseDto })
   @Get('/like/project')
   public async findAllLike(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('like.findall.project', user)
+      .send('like.find.all.project', user)
       .toPromise();
 
     return CommonResponse.createResponse<LikeProjectResponseDto>({
@@ -185,13 +192,14 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: '프로젝트 차단 리스트 조회' })
+  @ApiResponse({ type: BlockProjectResponseDto })
   @Get('/block/project')
   public async findAllBlockProject(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('block.findall.project', user)
+      .send('block.find.all.project', user)
       .toPromise();
 
-    return CommonResponse.createResponse({
+    return CommonResponse.createResponse<BlockProjectResponseDto>({
       data,
       message: '프로젝트 차단 리스트 조회 성공',
       statusCode: 200,

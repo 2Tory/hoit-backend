@@ -12,13 +12,11 @@ import { RequestChatSaveGroupDto } from 'common-nestjs';
 import { RequestChatSaveUserDto } from 'common-nestjs';
 import { RequestChatSendMessageDto } from 'common-nestjs';
 
-
 // ** Swagger Imports
 
 // ** Utils Imports
 
 // ** Response Imports
-
 
 @Controller({ path: '/chat', version: '1' })
 export default class ChatController {
@@ -27,7 +25,7 @@ export default class ChatController {
   /**
    * 채팅방 리스트 조회
    */
-  @MessagePattern('chat.findall')
+  @MessagePattern('chat.find.all')
   public async findAll(user: User) {}
 
   /**
@@ -120,5 +118,4 @@ export default class ChatController {
       userId: number;
     },
   ) {}
-
 }

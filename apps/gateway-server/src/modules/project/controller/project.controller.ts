@@ -21,7 +21,13 @@ import { GetUser } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Swagger Imports
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
@@ -100,7 +106,7 @@ export default class ProjectController {
   @Get('/me')
   public async findAllMe(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.findall.me', user)
+      .send('project.find.all.me', user)
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -114,7 +120,7 @@ export default class ProjectController {
   @Get('/')
   public async findAll(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.findall', user)
+      .send('project.find.all', user)
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -164,7 +170,7 @@ export default class ProjectController {
   @Get('/my/participating')
   public async findAllParticipating(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.findall.participating', user)
+      .send('project.find.all.participating', user)
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -182,7 +188,7 @@ export default class ProjectController {
   ): Promise<any> {
     console.log(keyword);
     const data = await this.userServiceClient
-      .send('project.findall.stack', { user, keyword })
+      .send('project.find.all.stack', { user, keyword })
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -196,7 +202,7 @@ export default class ProjectController {
   @Get('/search')
   public async findSearchKeyword(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.findall.search', user)
+      .send('project.find.all.search', user)
       .toPromise();
 
     return CommonResponse.createResponse({

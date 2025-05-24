@@ -4,7 +4,12 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
 import SystemService from '../service/system.service';
-import { RequestSystemUpdateThemeDto, SystemAlarmDto, SystemLanguageDto, SystemThemeDto } from 'common-nestjs';
+import {
+  RequestSystemUpdateThemeDto,
+  SystemAlarmDto,
+  SystemLanguageDto,
+  SystemThemeDto,
+} from 'common-nestjs';
 import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
 import { RequestSystemUpdateLanguageDto } from 'common-nestjs';
 import Setting from '../domain/system.setting.entity';
@@ -68,7 +73,7 @@ export default class SystemController {
     },
   ) {
     const setting = await this.systemService.updateAlarm(data.user, data.dto);
-    return this.mapper.toSystemAlarmDto(setting)
+    return this.mapper.toSystemAlarmDto(setting);
   }
 
   /**
@@ -91,13 +96,16 @@ export default class SystemController {
       dto: RequestSystemUpdateLanguageDto;
     },
   ) {
-    const setting = await this.systemService.updateLanguage(data.user, data.dto);
-    return this.mapper.toSystemLanguageDto(setting)
+    const setting = await this.systemService.updateLanguage(
+      data.user,
+      data.dto,
+    );
+    return this.mapper.toSystemLanguageDto(setting);
   }
   /**
    * FAQ 리스트 조회
    */
-  @MessagePattern('setting.findall.faq')
+  @MessagePattern('setting.find.all.faq')
   public async findAllFaq(user: User) {}
 
   /**

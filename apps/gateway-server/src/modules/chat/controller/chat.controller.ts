@@ -45,7 +45,7 @@ export default class ChatController {
   @Get('/')
   public async findAll(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('chat.findall', user)
+      .send('chat.find.all', user)
       .toPromise();
 
     return CommonResponse.createResponse({

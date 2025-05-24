@@ -59,7 +59,7 @@ export default class EngineerController {
     @Query('stacks') stack?: string,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('enginner.findall', { user, career, stack })
+      .send('enginner.find.all', { user, career, stack })
       .toPromise();
 
     return CommonResponse.createResponse({

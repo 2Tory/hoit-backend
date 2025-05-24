@@ -1,9 +1,22 @@
 // ** Nest Imports
-import { Body, Controller, Get, Inject, Patch, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
-import { RequestUserValidatePasswordDto, SystemAlarmResponseDto, SystemLanguageResponseDto, SystemThemeResponseDto } from 'common-nestjs';
+import {
+  RequestUserValidatePasswordDto,
+  SystemAlarmResponseDto,
+  SystemLanguageResponseDto,
+  SystemThemeResponseDto,
+} from 'common-nestjs';
 import { RequestUserUpdateDto } from 'common-nestjs';
 import { RequestSystemUpdateThemeDto } from 'common-nestjs';
 import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
@@ -13,13 +26,22 @@ import { GetUser } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Swagger Imports
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags, } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
 
 // ** Response Imports
-import {createServerExceptionResponse, createUnauthorizedResponse,} from 'common-nestjs';
+import {
+  createServerExceptionResponse,
+  createUnauthorizedResponse,
+} from 'common-nestjs';
 
 @ApiTags('System')
 @ApiBearerAuth('access-token')
@@ -85,7 +107,7 @@ export default class SystemController {
 
   @ApiOperation({ summary: '테마 수정' })
   @ApiBody({ type: RequestSystemUpdateThemeDto })
-  @ApiResponse({ type: SystemThemeResponseDto})
+  @ApiResponse({ type: SystemThemeResponseDto })
   @Patch('/theme')
   public async updateTheme(
     @GetUser() user: User,
@@ -95,14 +117,11 @@ export default class SystemController {
       .send('setting.update.theme', { user, dto })
       .toPromise();
 
-    return (
-      CommonResponse.createResponse <
-      SystemThemeResponseDto>({
-        data,
-        message: '테마 수정 성공',
-        statusCode: 200,
-      })
-    );
+    return CommonResponse.createResponse<SystemThemeResponseDto>({
+      data,
+      message: '테마 수정 성공',
+      statusCode: 200,
+    });
   }
 
   @ApiOperation({ summary: '푸시알림 조회' })
@@ -155,7 +174,7 @@ export default class SystemController {
 
   @ApiOperation({ summary: '언어 수정' })
   @ApiBody({ type: RequestSystemUpdateLanguageDto })
-  @ApiResponse({type: SystemLanguageResponseDto})
+  @ApiResponse({ type: SystemLanguageResponseDto })
   @Patch('/language')
   public async updateLanguage(
     @GetUser() user: User,
@@ -176,7 +195,7 @@ export default class SystemController {
   @Get('/faq')
   public async findAllFaq(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('setting.findall.faq', user)
+      .send('setting.find.all.faq', user)
       .toPromise();
 
     return CommonResponse.createResponse({
