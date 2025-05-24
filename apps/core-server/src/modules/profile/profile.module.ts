@@ -1,32 +1,32 @@
 // ** Nest Imports
-import { Module } from "@nestjs/common";
+import { Module } from '@nestjs/common';
 
 // ** Typeorm Imports
-import { TypeOrmModule } from "@nestjs/typeorm";
-import { TypeOrmExModule } from "common-nestjs";
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { TypeOrmExModule } from 'common-nestjs';
 
 // ** Custom Module Imports
-import ProfileService from "./service/profile.service";
-import ProfileController from "./controller/profile.controller";
-import ActivityHistory from "./domain/activity-history.entity";
-import Awards from "./domain/awards.entity";
-import Career from "./domain/career.entity";
-import Certificate from "./domain/certificate.entity";
-import Interested from "./domain/interested.entity";
-import ProfilePosition from "./domain/profile-position.entity";
-import ProfileStack from "./domain/profile-stack.entity";
-import ProfileUrl from "./domain/profile-url.entity";
-import Profile from "./domain/profile.entity";
-import ActivityHistoryRepository from "./repository/activity-history.repository";
-import AwardsRepository from "./repository/awards.repository";
-import CareerRepository from "./repository/career.repository";
-import CertificateRepository from "./repository/certificate.repository";
-import InterestedRepository from "./repository/interested.repository";
-import ProfilePositionRepository from "./repository/profile-position.repository";
-import ProfileStackRepository from "./repository/profile-stack.repository";
-import ProfileUrlRepository from "./repository/profile-url.repository";
-import ProfileRepository from "./repository/profile.repository";
-import UserModule from "../user/user.module";
+import ProfileService from './service/profile.service';
+import ProfileController from './controller/profile.controller';
+import ActivityHistory from './domain/activity-history.entity';
+import Awards from './domain/awards.entity';
+import Career from './domain/career.entity';
+import Certificate from './domain/certificate.entity';
+import Interested from './domain/interested.entity';
+import ProfilePosition from './domain/profile-position.entity';
+import ProfileStack from './domain/profile-stack.entity';
+import ProfileUrl from './domain/profile-url.entity';
+import Profile from './domain/profile.entity';
+import ActivityHistoryRepository from './repository/activity-history.repository';
+import AwardsRepository from './repository/awards.repository';
+import CareerRepository from './repository/career.repository';
+import CertificateRepository from './repository/certificate.repository';
+import InterestedRepository from './repository/interested.repository';
+import ProfilePositionRepository from './repository/profile-position.repository';
+import ProfileStackRepository from './repository/profile-stack.repository';
+import ProfileUrlRepository from './repository/profile-url.repository';
+import ProfileRepository from './repository/profile.repository';
+import UserModule from '../user/user.module';
 
 @Module({
   imports: [
@@ -54,7 +54,7 @@ import UserModule from "../user/user.module";
     ]),
     UserModule,
   ],
-  exports: [ProfileService],
+  exports: [ProfileService, TypeOrmExModule],
   controllers: [ProfileController],
   providers: [ProfileService],
 })

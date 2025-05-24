@@ -17,10 +17,12 @@ import LikeRepository from './repository/like.repository';
 import ReportRepository from './repository/report.repository';
 import ShareRepository from './repository/share.repository';
 import ProjectModule from '../project/project.module';
+import ProfileModule from '../profile/profile.module';
 
 @Module({
   imports: [
     forwardRef(() => ProjectModule),
+    forwardRef(() => ProfileModule),
     TypeOrmModule.forFeature([Block, Like, Report, Share]),
     TypeOrmExModule.forCustomRepository([
       BlockRepository,
