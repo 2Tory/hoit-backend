@@ -19,7 +19,7 @@ export * from './libs/dto/core/portfolio/portfolio.image.save.dto';
 export * from './libs/dto/core/portfolio/portfolio.image.update.dto';
 export * from './libs/dto/core/portfolio/portfolio.position.update.dto';
 export * from './libs/dto/core/portfolio/portfolio.save.dto';
-export * from './libs/dto/core/portfolio/portfolio.stack.update.dto';
+export * from './libs/dto/core/portfolio/portfolio.stack.dto';
 export * from './libs/dto/core/portfolio/portfolio.update.dto';
 export * from './libs/dto/core/portfolio/portfolio.url.save.dto';
 export * from './libs/dto/core/portfolio/portfolio.url.update.dto';

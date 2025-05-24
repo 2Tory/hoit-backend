@@ -19,7 +19,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { RequestPortfolioPositionUpdateDto } from './portfolio.position.update.dto';
-import { RequestPortfolioStackUpdateDto } from './portfolio.stack.update.dto';
+import { RequestPortfolioStackUpdateDto } from './portfolio.stack.dto';
 
 export class RequestPortfolioUpdateDto extends PortfolioBasicDto {
   @ApiProperty({

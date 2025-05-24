@@ -16,6 +16,7 @@ import User from '../../user/domain/user.entity';
 import PortfolioImage from '../domain/portfolio-image.entity';
 import PortfolioPosition from '../domain/portfolio-position.entity';
 import PortfolioStack from '../domain/portfolio-stack.entity';
+import Stack from '../../stack/domain/stack.entity';
 
 export default class PortfolioMapper {
   public toEntityFromSavePortfolio(
@@ -53,9 +54,7 @@ export default class PortfolioMapper {
     });
   }
 
-  public toEntityFromSavePortfolioStack(
-    portfolio: Portfolio,
-    stack: string,
+  public toEntityFromSavePortfolioStack(portfolio: Portfolio, stack: Stack,
   ): PortfolioStack {
     return new PortfolioStack({
       portfolioId: portfolio,
@@ -63,15 +62,12 @@ export default class PortfolioMapper {
     });
   }
 
-  public toEntityFromUpdatePortfolioStack(
-    portfolio: Portfolio,
-    dto: RequestPortfolioStackUpdateDto,
+  public toEntityFromUpdatePortfolioStack(portfolio: Portfolio,stack: Stack, dto: RequestPortfolioStackUpdateDto,
   ): PortfolioStack {
     return new PortfolioStack({
       portfolioId: portfolio,
-      portfolioStackId: dto.portfolioStackId,
-      stack: dto.stack,
-      isDeleted: dto.isDeleted,
+      stack: stack,
+      isDeleted: dto.isDeleted ?? false,
     });
   }
 

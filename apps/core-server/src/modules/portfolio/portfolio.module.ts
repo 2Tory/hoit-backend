@@ -19,6 +19,7 @@ import PortfolioPositionRepository from "./repository/portfolio-position.reposit
 import PortfolioStackRepository from "./repository/portfolio-stack.repository";
 import PortfolioUrlRepository from "./repository/portfolio-url.repository";
 import UserModule from "../user/user.module";
+import StackModule from "../stack/stack.module";
 
 @Module({
   imports: [
@@ -36,7 +37,8 @@ import UserModule from "../user/user.module";
         PortfolioStackRepository,
         PortfolioUrlRepository
     ]),
-    UserModule
+    UserModule,
+    StackModule,
   ],
   exports: [PortfolioService],
   controllers: [PortfolioController],

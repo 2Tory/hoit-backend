@@ -21,6 +21,7 @@ import { RequestPortfolioDisplayOrderUpdateDto } from 'common-nestjs';
 import { Transactional } from 'typeorm-transactional';
 import UserService from '../../user/service/user.service';
 import PortfolioResponseMapper from '../mapper/portfolio.response.mapper';
+import StackService from '../../stack/service/stack.service';
 
 
 @Injectable()
@@ -33,6 +34,9 @@ export default class PortfolioService {
     private readonly portfolioRepository: PortfolioRepository,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
+    @Inject(forwardRef(() => StackService))
+    private readonly stackService: StackService,
+
   ) {}
 
   private logger = new Logger(PortfolioService.name);
@@ -70,11 +74,12 @@ export default class PortfolioService {
 
       // 스택 저장
       for (const stack of dto.stacks) {
-        const info = this.mapper.toEntityFromSavePortfolioStack(
+        const info = await this.stackService.findOrSaveStack(stack)
+        const stackInfo = this.mapper.toEntityFromSavePortfolioStack(
           portfolio,
-          stack,
+          info,
         );
-        await this.portfolioStackRepository.save(info);
+        await this.portfolioStackRepository.save(stackInfo);
       }
 
       // 이미지 저장
@@ -184,54 +189,32 @@ export default class PortfolioService {
 
       // 스택 수정
       for (const stack of dto.stacks) {
-        const info = this.mapper.toEntityFromUpdatePortfolioStack(
-          portfolio,
-          stack,
-        );
-        const isUpdate = !!info.portfolioStackId;
-
-        // 기존 엔티티 조회 (중복 확인 & 존재 여부 검증용)
-        const exists = await this.portfolioStackRepository.findOne({
+        const info = await this.stackService.findOrSaveStack(stack);
+        const existingPortfolioStack = await this.portfolioStackRepository.findOne({
           where: {
             portfolioId: Equal(portfolio.portfolioId),
-            stack: stack.stack,
+            stack: Equal(info.stackId),
             deletedDate: null,
           },
         });
-
-        // 존재 여부 확인 (수정일 경우)
-        if (isUpdate) {
-          const current = await this.portfolioStackRepository.findOne({
-            where: {
-              portfolioStackId: info.portfolioStackId,
-              deletedDate: null,
-            },
-          });
-
-          if (!current) {
-            throw new NotFoundException('해당 스택 정보는 존재하지 않습니다.');
-          }
-
-          // 중복 스택명 존재 여부
-          if (exists && exists.portfolioStackId !== info.portfolioStackId) {
-            throw new BadRequestException(
-              `이미 '${stack.stack}' 스택이 존재합니다.`,
+        const stackInfo = this.mapper.toEntityFromUpdatePortfolioStack(portfolio, info, stack);
+        if (existingPortfolioStack){
+          stackInfo.portfolioStackId = existingPortfolioStack.portfolioStackId
+          if (stackInfo.isDeleted) {
+            await this.portfolioStackRepository.update(
+              existingPortfolioStack.portfolioStackId,
+              { isDeleted: true },
             );
+            await this.portfolioStackRepository.softDelete(
+              existingPortfolioStack.portfolioStackId,
+            );
+            continue;
           }
         }
-
-        // 신규 추가 시, 기존 동일 스택명이 있으면 ID 재사용
-        if (!isUpdate && exists) {
-          info.portfolioStackId = exists.portfolioStackId;
-        }
-
-        // 삭제 처리
-        if (info.portfolioStackId && info.isDeleted) {
-          await this.portfolioStackRepository.softDelete(info.portfolioStackId);
+        if (stackInfo.isDeleted) {
           continue;
         }
-
-        await this.portfolioStackRepository.save(info);
+        await this.portfolioStackRepository.save(stackInfo);
       }
 
       // 이미지 수정
@@ -353,7 +336,7 @@ export default class PortfolioService {
       where: { userId: Equal(user.userId), deletedDate: null },
       relations: [
         'portfolioPositions',
-        'portfolioStacks',
+        'portfolioStacks.stack',
         'portfolioImages',
         'portfolioUrls',
       ],

@@ -43,13 +43,15 @@ export default class PortfolioResponseMapper {
 
   public toPortfolioDto(entity: Portfolio): PortfolioDto {
     const entityData = { ...entity, ...entity.userId };
-
     const dto = plainToInstance(PortfolioDto, entityData, { excludeExtraneousValues: true })
     dto.positions = plainToInstance(PortfolioPositionResponseDto, entity.portfolioPositions ?? [], { excludeExtraneousValues: true });
-    dto.stacks = plainToInstance(PortfolioStackResponseDto, entity.portfolioStacks ?? [], { excludeExtraneousValues: true });
+    dto.stacks = plainToInstance(PortfolioStackResponseDto,entity.portfolioStacks?.map((ps) => ({
+        portfolioStackId: ps.portfolioStackId,stackId: ps.stack?.stackId,stack: ps.stack?.stack,
+      })) ?? [],
+      { excludeExtraneousValues: true }
+    );
     dto.portfolioImages = plainToInstance(PortfolioImageResponseDto, entity.portfolioImages ?? [], { excludeExtraneousValues: true });
     dto.urls = plainToInstance(PortfolioUrlResponseDto, entity.portfolioUrls ?? [], { excludeExtraneousValues: true });
-    
     return dto
   }
 

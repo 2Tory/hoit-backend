@@ -264,6 +264,9 @@ export default class ProfileService {
             continue;
           }
         }
+        if (stackInfo.isDeleted) {
+          continue;
+        }
         await this.profileStackRepository.save(stackInfo);
       }
 

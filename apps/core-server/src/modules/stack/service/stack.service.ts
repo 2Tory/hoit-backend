@@ -9,6 +9,7 @@ import { randomUUID } from 'crypto';
 import {
   InternalServerErrorException,
   NotFoundException,
+  RequestPortfolioStackSaveDto,
   RequestProfileStackSaveDto,
   User,
 } from 'common-nestjs';
@@ -61,7 +62,7 @@ export default class StackService {
    */
   @Transactional()
   public async findOrSaveStack(
-    dto: RequestProfileStackSaveDto,
+    dto: RequestProfileStackSaveDto | RequestPortfolioStackSaveDto,
   ): Promise<Stack> {
     const { stackId, stack } = dto;
     try {

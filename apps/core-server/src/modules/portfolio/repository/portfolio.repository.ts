@@ -15,7 +15,7 @@ export default class PortfolioRepository extends Repository<Portfolio> {
       relations: [
         'userId',
         'portfolioPositions',
-        'portfolioStacks',
+        'portfolioStacks.stack',
         'portfolioImages',
         'portfolioUrls',
       ],

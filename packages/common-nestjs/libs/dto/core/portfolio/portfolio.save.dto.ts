@@ -19,6 +19,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { RequestPortfolioStackSaveDto } from './portfolio.stack.dto';
 
 export class RequestPortfolioSaveDto extends PortfolioBasicDto {
   @ApiProperty({
@@ -47,14 +48,14 @@ export class RequestPortfolioSaveDto extends PortfolioBasicDto {
   positions: string[];
 
   @ApiProperty({
-    example: ['백엔드', '디자인'],
     description: '포트폴리오 스택 리스트',
-    type: [String],
+    type: [RequestPortfolioStackSaveDto],
   })
   @IsArray()
-  @IsString({ each: true })
+  @ValidateNested({ each: true })
+  @Type(() => RequestPortfolioStackSaveDto)
   @ArrayMinSize(1, { message: '포트폴리오 스택은 최소 1개 이상이어야 합니다.' })
-  stacks: string[];
+  stacks: RequestPortfolioStackSaveDto[];
 
   @ApiProperty({
     description: '포트폴리오 이미지 url 리스트',
@@ -69,5 +70,4 @@ export class RequestPortfolioSaveDto extends PortfolioBasicDto {
     message: '포트폴리오 이미지는 최대 10개까지만 허용됩니다.',
   })
   portfolioImages: RequestPortfolioImageSaveDto[];
-
 }
