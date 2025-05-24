@@ -13,6 +13,7 @@ import Comment from '../../comment/domain/comment.entity';
 export default class Mention extends BaseTimeEntity {
   @PrimaryGeneratedColumn({
     type: 'int',
+    unsigned: true,
     name: 'mention_id',
     comment: 'mention PK',
   })

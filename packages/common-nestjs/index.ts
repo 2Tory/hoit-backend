@@ -120,11 +120,18 @@ export * from './libs/entity/BaseTime.Entity';
 export * from './libs/decorators/user/user.decorators';
 
 // ** Enum
-export * from './libs/enum/alarm.type.enum';
-export * from './libs/enum/content.level.enum';
-export * from './libs/enum/content.priority.enum';
-export * from './libs/enum/content.status.enum';
-export * from './libs/enum/history.status.enum';
+export * from './libs/enum/alarm/alarm.type.enum';
+export * from './libs/enum/alarm/admin.alarm.type.enum';
+
+export * from './libs/enum/authority/authority.level.enum';
+export * from './libs/enum/authority/authority.type.enum';
+
+export * from './libs/enum/content/content.level.enum';
+export * from './libs/enum/content/content.priority.enum';
+export * from './libs/enum/content/content.status.enum';
+export * from './libs/enum/content/content.delay.enum';
+
+export * from './libs/enum/history/history.status.enum';
 
 export * from './libs/enum/project/project.education.enum';
 export * from './libs/enum/project/project.form.enum';

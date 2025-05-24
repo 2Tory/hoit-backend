@@ -15,6 +15,7 @@ import Content from '../../content/domain/content.entity';
 export default class Issue extends BaseTimeEntity {
   @PrimaryGeneratedColumn({
     type: 'int',
+    unsigned: true,
     name: 'issue_id',
     comment: 'issue PK',
   })

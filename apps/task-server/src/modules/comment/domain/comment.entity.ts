@@ -10,11 +10,13 @@ import { BaseTimeEntity } from 'common-nestjs';
 import Content from '../../content/domain/content.entity';
 import Mention from '../../mention/domain/mention.entity';
 import Alarm from '../../alarm/domain/alarm.entity';
+import AdminAlarm from '../../alarm/domain/admin.alarm.entity';
 
 @Entity({ name: 'TB_COMMENT' })
 export default class Comment extends BaseTimeEntity {
   @PrimaryGeneratedColumn({
     type: 'int',
+    unsigned: true,
     name: 'comment_id',
     comment: 'comment PK',
   })
@@ -64,4 +66,7 @@ export default class Comment extends BaseTimeEntity {
 
   @OneToMany(() => Alarm, (Alarm) => Alarm.comment)
   alarms: Alarm[];
+
+  @OneToMany(() => Alarm, (AdminAlarm) => AdminAlarm.comment)
+  adminAlarms: AdminAlarm[];
 }

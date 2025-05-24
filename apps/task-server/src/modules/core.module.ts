@@ -11,6 +11,7 @@ import TemplateModule from './template/template.module';
 import TicketModule from './ticket/ticket.module';
 import WbsModule from './wbs/wbs.module';
 import AlarmModule from './alarm/alarm.module';
+import AuthorityModule from './authority/authority.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import AlarmModule from './alarm/alarm.module';
     TemplateModule,
     TicketModule,
     WbsModule,
+    AuthorityModule,
   ],
   providers: [],
   exports: [],

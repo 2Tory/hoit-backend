@@ -4,7 +4,12 @@ import Ticket from '../../ticket/domain/ticket.entity';
 
 @Entity({ name: 'TB_WBS' })
 export default class Wbs extends BaseTimeEntity {
-  @PrimaryGeneratedColumn({ type: 'int', name: 'wbs_id', comment: 'WBS PK' })
+  @PrimaryGeneratedColumn({
+    type: 'int',
+    unsigned: 'true',
+    name: 'wbs_id',
+    comment: 'WBS PK',
+  })
   wbsId: number;
 
   @Column({

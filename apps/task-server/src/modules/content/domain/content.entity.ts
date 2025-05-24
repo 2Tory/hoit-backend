@@ -12,6 +12,7 @@ import {
   ContentPriorityEnum,
   ContentLevelEnum,
   ContentStatusEnum,
+  ContentDelayEnum,
 } from 'common-nestjs';
 import Ticket from '../../ticket/domain/ticket.entity';
 import Issue from '../../issue/domain/issue.entity';
@@ -19,11 +20,13 @@ import History from '../../history/domain/history.entity';
 import Comment from '../../comment/domain/comment.entity';
 import Mention from '../../mention/domain/mention.entity';
 import Alarm from '../../alarm/domain/alarm.entity';
+import AdminAlarm from '../../alarm/domain/admin.alarm.entity';
 
 @Entity({ name: 'TB_CONTENT' })
 export default class Content extends BaseTimeEntity {
   @PrimaryGeneratedColumn({
     type: 'int',
+    unsigned: true,
     name: 'content_id',
     comment: 'content PK',
   })
@@ -89,10 +92,18 @@ export default class Content extends BaseTimeEntity {
     type: 'enum',
     enum: ContentStatusEnum,
     nullable: false,
-    default: ContentStatusEnum.Ready,
+    default: ContentStatusEnum.WAIT,
     comment: '상태',
   })
   status: ContentStatusEnum;
+
+  @Column({
+    type: 'enum',
+    enum: ContentDelayEnum,
+    name: 'delay_reason',
+    comment: '지연 사유',
+  })
+  delayReason: ContentDelayEnum;
 
   @Column({
     type: 'tinyint',
@@ -123,4 +134,7 @@ export default class Content extends BaseTimeEntity {
 
   @OneToMany(() => Alarm, (Alarm) => Alarm.content)
   alarms: Alarm[];
+
+  @OneToMany(() => Alarm, (AdminAlarm) => AdminAlarm.content)
+  adminAlarms: AdminAlarm[];
 }

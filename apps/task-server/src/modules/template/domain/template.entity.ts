@@ -5,6 +5,7 @@ import { BaseTimeEntity } from 'common-nestjs';
 export default class Template extends BaseTimeEntity {
   @PrimaryGeneratedColumn({
     type: 'int',
+    unsigned: true,
     name: 'template_id',
     comment: 'template PK',
   })

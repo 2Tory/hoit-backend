@@ -17,6 +17,7 @@ import Content from '../../content/domain/content.entity';
 export default class Ticket extends BaseTimeEntity {
   @PrimaryGeneratedColumn({
     type: 'int',
+    unsigned: true,
     name: 'ticket_id',
     comment: 'ticket PK',
   })

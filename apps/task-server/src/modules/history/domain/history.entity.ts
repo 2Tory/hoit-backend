@@ -5,13 +5,19 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { BaseTimeEntity, HistoryStatusEnum } from 'common-nestjs';
+import {
+  BaseTimeEntity,
+  ContentDelayEnum,
+  ContentStatusEnum,
+  HistoryStatusEnum,
+} from 'common-nestjs';
 import Content from '../../content/domain/content.entity';
 
 @Entity({ name: 'TB_HISTORY' })
 export default class History extends BaseTimeEntity {
   @PrimaryGeneratedColumn({
     type: 'bigint',
+    unsigned: true,
     name: 'history_id',
     comment: 'history PK',
   })
@@ -51,6 +57,40 @@ export default class History extends BaseTimeEntity {
     comment: '행동 타입',
   })
   status: HistoryStatusEnum;
+
+  @Column({
+    type: 'enum',
+    enum: ContentStatusEnum,
+    nullable: true,
+    comment: '변경 전 상태',
+    name: 'before_status',
+  })
+  beforeStatus: ContentStatusEnum | null;
+
+  @Column({
+    type: 'enum',
+    enum: ContentStatusEnum,
+    nullable: true,
+    comment: '변경 후 상태',
+    name: 'after_status',
+  })
+  afterStatus: ContentStatusEnum | null;
+
+  @Column({
+    type: 'int',
+    comment: '상태 변경에 대한 순서',
+    nullable: true,
+  })
+  order: number;
+
+  @Column({
+    type: 'enum',
+    enum: ContentDelayEnum,
+    nullable: true,
+    comment: '지연 사유',
+    name: 'delay_reason',
+  })
+  delayReason: ContentDelayEnum | null;
 
   @Column({
     type: 'text',

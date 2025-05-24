@@ -14,6 +14,7 @@ import Comment from '../../comment/domain/comment.entity';
 export default class Alarm extends BaseTimeEntity {
   @PrimaryGeneratedColumn({
     type: 'bigint',
+    unsigned: true,
     name: 'alarm_id',
     comment: 'alarm PK',
   })
