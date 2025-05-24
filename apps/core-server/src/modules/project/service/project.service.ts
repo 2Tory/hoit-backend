@@ -1,5 +1,6 @@
 // ** Nest Imports
 import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 
 // ** Custom Module Imports
 import ProjectRepository from '../repository/project.repository';
@@ -15,6 +16,7 @@ import EngineerProposalRepository from '../../engineer/repository/engineer-propo
 
 // ** Dto Imports
 import {
+  InternalServerErrorException,
   NotFoundException,
   ProjectMemberRole,
   ProjectMemberSpot,
@@ -28,6 +30,7 @@ import {
 import Project from '../domain/project.entity';
 import { ILike } from 'typeorm';
 import StackRepository from '../repository/stack.repository';
+import { Transactional } from 'typeorm-transactional';
 
 @Injectable()
 export default class ProjectService {
@@ -48,62 +51,68 @@ export default class ProjectService {
   /**
    * 프로젝트 저장
    */
+  @Transactional()
   public async saveProject(user: User, dto: RequestProjectSaveDto) {
-    const project = this.projectRepository.create({
-      projectUid: crypto.randomUUID(),
-      title: dto.title,
-      detail: dto.detail,
-      form: dto.form,
-      recruitmentPeriod: dto.recruitmentPeriod,
-      progressPeriod: dto.progressPeriod,
-      education: dto.education,
-      personalHistory: dto.personalHistory,
-      location: dto.location,
-      userId: { userId: +user.userId },
-    });
+    try{
+      const project = this.projectRepository.create({
+        projectUid: randomUUID(),
+        title: dto.title,
+        detail: dto.detail,
+        form: dto.form,
+        recruitmentPeriod: dto.recruitmentPeriod,
+        progressPeriod: dto.progressPeriod,
+        education: dto.education,
+        personalHistory: dto.personalHistory,
+        location: dto.location,
+        userId: { userId: +user.userId },
+      });
 
-    const savedProject = await this.projectRepository.save(project);
+      const savedProject = await this.projectRepository.save(project);
 
-    const stacks = dto.stack.map((stackId) =>
-      this.projectStackRepository.create({
+      const stacks = dto.stack.map((stackId) =>
+        this.projectStackRepository.create({
+          projectId: savedProject,
+          stackId: { stackId },
+        }),
+      );
+      await this.projectStackRepository.save(stacks);
+
+      const parts = dto.part.map((part, i) =>
+        this.projectPartRepository.create({
+          part,
+          personnel: dto.personnel[i],
+          projectId: savedProject,
+        }),
+      );
+      await this.projectPartRepository.save(parts);
+
+      const tags = dto.tag.map((tag) =>
+        this.projectTagRepository.create({ tag, projectId: savedProject }),
+      );
+      await this.projectTagRepository.save(tags);
+
+      const competencies = dto.competency.map((competency) =>
+        this.projectCompetencyRepository.create({
+          competency,
+          projectId: savedProject,
+        }),
+      );
+      await this.projectCompetencyRepository.save(competencies);
+
+      const createrMember = this.projectMemberRepository.create({
+        projectMemberUid: randomUUID(),
+        userId: { userId: +user.userId },
         projectId: savedProject,
-        stackId: { stackId },
-      }),
-    );
-    await this.projectStackRepository.save(stacks);
+        spot: ProjectMemberSpot.MAKER,
+        role: ProjectMemberRole.CREATER,
+      });
+      await this.projectMemberRepository.save(createrMember);
 
-    const parts = dto.part.map((part, i) =>
-      this.projectPartRepository.create({
-        part,
-        personnel: dto.personnel[i],
-        projectId: savedProject,
-      }),
-    );
-    await this.projectPartRepository.save(parts);
-
-    const tags = dto.tag.map((tag) =>
-      this.projectTagRepository.create({ tag, projectId: savedProject }),
-    );
-    await this.projectTagRepository.save(tags);
-
-    const competencies = dto.competency.map((competency) =>
-      this.projectCompetencyRepository.create({
-        competency,
-        projectId: savedProject,
-      }),
-    );
-    await this.projectCompetencyRepository.save(competencies);
-
-    const createrMember = this.projectMemberRepository.create({
-      projectMemberUid: crypto.randomUUID(),
-      userId: { userId: +user.userId },
-      projectId: savedProject,
-      spot: ProjectMemberSpot.MAKER,
-      role: ProjectMemberRole.CREATER,
-    });
-    await this.projectMemberRepository.save(createrMember);
-
-    return savedProject;
+      return savedProject;
+    }catch(error){
+      this.logger.error('에러메세지', error.stack)
+      throw new InternalServerErrorException(`프로젝트 저장 중 문제가 발생했습니다: ${error.message || error}`);
+    }
   }
 
   /**
@@ -326,5 +335,13 @@ export default class ProjectService {
       stackId: s.stackId,
       stack: s.stack,
     }));
+  }
+
+  /**
+   * 프로젝트 아이디로 정보 조회
+   * @describe 프로젝트 정보 조회
+   */
+  public async findByIds(projectIds: number[]): Promise<Project[]> {
+    return await this.projectRepository.findByIds(projectIds)
   }
 }

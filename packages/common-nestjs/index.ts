@@ -98,6 +98,7 @@ export * from './libs/response/core/portfolio/portfolio.list.response.dto';
 export * from './libs/response/core/portfolio/portfolio.stack.response.dto';
 export * from './libs/response/core/portfolio/portfolio.url.response.dto';
 
+export * from './libs/response/core/interaction/like.project.response.dto';
 
 export * from './libs/response/core/system/system.alarm.dto';
 export * from './libs/response/core/system/system.language.dto';

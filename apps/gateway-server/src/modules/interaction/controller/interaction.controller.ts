@@ -15,7 +15,7 @@ import { ClientProxy } from '@nestjs/microservices';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 // ** Custom Imports
-import { RequestProfileLikeDto } from 'common-nestjs';
+import { LikeProjectResponseDto, RequestProfileLikeDto } from 'common-nestjs';
 import { RequestProfileBlockDto } from 'common-nestjs';
 import { RequestProfileReportDto } from 'common-nestjs';
 import { RequestProjectLikeDto } from 'common-nestjs';
@@ -26,6 +26,7 @@ import { GetUser } from 'common-nestjs';
 
 // ** Swagger Imports
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiConsumes,
   ApiOperation,
@@ -47,6 +48,7 @@ import {
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
 @UseGuards(JwtAccessGuard)
+@ApiBearerAuth('access-token')
 @Controller({ path: '/interaction', version: '1' })
 export default class InteractionController {
   constructor(
@@ -151,14 +153,14 @@ export default class InteractionController {
 
   @ApiOperation({ summary: ' 관심 프로젝트 리스트 조회' })
   @Get('/like/project')
-  public async findAllLikeProject(@GetUser() user: User): Promise<any> {
+  public async findAllLike(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('like.findall.project', user)
       .toPromise();
 
-    return CommonResponse.createResponse({
+    return CommonResponse.createResponse<LikeProjectResponseDto>({
       data,
-      message: '관심 플로젝트 리스트 조회 성공',
+      message: '관심 프로젝트 리스트 조회 성공',
       statusCode: 200,
     });
   }

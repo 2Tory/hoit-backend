@@ -21,7 +21,7 @@ import { GetUser } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Swagger Imports
-import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
@@ -36,6 +36,7 @@ import {
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
 @UseGuards(JwtAccessGuard)
+@ApiBearerAuth('access-token')
 @Controller({ path: '/project', version: '1' })
 export default class ProjectController {
   constructor(

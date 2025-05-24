@@ -1,5 +1,6 @@
+import { Equal } from 'typeorm';
 // ** Nest Imports
-import { Injectable, Logger } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 
 // ** Custom Module Imports
 import BlockRepository from '../repository/block.repository';
@@ -15,6 +16,7 @@ import ProfileRepository from '../../profile/repository/profile.repository';
 import {
   ConflictException,
   NotFoundException,
+  LikeProjectDto,
   RequestProfileBlockDto,
   RequestProfileLikeDto,
   RequestProfileReportDto,
@@ -24,6 +26,8 @@ import {
   TargetType,
   User,
 } from 'common-nestjs';
+import ProjectService from '../../project/service/project.service';
+import { InteractionResponseMapper } from '../mapper/interaction.response.mapper';
 
 @Injectable()
 export default class InteractionService {
@@ -34,9 +38,13 @@ export default class InteractionService {
     private readonly shareRepository: ShareRepository,
     private readonly projectRepository: ProjectRepository,
     private readonly profileRepository: ProfileRepository,
+    @Inject(forwardRef(() => ProjectService))
+    private readonly projectService: ProjectService,
   ) {}
 
   private logger = new Logger(InteractionService.name);
+
+  private mapper = new InteractionResponseMapper()
 
   /**
    * Engineer 프로필 관심 등록
@@ -268,6 +276,17 @@ export default class InteractionService {
 
     await this.likeRepository.save(newLike);
     return { liked: true, projectId: dto.projectId };
+  }
+
+  /**
+   * 관심 프로젝트 리스트 조회
+   * @describe 관심 프로젝트 리스트를 조회합니다.
+   */
+  public async findAllLikeProject(user: User): Promise<LikeProjectDto[]> {
+    const likes = await this.likeRepository.findLikeProjectByUserId(+user.userId)
+    const targetIds = likes.map((like) => like.targetId);
+    const projects = await this.projectService.findByIds(targetIds);
+    return this.mapper.toLikeProjectDto(projects);
   }
 
   /**

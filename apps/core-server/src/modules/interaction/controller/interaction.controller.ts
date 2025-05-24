@@ -5,6 +5,7 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 // ** Module Imports
 import InteractionService from '../service/interaction.service';
 import {
+  LikeProjectDto,
   RequestChatBlockDto,
   RequestProfileBlockDto,
   RequestProfileReportDto,
@@ -82,7 +83,9 @@ export default class InteractionController {
    * 프로젝트 관심 리스트 조회
    */
   @MessagePattern('like.findall.project')
-  public async findAllLikeProject(user: User) {}
+  public async findAllLikeProject(user: User): Promise<LikeProjectDto[]> {
+    return await this.interactionService.findAllLikeProject(user);
+  }
 
   /**
    * 프로젝트 차단 등록
