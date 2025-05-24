@@ -7,12 +7,20 @@ import SettingRepository from '../repository/system.setting.repository';
 import Setting from '../domain/system.setting.entity';
 import User from '../../user/domain/user.entity';
 import { SystemMapper } from '../mapper/system.mapper';
-import { BadRequestException, NotFoundException, RequestSystemUpdateAlarmDto, RequestSystemUpdateLanguageDto, SystemAlarmDto } from 'common-nestjs';
+import {
+  BadRequestException,
+  InternalServerErrorException,
+  NotFoundException,
+  RequestSystemUpdateAlarmDto,
+  RequestSystemUpdateLanguageDto,
+  SystemAlarmDto,
+} from 'common-nestjs';
 
 // ** Utils Imports
 
 // ** Dto Imports
 import { RequestSystemUpdateThemeDto } from 'common-nestjs';
+import { Transactional } from 'typeorm-transactional';
 
 @Injectable()
 export default class SystemService {
@@ -28,9 +36,17 @@ export default class SystemService {
    * 기본 세팅 저장
    * @description: 유저의 기본 세팅을 저장합니다.
    */
+  @Transactional()
   public async save(user: User): Promise<Setting> {
-    const system = this.mapper.toEntityDefaultSystem(user);
-    return await this.settingRepository.save(system);
+    try {
+      const system = this.mapper.toEntityDefaultSystem(user);
+      return await this.settingRepository.save(system);
+    } catch (error) {
+      this.logger.error('에러 메시지', error.stack);
+      throw new InternalServerErrorException(
+        `기본 세팅 정보 저장 중 문제가 발생했습니다: ${error.message || error}`,
+      );
+    }
   }
 
   /**
@@ -49,24 +65,32 @@ export default class SystemService {
    * 유저 테마 정보 수정
    * @description: 유저의 테마 정보를 수정합니다.
    */
+  @Transactional()
   public async updateTheme(
     user: User,
     dto: RequestSystemUpdateThemeDto,
   ): Promise<Setting> {
-    const setting = await this.findOneTheme(user);
+    try {
+      const setting = await this.findOneTheme(user);
 
-    if (dto.settingId && dto.settingId !== setting.settingId) {
-      throw new BadRequestException(
-        '요청의 설정 ID가 사용자 설정과 일치하지 않습니다.',
+      if (dto.settingId && dto.settingId !== setting.settingId) {
+        throw new BadRequestException(
+          '요청의 설정 ID가 사용자 설정과 일치하지 않습니다.',
+        );
+      }
+      Object.assign(setting, {
+        theme: dto.theme,
+        fontSize: dto.fontSize,
+      });
+
+      return await this.settingRepository.save(setting);
+    } catch (error) {
+      this.logger.error('에러 메시지', error.stack);
+      if(error instanceof BadRequestException) throw error
+      throw new InternalServerErrorException(
+        `유저 테마 수정 중 문제가 발생했습니다: ${error.message || error}`,
       );
     }
-
-    Object.assign(setting, {
-      theme: dto.theme,
-      fontSize: dto.fontSize,
-    });
-
-    return await this.settingRepository.save(setting);
   }
 
   /**
@@ -85,26 +109,35 @@ export default class SystemService {
    * 유저 알림 정보 수정
    * @description: 유저의 알림 정보를 수정합니다.
    */
+  @Transactional()
   public async updateAlarm(
     user: User,
     dto: RequestSystemUpdateAlarmDto,
   ): Promise<Setting> {
-    const setting = await this.findOneAlarm(user);
+    try {
+      const setting = await this.findOneAlarm(user);
 
-    if (dto.settingId && dto.settingId !== setting.settingId) {
-      throw new BadRequestException(
-        '요청의 설정 ID가 사용자 설정과 일치하지 않습니다.',
+      if (dto.settingId && dto.settingId !== setting.settingId) {
+        throw new BadRequestException(
+          '요청의 설정 ID가 사용자 설정과 일치하지 않습니다.',
+        );
+      }
+
+      Object.assign(setting, {
+        chat: dto.chat,
+        requestSent: dto.requestSent,
+        requestReceived: dto.requestReceived,
+        recommendedProject: dto.recommendedProject,
+      });
+
+      return await this.settingRepository.save(setting);
+    } catch (error) {
+      this.logger.error('에러 메시지', error.stack);
+      if(error instanceof BadRequestException) throw error
+      throw new InternalServerErrorException(
+        `유저 알림 수정 중 문제가 발생했습니다: ${error.message || error}`,
       );
     }
-
-    Object.assign(setting, {
-      chat: dto.chat,
-      requestSent: dto.requestSent,
-      requestReceived: dto.requestReceived,
-      recommendedProject: dto.recommendedProject
-    });
-
-    return await this.settingRepository.save(setting);
   }
 
   /**
@@ -123,22 +156,31 @@ export default class SystemService {
    * 유저 언어 정보 수정
    * @description: 유저의 언어 정보를 수정합니다.
    */
+  @Transactional()
   public async updateLanguage(
     user: User,
     dto: RequestSystemUpdateLanguageDto,
   ): Promise<Setting> {
-    const setting = await this.findOneLanguage(user);
+    try {
+      const setting = await this.findOneLanguage(user);
 
-    if (dto.settingId && dto.settingId !== setting.settingId) {
-      throw new BadRequestException(
-        '요청의 설정 ID가 사용자 설정과 일치하지 않습니다.',
+      if (dto.settingId && dto.settingId !== setting.settingId) {
+        throw new BadRequestException(
+          '요청의 설정 ID가 사용자 설정과 일치하지 않습니다.',
+        );
+      }
+
+      Object.assign(setting, {
+        language: dto.language,
+      });
+
+      return await this.settingRepository.save(setting);
+    } catch (error) {
+      this.logger.error('에러 메시지', error.stack);
+      if(error instanceof BadRequestException) throw error
+      throw new InternalServerErrorException(
+        `유저 언어 수정 중 문제가 발생했습니다: ${error.message || error}`,
       );
     }
-
-    Object.assign(setting, {
-      language: dto.language,
-    });
-
-    return await this.settingRepository.save(setting);
   }
 }

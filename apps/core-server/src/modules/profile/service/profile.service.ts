@@ -146,6 +146,7 @@ export default class ProfileService {
 
       return await this.findOne(user);
     } catch (error) {
+      this.logger.error('에러 메시지', error.stack);
       if (error instanceof ConflictException) throw error;
       throw new InternalServerErrorException(
         `프로필 저장 중 문제가 발생했습니다: ${error.message || error}`,
@@ -406,6 +407,7 @@ export default class ProfileService {
 
       return await this.findOne(user);
     } catch (error) {
+      this.logger.error('에러 메시지', error.stack);
       if (
         error instanceof NotFoundException ||
         error instanceof ForbiddenException

@@ -13,6 +13,7 @@ import { UserMapper } from '../mapper/user.mapper';
 // ** Utils Imports
 import {
   generatePassword,
+  InternalServerErrorException,
   RequestGoogleLoginDto,
   RequestSendVerificationCodeDto,
   RequestUserPasswordDto,
@@ -30,6 +31,7 @@ import AccountLocal from '../domain/account-local.entity';
 import { RequestIsPortfolioDto } from 'common-nestjs';
 import AccountGoogle from '../domain/account-google.entity';
 import User from '../domain/user.entity';
+import { Transactional } from 'typeorm-transactional';
 
 @Injectable()
 export default class UserService {
@@ -209,29 +211,47 @@ export default class UserService {
    * 유저 정보 수정
    * @description: 유저 정보를 수정합니다.
    */
+  @Transactional()
   public async update(user: User, dto: RequestUserUpdateDto): Promise<User> {
-    const info = this.mapper.toEntityFromSaveUser(user.userId, dto);
-
-    return await this.userRepository.save(info);
+    try {
+      const info = this.mapper.toEntityFromSaveUser(user.userId, dto);
+      return await this.userRepository.save(info);
+    } catch (error) {
+      this.logger.error('에러 메시지', error.stack);
+      throw new InternalServerErrorException(
+        `유저 정보 수정 중 문제가 발생했습니다: ${error.message || error}`,
+      );
+    }
   }
 
   /**
    * 포트폴리오 공개여부 수정
    * @description: 유저 포트폴리오 공개여부 수정합니다
    */
+  @Transactional()
   public async updateIsPortfolio(
     user: User,
     dto: RequestIsPortfolioDto,
   ): Promise<void> {
-    const userInfo = await this.userRepository.findOne({
-      where: { userId: user.userId, deletedDate: null },
-    });
+    try {
+      const userInfo = await this.userRepository.findOne({
+        where: { userId: user.userId, deletedDate: null },
+      });
 
-    if (!userInfo) throw new NotFoundException('유저 정보가 없습니다.');
+      if (!userInfo) throw new NotFoundException('유저 정보가 없습니다.');
 
-    await this.userRepository.update(userInfo.userId, {
-      isPortfolio: dto.isPortfolio,
-    });
+      await this.userRepository.update(userInfo.userId, {
+        isPortfolio: dto.isPortfolio,
+      });
+    } catch (error) {
+      this.logger.error('에러 메시지', error.stack);
+      if (error instanceof NotFoundException) throw error;
+      throw new InternalServerErrorException(
+        `포트폴리오 공개여부 수정 중 문제가 발생했습니다: ${
+          error.message || error
+        }`,
+      );
+    }
   }
 
   /**
@@ -241,11 +261,11 @@ export default class UserService {
   public async findOneIsPortfolio(userId: number): Promise<User> {
     const userInfo = await this.userRepository.findOne({
       where: { userId: userId, deletedDate: null },
-      select: ['userId', 'isPortfolio']
+      select: ['userId', 'isPortfolio'],
     });
 
     if (!userInfo) throw new NotFoundException('유저 정보가 없습니다.');
 
-    return userInfo
+    return userInfo;
   }
 }

@@ -93,6 +93,7 @@ export default class PortfolioService {
 
       return await this.findOne(user, port.portfolioId);
     } catch (error) {
+      this.logger.error('에러 메시지', error.stack);
       if (error instanceof NotFoundException) {
         throw error;
       }
@@ -293,6 +294,7 @@ export default class PortfolioService {
 
       return await this.findOne(user, portfolio.portfolioId);
     } catch (error) {
+      this.logger.error('에러 메시지', error.stack);
       if (
         error instanceof NotFoundException ||
         error instanceof BadRequestException
@@ -331,6 +333,7 @@ export default class PortfolioService {
       // 포트폴리오 삭제.
       return await this.portfolioRepository.softDelete(portfolioId);
     } catch (error) {
+      this.logger.error('에러 메시지', error.stack);
       if (error instanceof NotFoundException) {
         throw error;
       }
@@ -438,6 +441,7 @@ export default class PortfolioService {
 
       return await this.findAllMe(user);
     } catch (error) {
+      this.logger.error('에러 메시지', error.stack);
       if (
         error instanceof NotFoundException ||
         error instanceof BadRequestException
