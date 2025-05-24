@@ -340,6 +340,14 @@ export default class InteractionService {
    * 프로젝트 신고 등록
    */
   public async saveReportProject(user: User, dto: RequestProjectReportDto) {
+    const project = await this.projectRepository.findOne({
+      where: { projectId: dto.projectId, isDeleted: false },
+    });
+
+    if (!project) {
+      throw new NotFoundException('존재하지 않는 프로젝트입니다.');
+    }
+
     const newReport = this.reportRepository.create({
       userId: user.userId as any,
       targetType: TargetType.PROJECT,
