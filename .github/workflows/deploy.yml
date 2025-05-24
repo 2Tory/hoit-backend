@@ -12,7 +12,18 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v3
+        
+      - name: Print SSH Host (Debug)
+        run: echo "SSH_HOST: ${{ secrets.SSH_HOST }}"
 
+      - name: Ping SSH Host (Debug)
+        continue-on-error: true
+        run: ping -c 2 ${{ secrets.SSH_HOST }}
+
+      - name: Check SSH Port (Debug)
+        continue-on-error: true
+        run: nc -zv ${{ secrets.SSH_HOST }} 22 || echo 'Port 22 not open'
+        
       - name: Init SSH Known Hosts
         run: |
           mkdir -p ~/.ssh
