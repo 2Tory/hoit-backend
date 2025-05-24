@@ -22,14 +22,10 @@ import { PortfolioImageResponseDto } from './portfolio.image.response.dto';
 import { PortfolioStackResponseDto } from './portfolio.stack.response.dto';
 import { ResponseDto } from '../../../types';
 
-export class PortfolioDto {
+export class PortfolioBasicResponseDto {
   @ApiProperty({ example: 1, description: '포트폴리오 ID' })
   @Expose()
   portfolioId: number;
-
-  @ApiProperty({ example: 1, description: '유저 ID' })
-  @Expose()
-  userId: number;
 
   @ApiProperty({
     example: '포트폴리오 제목',
@@ -37,13 +33,6 @@ export class PortfolioDto {
   })
   @Expose()
   portfolioTitle: string;
-
-  @ApiProperty({
-    example: 5,
-    description: '포트폴리오 참여인원',
-  })
-  @Expose()
-  personnal: number;
 
   @ApiProperty({
     example: '2020-01',
@@ -66,16 +55,29 @@ export class PortfolioDto {
   @Expose()
   description: string;
 
+  @ApiProperty({ example: 1, description: '포트폴리오 순서' })
+  @Expose()
+  displayOrder: number;
+}
+
+export class PortfolioDto extends PortfolioBasicResponseDto {
+  @ApiProperty({ example: 1, description: '유저 ID' })
+  @Expose()
+  userId: number;
+  
+  @ApiProperty({
+    example: 5,
+    description: '포트폴리오 참여인원',
+  })
+  @Expose()
+  personnal: number;
+
   @ApiProperty({
     example: '포트폴리오 배포 중 - https://www.naver.com',
     description: '포트폴리오 배포현황',
   })
   @Expose()
   deployment: string;
-
-  @ApiProperty({ example: 1, description: '포트폴리오 순서' })
-  @Expose()
-  displayOrder: number;
 
   @ApiProperty({
     example: '포트폴리오 성과',
@@ -113,7 +115,6 @@ export class PortfolioDto {
   @Expose()
   urls: PortfolioUrlResponseDto[];
 }
-
 
 // ** POST, PATCH : /api/v1/portfolio
 // ** GET : /api/vi/portfolio/{portfolioId}

@@ -5,6 +5,8 @@ import {
   PortfolioStackResponseDto,
   PortfolioUrlResponseDto,
   PortfolioDto,
+  PortfolioListDto,
+  PortfolioSimpleDto,
 } from 'common-nestjs';
 import Portfolio from '../domain/portfolio.entity';
 import PortfolioUrl from '../domain/portfolio-url.entity';
@@ -12,6 +14,7 @@ import PortfolioImage from '../domain/portfolio-image.entity';
 import PortfolioPosition from '../domain/portfolio-position.entity';
 import PortfolioStack from '../domain/portfolio-stack.entity';
 import { plainToInstance } from 'class-transformer';
+import User from '../../user/domain/user.entity';
 
 export default class PortfolioResponseMapper {
   public toPortfolioPositionResponseDto(entity: PortfolioPosition): PortfolioPositionResponseDto {
@@ -42,12 +45,33 @@ export default class PortfolioResponseMapper {
     const entityData = { ...entity, ...entity.userId };
 
     const dto = plainToInstance(PortfolioDto, entityData, { excludeExtraneousValues: true })
+    dto.positions = plainToInstance(PortfolioPositionResponseDto, entity.portfolioPositions ?? [], { excludeExtraneousValues: true });
+    dto.stacks = plainToInstance(PortfolioStackResponseDto, entity.portfolioStacks ?? [], { excludeExtraneousValues: true });
+    dto.portfolioImages = plainToInstance(PortfolioImageResponseDto, entity.portfolioImages ?? [], { excludeExtraneousValues: true });
+    dto.urls = plainToInstance(PortfolioUrlResponseDto, entity.portfolioUrls ?? [], { excludeExtraneousValues: true });
+    
+    return dto
+  }
 
-    dto.positions = entity.portfolioPositions?.map((p) => this.toPortfolioPositionResponseDto(p)) ?? [];
-    dto.stacks = entity.portfolioStacks?.map((s) => this.toPortfolioStackResponseDto(s)) ?? [];
-    dto.portfolioImages = entity.portfolioImages?.map((i) => this.toPortfolioImageResponseDto(i)) ?? [];
-    dto.urls = entity.portfolioUrls?.map((u) => this.toPortfolioUrlResponseDto(u)) ?? [];
+  public toPortfolioSimpleDto(entity: Portfolio): PortfolioSimpleDto {
+    const mainImage = entity.portfolioImages?.reduce((prev, curr) => {
+      return prev.portfolioImageId < curr.portfolioImageId ? prev : curr;
+    }, entity.portfolioImages[0]);
+    
 
+    const entityData = {
+      ...entity,
+      portfolioImage: mainImage.imageFilePath,
+    };
+
+    return plainToInstance(PortfolioSimpleDto, entityData, {
+      excludeExtraneousValues: true,
+    });
+  }
+
+  public toPortfolioListDto(userEntity: User, portfolioEntities: Portfolio[]): PortfolioListDto {
+    const dto = plainToInstance(PortfolioListDto, userEntity, {excludeExtraneousValues: true})
+    dto.portfolios = portfolioEntities.map((p) => this.toPortfolioSimpleDto(p)) ?? [];
     return dto
   }
 

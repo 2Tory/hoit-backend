@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { ForbiddenException, forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 import { DataSource, EntityManager, Equal } from 'typeorm';
 
 // ** Custom Module Imports
@@ -10,7 +10,7 @@ import PortfolioUrlRepository from '../repository/portfolio-url.repository';
 import PortfolioRepository from '../repository/portfolio.repository';
 import Portfolio from '../domain/portfolio.entity';
 import User from '../../user/domain/user.entity';
-import { BadRequestException, InternalServerErrorException, NotFoundException } from 'common-nestjs';
+import { BadRequestException, InternalServerErrorException, NotFoundException, PortfolioListDto } from 'common-nestjs';
 import PortfolioMapper from '../mapper/portfolio.mapper';
 // ** Utils Imports
 
@@ -19,6 +19,8 @@ import { RequestPortfolioSaveDto } from 'common-nestjs';
 import { RequestPortfolioUpdateDto } from 'common-nestjs';
 import { RequestPortfolioDisplayOrderUpdateDto } from 'common-nestjs';
 import { Transactional } from 'typeorm-transactional';
+import UserService from '../../user/service/user.service';
+import PortfolioResponseMapper from '../mapper/portfolio.response.mapper';
 
 
 @Injectable()
@@ -29,11 +31,14 @@ export default class PortfolioService {
     private readonly portfolioStackRepository: PortfolioStackRepository,
     private readonly portfolioUrlRepository: PortfolioUrlRepository,
     private readonly portfolioRepository: PortfolioRepository,
+    @Inject(forwardRef(() => UserService))
+    private readonly userService: UserService,
   ) {}
 
   private logger = new Logger(PortfolioService.name);
 
   private mapper = new PortfolioMapper();
+  private responseMapper = new PortfolioResponseMapper();
 
   /**
    * 포트폴리오 저장
@@ -44,11 +49,11 @@ export default class PortfolioService {
     user: User,
     dto: RequestPortfolioSaveDto,
   ): Promise<Portfolio> {
-    try{
+    try {
       const count = await this.portfolioRepository.count({
         where: { userId: Equal(user.userId) },
       });
-      
+
       const port = this.mapper.toEntityFromSavePortfolio(dto, user, count + 1);
 
       // 포트폴리오 저장
@@ -56,13 +61,19 @@ export default class PortfolioService {
 
       // 포지션 저장
       for (const position of dto.positions) {
-        const info = this.mapper.toEntityFromSavePortfolioPosition(portfolio, position)
+        const info = this.mapper.toEntityFromSavePortfolioPosition(
+          portfolio,
+          position,
+        );
         await this.portfolioPositionRepository.save(info);
       }
 
       // 스택 저장
       for (const stack of dto.stacks) {
-        const info = this.mapper.toEntityFromSavePortfolioStack(portfolio, stack)
+        const info = this.mapper.toEntityFromSavePortfolioStack(
+          portfolio,
+          stack,
+        );
         await this.portfolioStackRepository.save(info);
       }
 
@@ -76,8 +87,8 @@ export default class PortfolioService {
       // url 저장
       for (const url of dto.urls ?? []) {
         await this.portfolioUrlRepository.save(
-          this.mapper.toEntityFromSavePortfolioUrl(port, url)
-        )
+          this.mapper.toEntityFromSavePortfolioUrl(port, url),
+        );
       }
 
       return await this.findOne(user, port.portfolioId);
@@ -95,6 +106,7 @@ export default class PortfolioService {
    * 포트폴리오 수정
    * @description: 유저 포트폴리오 정보를 수정합니다.
    */
+  @Transactional()
   public async update(
     user: User,
     dto: RequestPortfolioUpdateDto,
@@ -294,33 +306,44 @@ export default class PortfolioService {
    * 포트폴리오 soft 삭제
    * @description: 유저 포트폴리오 정보를 soft 삭제합니다
    */
+  @Transactional()
   public async softDelete(user: User, portfolioId: number): Promise<any> {
-    const exist = await this.portfolioRepository.findOne({
-      where: { userId: Equal(user.userId), portfolioId, deletedDate: null },
-    });
+    try {
+      const exist = await this.portfolioRepository.findOne({
+        where: { userId: Equal(user.userId), portfolioId, deletedDate: null },
+      });
 
-    if (!exist)
-      throw new NotFoundException('해당 포트폴리오가 존재하지 않습니다.');
+      if (!exist)
+        throw new NotFoundException('해당 포트폴리오가 존재하지 않습니다.');
 
-    const displayOrder = exist.displayOrder;
-    await this.portfolioRepository
-      .createQueryBuilder()
-      .update(Portfolio)
-      .set({ displayOrder: () => 'displayOrder - 1' })
-      .where('userId = :userId', { userId: user.userId })
-      .andWhere('displayOrder > :displayOrder', { displayOrder })
-      .execute();
+      const displayOrder = exist.displayOrder;
+      await this.portfolioRepository
+        .createQueryBuilder()
+        .update(Portfolio)
+        .set({ displayOrder: () => 'displayOrder - 1' })
+        .where('userId = :userId', { userId: user.userId })
+        .andWhere('displayOrder > :displayOrder', { displayOrder })
+        .execute();
 
-    // 포트폴리오 삭제.
-    return await this.portfolioRepository.softDelete(portfolioId);
+      // 포트폴리오 삭제.
+      return await this.portfolioRepository.softDelete(portfolioId);
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new InternalServerErrorException(
+        `포트폴리오 삭제 중 문제가 발생했습니다: ${error.message || error}`,
+      );
+    }
   }
 
   /**
    * 포트폴리오 전체 조회
    * @description: 유저 포트폴리오 전체 정보를 조회합니다
    */
-  public async findAll(user: User): Promise<Portfolio[]> {
-    return await this.portfolioRepository.find({
+  public async findAllMe(user: User): Promise<PortfolioListDto> {
+    const userInfo = await this.userService.findOneIsPortfolio(user.userId);
+    const portfolioList = await await this.portfolioRepository.find({
       where: { userId: Equal(user.userId), deletedDate: null },
       relations: [
         'portfolioPositions',
@@ -332,6 +355,8 @@ export default class PortfolioService {
         displayOrder: 'ASC',
       },
     });
+
+    return this.responseMapper.toPortfolioListDto(userInfo, portfolioList);
   }
 
   /**
@@ -353,55 +378,66 @@ export default class PortfolioService {
    * 포트폴리오 우선순위 수정
    * @description: 유저 포트폴리오 리스트 우선순위를 수정합니다.
    */
+  @Transactional()
   public async updateDisplayOrder(
     user: User,
     dto: RequestPortfolioDisplayOrderUpdateDto,
-  ): Promise<Portfolio[]> {
+  ): Promise<PortfolioListDto> {
+    try {
+      const ids = dto.portfolios.map((p) => p.portfolioId).sort();
+      const setIds = [...new Set(ids)];
 
-    const ids = dto.portfolios.map((p) => p.portfolioId).sort();
-    const setIds = [...new Set(ids)];
+      // 포트폴리오 ID 중복 체크
+      if (ids.length !== setIds.length) {
+        throw new BadRequestException(
+          '중복된 포트폴리오 ID가 포함되어 있습니다.',
+        );
+      }
 
-    // 포트폴리오 ID 중복 체크
-    if (ids.length !== setIds.length) {
-      throw new BadRequestException(
-        '중복된 포트폴리오 ID가 포함되어 있습니다.',
+      const orders = dto.portfolios.map((p) => p.displayOrder);
+      const uniqueOrders = [...new Set(orders)];
+      // 우선순위 중복 확인
+      if (orders.length !== uniqueOrders.length) {
+        throw new BadRequestException('중복된 우선순위가 있습니다.');
+      }
+
+      const exists = await this.portfolioRepository.find({
+        where: { userId: Equal(user.userId), deletedDate: null },
+      });
+
+      const existingIds = exists.map((port) => port.portfolioId).sort();
+      const isMatch =
+        existingIds.length === ids.length &&
+        existingIds.every((id, idx) => id === ids[idx]);
+
+      if (!isMatch) {
+        throw new BadRequestException(
+          '포트폴리오 목록이 현재와 일치하지 않습니다.',
+        );
+      }
+
+      const updatedPortfolios = exists.map((portfolio) => {
+        const matched = dto.portfolios.find(
+          (p) => p.portfolioId === portfolio.portfolioId,
+        );
+        return {
+          ...portfolio,
+          displayOrder: matched.displayOrder,
+        };
+      });
+
+      await this.portfolioRepository.save(updatedPortfolios);
+
+      return await this.findAllMe(user);
+    } catch (error) {
+      if (error instanceof NotFoundException || BadRequestException) {
+        throw error;
+      }
+      throw new InternalServerErrorException(
+        `포트폴리오 우선순위 수정 중 문제가 발생했습니다: ${
+          error.message || error
+        }`,
       );
     }
-
-    const orders = dto.portfolios.map((p) => p.displayOrder);
-    const uniqueOrders = [...new Set(orders)];
-    // 우선순위 중복 확인
-    if (orders.length !== uniqueOrders.length) {
-      throw new BadRequestException('중복된 우선순위가 있습니다.');
-    }
-
-    const exists = await this.portfolioRepository.find({
-      where: { userId: Equal(user.userId), deletedDate: null },
-    });
-
-    const existingIds = exists.map((port) => port.portfolioId).sort();
-    const isMatch =
-      existingIds.length === ids.length &&
-      existingIds.every((id, idx) => id === ids[idx]);
-
-    if (!isMatch) {
-      throw new BadRequestException(
-        '포트폴리오 목록이 현재와 일치하지 않습니다.',
-      );
-    }
-
-    const updatedPortfolios = exists.map((portfolio) => {
-      const matched = dto.portfolios.find(
-        (p) => p.portfolioId === portfolio.portfolioId,
-      );
-      return {
-        ...portfolio,
-        displayOrder: matched.displayOrder,
-      };
-    });
-
-    await this.portfolioRepository.save(updatedPortfolios);
-
-    return await this.findAll(user);
   }
 }

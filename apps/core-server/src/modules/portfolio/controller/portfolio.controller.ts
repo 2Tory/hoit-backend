@@ -7,7 +7,7 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 // ** Module Imports
 import PortfolioService from '../service/portfolio.service';
 import User from '../../user/domain/user.entity';
-import { PortfolioDto, RequestPortfolioSaveDto } from 'common-nestjs';
+import { PortfolioDto, PortfolioListDto, RequestPortfolioSaveDto } from 'common-nestjs';
 import { RequestPortfolioUpdateDto } from 'common-nestjs';
 import { RequestPortfolioDisplayOrderUpdateDto } from 'common-nestjs';
 import PortfolioResponseMapper from '../mapper/portfolio.response.mapper';
@@ -70,9 +70,9 @@ export default class PortfolioController {
   /**
    * 내 포트폴리오 리스트 조회
    */
-  @MessagePattern('portfolio.findall')
-  public async findAll(user: User): Promise<Portfolio[]> {
-    return await this.portfolioService.findAll(user);
+  @MessagePattern('portfolio.findall.me')
+  public async findAllMe(user: User): Promise<PortfolioListDto> {
+    return await this.portfolioService.findAllMe(user);
   }
 
   /**
@@ -98,7 +98,7 @@ export default class PortfolioController {
       user: User;
       dto: RequestPortfolioDisplayOrderUpdateDto;
     },
-  ): Promise<Portfolio[]> {
+  ): Promise<PortfolioListDto> {
     return await this.portfolioService.updateDisplayOrder(data.user, data.dto);
   }
 }

@@ -8,7 +8,7 @@ import { ClientProxy } from '@nestjs/microservices';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
-import { GetUser, CommonResponse, RequestIsPortfolioDto, PortfolioResponseDto } from 'common-nestjs';
+import { GetUser, CommonResponse, RequestIsPortfolioDto, PortfolioResponseDto, PortfolioListResponseDto } from 'common-nestjs';
 
 // ** Guard Imports
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
@@ -108,26 +108,22 @@ export default class PortfolioController {
   }
 
   @ApiOperation({ summary: '내 포트폴리오 리스트 조회' })
-  @Get('/')
-  public async findAll(): Promise<any> {
-    // testUser
-    const user = new User();
-    user.userId = 1;
-
+  @Get('/me')
+  public async findAll(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('portfolio.findall', user)
+      .send('portfolio.findall.me', user)
       .toPromise();
 
-    return CommonResponse.createResponse({
+    return CommonResponse.createResponse<PortfolioListResponseDto>({
       data,
       message: '내 포트폴리오 리스트 조회 성공',
       statusCode: 200,
     });
   }
 
-  @ApiOperation({ summary: '포트폴리오 상세 정보 조회' })
+  @ApiOperation({ summary: '내 포트폴리오 상세 정보 조회' })
   @ApiResponse({ type: PortfolioResponseDto })
-  @Get('/:portfolioId')
+  @Get('/me/:portfolioId')
   public async findOne(
     @GetUser() user: User,
     @Param('portfolioId') portfolioId: number,
@@ -147,18 +143,14 @@ export default class PortfolioController {
   @ApiBody({ type: RequestPortfolioDisplayOrderUpdateDto })
   @Patch('/displayOrder')
   public async updateDisplayO(
-    /*@GetUser() user: User*/
+    @GetUser() user: User,
     @Body() dto: RequestPortfolioDisplayOrderUpdateDto,
   ): Promise<any> {
-    // testUser
-    const user = new User();
-    user.userId = 1;
-
     const data = await this.userServiceClient
       .send('portfolio.update.display.order', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse({
+    return CommonResponse.createResponse<PortfolioListResponseDto>({
       data,
       message: '포트폴리오 우선순위 수정 성공',
       statusCode: 200,

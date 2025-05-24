@@ -24,12 +24,12 @@ import { v4 as uuidv4 } from 'uuid';
 
 // ** Dto Imports
 import { RequestUserSaveDto } from 'common-nestjs';
-import User from '../domain/user.entity';
 import { BadRequestException, NotFoundException } from 'common-nestjs';
 import { RequestUserLoginDto } from 'common-nestjs';
 import AccountLocal from '../domain/account-local.entity';
 import { RequestIsPortfolioDto } from 'common-nestjs';
 import AccountGoogle from '../domain/account-google.entity';
+import User from '../domain/user.entity';
 
 @Injectable()
 export default class UserService {
@@ -201,7 +201,7 @@ export default class UserService {
 
     // 기본 세팅 저장
     await this.systemService.save(user);
-    
+
     return user;
   }
 
@@ -232,5 +232,20 @@ export default class UserService {
     await this.userRepository.update(userInfo.userId, {
       isPortfolio: dto.isPortfolio,
     });
+  }
+
+  /**
+   * 포트폴리오 공개여부 조회
+   * @description: 유저 포트폴리오 공개여부 조회합니다
+   */
+  public async findOneIsPortfolio(userId: number): Promise<User> {
+    const userInfo = await this.userRepository.findOne({
+      where: { userId: userId, deletedDate: null },
+      select: ['userId', 'isPortfolio']
+    });
+
+    if (!userInfo) throw new NotFoundException('유저 정보가 없습니다.');
+
+    return userInfo
   }
 }
