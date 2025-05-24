@@ -10,42 +10,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v3
 
-      - name: Set SSH Key & Known Hosts
+      - name: Init SSH Known Hosts
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+          touch ~/.ssh/known_hosts
+          ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Add SSH Private Key
+        run: |
+          printf "%s" "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 400 ~/.ssh/id_rsa
 
       - name: Deploy to Staging
         run: |
-          ssh -i ~/.ssh/id_rsa ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << 'EOF'
-            export NVM_DIR="$HOME/.nvm"
-            export PM2_HOME="$HOME/.pm2"
-            source "$NVM_DIR/nvm.sh"
-            nvm use 18
-
-            rm -rf ~/hoit-backend
-            mkdir -p ~/hoit-backend
-          EOF
-
-          rsync -av --exclude="node_modules" ./ ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/hoit-backend/
-
-          ssh -i ~/.ssh/id_rsa ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << 'EOF'
-            export NVM_DIR="$HOME/.nvm"
-            export PM2_HOME="$HOME/.pm2"
-            source "$NVM_DIR/nvm.sh"
-            nvm use 18
-
-            cd ~/hoit-backend
-
-            pnpm install
-            pnpm turbo run build --no-cache
-
-            pm2 delete all || true
-            pm2 start ecosystem.config.js --env staging
-            pm2 save
-          EOF
+          ssh -i ~/.ssh/id_rsa ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "rm -rf ~/hoit-backend/*"
+          rsync -av -e "ssh -i ~/.ssh/id_rsa" --exclude='node_modules' ./ ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/hoit-backend/
+          ssh -i ~/.ssh/id_rsa ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "source /home/${{ secrets.SSH_USER }}/.nvm/nvm.sh && nvm use 18 && cd ~/hoit-backend && pnpm install && pnpm run build:stg --no-cache && pm2 start ecosystem.config.js --env staging && pm2 save"
