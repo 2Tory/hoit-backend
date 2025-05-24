@@ -36,6 +36,21 @@ export default class InteractionService {
    * Engineer 프로필 관심 등록
    */
   public async saveLikeProfile(user: User, dto: RequestProfileLikeDto) {
+    const blocked = await this.blockRepository.findOne({
+      where: {
+        userId: +user.userId as any,
+        targetType: TargetType.PROFILE,
+        targetId: dto.profileId,
+        isDeleted: false,
+      },
+    });
+
+    if (blocked) {
+      throw new ConflictException(
+        '해당 프로필은 차단되어 있어 관심 등록할 수 없습니다.',
+      );
+    }
+
     const existing = await this.likeRepository.findOne({
       where: {
         userId: +user.userId as any,
