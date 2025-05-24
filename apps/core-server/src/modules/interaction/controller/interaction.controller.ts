@@ -1,10 +1,17 @@
 // ** Nest Imports
-import { Controller } from "@nestjs/common";
-import { MessagePattern, Payload } from "@nestjs/microservices";
+import { Controller } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
-import InteractionService from "../service/interaction.service";
-import { RequestChatBlockDto, RequestProfileBlockDto, RequestProjectBlockDto, RequestProjectLikeDto, RequestProjectReportDto, User } from "common-nestjs";
+import InteractionService from '../service/interaction.service';
+import {
+  RequestChatBlockDto,
+  RequestProfileBlockDto,
+  RequestProjectBlockDto,
+  RequestProjectLikeDto,
+  RequestProjectReportDto,
+  User,
+} from 'common-nestjs';
 import { RequestProfileLikeDto } from 'common-nestjs';
 
 // ** Swagger Imports
@@ -18,12 +25,14 @@ export default class InteractionController {
   constructor(private readonly interactionService: InteractionService) {}
 
   /**
-   * Engineer 프로필 관심 등록/취소
+   * Engineer 프로필 관심 등록
    */
   @MessagePattern('like.save.profile')
   public async saveLikeProfile(
     @Payload() data: { user: User; dto: RequestProfileLikeDto },
-  ) {}
+  ) {
+    return await this.interactionService.saveLikeProfile(data.user, data.dto);
+  }
 
   /**
    * Engineer 프로필 관심 리스트 조회
@@ -74,7 +83,7 @@ export default class InteractionController {
   public async saveBlockProject(
     @Payload() data: { user: User; dto: RequestProjectBlockDto },
   ) {
-    return await this.interactionService.saveBlockProject(data.user, data.dto)
+    return await this.interactionService.saveBlockProject(data.user, data.dto);
   }
 
   /**
