@@ -35,6 +35,8 @@ import { ConflictException } from 'common-nestjs';
 import { RequestProfileSaveDto } from 'common-nestjs';
 import Profile from '../domain/profile.entity';
 import { Transactional } from 'typeorm-transactional';
+import StackService from '../../stack/service/stack.service';
+import Stack from '../../stack/domain/stack.entity';
 
 @Injectable()
 export default class ProfileService {
@@ -50,6 +52,8 @@ export default class ProfileService {
     private readonly profileUrlRepository: ProfileUrlRepository,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
+    @Inject(forwardRef(() => StackService))
+    private readonly stackService: StackService,
   ) {}
 
   private logger = new Logger(ProfileService.name);
@@ -96,9 +100,12 @@ export default class ProfileService {
 
       // 기술스택 저장
       for (const stack of dto.stacks ?? []) {
+        // 스택 존재 여부 확인
+        const info = await this.stackService.findOrSaveStack(stack);
         const stackInfo = this.mapper.toEntityFromSaveProfileStack(
           profile,
-          stack,
+          info,
+          stack.level,
         );
         await this.profileStackRepository.save(stackInfo);
       }
@@ -166,7 +173,6 @@ export default class ProfileService {
     try {
       // user 기본정보 수정
       const basic = await this.userService.update(user, dto);
-
       // 기존 프로필 존재 여부 확인
       const existingProfile = await this.profileRepository.findOneByUserId(
         user,
@@ -236,34 +242,29 @@ export default class ProfileService {
 
       // 기술스택 수정
       for (const info of dto.stacks ?? []) {
-        const stack = this.mapper.toEntityFromUpdateProfileStack(profile, info);
-        const existingStack =
-          !stack.profileStackId &&
-          (await this.profileStackRepository.findOne({
-            where: {
-              profileId: Equal(profile.profileId),
-              stack: stack.stack,
-              deletedDate: null,
-            },
-          }));
-
-        if (existingStack) stack.profileStackId = existingStack.profileStackId;
-
-        if (stack.profileStackId) {
-          const exists = await this.profileStackRepository.findOne({
-            where: { profileStackId: stack.profileStackId, deletedDate: null },
-          });
-
-          if (!exists)
-            throw new NotFoundException('해당 스택은 존재하지 않습니다.');
-
-          // 기술스택 삭제
-          if (stack.isDeleted) {
-            await this.profileStackRepository.softDelete(stack.profileStackId);
+        const stack = await this.stackService.findOrSaveStack(info);
+        const existingProfileStack = await this.profileStackRepository.findOne({
+          where: {
+            profileId: Equal(profile.profileId),
+            stack: Equal(stack.stackId),
+            deletedDate: null,
+          },
+        });
+        const stackInfo = this.mapper.toEntityFromUpdateProfileStack(profile, stack, info );
+        if (existingProfileStack){
+          stackInfo.profileStackId = existingProfileStack.profileStackId
+          if (stackInfo.isDeleted) {
+            await this.profileStackRepository.update(
+              existingProfileStack.profileStackId,
+              { isDeleted: true },
+            );
+            await this.profileStackRepository.softDelete(
+              existingProfileStack.profileStackId,
+            );
             continue;
           }
         }
-        await this.profileStackRepository.save(info);
+        await this.profileStackRepository.save(stackInfo);
       }
 
       // 수상경력 수정

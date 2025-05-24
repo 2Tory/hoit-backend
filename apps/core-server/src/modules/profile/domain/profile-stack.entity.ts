@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { ProfileLevel } from '../enum/profile.level.enum';
 import Profile from './profile.entity';
+import Stack from '../../stack/domain/stack.entity';
 
 @Entity({ name: 'TB_PROFILE_STACK' })
 export default class ProfileStack extends BaseTimeEntity {
@@ -33,15 +34,6 @@ export default class ProfileStack extends BaseTimeEntity {
   })
   level: ProfileLevel;
 
-  @Column({
-    type: 'varchar',
-    length: 100,
-    nullable: false,
-    name: 'stack',
-    comment: '스택',
-  })
-  stack: string;
-
   @DeleteDateColumn({ name: 'deleted_date', nullable: true })
   deletedDate: Date;
 
@@ -60,4 +52,11 @@ export default class ProfileStack extends BaseTimeEntity {
   })
   @JoinColumn({ name: 'profile_id' })
   profileId: Profile;
+
+  @ManyToOne(() => Stack, (stack) => stack.projectStacks, {
+    onDelete: 'CASCADE',
+    nullable: false,
+  })
+  @JoinColumn({ name: 'stack_id' })
+  stack: Stack;
 }

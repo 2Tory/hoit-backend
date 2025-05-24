@@ -5,14 +5,25 @@ import { ApiProperty } from '@nestjs/swagger';
 import { ProfileLevel } from '../../../enum/profile/profile.level.enum'
 
 // ** Pipe Imports
-import { IsEnum, IsString } from 'class-validator';
+import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class RequestProfileStackSaveDto {
   @ApiProperty({
+    example: 1,
+    description: '스택ID',
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  stackId: number;
+
+  @ApiProperty({
     example: '스택명',
     description: '스택명',
+    required: false
   })
   @IsString()
+  @IsOptional()
   stack: string;
 
   @ApiProperty({

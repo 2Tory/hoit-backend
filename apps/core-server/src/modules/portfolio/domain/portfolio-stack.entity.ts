@@ -1,6 +1,14 @@
-import { BaseTimeEntity } from "common-nestjs";
-import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import Portfolio from "./portfolio.entity";
+import { BaseTimeEntity } from 'common-nestjs';
+import {
+  Column,
+  DeleteDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import Portfolio from './portfolio.entity';
+import Stack from '../../stack/domain/stack.entity';
 
 @Entity({ name: 'TB_PORTFOLIO_STACK' })
 export default class PortfolioStack extends BaseTimeEntity {
@@ -15,15 +23,6 @@ export default class PortfolioStack extends BaseTimeEntity {
     comment: 'TB_PORTFOLIO_STACK PK',
   })
   portfolioStackId: number;
-
-  @Column({
-    type: 'varchar',
-    length: 100,
-    nullable: false,
-    name: 'stack',
-    comment: '기술 스택',
-  })
-  stack: string;
 
   @DeleteDateColumn({ name: 'deleted_date', nullable: true })
   deletedDate: Date;
@@ -43,4 +42,11 @@ export default class PortfolioStack extends BaseTimeEntity {
   })
   @JoinColumn({ name: 'portfolio_id' })
   portfolioId: Portfolio;
+
+  @ManyToOne(() => Stack, (stack) => stack.portfolioStacks, {
+    onDelete: 'CASCADE',
+    nullable: false,
+  })
+  @JoinColumn({ name: 'stack_id' })
+  stack: Stack;
 }

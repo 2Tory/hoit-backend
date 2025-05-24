@@ -27,6 +27,7 @@ import ProfileStackRepository from './repository/profile-stack.repository';
 import ProfileUrlRepository from './repository/profile-url.repository';
 import ProfileRepository from './repository/profile.repository';
 import UserModule from '../user/user.module';
+import StackModule from '../stack/stack.module';
 
 @Module({
   imports: [
@@ -53,6 +54,7 @@ import UserModule from '../user/user.module';
       ProfileRepository,
     ]),
     UserModule,
+    StackModule
   ],
   exports: [ProfileService, TypeOrmExModule],
   controllers: [ProfileController],

@@ -19,6 +19,7 @@ import TicketModule from './ticket/ticket.module';
 import TemplateModule from './template/template.module';
 import WbsModule from './wbs/wbs.module';
 import MentionModule from './mention/mention.module';
+import StackModule from './stack/stack.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import MentionModule from './mention/mention.module';
     SystemModule,
     ChatModule,
     EngineerModule,
+    StackModule,
     AlarmModule,
     CommentModule,
     CommentModule,

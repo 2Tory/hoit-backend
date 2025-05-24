@@ -186,7 +186,6 @@ export default class ProjectController {
     @GetUser() user: User,
     @Query('keyword') keyword: string,
   ): Promise<any> {
-    console.log(keyword);
     const data = await this.userServiceClient
       .send('project.find.all.stack', { user, keyword })
       .toPromise();

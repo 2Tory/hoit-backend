@@ -29,7 +29,6 @@ import {
 } from 'common-nestjs';
 import Project from '../domain/project.entity';
 import { ILike } from 'typeorm';
-import StackRepository from '../repository/stack.repository';
 import { Transactional } from 'typeorm-transactional';
 
 @Injectable()
@@ -43,7 +42,6 @@ export default class ProjectService {
     private readonly projectTagRepository: ProjectTagRepository,
     private readonly engineerSupportRepository: EngineerSupportRepository,
     private readonly engineerProposalRepository: EngineerProposalRepository,
-    private readonly stackRepository: StackRepository,
   ) {}
 
   private logger = new Logger(ProjectService.name);
@@ -320,25 +318,7 @@ export default class ProjectService {
     );
     return d === 0 ? 'D-DAY' : d > 0 ? `D-${d}` : '마감';
   }
-
-  /**
-   * 프로젝트 기술 스택 조회
-   */
-  public async findAllStack(user: User, keyword?: string) {
-    const stacks = await this.stackRepository.find({
-      where: {
-        stack: ILike(`%${keyword ?? ''}%`),
-        isDeleted: false,
-      },
-      take: 10,
-    });
-
-    return stacks.map((s) => ({
-      stackId: s.stackId,
-      stack: s.stack,
-    }));
-  }
-
+  
   /**
    * 프로젝트 아이디로 정보 조회
    * @describe 프로젝트 정보 조회

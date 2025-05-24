@@ -7,11 +7,18 @@ import {
   PrimaryGeneratedColumn,
   Unique,
 } from 'typeorm';
-import ProjectStack from './project-stack.entity';
+import ProjectStack from '../../project/domain/project-stack.entity';
+import PortfolioStack from '../../portfolio/domain/portfolio-stack.entity';
+import ProfileStack from '../../profile/domain/profile-stack.entity';
 
 @Entity({ name: 'TB_STACK' })
 @Unique(['stack'])
 export default class Stack extends BaseTimeEntity {
+  constructor(partial?: Partial<Stack>) {
+    super();
+    Object.assign(this, partial);
+  }
+
   @PrimaryGeneratedColumn({
     type: 'int',
     name: 'stack_id',
@@ -42,4 +49,10 @@ export default class Stack extends BaseTimeEntity {
 
   @OneToMany(() => ProjectStack, (projectStack) => projectStack.stackId)
   projectStacks: ProjectStack[];
+
+  @OneToMany(() => ProfileStack, (profileStack) => profileStack.stack)
+  profileStacks: ProfileStack[];
+
+  @OneToMany(() => PortfolioStack, (portfolioStack) => portfolioStack.stack)
+  portfolioStacks: PortfolioStack[];
 }

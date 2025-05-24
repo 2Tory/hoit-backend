@@ -8,7 +8,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import Project from './project.entity';
-import Stack from './stack.entity';
+import Stack from '../../stack/domain/stack.entity';
 
 @Entity({ name: 'TB_PROJECT_STACK' })
 export default class ProjectStack extends BaseTimeEntity {

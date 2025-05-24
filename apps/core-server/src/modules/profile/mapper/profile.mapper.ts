@@ -17,6 +17,7 @@ import {
   RequestCertificatesUpdateDto,
   RequestActivityUpdateDto,
   RequestProfileUrlUpdateDto,
+  ProfileLevel,
 } from 'common-nestjs';
 import Profile from '../domain/profile.entity';
 import User from '../../user/domain/user.entity';
@@ -28,6 +29,8 @@ import Certificate from '../domain/certificate.entity';
 import ActivityHistory from '../domain/activity-history.entity';
 import Interested from '../domain/interested.entity';
 import ProfileUrl from '../domain/profile-url.entity';
+import { plainToInstance } from 'class-transformer';
+import Stack from '../../stack/domain/stack.entity';
 
 export class ProfileMapper {
   public toEntityFromSaveProfile(
@@ -99,28 +102,19 @@ export class ProfileMapper {
     });
   }
 
-  public toEntityFromSaveProfileStack(
-    profile: Profile,
-    dto: RequestProfileStackSaveDto,
-  ): ProfileStack {
-    return new ProfileStack({
-      profileId: profile,
-      level: dto.level,
-      stack: dto.stack,
-    });
+  public toEntityFromSaveProfileStack(profile: Profile, stack: Stack, level: ProfileLevel): ProfileStack {
+    return new ProfileStack({profileId: profile, stack, level})
+
   }
 
-  public toEntityFromUpdateProfileStack(
-    profile: Profile,
-    dto: RequestProfileStackUpdateDto,
-  ): ProfileStack {
+  public toEntityFromUpdateProfileStack( profile: Profile, stack: Stack, dto: RequestProfileStackUpdateDto ): ProfileStack {
     return new ProfileStack({
-      profileStackId: dto.profileStackId,
       profileId: profile,
+      stack,
       level: dto.level,
-      stack: dto.stack,
-      isDeleted: dto.isDeleted,
-    });
+      isDeleted: dto.isDeleted ?? false
+    })
+
   }
 
   public toEntityFromSaveAwards(
