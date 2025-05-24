@@ -293,7 +293,10 @@ export default class PortfolioService {
 
       return await this.findOne(user, portfolio.portfolioId);
     } catch (error) {
-      if (error instanceof NotFoundException || BadRequestException) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
         throw error;
       }
       throw new InternalServerErrorException(
@@ -384,36 +387,41 @@ export default class PortfolioService {
     dto: RequestPortfolioDisplayOrderUpdateDto,
   ): Promise<PortfolioListDto> {
     try {
-      const ids = dto.portfolios.map((p) => p.portfolioId).sort();
-      const setIds = [...new Set(ids)];
+      const ids = dto.portfolios.map((p) => p.portfolioId);
+      const displayOrders = dto.portfolios.map((p) => p.displayOrder);
 
       // 포트폴리오 ID 중복 체크
-      if (ids.length !== setIds.length) {
+      if (new Set(ids).size !== ids.length) {
         throw new BadRequestException(
           '중복된 포트폴리오 ID가 포함되어 있습니다.',
         );
       }
-
-      const orders = dto.portfolios.map((p) => p.displayOrder);
-      const uniqueOrders = [...new Set(orders)];
-      // 우선순위 중복 확인
-      if (orders.length !== uniqueOrders.length) {
+      if (new Set(displayOrders).size !== displayOrders.length) {
         throw new BadRequestException('중복된 우선순위가 있습니다.');
       }
+      const isSequential = (numbers: number[]) => {
+        const sorted = [...numbers].sort((a, b) => a - b);
+        return sorted.every((num, idx) => num === idx + 1);
+      };
 
+      if (!isSequential(displayOrders)) {
+        throw new BadRequestException(
+          '우선순위는 1부터 시작하는 연속된 숫자여야 합니다.',
+        );
+      }
       const exists = await this.portfolioRepository.find({
         where: { userId: Equal(user.userId), deletedDate: null },
       });
 
       const existingIds = exists.map((port) => port.portfolioId).sort();
+      const inputIds = [...ids].sort();
       const isMatch =
-        existingIds.length === ids.length &&
-        existingIds.every((id, idx) => id === ids[idx]);
+        existingIds.length === inputIds.length &&
+        existingIds.every((id, idx) => id === inputIds[idx]);
+
 
       if (!isMatch) {
-        throw new BadRequestException(
-          '포트폴리오 목록이 현재와 일치하지 않습니다.',
-        );
+        throw new BadRequestException('포트폴리오 목록이 현재와 일치하지 않습니다.');
       }
 
       const updatedPortfolios = exists.map((portfolio) => {
@@ -430,7 +438,10 @@ export default class PortfolioService {
 
       return await this.findAllMe(user);
     } catch (error) {
-      if (error instanceof NotFoundException || BadRequestException) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
         throw error;
       }
       throw new InternalServerErrorException(
