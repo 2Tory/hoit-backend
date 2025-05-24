@@ -111,6 +111,17 @@ export default class InteractionService {
    * Engineer 프로필 차단 등록
    */
   public async saveBlockProfile(user: User, dto: RequestProfileBlockDto) {
+    const profile = await this.profileRepository.findOne({
+      where: {
+        profileId: dto.profileId,
+        isDeleted: false,
+      },
+    });
+
+    if (!profile) {
+      throw new NotFoundException('존재하지 않는 프로필입니다.');
+    }
+
     const liked = await this.likeRepository.findOne({
       where: {
         userId: +user.userId as any,
