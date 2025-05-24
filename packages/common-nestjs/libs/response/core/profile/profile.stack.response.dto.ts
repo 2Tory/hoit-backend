@@ -14,6 +14,10 @@ export class ProfileStackResponseDto {
   profileStackId: number;
 
   @Expose()
+  @ApiProperty({ example: 1, description: '스택 ID' })
+  stackId: number;
+
+  @Expose()
   @ApiProperty({
     example: '스택명',
     description: '스택명',

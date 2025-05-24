@@ -63,7 +63,7 @@ export class ProfileResponseMapper {
   }
 
   public toProfileStackResponseDto(entity: ProfileStack): ProfileStackResponseDto {
-    return plainToInstance(ProfileStackResponseDto, entity, {
+    return plainToInstance(ProfileStackResponseDto, {profileStackId: entity.profileStackId, stack: entity.stack.stackId}, {
       excludeExtraneousValues: true,
     });
   }

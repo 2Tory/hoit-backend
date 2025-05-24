@@ -16,7 +16,7 @@ export default class ProfileRepository extends Repository<Profile> {
       where: { userId: Equal(user.userId) },
       relations: [
         'userId',
-        'profileStacks',
+        'profileStacks.stack',
         'awards',
         'certificates',
         'profileUrls',

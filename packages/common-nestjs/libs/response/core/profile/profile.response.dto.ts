@@ -15,6 +15,10 @@ import { Expose } from 'class-transformer';
 import { CareerResponseDto } from './career.response.dto';
 
 export class ProfileBasicDto extends UserResponseDto {
+  @ApiProperty({example: 1, description: '프로필 ID'})
+  @Expose()
+  profileId: number
+  
   @ApiProperty({
     example: '프로필 제목',
     description: '프로필 제목',

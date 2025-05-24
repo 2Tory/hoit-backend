@@ -55,7 +55,7 @@ export default class ProfileController {
     },
   ): Promise<ProfileDto> {
     const profile = await this.profileService.save(data.user, data.dto);
-    return await this.mapper.toProfileDto(profile);
+    return this.mapper.toProfileDto(profile);
   }
 
   /**
@@ -70,7 +70,7 @@ export default class ProfileController {
     },
   ): Promise<ProfileDto> {
     const profile = await this.profileService.update(data.user, data.dto);
-    return await this.mapper.toProfileDto(profile);
+    return this.mapper.toProfileDto(profile);
   }
 
   /**
