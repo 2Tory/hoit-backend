@@ -4,12 +4,17 @@ import { CareerResponseDto } from 'common-nestjs/libs/response/core/profile/care
 
 import { plainToInstance } from 'class-transformer';
 import Project from '../../project/domain/project.entity';
-import { LikeProjectDto, RequestProjectLikeDto, TargetType } from 'common-nestjs';
+import { LikeProjectDto, RequestProfileBlockDto, RequestProjectBlockDto, RequestProjectLikeDto, TargetType } from 'common-nestjs';
 import Like from '../domain/like.entity';
+import Block from '../domain/block.entity';
 
 export class InteractionMapper {
 
   public toEntityFromProjectLikeDto(userId: number, dto: RequestProjectLikeDto): Like {
     return plainToInstance(Like, { userId, targetId:dto.projectId, targetType: TargetType.PROJECT });
+  }
+
+  public toEntityFromProjectBlockDto(userId: number, dto: RequestProjectBlockDto): Block {
+    return plainToInstance(Block, {userId, targetId: dto.projectId, targetType: TargetType.PROJECT})
   }
 }

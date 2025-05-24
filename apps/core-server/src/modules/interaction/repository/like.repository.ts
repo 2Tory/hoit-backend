@@ -20,4 +20,11 @@ export default class LikeRepository extends Repository<Like> {
       select: ['targetId'],
     });
   }
+
+  public async findOneExisting(userId: number, targetId: number, targetType: TargetType): Promise<Like> {
+    return this.findOne({
+      where: { userId: Equal(userId), targetId, targetType, deletedDate: null },
+      withDeleted: true,
+    });
+  }
 }

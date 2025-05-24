@@ -23,7 +23,7 @@ export class InteractionResponseMapper {
   public toBlockProjectDto(entities: Project[]): BlockProjectDto[] {
     return entities.map((entity) => {
       const entityData = { ...entity, ...entity.userId };
-      const project = plainToInstance(LikeProjectDto, entityData, {
+      const project = plainToInstance(BlockProjectDto, entityData, {
         excludeExtraneousValues: true,
       });
 
