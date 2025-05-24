@@ -134,24 +134,26 @@ export default class InteractionController {
     });
   }
 
-  @ApiOperation({ summary: '프로젝트 관심 등록' })
+  @ApiOperation({ summary: '프로젝트 관심 등록 및 취소' })
   @Post('/like/project')
   public async saveLikeProject(
     @GetUser() user: User,
     @Body() dto: RequestProjectLikeDto,
   ): Promise<any> {
-    const data = await this.userServiceClient
+    const code = await this.userServiceClient
       .send('like.save.project', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse({
-      data,
-      message: '프로젝트 관심 등록 성공',
+    const message = code === 'save' ? '프로젝트 관심 등록 완료' : '프로젝트 관심 등록 취소 완료'
+
+    return CommonResponse.createResponseMessage({
+      message,
       statusCode: 200,
     });
   }
 
   @ApiOperation({ summary: ' 관심 프로젝트 리스트 조회' })
+  @ApiResponse({type: LikeProjectResponseDto})
   @Get('/like/project')
   public async findAllLike(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient

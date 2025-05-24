@@ -53,7 +53,7 @@ export default class ProjectService {
    */
   @Transactional()
   public async saveProject(user: User, dto: RequestProjectSaveDto) {
-    try{
+    try {
       const project = this.projectRepository.create({
         projectUid: randomUUID(),
         title: dto.title,
@@ -109,9 +109,11 @@ export default class ProjectService {
       await this.projectMemberRepository.save(createrMember);
 
       return savedProject;
-    }catch(error){
-      this.logger.error('에러메세지', error.stack)
-      throw new InternalServerErrorException(`프로젝트 저장 중 문제가 발생했습니다: ${error.message || error}`);
+    } catch (error) {
+      this.logger.error('에러메세지', error.stack);
+      throw new InternalServerErrorException(
+        `프로젝트 저장 중 문제가 발생했습니다: ${error.message || error}`,
+      );
     }
   }
 
@@ -342,6 +344,15 @@ export default class ProjectService {
    * @describe 프로젝트 정보 조회
    */
   public async findByIds(projectIds: number[]): Promise<Project[]> {
-    return await this.projectRepository.findByIds(projectIds)
+    return await this.projectRepository.findByIds(projectIds);
+  }
+
+  public async findOneById(projectId: number): Promise<Project> {
+    const project = await this.projectRepository.findOne({
+      where: { projectId, isDeleted: false },
+    });
+    if (!project)
+      throw new NotFoundException('존재하지 않는 프로젝트입니다.');
+    return project;
   }
 }

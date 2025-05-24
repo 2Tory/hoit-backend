@@ -25,9 +25,13 @@ import {
   RequestProjectReportDto,
   TargetType,
   User,
+  InternalServerErrorException,
 } from 'common-nestjs';
 import ProjectService from '../../project/service/project.service';
 import { InteractionResponseMapper } from '../mapper/interaction.response.mapper';
+import { Transactional } from 'typeorm-transactional';
+import { InteractionMapper } from '../mapper/interaction.mapper';
+import Like from '../domain/like.entity';
 
 @Injectable()
 export default class InteractionService {
@@ -44,7 +48,8 @@ export default class InteractionService {
 
   private logger = new Logger(InteractionService.name);
 
-  private mapper = new InteractionResponseMapper()
+  private mapper = new InteractionMapper();
+  private responseMapper = new InteractionResponseMapper();
 
   /**
    * Engineer 프로필 관심 등록
@@ -213,69 +218,52 @@ export default class InteractionService {
   }
 
   /**
-   * 프로젝트 관심 등록
+   * 프로젝트 관심 등록 및 취소
    */
+  @Transactional()
   public async saveLikeProject(user: User, dto: RequestProjectLikeDto) {
-    const project = await this.projectRepository.findOne({
-      where: { projectId: dto.projectId, isDeleted: false },
-    });
+    const { projectId } = dto;
+    const userId = +user.userId as any;
+    try {
+      await this.projectService.findOneById(projectId);
 
-    if (!project) {
-      throw new NotFoundException('존재하지 않는 프로젝트입니다.');
-    }
+      await this.checkBlocked(userId, projectId, TargetType.PROJECT);
+      
+      const existing = await this.findExistingLike(userId, projectId, TargetType.PROJECT)
+      
+      if (existing) {
+        await this.cancelLikeProject(existing)
+        return 'cancel'
+      }
+      
+      const softDeleted = await this.restoreSoftDeletedLike(userId, projectId, TargetType.PROJECT)
+      
+      if(softDeleted) return 'save'
+      
+      const newLike = this.mapper.toEntityFromProjectLikeDto(userId, dto);
 
-    const blocked = await this.blockRepository.findOne({
-      where: {
-        userId: +user.userId as any,
-        targetType: TargetType.PROJECT,
-        targetId: dto.projectId,
-        isDeleted: false,
-      },
-    });
-
-    if (blocked) {
-      throw new ConflictException(
-        '해당 프로젝트는 차단되어 있어 관심 등록할 수 없습니다.',
+      await this.likeRepository.save(newLike);
+      return 'save'
+    } catch (error) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ConflictException
+      )
+        throw error;
+      throw new InternalServerErrorException(
+        `프로젝트 관심 등록 및 취소 중 오류 발생했습니다: ${
+          error.message || error
+        }`,
       );
     }
+  }
 
-    const existing = await this.likeRepository.findOne({
-      where: {
-        userId: +user.userId as any,
-        targetType: TargetType.PROJECT,
-        targetId: dto.projectId,
-      },
-    });
-
-    if (existing) {
-      return { liked: true, projectId: dto.projectId };
-    }
-
-    const softDeleted = await this.likeRepository.findOne({
-      where: {
-        userId: user.userId as any,
-        targetType: TargetType.PROJECT,
-        targetId: dto.projectId,
-        isDeleted: true,
-      },
-      withDeleted: true,
-    });
-
-    if (softDeleted) {
-      softDeleted.isDeleted = false;
-      softDeleted.deletedDate = null;
-      await this.likeRepository.save(softDeleted);
-      return { liked: true, projectId: dto.projectId };
-    }
-
-    const newLike = this.likeRepository.create({
-      userId: user.userId as any,
-      targetType: TargetType.PROJECT,
-      targetId: dto.projectId,
-    });
-
-    await this.likeRepository.save(newLike);
-    return { liked: true, projectId: dto.projectId };
+  /** 프로젝트 관심 취소
+   * @describe 프로젝트 관심 취소합니다.
+   */
+  public async cancelLikeProject(like: Like): Promise<void> {
+    await this.likeRepository.update(like.likeId, {isDeleted: true})
+    await this.likeRepository.softDelete(like.likeId);
   }
 
   /**
@@ -283,23 +271,19 @@ export default class InteractionService {
    * @describe 관심 프로젝트 리스트를 조회합니다.
    */
   public async findAllLikeProject(user: User): Promise<LikeProjectDto[]> {
-    const likes = await this.likeRepository.findLikeProjectByUserId(+user.userId)
+    const likes = await this.likeRepository.findLikeProjectByUserId(
+      +user.userId,
+    );
     const targetIds = likes.map((like) => like.targetId);
     const projects = await this.projectService.findByIds(targetIds);
-    return this.mapper.toLikeProjectDto(projects);
+    return this.responseMapper.toLikeProjectDto(projects);
   }
 
   /**
    * 프로젝트 차단 등록
    */
   public async saveBlockProject(user: User, dto: RequestProjectBlockDto) {
-    const project = await this.projectRepository.findOne({
-      where: { projectId: dto.projectId, isDeleted: false },
-    });
-
-    if (!project) {
-      throw new NotFoundException('존재하지 않는 프로젝트입니다.');
-    }
+    const project = await this.projectService.findOneById(dto.projectId);
 
     const liked = await this.likeRepository.findOne({
       where: {
@@ -359,13 +343,8 @@ export default class InteractionService {
    * 프로젝트 신고 등록
    */
   public async saveReportProject(user: User, dto: RequestProjectReportDto) {
-    const project = await this.projectRepository.findOne({
-      where: { projectId: dto.projectId, isDeleted: false },
-    });
 
-    if (!project) {
-      throw new NotFoundException('존재하지 않는 프로젝트입니다.');
-    }
+    const project = await this.projectService.findOneById(dto.projectId);
 
     const newReport = this.reportRepository.create({
       userId: user.userId as any,
@@ -377,5 +356,52 @@ export default class InteractionService {
     await this.reportRepository.save(newReport);
 
     return { reported: true, profileId: dto.projectId };
+  }
+
+  /**
+   * 프로필 / 포트폴리오 차단 체크
+   * @param userId 유저 ID
+   * @param targetId 타겟ID(프로필ID 혹은 프로젝트ID)
+   * @param targetType ENUM TargetType(프로필, 프로젝트)
+   */
+  private async checkBlocked(userId: number, targetId: number, targetType: TargetType): Promise<void> {
+    const blocked = await this.blockRepository.findOne({
+      where: {userId: Equal(userId), targetType, targetId, deletedDate: null }
+    })
+    if (blocked) {
+      const message =
+        targetType === TargetType.PROFILE
+          ? '해당 프로필은 차단되어 있어 관심 등록할 수 없습니다.'
+          : '해당 프로젝트는 차단되어 있어 관심 등록할 수 없습니다.';
+
+      throw new ConflictException(message);
+    }
+  }
+
+  private async findExistingLike(userId: number, targetId: number, targetType: TargetType): Promise<Like> {
+    return this.likeRepository.findOne({
+      where: {userId: Equal(userId), targetId, targetType, deletedDate: null}
+    })
+  }
+  /**
+   * 삭제된 like(프로젝트, 프로필) 복구
+   * @param userId 유저 ID
+   * @param targetId 타겟 ID(프로젝트 ID 혹은 프로필 ID)
+   * @param targetType Enum TargetType
+   * @returns Boolean
+   */
+  private async restoreSoftDeletedLike(userId: number, targetId: number, targetType: TargetType): Promise<boolean> {
+    const softDeleted = await this.likeRepository.findOne({
+      where: {userId: Equal(userId), targetId, targetType, isDeleted: true },
+      withDeleted: true,
+    });
+
+    if (!softDeleted) return false
+    
+    softDeleted.isDeleted = false;
+    softDeleted.deletedDate = null;
+    await this.likeRepository.save(softDeleted);
+
+    return true
   }
 }

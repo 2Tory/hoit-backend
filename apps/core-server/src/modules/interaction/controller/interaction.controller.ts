@@ -75,7 +75,7 @@ export default class InteractionController {
   @MessagePattern('like.save.project')
   public async saveLikeProject(
     @Payload() data: { user: User; dto: RequestProjectLikeDto },
-  ) {
+  ): Promise<string> {
     return await this.interactionService.saveLikeProject(data.user, data.dto);
   }
 
