@@ -14,6 +14,7 @@ import {
   ConflictException,
   RequestProfileBlockDto,
   RequestProfileLikeDto,
+  RequestProfileReportDto,
   RequestProjectBlockDto,
   RequestProjectLikeDto,
   RequestProjectReportDto,
@@ -147,6 +148,22 @@ export default class InteractionService {
 
     await this.blockRepository.save(newBlock);
     return { blocked: true, profileId: dto.profileId };
+  }
+
+  /**
+   * Engineer 프로필 신고 등록
+   */
+  public async saveReportProfile(user: User, dto: RequestProfileReportDto) {
+    const newReport = this.reportRepository.create({
+      userId: user.userId as any,
+      targetType: TargetType.PROFILE,
+      targetId: dto.profileId,
+      reason: dto.reason,
+    });
+
+    await this.reportRepository.save(newReport);
+
+    return { reported: true, profileId: dto.profileId };
   }
 
   /**

@@ -7,6 +7,7 @@ import InteractionService from '../service/interaction.service';
 import {
   RequestChatBlockDto,
   RequestProfileBlockDto,
+  RequestProfileReportDto,
   RequestProjectBlockDto,
   RequestProjectLikeDto,
   RequestProjectReportDto,
@@ -61,7 +62,11 @@ export default class InteractionController {
    * Engineer 프로필 신고 등록
    */
   @MessagePattern('report.save.profile')
-  public async saveReportProfile() {}
+  public async saveReportProfile(
+    @Payload() data: { user: User; dto: RequestProfileReportDto },
+  ) {
+    return await this.interactionService.saveReportProfile(data.user, data.dto);
+  }
 
   /**
    * 프로젝트 관심 등록

@@ -119,7 +119,7 @@ export default class InteractionController {
   @Post('/report/profile')
   public async saveReportProfile(
     @GetUser() user: User,
-    @Param() dto: RequestProfileReportDto,
+    @Body() dto: RequestProfileReportDto,
   ): Promise<any> {
     const data = await this.userServiceClient
       .send('report.save.profile', { user, dto })
