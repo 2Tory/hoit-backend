@@ -181,6 +181,17 @@ export default class InteractionService {
    * Engineer 프로필 신고 등록
    */
   public async saveReportProfile(user: User, dto: RequestProfileReportDto) {
+    const profile = await this.profileRepository.findOne({
+      where: {
+        profileId: dto.profileId,
+        isDeleted: false,
+      },
+    });
+
+    if (!profile) {
+      throw new NotFoundException('존재하지 않는 프로필입니다.');
+    }
+
     const newReport = this.reportRepository.create({
       userId: user.userId as any,
       targetType: TargetType.PROFILE,
