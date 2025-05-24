@@ -59,12 +59,10 @@ export default class InteractionController {
     @GetUser() user: User,
     @Body() dto: RequestProfileLikeDto,
   ): Promise<any> {
-    console.log(user, dto);
     const data = await this.userServiceClient
       .send('like.save.profile', { user, dto })
       .toPromise();
 
-    console.log(data);
     return CommonResponse.createResponse({
       data,
       message: 'Engineer 프로필 관심 등록 성공',
@@ -86,11 +84,11 @@ export default class InteractionController {
     });
   }
 
-  @ApiOperation({ summary: 'Engineer 프로필 차단 등록/취소' })
+  @ApiOperation({ summary: 'Engineer 프로필 차단 등록' })
   @Post('/block/profile')
   public async saveBlockProfile(
     @GetUser() user: User,
-    @Param() dto: RequestProfileBlockDto,
+    @Body() dto: RequestProfileBlockDto,
   ): Promise<any> {
     const data = await this.userServiceClient
       .send('block.save.profile', { user, dto })
@@ -98,7 +96,7 @@ export default class InteractionController {
 
     return CommonResponse.createResponse({
       data,
-      message: 'Engineer 프로필 차단 등록/취소 성공',
+      message: 'Engineer 프로필 차단 등록 성공',
       statusCode: 200,
     });
   }

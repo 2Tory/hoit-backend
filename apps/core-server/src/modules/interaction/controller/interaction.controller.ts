@@ -41,12 +41,15 @@ export default class InteractionController {
   public async findAllLikeProfile(user: User) {}
 
   /**
-   * Engineer 프로필 차단 등록/취소
+   * Engineer 프로필 차단 등록
    */
   @MessagePattern('block.save.profile')
   public async saveBlockProfile(
     @Payload() data: { user: User; dto: RequestProfileBlockDto },
-  ) {}
+  ) {
+    console.log(data);
+    return await this.interactionService.saveBlockProfile(data.user, data.dto);
+  }
 
   /**
    * Engineer 프로필 차단 리스트 조회

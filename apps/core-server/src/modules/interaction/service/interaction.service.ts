@@ -11,6 +11,8 @@ import ShareRepository from '../repository/share.repository';
 
 // ** Dto Imports
 import {
+  ConflictException,
+  RequestProfileBlockDto,
   RequestProfileLikeDto,
   RequestProjectBlockDto,
   RequestProjectLikeDto,
@@ -71,6 +73,65 @@ export default class InteractionService {
 
     await this.likeRepository.save(newLike);
     return { liked: true, profileId: dto.profileId };
+  }
+
+  /**
+   * Engineer 프로필 차단 등록
+   */
+  public async saveBlockProfile(user: User, dto: RequestProfileBlockDto) {
+    const liked = await this.likeRepository.findOne({
+      where: {
+        userId: +user.userId as any,
+        targetType: TargetType.PROFILE,
+        targetId: dto.profileId,
+        isDeleted: false,
+      },
+    });
+
+    if (liked) {
+      throw new ConflictException(
+        '해당 프로필은 관심 등록되어 있어 차단할 수 없습니다.',
+      );
+    }
+
+    const existing = await this.blockRepository.findOne({
+      where: {
+        userId: +user.userId as any,
+        targetType: TargetType.PROFILE,
+        targetId: dto.profileId,
+        isDeleted: false,
+      },
+    });
+
+    if (existing) {
+      return { blocked: true, profileId: dto.profileId };
+    }
+
+    const softDeleted = await this.blockRepository.findOne({
+      where: {
+        userId: +user.userId as any,
+        targetType: TargetType.PROFILE,
+        targetId: dto.profileId,
+        isDeleted: true,
+      },
+      withDeleted: true,
+    });
+
+    if (softDeleted) {
+      softDeleted.isDeleted = false;
+      softDeleted.deletedDate = null;
+      await this.blockRepository.save(softDeleted);
+      return { blocked: true, profileId: dto.profileId };
+    }
+
+    const newBlock = this.blockRepository.create({
+      userId: +user.userId as any,
+      targetType: TargetType.PROFILE,
+      targetId: dto.profileId,
+    });
+
+    await this.blockRepository.save(newBlock);
+    return { blocked: true, profileId: dto.profileId };
   }
 
   /**
