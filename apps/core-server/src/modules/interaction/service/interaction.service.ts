@@ -239,6 +239,28 @@ export default class InteractionService {
    * 프로젝트 차단 등록
    */
   public async saveBlockProject(user: User, dto: RequestProjectBlockDto) {
+    const project = await this.projectRepository.findOne({
+      where: { projectId: dto.projectId, isDeleted: false },
+    });
+
+    if (!project) {
+      throw new NotFoundException('존재하지 않는 프로젝트입니다.');
+    }
+
+    const liked = await this.likeRepository.findOne({
+      where: {
+        userId: +user.userId as any,
+        targetType: TargetType.PROJECT,
+        targetId: dto.projectId,
+        isDeleted: false,
+      },
+    });
+
+    if (liked) {
+      throw new ConflictException(
+        '해당 프로젝트는 관심 등록되어 있어 차단할 수 없습니다.',
+      );
+    }
     const existing = await this.blockRepository.findOne({
       where: {
         userId: user.userId as any,
