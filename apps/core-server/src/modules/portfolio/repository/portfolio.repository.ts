@@ -13,6 +13,7 @@ export default class PortfolioRepository extends Repository<Portfolio> {
     return await this.findOne({
       where: { portfolioId, deletedDate: null },
       relations: [
+        'userId',
         'portfolioPositions',
         'portfolioStacks',
         'portfolioImages',

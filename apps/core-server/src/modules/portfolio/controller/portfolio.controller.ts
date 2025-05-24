@@ -7,9 +7,10 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 // ** Module Imports
 import PortfolioService from '../service/portfolio.service';
 import User from '../../user/domain/user.entity';
-import { RequestPortfolioSaveDto } from 'common-nestjs';
+import { PortfolioDto, RequestPortfolioSaveDto } from 'common-nestjs';
 import { RequestPortfolioUpdateDto } from 'common-nestjs';
 import { RequestPortfolioDisplayOrderUpdateDto } from 'common-nestjs';
+import PortfolioResponseMapper from '../mapper/portfolio.response.mapper';
 
 // ** Swagger Imports
 
@@ -23,6 +24,8 @@ import Portfolio from '../domain/portfolio.entity';
 export default class PortfolioController {
   constructor(private readonly portfolioService: PortfolioService) {}
 
+  private responseMapper = new PortfolioResponseMapper()
+
   /**
    * 포트폴리오 저장
    */
@@ -33,8 +36,9 @@ export default class PortfolioController {
       user: User;
       dto: RequestPortfolioSaveDto;
     },
-  ): Promise<Portfolio> {
-    return await this.portfolioService.save(data.user, plainToInstance(RequestPortfolioSaveDto, data.dto));
+  ): Promise<PortfolioDto> {
+    const portfolio = await this.portfolioService.save(data.user, data.dto);
+    return this.responseMapper.toPortfolioDto(portfolio)
   }
 
   /**
@@ -44,8 +48,9 @@ export default class PortfolioController {
   public async update(
     @Payload()
     data: { user: User; dto: RequestPortfolioUpdateDto;},
-  ): Promise<Portfolio> {
-    return await this.portfolioService.update(data.user, plainToInstance(RequestPortfolioUpdateDto, data.dto))
+  ): Promise<PortfolioDto> {
+    const portfolio = await this.portfolioService.update(data.user, data.dto);
+    return this.responseMapper.toPortfolioDto(portfolio);
   }
 
   /**
@@ -78,8 +83,9 @@ export default class PortfolioController {
     @Payload()
     data: { user: User; portfolioId: number;
     },
-  ): Promise<Portfolio> {
-    return await this.portfolioService.findOne(data.user, data.portfolioId);
+  ): Promise<PortfolioDto> {
+    const portfolio =  await this.portfolioService.findOne(data.user, data.portfolioId);
+    return this.responseMapper.toPortfolioDto(portfolio)
   }
 
   /**

@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Injectable, Logger } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
 import { DataSource, EntityManager, Equal } from 'typeorm';
 
 // ** Custom Module Imports
@@ -10,7 +10,7 @@ import PortfolioUrlRepository from '../repository/portfolio-url.repository';
 import PortfolioRepository from '../repository/portfolio.repository';
 import Portfolio from '../domain/portfolio.entity';
 import User from '../../user/domain/user.entity';
-import { BadRequestException, NotFoundException } from 'common-nestjs';
+import { BadRequestException, InternalServerErrorException, NotFoundException } from 'common-nestjs';
 import PortfolioMapper from '../mapper/portfolio.mapper';
 // ** Utils Imports
 
@@ -18,6 +18,7 @@ import PortfolioMapper from '../mapper/portfolio.mapper';
 import { RequestPortfolioSaveDto } from 'common-nestjs';
 import { RequestPortfolioUpdateDto } from 'common-nestjs';
 import { RequestPortfolioDisplayOrderUpdateDto } from 'common-nestjs';
+import { Transactional } from 'typeorm-transactional';
 
 
 @Injectable()
@@ -38,47 +39,56 @@ export default class PortfolioService {
    * 포트폴리오 저장
    * @description: 유저 포트폴리오 정보를 저장합니다
    */
+  @Transactional()
   public async save(
     user: User,
     dto: RequestPortfolioSaveDto,
   ): Promise<Portfolio> {
-    
-    const count = await this.portfolioRepository.count({
-      where: { userId: Equal(user.userId) },
-    });
-    
-    const port = this.mapper.toEntityFromSavePortfolio(dto, user, count + 1);
+    try{
+      const count = await this.portfolioRepository.count({
+        where: { userId: Equal(user.userId) },
+      });
+      
+      const port = this.mapper.toEntityFromSavePortfolio(dto, user, count + 1);
 
-    // 포트폴리오 저장
-    const portfolio = await this.portfolioRepository.save(port);
+      // 포트폴리오 저장
+      const portfolio = await this.portfolioRepository.save(port);
 
-    // 포지션 저장
-    for (const position of dto.positions) {
-      const info = this.mapper.toEntityFromSavePortfolioPosition(portfolio, position)
-      await this.portfolioPositionRepository.save(info);
-    }
+      // 포지션 저장
+      for (const position of dto.positions) {
+        const info = this.mapper.toEntityFromSavePortfolioPosition(portfolio, position)
+        await this.portfolioPositionRepository.save(info);
+      }
 
-    // 스택 저장
-    for (const stack of dto.stacks) {
-      const info = this.mapper.toEntityFromSavePortfolioStack(portfolio, stack)
-      await this.portfolioStackRepository.save(info);
-    }
+      // 스택 저장
+      for (const stack of dto.stacks) {
+        const info = this.mapper.toEntityFromSavePortfolioStack(portfolio, stack)
+        await this.portfolioStackRepository.save(info);
+      }
 
-    // 이미지 저장
-    for (const image of dto.portfolioImages ?? []) {
-      await this.portfolioImageRepository.save(
-        this.mapper.toEntityFromSavePortfolioImage(portfolio, image),
+      // 이미지 저장
+      for (const image of dto.portfolioImages ?? []) {
+        await this.portfolioImageRepository.save(
+          this.mapper.toEntityFromSavePortfolioImage(portfolio, image),
+        );
+      }
+
+      // url 저장
+      for (const url of dto.urls ?? []) {
+        await this.portfolioUrlRepository.save(
+          this.mapper.toEntityFromSavePortfolioUrl(port, url)
+        )
+      }
+
+      return await this.findOne(user, port.portfolioId);
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new InternalServerErrorException(
+        `포트폴리오 저장 중 문제가 발생했습니다: ${error.message || error}`,
       );
     }
-
-    // url 저장
-    for (const url of dto.urls ?? []) {
-      await this.portfolioUrlRepository.save(
-        this.mapper.toEntityFromSavePortfolioUrl(port, url)
-      )
-    }
-
-    return await this.findOne(user, port.portfolioId);
   }
 
   /**
@@ -89,166 +99,195 @@ export default class PortfolioService {
     user: User,
     dto: RequestPortfolioUpdateDto,
   ): Promise<Portfolio> {
-    const exist = await this.portfolioRepository.findOneByPortfolioId(
-      dto.portfolioId,
-    );
-    if (!exist) {
-      throw new NotFoundException('해당 포트폴리오가 존재하지 않습니다.');
-    }
+    try {
+      const exist = await this.portfolioRepository.findOneByPortfolioId(
+        dto.portfolioId,
+      );
+      if (!exist) {
+        throw new NotFoundException('해당 포트폴리오가 존재하지 않습니다.');
+      }
 
-    // 포트폴리오 수정
-    const port = this.mapper.toEntityFromUpdatePortfolio(dto, user)
-    const portfolio = await this.portfolioRepository.save(port);
+      // 포트폴리오 수정
+      const port = this.mapper.toEntityFromUpdatePortfolio(dto, user);
+      const portfolio = await this.portfolioRepository.save(port);
 
-    // 포지션 수정
-    for (const position of dto.positions) {
-      const info = this.mapper.toEntityFromUpdatePortfolioPosition(portfolio, position); 
-      const isUpdate = !!info.portfolioPositionId;
+      // 포지션 수정
+      for (const position of dto.positions) {
+        const info = this.mapper.toEntityFromUpdatePortfolioPosition(
+          portfolio,
+          position,
+        );
+        const isUpdate = !!info.portfolioPositionId;
 
-      // 기존 엔티티 조회 (중복 확인 & 존재 여부 검증용)
-      const exists = await this.portfolioPositionRepository.findOne({
-        where: {
-          portfolioId: Equal(portfolio.portfolioId),
-          position: position.position,
-          deletedDate: null,
-        },
-      });
-
-      // 존재 여부 확인 (수정일 경우)
-      if (isUpdate) {
-        const current = await this.portfolioPositionRepository.findOne({
+        // 기존 엔티티 조회 (중복 확인 & 존재 여부 검증용)
+        const exists = await this.portfolioPositionRepository.findOne({
           where: {
-            portfolioPositionId: info.portfolioPositionId,
+            portfolioId: Equal(portfolio.portfolioId),
+            position: position.position,
             deletedDate: null,
           },
         });
 
-        if (!current) {
-          throw new NotFoundException('해당 포지션 정보는 존재하지 않습니다.');
+        // 존재 여부 확인 (수정일 경우)
+        if (isUpdate) {
+          const current = await this.portfolioPositionRepository.findOne({
+            where: {
+              portfolioPositionId: info.portfolioPositionId,
+              deletedDate: null,
+            },
+          });
+
+          if (!current) {
+            throw new NotFoundException(
+              '해당 포지션 정보는 존재하지 않습니다.',
+            );
+          }
+
+          // 중복 포지션명 존재 여부
+          if (
+            exists &&
+            exists.portfolioPositionId !== info.portfolioPositionId
+          ) {
+            throw new BadRequestException(
+              `이미 '${position.position}' 포지션이 존재합니다.`,
+            );
+          }
         }
 
-        // 중복 포지션명 존재 여부
-        if (exists && exists.portfolioPositionId !== info.portfolioPositionId) {
-          throw new BadRequestException(
-            `이미 '${position.position}' 포지션이 존재합니다.`,
-          );
-        }
-      }
-
-      if (!isUpdate && exists) {
-        info.portfolioPositionId = exists.portfolioPositionId;
-      }
-
-      // 삭제 처리
-      if (info.portfolioPositionId && info.isDeleted) {
-        await this.portfolioPositionRepository.softDelete(info.portfolioPositionId);
-        continue;
-      }
-
-      await this.portfolioPositionRepository.save(info);
-    }
-
-    // 스택 수정
-    for (const stack of dto.stacks) {
-      const info = this.mapper.toEntityFromUpdatePortfolioStack(portfolio, stack)
-      const isUpdate = !!info.portfolioStackId;
-
-      // 기존 엔티티 조회 (중복 확인 & 존재 여부 검증용)
-      const exists = await this.portfolioStackRepository.findOne({
-        where: {
-          portfolioId: Equal(portfolio.portfolioId),
-          stack: stack.stack,
-          deletedDate: null,
-        },
-      });
-
-      // 존재 여부 확인 (수정일 경우)
-      if (isUpdate) {
-        const current = await this.portfolioStackRepository.findOne({
-          where: {
-            portfolioStackId: info.portfolioStackId,
-            deletedDate: null,
-          },
-        });
-
-        if (!current) {
-          throw new NotFoundException('해당 스택 정보는 존재하지 않습니다.');
-        }
-
-        // 중복 스택명 존재 여부
-        if (exists && exists.portfolioStackId !== info.portfolioStackId) {
-          throw new BadRequestException(
-            `이미 '${stack.stack}' 스택이 존재합니다.`,
-          );
-        }
-      }
-
-      // 신규 추가 시, 기존 동일 스택명이 있으면 ID 재사용
-      if (!isUpdate && exists) {
-        info.portfolioStackId = exists.portfolioStackId;
-      }
-
-      // 삭제 처리
-      if (info.portfolioStackId && info.isDeleted) {
-        await this.portfolioStackRepository.softDelete(info.portfolioStackId);
-        continue;
-      }
-
-      await this.portfolioStackRepository.save(info);
-    }
-
-    // 이미지 수정
-    for (const image of dto.portfolioImages ?? []) {
-      const info = this.mapper.toEntityFromUpdatePortfolioImage(portfolio, image)
-      const isUpdate = !!info.portfolioImageId;
-
-      if (isUpdate) {
-        const current = await this.portfolioImageRepository.findOne({
-          where: {
-            portfolioImageId: info.portfolioImageId,
-            deletedDate: null,
-          },
-        });
-
-        if (!current) {
-          throw new NotFoundException('해당 이미지 정보는 존재하지 않습니다.');
+        if (!isUpdate && exists) {
+          info.portfolioPositionId = exists.portfolioPositionId;
         }
 
         // 삭제 처리
-        if (info.isDeleted) {
-          await this.portfolioImageRepository.softDelete(info.portfolioImageId);
+        if (info.portfolioPositionId && info.isDeleted) {
+          await this.portfolioPositionRepository.softDelete(
+            info.portfolioPositionId,
+          );
           continue;
         }
+
+        await this.portfolioPositionRepository.save(info);
       }
 
-      await this.portfolioImageRepository.save(info);
-    }
+      // 스택 수정
+      for (const stack of dto.stacks) {
+        const info = this.mapper.toEntityFromUpdatePortfolioStack(
+          portfolio,
+          stack,
+        );
+        const isUpdate = !!info.portfolioStackId;
 
-    // URL 수정
-    for (const url of dto.urls ?? []) {
-      const info = this.mapper.toEntityFromUpdatePortfolioUrl(portfolio, url)
-      const isUpdate = !!info.portfolioUrlId;
-
-      if (isUpdate) {
-        const current = await this.portfolioUrlRepository.findOne({
-          where: { portfolioUrlId: info.portfolioUrlId, deletedDate: null },
+        // 기존 엔티티 조회 (중복 확인 & 존재 여부 검증용)
+        const exists = await this.portfolioStackRepository.findOne({
+          where: {
+            portfolioId: Equal(portfolio.portfolioId),
+            stack: stack.stack,
+            deletedDate: null,
+          },
         });
 
-        if (!current) {
-          throw new NotFoundException('해당 URL 정보는 존재하지 않습니다.');
+        // 존재 여부 확인 (수정일 경우)
+        if (isUpdate) {
+          const current = await this.portfolioStackRepository.findOne({
+            where: {
+              portfolioStackId: info.portfolioStackId,
+              deletedDate: null,
+            },
+          });
+
+          if (!current) {
+            throw new NotFoundException('해당 스택 정보는 존재하지 않습니다.');
+          }
+
+          // 중복 스택명 존재 여부
+          if (exists && exists.portfolioStackId !== info.portfolioStackId) {
+            throw new BadRequestException(
+              `이미 '${stack.stack}' 스택이 존재합니다.`,
+            );
+          }
+        }
+
+        // 신규 추가 시, 기존 동일 스택명이 있으면 ID 재사용
+        if (!isUpdate && exists) {
+          info.portfolioStackId = exists.portfolioStackId;
         }
 
         // 삭제 처리
-        if (info.isDeleted) {
-          await this.portfolioUrlRepository.softDelete(info.portfolioUrlId);
+        if (info.portfolioStackId && info.isDeleted) {
+          await this.portfolioStackRepository.softDelete(info.portfolioStackId);
           continue;
         }
+
+        await this.portfolioStackRepository.save(info);
       }
 
-      await this.portfolioUrlRepository.save(info);
-    }
+      // 이미지 수정
+      for (const image of dto.portfolioImages ?? []) {
+        const info = this.mapper.toEntityFromUpdatePortfolioImage(
+          portfolio,
+          image,
+        );
+        const isUpdate = !!info.portfolioImageId;
 
-    return await this.findOne(user, portfolio.portfolioId);
+        if (isUpdate) {
+          const current = await this.portfolioImageRepository.findOne({
+            where: {
+              portfolioImageId: info.portfolioImageId,
+              deletedDate: null,
+            },
+          });
+
+          if (!current) {
+            throw new NotFoundException(
+              '해당 이미지 정보는 존재하지 않습니다.',
+            );
+          }
+
+          // 삭제 처리
+          if (info.isDeleted) {
+            await this.portfolioImageRepository.softDelete(
+              info.portfolioImageId,
+            );
+            continue;
+          }
+        }
+
+        await this.portfolioImageRepository.save(info);
+      }
+
+      // URL 수정
+      for (const url of dto.urls ?? []) {
+        const info = this.mapper.toEntityFromUpdatePortfolioUrl(portfolio, url);
+        const isUpdate = !!info.portfolioUrlId;
+
+        if (isUpdate) {
+          const current = await this.portfolioUrlRepository.findOne({
+            where: { portfolioUrlId: info.portfolioUrlId, deletedDate: null },
+          });
+
+          if (!current) {
+            throw new NotFoundException('해당 URL 정보는 존재하지 않습니다.');
+          }
+
+          // 삭제 처리
+          if (info.isDeleted) {
+            await this.portfolioUrlRepository.softDelete(info.portfolioUrlId);
+            continue;
+          }
+        }
+
+        await this.portfolioUrlRepository.save(info);
+      }
+
+      return await this.findOne(user, portfolio.portfolioId);
+    } catch (error) {
+      if (error instanceof NotFoundException || BadRequestException) {
+        throw error;
+      }
+      throw new InternalServerErrorException(
+        `포트폴리오 수정 중 문제가 발생했습니다: ${error.message || error}`,
+      );
+    }
   }
 
   /**

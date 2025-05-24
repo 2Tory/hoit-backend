@@ -8,7 +8,7 @@ import { ClientProxy } from '@nestjs/microservices';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
-import { GetUser, CommonResponse, RequestIsPortfolioDto } from 'common-nestjs';
+import { GetUser, CommonResponse, RequestIsPortfolioDto, PortfolioResponseDto } from 'common-nestjs';
 
 // ** Guard Imports
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
@@ -48,7 +48,7 @@ export default class PortfolioController {
       .send('portfolio.save', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse({
+    return CommonResponse.createResponse<PortfolioResponseDto>({
       data,
       message: '포트폴리오 저장 성공',
       statusCode: 201,
@@ -66,7 +66,7 @@ export default class PortfolioController {
       .send('portfolio.update', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse({
+    return CommonResponse.createResponse<PortfolioResponseDto>({
       data,
       message: '포트폴리오 수정 성공',
       statusCode: 200,
@@ -126,20 +126,17 @@ export default class PortfolioController {
   }
 
   @ApiOperation({ summary: '포트폴리오 상세 정보 조회' })
+  @ApiResponse({ type: PortfolioResponseDto })
   @Get('/:portfolioId')
   public async findOne(
-    // @GetUser() user: User,
+    @GetUser() user: User,
     @Param('portfolioId') portfolioId: number,
   ): Promise<any> {
-    // testUser
-    const user = new User();
-    user.userId = 1;
-
     const data = await this.userServiceClient
       .send('portfolio.findone', { user, portfolioId })
       .toPromise();
 
-    return CommonResponse.createResponse({
+    return CommonResponse.createResponse<PortfolioResponseDto>({
       data,
       message: '포트폴리오 상세 정보 조회 성공',
       statusCode: 200,
