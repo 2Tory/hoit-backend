@@ -250,9 +250,13 @@ export default class ProfileService {
             deletedDate: null,
           },
         });
-        const stackInfo = this.mapper.toEntityFromUpdateProfileStack(profile, stack, info );
-        if (existingProfileStack){
-          stackInfo.profileStackId = existingProfileStack.profileStackId
+        const stackInfo = this.mapper.toEntityFromUpdateProfileStack(
+          profile,
+          stack,
+          info,
+        );
+        if (existingProfileStack) {
+          stackInfo.profileStackId = existingProfileStack.profileStackId;
           if (stackInfo.isDeleted) {
             await this.profileStackRepository.update(
               existingProfileStack.profileStackId,
@@ -428,7 +432,31 @@ export default class ProfileService {
    * 프로필 조회
    * @description: 유저 프로필 정보를 조회합니다.
    */
-  public async findOne(user: User): Promise<Profile> {
-    return await this.profileRepository.findOneByUserId(user);
+  public async findOne(user: User, profileId: number): Promise<Profile> {
+    const profile = await this.profileRepository.findOne({
+      where: {
+        profileId,
+        isDeleted: false,
+        isProfile: true,
+      },
+      relations: [
+        'profileStacks',
+        'awards',
+        'certificates',
+        'profileUrls',
+        'profilePositions',
+        'careers',
+        'activityHistorys',
+        'interesteds',
+      ],
+    });
+
+    if (!profile) {
+      throw new NotFoundException(
+        '해당 프로필이 존재하지 않거나 공개되지 않았습니다.',
+      );
+    }
+
+    return profile;
   }
 }
