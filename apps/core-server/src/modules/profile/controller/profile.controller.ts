@@ -11,21 +11,14 @@ import User from '../../user/domain/user.entity';
 // ** Utils Imports
 
 // ** Dto Imports
-import {
-  ProfileDto,
-  RequestProfileSaveDto,
-  RequestProfileUpdateDto,
-} from 'common-nestjs';
+import { RequestProfileSaveDto, RequestProfileUpdateDto } from 'common-nestjs';
 import Profile from '../domain/profile.entity';
-import { ProfileResponseMapper } from '../mapper/profile.response.mapper';
 
 // ** Response Imports
 
 @Controller({ path: '/profile', version: '1' })
 export default class ProfileController {
   constructor(private readonly profileService: ProfileService) {}
-
-  private mapper = new ProfileResponseMapper();
 
   /**
    * 프로필 이미지 저장
@@ -53,9 +46,8 @@ export default class ProfileController {
       user: User;
       dto: RequestProfileSaveDto;
     },
-  ): Promise<ProfileDto> {
-    const profile = await this.profileService.save(data.user, data.dto);
-    return this.mapper.toProfileDto(profile);
+  ): Promise<Profile> {
+    return await this.profileService.save(data.user, data.dto);
   }
 
   /**
@@ -68,9 +60,8 @@ export default class ProfileController {
       user: User;
       dto: RequestProfileUpdateDto;
     },
-  ): Promise<ProfileDto> {
-    const profile = await this.profileService.update(data.user, data.dto);
-    return this.mapper.toProfileDto(profile);
+  ): Promise<Profile> {
+    return await this.profileService.update(data.user, data.dto);
   }
 
   /**
@@ -82,7 +73,7 @@ export default class ProfileController {
   /**
    * Engineer 프로필 정보 전체 조회
    */
-  @MessagePattern('profile.find.all')
+  @MessagePattern('profile.findall')
   public async findAll(user: User) {}
 
   /**
@@ -95,36 +86,38 @@ export default class ProfileController {
       user: User;
       profileId: number;
     },
-  ) {}
+  ) {
+    return await this.profileService.findOne(data.user, data.profileId);
+  }
 
   /**
    * 내 프로필 정보 조회
    */
-  @MessagePattern('profile.find.one.me')
+  @MessagePattern('profile.findone.me')
   public async findMe(user: User) {}
 
   /**
    * 내 프로필 스펙 요약 정보 조회
    */
-  @MessagePattern('profile.find.one.summary')
+  @MessagePattern('profile.findone.summary')
   public async findSummary(user: User) {}
 
   /**
    * Engineer 프로필 최소정보(이름, 프로필명) 조회
    */
-  @MessagePattern('profile.find.one.simple')
+  @MessagePattern('profile.findone.simple')
   public async findSimple() {}
 
   /**
    * Engineer 기술 스택 조회
    */
-  @MessagePattern('profile.find.all.stack')
+  @MessagePattern('profile.findall.stack')
   public async findAllStack() {}
 
   /**
    * 프로필 최근 검색어 조회
    */
-  @MessagePattern('profile.find.all.search')
+  @MessagePattern('profile.findall.search')
   public async findSearchKeyword(user: User) {}
 
   /**
