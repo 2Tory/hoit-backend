@@ -14,6 +14,7 @@ import { ClientProxy } from '@nestjs/microservices';
 import {
   RequestUserValidatePasswordDto,
   SystemAlarmResponseDto,
+  SystemFaqResponseDto,
   SystemLanguageResponseDto,
   SystemThemeResponseDto,
 } from 'common-nestjs';
@@ -192,13 +193,14 @@ export default class SystemController {
   }
 
   @ApiOperation({ summary: 'FAQ 리스트 조회' })
+  @ApiResponse({type: SystemFaqResponseDto})
   @Get('/faq')
   public async findAllFaq(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('setting.find.all.faq', user)
       .toPromise();
 
-    return CommonResponse.createResponse({
+    return CommonResponse.createResponse<SystemFaqResponseDto>({
       data,
       message: 'FAQ 조회 성공',
       statusCode: 200,

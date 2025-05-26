@@ -7,6 +7,7 @@ import SystemService from '../service/system.service';
 import {
   RequestSystemUpdateThemeDto,
   SystemAlarmDto,
+  SystemFaqDto,
   SystemLanguageDto,
   SystemThemeDto,
 } from 'common-nestjs';
@@ -14,7 +15,7 @@ import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
 import { RequestSystemUpdateLanguageDto } from 'common-nestjs';
 import Setting from '../domain/system.setting.entity';
 import User from '../../user/domain/user.entity';
-import { SystemMapper } from '../mapper/system.mapper';
+import { SystemResponseMapper } from '../mapper/system.response.mapper';
 
 // ** Swagger Imports
 
@@ -26,7 +27,7 @@ import { SystemMapper } from '../mapper/system.mapper';
 export default class SystemController {
   constructor(private readonly systemService: SystemService) {}
 
-  private mapper = new SystemMapper();
+  private responseMapper = new SystemResponseMapper();
 
   /**
    * 테마 조회
@@ -34,7 +35,7 @@ export default class SystemController {
   @MessagePattern('setting.find.theme')
   public async findTheme(user: User): Promise<SystemThemeDto> {
     const setting = await this.systemService.findOneTheme(user);
-    return this.mapper.toSystemThemeDto(setting);
+    return this.responseMapper.toSystemThemeDto(setting);
   }
 
   /**
@@ -50,7 +51,7 @@ export default class SystemController {
   ): Promise<SystemThemeDto> {
     const setting = await this.systemService.updateTheme(data.user, data.dto);
 
-    return this.mapper.toSystemThemeDto(setting);
+    return this.responseMapper.toSystemThemeDto(setting);
   }
 
   /**
@@ -59,7 +60,7 @@ export default class SystemController {
   @MessagePattern('setting.find.alarm')
   public async findAlarm(user: User): Promise<SystemAlarmDto> {
     const setting = await this.systemService.findOneAlarm(user);
-    return this.mapper.toSystemAlarmDto(setting);
+    return this.responseMapper.toSystemAlarmDto(setting);
   }
   /**
    * 푸시알림 수정
@@ -73,7 +74,7 @@ export default class SystemController {
     },
   ) {
     const setting = await this.systemService.updateAlarm(data.user, data.dto);
-    return this.mapper.toSystemAlarmDto(setting);
+    return this.responseMapper.toSystemAlarmDto(setting);
   }
 
   /**
@@ -82,7 +83,7 @@ export default class SystemController {
   @MessagePattern('setting.find.language')
   public async findLanguage(user: User): Promise<SystemLanguageDto> {
     const setting = await this.systemService.findOneLanguage(user);
-    return this.mapper.toSystemLanguageDto(setting);
+    return this.responseMapper.toSystemLanguageDto(setting);
   }
 
   /**
@@ -100,13 +101,15 @@ export default class SystemController {
       data.user,
       data.dto,
     );
-    return this.mapper.toSystemLanguageDto(setting);
+    return this.responseMapper.toSystemLanguageDto(setting);
   }
   /**
    * FAQ 리스트 조회
    */
   @MessagePattern('setting.find.all.faq')
-  public async findAllFaq(user: User) {}
+  public async findAllFaq(user: User): Promise<SystemFaqDto[]> {
+    return await this.systemService.findAllFaq(user)
+  }
 
   /**
    * 최신 버전 조회

@@ -1,3 +1,4 @@
+import { SystemFaqDto } from './../../../../node_modules/common-nestjs/libs/response/core/system/system.faq.dto';
 // ** Nest Imports
 import { Injectable, Logger } from '@nestjs/common';
 
@@ -21,16 +22,20 @@ import {
 // ** Dto Imports
 import { RequestSystemUpdateThemeDto } from 'common-nestjs';
 import { Transactional } from 'typeorm-transactional';
+import FaqRepository from '../repository/system.faq.repository';
+import { SystemResponseMapper } from '../mapper/system.response.mapper';
 
 @Injectable()
 export default class SystemService {
   constructor(
     private readonly notificationRepository: NotificationRepository,
     private readonly settingRepository: SettingRepository,
+    private readonly faqRepository: FaqRepository
   ) {}
 
   private logger = new Logger(SystemService.name);
   private mapper = new SystemMapper();
+  private responseMapper = new SystemResponseMapper();
 
   /**
    * 기본 세팅 저장
@@ -182,5 +187,9 @@ export default class SystemService {
         `유저 언어 수정 중 문제가 발생했습니다: ${error.message || error}`,
       );
     }
+  }
+  public async findAllFaq(user:User): Promise<SystemFaqDto[]>{
+    const faq = await this.faqRepository.find({where: {deletedDate: null}})
+    return this.responseMapper.toSystemFaqDto(faq)
   }
 }
