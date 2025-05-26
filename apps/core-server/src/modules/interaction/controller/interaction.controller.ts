@@ -51,7 +51,6 @@ export default class InteractionController {
   public async saveBlockProfile(
     @Payload() data: { user: User; dto: RequestProfileBlockDto },
   ) {
-    console.log(data);
     return await this.interactionService.saveBlockProfile(data.user, data.dto);
   }
 

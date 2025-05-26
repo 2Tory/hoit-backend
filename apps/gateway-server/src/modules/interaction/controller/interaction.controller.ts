@@ -60,25 +60,29 @@ export default class InteractionController {
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
   ) {}
 
-  @ApiOperation({ summary: 'Engineer 프로필 관심 등록' })
+  @ApiOperation({ summary: 'Engineer 프로필 관심 등록 및 취소' })
   @Post('/like/profile')
   public async saveLikeProfile(
     @GetUser() user: User,
     @Body() dto: RequestProfileLikeDto,
   ): Promise<any> {
-    const data = await this.userServiceClient
+    const code = await this.userServiceClient
       .send('like.save.profile', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse({
-      data,
-      message: 'Engineer 프로필 관심 등록 성공',
+    const message =
+      code === 'save'
+        ? '프로젝트 관심 등록 완료'
+        : '프로젝트 관심 등록 취소 완료';
+
+    return CommonResponse.createResponseMessage({
+      message,
       statusCode: 200,
     });
   }
 
   @ApiOperation({ summary: 'Engineer 관심 프로필 리스트 조회' })
-  @ApiResponse({type: LikeProfileResponseDto})
+  @ApiResponse({ type: LikeProfileResponseDto })
   @Get('/like/profile')
   public async findAllLikeProfile(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient

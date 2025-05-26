@@ -488,4 +488,14 @@ export default class ProfileService {
   public async findByIds(projectIds: number[]): Promise<Profile[]> {
     return await this.profileRepository.findByIds(projectIds);
   }
+
+  /**
+   * 프로필 아이디로 정보 조회
+   * @describe 프로필 정보 조회
+   */
+  public async findOneByProfileId(profileId: number): Promise<void> {
+    const profile = await this.profileRepository.findOne({where: {profileId}})
+
+    if (!profile) throw new NotFoundException('존재하지 않는 프로필입니다.');
+  }
 }
