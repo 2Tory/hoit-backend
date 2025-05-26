@@ -17,6 +17,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 // ** Custom Imports
 import {
   BlockProjectResponseDto,
+  LikeProfileResponseDto,
   LikeProjectResponseDto,
   RequestProfileLikeDto,
 } from 'common-nestjs';
@@ -77,6 +78,7 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: 'Engineer 관심 프로필 리스트 조회' })
+  @ApiResponse({type: LikeProfileResponseDto})
   @Get('/like/profile')
   public async findAllLikeProfile(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient

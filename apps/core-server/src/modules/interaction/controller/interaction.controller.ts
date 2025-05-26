@@ -40,7 +40,9 @@ export default class InteractionController {
    * Engineer 프로필 관심 리스트 조회
    */
   @MessagePattern('like.find.all.profile')
-  public async findAllLikeProfile(user: User) {}
+  public async findAllLikeProfile(user: User) {
+    return await this.interactionService.findAllLikeProfile(user)
+  }
 
   /**
    * Engineer 프로필 차단 등록

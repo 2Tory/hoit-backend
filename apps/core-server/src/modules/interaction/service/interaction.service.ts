@@ -27,6 +27,7 @@ import {
   User,
   InternalServerErrorException,
   BlockProjectDto,
+  LikeProfileDto,
 } from 'common-nestjs';
 import ProjectService from '../../project/service/project.service';
 import { InteractionResponseMapper } from '../mapper/interaction.response.mapper';
@@ -34,6 +35,7 @@ import { Transactional } from 'typeorm-transactional';
 import { InteractionMapper } from '../mapper/interaction.mapper';
 import Like from '../domain/like.entity';
 import Block from '../domain/block.entity';
+import ProfileService from '../../profile/service/profile.service';
 
 @Injectable()
 export default class InteractionService {
@@ -46,6 +48,9 @@ export default class InteractionService {
     private readonly profileRepository: ProfileRepository,
     @Inject(forwardRef(() => ProjectService))
     private readonly projectService: ProjectService,
+    @Inject(forwardRef(() => ProfileService))
+    private readonly profileService: ProfileService,
+
   ) {}
 
   private logger = new Logger(InteractionService.name);
@@ -193,6 +198,17 @@ export default class InteractionService {
   }
 
   /**
+   * 관심 프로필 리스트 조회
+   * @describe 관심 프로필 리스트를 조회합니다.
+   */
+  public async findAllLikeProfile(user: User): Promise<LikeProfileDto[]> {
+    const likes = await this.likeRepository.findAllByUserId(+user.userId, TargetType.PROFILE);
+    const targetIds = likes.map((like) => like.targetId);
+    const profiles = await this.profileService.findByIds(targetIds);
+    return this.responseMapper.toLikeProfileDto(profiles);
+  }
+
+  /**
    * Engineer 프로필 신고 등록
    */
   public async saveReportProfile(user: User, dto: RequestProfileReportDto) {
@@ -278,9 +294,7 @@ export default class InteractionService {
    * @describe 관심 프로젝트 리스트를 조회합니다.
    */
   public async findAllLikeProject(user: User): Promise<LikeProjectDto[]> {
-    const likes = await this.likeRepository.findAllProjectByUserId(
-      +user.userId,
-    );
+    const likes = await this.likeRepository.findAllByUserId(+user.userId, TargetType.PROJECT);
     const targetIds = likes.map((like) => like.targetId);
     const projects = await this.projectService.findByIds(targetIds);
     return this.responseMapper.toLikeProjectDto(projects);
@@ -314,9 +328,9 @@ export default class InteractionService {
         }
       }
       const newBlock = this.mapper.toEntityFromProjectBlockDto(userId, dto);
-      
+
       await this.blockRepository.save(newBlock);
-      return 'save'
+      return 'save';
     } catch (error) {
       if (
         error instanceof NotFoundException ||

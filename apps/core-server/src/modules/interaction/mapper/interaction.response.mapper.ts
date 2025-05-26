@@ -1,12 +1,24 @@
-import { CareerResponseDto } from 'common-nestjs/libs/response/core/profile/career.response.dto';
 // ** Dto, Enum, Entity Imports
 
 
 import { plainToInstance } from 'class-transformer';
 import Project from '../../project/domain/project.entity';
-import { BlockProjectDto, LikeProjectDto } from 'common-nestjs';
+import { BlockProjectDto, LikeProfileDto, LikeProjectDto } from 'common-nestjs';
+import Profile from '../../profile/domain/profile.entity';
 
 export class InteractionResponseMapper {
+  public toLikeProfileDto(entities: Profile[]): LikeProfileDto[] {
+    return entities.map((entity) => {
+      const entityData = { ...entity, ...entity.userId };
+      const profile = plainToInstance(LikeProfileDto, entityData, {
+        excludeExtraneousValues: true,
+      });
+
+      profile.stacks = entity.profileStacks.map((stack) => stack.stack.stack);
+      return profile;
+    });
+  }
+
   public toLikeProjectDto(entities: Project[]): LikeProjectDto[] {
     return entities.map((entity) => {
       const entityData = { ...entity, ...entity.userId };

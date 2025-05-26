@@ -18,6 +18,9 @@ export class LikeProjectDto extends BaseProjectDto{
   recruitmentPeriod: string;
 }
 
+export class BlockProjectDto extends BaseProjectDto {}
+
+
 // ** GET : /api/vi/interaction/like/project
 export class LikeProjectResponseDto extends ResponseDto {
   @ApiProperty({
@@ -25,4 +28,13 @@ export class LikeProjectResponseDto extends ResponseDto {
     description: '응답 데이터',
   })
   data: LikeProjectDto[];
+}
+
+// ** GET : /api/vi/interaction/like/project
+export class BlockProjectResponseDto extends ResponseDto {
+  @ApiProperty({
+    type: BlockProjectDto,
+    description: '응답 데이터',
+  })
+  data: BlockProjectDto[];
 }

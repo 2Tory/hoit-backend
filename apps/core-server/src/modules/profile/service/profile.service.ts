@@ -459,4 +459,12 @@ export default class ProfileService {
 
     return profile;
   }
+
+  /**
+   * 프로필 아이디로 정보 조회
+   * @describe 프로필 정보 조회
+   */
+  public async findByIds(projectIds: number[]): Promise<Profile[]> {
+    return await this.profileRepository.findByIds(projectIds);
+  }
 }

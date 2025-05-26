@@ -1,4 +1,4 @@
-import { Equal } from 'typeorm';
+import { Equal, In } from 'typeorm';
 // ** Typeorm Imports
 import { Repository } from 'typeorm';
 
@@ -23,8 +23,16 @@ export default class ProfileRepository extends Repository<Profile> {
         'profilePositions',
         'careers',
         'activityHistorys',
-        'interesteds'
+        'interesteds',
       ],
+    });
+  }
+
+  public async findByIds(ids: number[]): Promise<Profile[]> {
+    return await this.find({
+      where: { profileId: In(ids), deletedDate: null },
+      select: ['profileId', 'profileTitle', 'status'],
+      relations: ['userId', 'profileStacks.stack'],
     });
   }
 }
