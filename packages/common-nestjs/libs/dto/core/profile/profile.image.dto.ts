@@ -2,10 +2,14 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
-import { IsOptional } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class RequestProfileImageDto {
-  @ApiProperty({ type: 'string', format: 'binary', description: '프로필 이미지' })
-  @IsOptional()
-  profileImage: any;
+  @ApiProperty({
+    description: '미니오에 저장된 이미지 URL',
+    example: 'https://minio.admin.com/bucket/image.jpg',
+  })
+  @IsString()
+  @IsNotEmpty()
+  profileImage: string;
 }

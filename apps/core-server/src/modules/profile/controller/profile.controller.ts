@@ -11,7 +11,11 @@ import User from '../../user/domain/user.entity';
 // ** Utils Imports
 
 // ** Dto Imports
-import { RequestProfileSaveDto, RequestProfileUpdateDto } from 'common-nestjs';
+import {
+  RequestProfileImageDto,
+  RequestProfileSaveDto,
+  RequestProfileUpdateDto,
+} from 'common-nestjs';
 import Profile from '../domain/profile.entity';
 
 // ** Response Imports
@@ -23,18 +27,16 @@ export default class ProfileController {
   /**
    * 프로필 이미지 저장
    */
-  @MessagePattern('profile.save.image')
+  @MessagePattern('profile.update.profileImage')
   public async updateProfileImage(
     @Payload()
     data: {
       user: User;
-      file: {
-        buffer: Buffer;
-        originalname: string;
-        mimetype: string;
-      };
+      dto: RequestProfileImageDto;
     },
-  ) {}
+  ): Promise<{ profileImage: string }> {
+    return await this.profileService.updateProfileImage(data.user, data.dto);
+  }
 
   /**
    * 프로필 저장

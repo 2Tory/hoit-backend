@@ -65,17 +65,10 @@ export default class ProfileController {
   @Patch('/image')
   public async updateProfileImage(
     @GetUser() user: User,
-    @UploadedFile() file: Express.Multer.File,
+    @Body() dto: RequestProfileImageDto,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('profile.save.profileImage', {
-        user,
-        file: {
-          buffer: file.buffer,
-          originalname: file.originalname,
-          mimetype: file.mimetype,
-        },
-      })
+      .send('profile.update.profileImage', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse({
