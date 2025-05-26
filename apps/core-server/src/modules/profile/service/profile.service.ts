@@ -151,7 +151,7 @@ export default class ProfileService {
         await this.profileUrlRepository.save(urlInfo);
       }
 
-      return await this.findOne(user);
+      return await this.profileRepository.findOneByUserId(user);
     } catch (error) {
       this.logger.error('에러 메시지', error.stack);
       if (error instanceof ConflictException) throw error;
@@ -413,7 +413,7 @@ export default class ProfileService {
         await this.profileUrlRepository.save(url);
       }
 
-      return await this.findOne(user);
+      return await this.profileRepository.findOneByUserId(user);
     } catch (error) {
       this.logger.error('에러 메시지', error.stack);
       if (
