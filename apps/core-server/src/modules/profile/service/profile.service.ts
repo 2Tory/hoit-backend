@@ -2,6 +2,7 @@ import {
   comparePassword,
   InternalServerErrorException,
   NotFoundException,
+  RequestProfileImageDto,
   RequestProfileUpdateDto,
 } from 'common-nestjs';
 // ** Nest Imports
@@ -59,6 +60,26 @@ export default class ProfileService {
   private logger = new Logger(ProfileService.name);
 
   private mapper = new ProfileMapper();
+
+  /**
+   * 프로필 이미지 저장
+   * @description: 유저 프로필 이미지를 저장합니다
+   */
+  public async updateProfileImage(
+    user: User,
+    dto: RequestProfileImageDto,
+  ): Promise<{ profileImage: string }> {
+    const profile = await this.profileRepository.findOneByUserId(user);
+
+    if (!profile) {
+      throw new NotFoundException('프로필이 존재하지 않습니다.');
+    }
+
+    profile.profileImage = dto.profileImage;
+    await this.profileRepository.save(profile);
+
+    return { profileImage: profile.profileImage };
+  }
 
   /**
    * 프로필 저장
