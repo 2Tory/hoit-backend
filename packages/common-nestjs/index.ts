@@ -102,6 +102,7 @@ export * from './libs/response/core/interaction/project.response.dto';
 export * from './libs/response/core/interaction/profile.response.dto';
 
 export * from './libs/response/core/system/system.alarm.dto';
+export * from './libs/response/core/system/system.faq.dto';
 export * from './libs/response/core/system/system.language.dto';
 export * from './libs/response/core/system/system.theme.dto';
 
@@ -156,7 +157,6 @@ export * from './libs/enum/profile/profile.status.enum';
 export * from './libs/enum/system/exit-reason-type.enum';
 export * from './libs/enum/system/font-size-type.enum';
 export * from './libs/enum/system/language-type.enum';
-export * from './libs/enum/system/question-type.enum';
 export * from './libs/enum/system/system.notification-type.enum';
 export * from './libs/enum/system/theme-type.enum';
 

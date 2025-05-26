@@ -1,4 +1,4 @@
-import { BaseTimeEntity, ExitReasonType, FontSizeType, LanguageType, QuestionType, ThemeType } from "common-nestjs";
+import { BaseTimeEntity, ExitReasonType, FontSizeType, LanguageType, ThemeType } from "common-nestjs";
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import User from "../../user/domain/user.entity";
 
@@ -38,15 +38,6 @@ export default class Setting extends BaseTimeEntity {
     comment: '언어(한국어, 영어)',
   })
   language: LanguageType;
-
-  @Column({
-    type: 'enum',
-    enum: QuestionType,
-    name: 'question',
-    nullable: true,
-    comment: '자주 묻는 질문(프로젝트 등록, 엔지니어 검색, 원치 않는 메시지, 주소 변경 등)',
-  })
-  question: QuestionType;
 
   @Column({
     type: 'enum',
