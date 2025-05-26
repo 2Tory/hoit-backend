@@ -123,70 +123,41 @@ export default class InteractionService {
    * Engineer 프로필 차단 등록
    */
   public async saveBlockProfile(user: User, dto: RequestProfileBlockDto) {
-    const profile = await this.profileRepository.findOne({
-      where: {
-        profileId: dto.profileId,
-        isDeleted: false,
-      },
-    });
-
-    if (!profile) {
-      throw new NotFoundException('존재하지 않는 프로필입니다.');
-    }
-
-    const liked = await this.likeRepository.findOne({
-      where: {
-        userId: +user.userId as any,
-        targetType: TargetType.PROFILE,
-        targetId: dto.profileId,
-        isDeleted: false,
-      },
-    });
-
-    if (liked) {
-      throw new ConflictException(
-        '해당 프로필은 관심 등록되어 있어 차단할 수 없습니다.',
+    const { profileId } = dto;
+    const userId = +user.userId as any;
+    try {
+      await this.profileService.findOneByProfileId(profileId);
+      await this.checkLiked(userId, profileId, TargetType.PROJECT);
+      const existing = await this.blockRepository.findOneExisting(
+        userId,
+        profileId,
+        TargetType.PROFILE,
+      );
+      
+      if (existing) {
+        if(existing.deletedDate == null){
+          await this.cancelBlock(existing)
+          return 'cancel'
+        } else {
+          await this.restoreSoftDeletedBlock(existing)
+          return 'save'
+        }
+      }
+      const newBlock = this.mapper.toEntityFromProfileBlockDto(userId, dto);
+      await this.blockRepository.save(newBlock);
+      return 'save'
+    } catch (error) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ConflictException
+      )
+        throw error;
+      throw new InternalServerErrorException(
+        `프로필 차단 등록 및 취소 중 오류 발생했습니다: ${
+          error.message || error
+        }`,
       );
     }
-
-    const existing = await this.blockRepository.findOne({
-      where: {
-        userId: +user.userId as any,
-        targetType: TargetType.PROFILE,
-        targetId: dto.profileId,
-        isDeleted: false,
-      },
-    });
-
-    if (existing) {
-      return { blocked: true, profileId: dto.profileId };
-    }
-
-    const softDeleted = await this.blockRepository.findOne({
-      where: {
-        userId: +user.userId as any,
-        targetType: TargetType.PROFILE,
-        targetId: dto.profileId,
-        isDeleted: true,
-      },
-      withDeleted: true,
-    });
-
-    if (softDeleted) {
-      softDeleted.isDeleted = false;
-      softDeleted.deletedDate = null;
-      await this.blockRepository.save(softDeleted);
-      return { blocked: true, profileId: dto.profileId };
-    }
-
-    const newBlock = this.blockRepository.create({
-      userId: +user.userId as any,
-      targetType: TargetType.PROFILE,
-      targetId: dto.profileId,
-    });
-
-    await this.blockRepository.save(newBlock);
-    return { blocked: true, profileId: dto.profileId };
   }
 
   /**
@@ -194,7 +165,10 @@ export default class InteractionService {
    * @describe 프로필 차단 리스트를 조회합니다.
    */
   public async findAllBlockProfile(user: User): Promise<BlockProfileDto[]> {
-    const blocks = await this.blockRepository.findAllByUserId(+user.userId, TargetType.PROFILE);
+    const blocks = await this.blockRepository.findAllByUserId(
+      +user.userId,
+      TargetType.PROFILE,
+    );
     const targetIds = blocks.map((block) => block.targetId);
     const profiles = await this.profileService.findByIds(targetIds);
     return this.responseMapper.toBlockProfileDto(profiles);
@@ -346,7 +320,8 @@ export default class InteractionService {
    */
   public async findAllBlockProject(user: User): Promise<BlockProjectDto[]> {
     const blocks = await this.blockRepository.findAllByUserId(
-      +user.userId, TargetType.PROJECT
+      +user.userId,
+      TargetType.PROJECT,
     );
     const targetIds = blocks.map((block) => block.targetId);
     const projects = await this.projectService.findByIds(targetIds);

@@ -102,13 +102,17 @@ export default class InteractionController {
     @GetUser() user: User,
     @Body() dto: RequestProfileBlockDto,
   ): Promise<any> {
-    const data = await this.userServiceClient
+    const code = await this.userServiceClient
       .send('block.save.profile', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse({
-      data,
-      message: 'Engineer 프로필 차단 등록 성공',
+    const message =
+      code === 'save'
+        ? 'Engineer 프로필 차단 등록 완료'
+        : 'Engineer 프로필 차단 등록 취소 완료';
+
+    return CommonResponse.createResponseMessage({
+      message,
       statusCode: 200,
     });
   }

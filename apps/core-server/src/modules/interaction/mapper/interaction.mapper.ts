@@ -14,6 +14,10 @@ export class InteractionMapper {
     return plainToInstance(Like, { userId, targetId:dto.profileId, targetType: TargetType.PROFILE });
   }
 
+  public toEntityFromProfileBlockDto(userId: number, dto: RequestProfileBlockDto): Block {
+    return plainToInstance(Block, { userId, targetId:dto.profileId, targetType: TargetType.PROFILE });
+  }
+
   public toEntityFromProjectLikeDto(userId: number, dto: RequestProjectLikeDto): Like {
     return plainToInstance(Like, { userId, targetId:dto.projectId, targetType: TargetType.PROJECT });
   }
