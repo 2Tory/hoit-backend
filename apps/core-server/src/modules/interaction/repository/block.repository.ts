@@ -9,11 +9,11 @@ import Block from '../domain/block.entity';
 
 @CustomRepository(Block)
 export default class BlockRepository extends Repository<Block> {
-  public async findAllProjectByUserId(userId: number): Promise<Block[]> {
+  public async findAllByUserId(userId: number, targetType: TargetType): Promise<Block[]> {
     return await this.find({
       where: {
         userId: Equal(userId),
-        targetType: TargetType.PROJECT,
+        targetType: targetType,
         deletedDate: null,
       },
       select: ['targetId'],

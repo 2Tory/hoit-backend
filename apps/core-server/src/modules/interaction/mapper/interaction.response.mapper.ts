@@ -3,7 +3,7 @@
 
 import { plainToInstance } from 'class-transformer';
 import Project from '../../project/domain/project.entity';
-import { BlockProjectDto, LikeProfileDto, LikeProjectDto } from 'common-nestjs';
+import { BlockProfileDto, BlockProjectDto, LikeProfileDto, LikeProjectDto } from 'common-nestjs';
 import Profile from '../../profile/domain/profile.entity';
 
 export class InteractionResponseMapper {
@@ -11,6 +11,17 @@ export class InteractionResponseMapper {
     return entities.map((entity) => {
       const entityData = { ...entity, ...entity.userId };
       const profile = plainToInstance(LikeProfileDto, entityData, {
+        excludeExtraneousValues: true,
+      });
+
+      profile.stacks = entity.profileStacks.map((stack) => stack.stack.stack);
+      return profile;
+    });
+  }
+  public toBlockProfileDto(entities: Profile[]): BlockProfileDto[] {
+    return entities.map((entity) => {
+      const entityData = { ...entity, ...entity.userId };
+      const profile = plainToInstance(BlockProfileDto, entityData, {
         excludeExtraneousValues: true,
       });
 

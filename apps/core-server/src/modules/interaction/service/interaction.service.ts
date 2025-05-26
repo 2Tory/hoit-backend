@@ -28,6 +28,7 @@ import {
   InternalServerErrorException,
   BlockProjectDto,
   LikeProfileDto,
+  BlockProfileDto,
 } from 'common-nestjs';
 import ProjectService from '../../project/service/project.service';
 import { InteractionResponseMapper } from '../mapper/interaction.response.mapper';
@@ -81,15 +82,15 @@ export default class InteractionService {
           await this.cancelLike(existing);
           return 'cancel';
         } else {
-          await this.restoreSoftDeletedLike(existing)
-          return 'save'
+          await this.restoreSoftDeletedLike(existing);
+          return 'save';
         }
       }
-      
+
       const newLike = this.mapper.toEntityFromProfileLikeDto(userId, dto);
       await this.likeRepository.save(newLike);
 
-      return 'save'
+      return 'save';
     } catch (error) {
       if (
         error instanceof NotFoundException ||
@@ -102,6 +103,20 @@ export default class InteractionService {
         }`,
       );
     }
+  }
+
+  /**
+   * 관심 프로필 리스트 조회
+   * @describe 관심 프로필 리스트를 조회합니다.
+   */
+  public async findAllLikeProfile(user: User): Promise<LikeProfileDto[]> {
+    const likes = await this.likeRepository.findAllByUserId(
+      +user.userId,
+      TargetType.PROFILE,
+    );
+    const targetIds = likes.map((like) => like.targetId);
+    const profiles = await this.profileService.findByIds(targetIds);
+    return this.responseMapper.toLikeProfileDto(profiles);
   }
 
   /**
@@ -175,17 +190,14 @@ export default class InteractionService {
   }
 
   /**
-   * 관심 프로필 리스트 조회
-   * @describe 관심 프로필 리스트를 조회합니다.
+   * 프로필 차단 리스트 조회
+   * @describe 프로필 차단 리스트를 조회합니다.
    */
-  public async findAllLikeProfile(user: User): Promise<LikeProfileDto[]> {
-    const likes = await this.likeRepository.findAllByUserId(
-      +user.userId,
-      TargetType.PROFILE,
-    );
-    const targetIds = likes.map((like) => like.targetId);
+  public async findAllBlockProfile(user: User): Promise<BlockProfileDto[]> {
+    const blocks = await this.blockRepository.findAllByUserId(+user.userId, TargetType.PROFILE);
+    const targetIds = blocks.map((block) => block.targetId);
     const profiles = await this.profileService.findByIds(targetIds);
-    return this.responseMapper.toLikeProfileDto(profiles);
+    return this.responseMapper.toBlockProfileDto(profiles);
   }
 
   /**
@@ -333,8 +345,8 @@ export default class InteractionService {
    * @returns BlockProjectDto[]
    */
   public async findAllBlockProject(user: User): Promise<BlockProjectDto[]> {
-    const blocks = await this.blockRepository.findAllProjectByUserId(
-      +user.userId,
+    const blocks = await this.blockRepository.findAllByUserId(
+      +user.userId, TargetType.PROJECT
     );
     const targetIds = blocks.map((block) => block.targetId);
     const projects = await this.projectService.findByIds(targetIds);

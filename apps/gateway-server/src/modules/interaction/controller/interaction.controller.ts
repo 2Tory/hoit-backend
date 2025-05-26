@@ -186,13 +186,17 @@ export default class InteractionController {
     @GetUser() user: User,
     @Body() dto: RequestProjectBlockDto,
   ): Promise<any> {
-    const data = await this.userServiceClient
+    const code = await this.userServiceClient
       .send('block.save.project', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse({
-      data,
-      message: '프로젝트 차단 등록 성공',
+    const message =
+      code === 'save'
+        ? '프로젝트 차단 등록 완료'
+        : '프로젝트 차단 등록 취소 완료';
+
+    return CommonResponse.createResponseMessage({
+      message,
       statusCode: 200,
     });
   }

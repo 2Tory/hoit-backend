@@ -5,6 +5,9 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 // ** Module Imports
 import InteractionService from '../service/interaction.service';
 import {
+  BlockProfileDto,
+  BlockProjectDto,
+  LikeProfileDto,
   LikeProjectDto,
   RequestChatBlockDto,
   RequestProfileBlockDto,
@@ -32,7 +35,7 @@ export default class InteractionController {
   @MessagePattern('like.save.profile')
   public async saveLikeProfile(
     @Payload() data: { user: User; dto: RequestProfileLikeDto },
-  ) {
+  ): Promise<string> {
     return await this.interactionService.saveLikeProfile(data.user, data.dto);
   }
 
@@ -40,7 +43,7 @@ export default class InteractionController {
    * Engineer 프로필 관심 리스트 조회
    */
   @MessagePattern('like.find.all.profile')
-  public async findAllLikeProfile(user: User) {
+  public async findAllLikeProfile(user: User): Promise<LikeProfileDto[]> {
     return await this.interactionService.findAllLikeProfile(user)
   }
 
@@ -58,7 +61,9 @@ export default class InteractionController {
    * Engineer 프로필 차단 리스트 조회
    */
   @MessagePattern('block.find.all.profile')
-  public async findAllBlockProfile(user: User) {}
+  public async findAllBlockProfile(user: User): Promise<BlockProfileDto[]> {
+    return await this.interactionService.findAllBlockProfile(user)
+  }
 
   /**
    * Engineer 프로필 신고 등록
@@ -94,7 +99,7 @@ export default class InteractionController {
   @MessagePattern('block.save.project')
   public async saveBlockProject(
     @Payload() data: { user: User; dto: RequestProjectBlockDto },
-  ) {
+  ): Promise<string> {
     return await this.interactionService.saveBlockProject(data.user, data.dto);
   }
 
@@ -102,7 +107,7 @@ export default class InteractionController {
    * 프로젝트 차단 리스트 조회
    */
   @MessagePattern('block.find.all.project')
-  public async findAllBlockProject(user: User) {
+  public async findAllBlockProject(user: User): Promise<BlockProjectDto[]> {
     return await this.interactionService.findAllBlockProject(user);
   }
 
