@@ -16,6 +16,12 @@
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**"]
     },
+    "start:stg": {
+      "dependsOn": ["^start:stg"]
+    },
+    "start:prod": {
+      "dependsOn": ["^start:prod"]
+    },
     "lint": {
       "dependsOn": ["^lint"]
     },
