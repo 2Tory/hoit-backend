@@ -1,6 +1,14 @@
-import { BaseTimeEntity } from "common-nestjs";
-import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import Profile from "./profile.entity";
+import { BaseTimeEntity } from 'common-nestjs';
+import {
+  Column,
+  DeleteDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  Relation,
+} from 'typeorm';
+import Profile from './profile.entity';
 
 @Entity({ name: 'TB_INTERESTED' })
 export default class Interested extends BaseTimeEntity {
@@ -37,10 +45,10 @@ export default class Interested extends BaseTimeEntity {
   })
   isDeleted: boolean;
 
-  @ManyToOne(() => Profile, (profile) => profile.interesteds, {
+  @ManyToOne(() => Profile, (profile) => profile.interested, {
     onDelete: 'CASCADE',
     nullable: false,
   })
   @JoinColumn({ name: 'profile_id' })
-  profileId: Profile;
+  profileId: Relation<Profile>;
 }

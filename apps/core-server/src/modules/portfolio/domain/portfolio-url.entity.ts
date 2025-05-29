@@ -1,5 +1,5 @@
 import { BaseTimeEntity } from "common-nestjs";
-import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Relation } from "typeorm";
 import Portfolio from "./portfolio.entity";
 
 @Entity({ name: 'TB_PORTFOLIO_URL' })
@@ -51,5 +51,5 @@ export default class PortfolioUrl extends BaseTimeEntity {
     nullable: false,
   })
   @JoinColumn({ name: 'portfolio_id' })
-  portfolioId: Portfolio;
+  portfolioId: Relation<Portfolio>;
 }

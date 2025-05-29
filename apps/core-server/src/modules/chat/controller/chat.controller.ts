@@ -97,7 +97,7 @@ export default class ChatController {
   /**
    * 채팅방 나가기
    */
-  @MessagePattern('chat.softdelete')
+  @MessagePattern('chat.soft.delete')
   public async softDelete(
     @Payload()
     data: {
@@ -109,7 +109,7 @@ export default class ChatController {
   /**
    * 채팅방 나가기
    */
-  @MessagePattern('chat.softdelete.member')
+  @MessagePattern('chat.soft.delete.member')
   public async softDeleteMember(
     @Payload()
     data: {

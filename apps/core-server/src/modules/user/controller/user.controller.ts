@@ -106,13 +106,13 @@ export default class UserController {
   /**
    * 회원탈퇴
    */
-  @MessagePattern('user.softdelete')
+  @MessagePattern('user.soft.delete')
   public async softDelete(user: User) {}
 
   /**
    * 포트폴리오 공개여부 수정
    */
-  @MessagePattern('user.update.isportfolio')
+  @MessagePattern('user.update.is.portfolio')
   public async updateIsPortfolio(
     @Payload()
     data: {

@@ -1,4 +1,11 @@
-import { BaseTimeEntity, ProjectEducation, ProjectForm, ProjectPeriod, ProjectPersonalHistory, ProjectStatus } from 'common-nestjs';
+import {
+  BaseTimeEntity,
+  ProjectEducation,
+  ProjectForm,
+  ProjectPeriod,
+  ProjectPersonalHistory,
+  ProjectStatus,
+} from 'common-nestjs';
 import {
   Column,
   DeleteDateColumn,
@@ -7,6 +14,7 @@ import {
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
+  Relation,
 } from 'typeorm';
 import User from '../../user/domain/user.entity';
 import Competency from './competency.entity';
@@ -95,7 +103,7 @@ export default class Project extends BaseTimeEntity {
     name: 'personal_history',
     comment: '희망 팀원 경력 (무관, 고졸 이상, 초대졸 이상, 대졸 이상)',
   })
-  personalHistory: ProjectPersonalHistory
+  personalHistory: ProjectPersonalHistory;
 
   @Column({
     type: 'varchar',
@@ -148,35 +156,35 @@ export default class Project extends BaseTimeEntity {
     nullable: false,
   })
   @JoinColumn({ name: 'user_id' })
-  userId: User;
+  userId: Relation<User>;
 
   @OneToMany(() => Competency, (competency) => competency.projectId)
-  competencys: Competency[];
+  competencies: Relation<Competency>[];
 
   @OneToMany(() => ProjectStack, (projectStack) => projectStack.projectId)
-  projectStacks: ProjectStack[];
+  projectStacks: Relation<ProjectStack>[];
 
   @OneToMany(() => ProjectTag, (projectTag) => projectTag.projectId)
-  projectTags: ProjectTag[];
+  projectTags: Relation<ProjectTag>[];
 
   @OneToMany(() => Part, (part) => part.projectId)
-  parts: Part[];
+  parts: Relation<Part>[];
 
   @OneToMany(() => ProjectMember, (projectMember) => projectMember.projectId)
-  projectMembers: ProjectMember[];
+  projectMembers: Relation<ProjectMember>[];
 
   @OneToMany(
     () => EngineerSupport,
     (engineerSupport) => engineerSupport.projectId,
   )
-  engineerSupports: EngineerSupport[];
+  engineerSupports: Relation<EngineerSupport>[];
 
   @OneToMany(
     () => EngineerProposal,
     (engineerProposal) => engineerProposal.projectId,
   )
-  engineerProposales: EngineerProposal[];
+  engineerProposals: Relation<EngineerProposal>[];
 
   @OneToMany(() => ChatRoom, (chatRoom) => chatRoom.projectId)
-  chatRooms: ChatRoom[];
+  chatRooms: Relation<ChatRoom>[];
 }

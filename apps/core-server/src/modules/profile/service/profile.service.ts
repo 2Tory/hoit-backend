@@ -467,8 +467,8 @@ export default class ProfileService {
         'profileUrls',
         'profilePositions',
         'careers',
-        'activityHistorys',
-        'interesteds',
+        'activityHistories',
+        'interested',
       ],
     });
 
@@ -494,7 +494,9 @@ export default class ProfileService {
    * @describe 프로필 정보 조회
    */
   public async findOneByProfileId(profileId: number): Promise<void> {
-    const profile = await this.profileRepository.findOne({where: {profileId}})
+    const profile = await this.profileRepository.findOne({
+      where: { profileId },
+    });
 
     if (!profile) throw new NotFoundException('존재하지 않는 프로필입니다.');
   }

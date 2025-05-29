@@ -62,10 +62,16 @@ export class ProfileResponseMapper {
     });
   }
 
-  public toProfileStackResponseDto(entity: ProfileStack): ProfileStackResponseDto {
-    return plainToInstance(ProfileStackResponseDto, {profileStackId: entity.profileStackId, stack: entity.stack.stackId}, {
-      excludeExtraneousValues: true,
-    });
+  public toProfileStackResponseDto(
+    entity: ProfileStack,
+  ): ProfileStackResponseDto {
+    return plainToInstance(
+      ProfileStackResponseDto,
+      { profileStackId: entity.profileStackId, stack: entity.stack.stackId },
+      {
+        excludeExtraneousValues: true,
+      },
+    );
   }
 
   public toProfileUrlResponseDto(entity: ProfileUrl): ProfileUrlResponseDto {
@@ -74,14 +80,16 @@ export class ProfileResponseMapper {
     });
   }
 
-  public toProfileDto(entity: Profile): ProfileDto{
-    const entityData = { ...entity,  ...entity.userId };
+  public toProfileDto(entity: Profile): ProfileDto {
+    const entityData = { ...entity, ...entity.userId };
 
     const dto = plainToInstance(ProfileDto, entityData, {
       excludeExtraneousValues: true,
     });
     dto.positions =
-      entity.profilePositions?.map((p) => this.toProfilePositionResponseDto(p)) ?? [];
+      entity.profilePositions?.map((p) =>
+        this.toProfilePositionResponseDto(p),
+      ) ?? [];
     dto.careers = entity.careers?.map((c) => this.toCareerResponseDto(c)) ?? [];
     dto.stacks =
       entity.profileStacks?.map((s) => this.toProfileStackResponseDto(s)) ?? [];
@@ -89,13 +97,12 @@ export class ProfileResponseMapper {
     dto.certificates =
       entity.certificates?.map((c) => this.toCertificatesResponseDto(c)) ?? [];
     dto.activityHistories =
-      entity.activityHistorys?.map((a) => this.toActivityResponseDto(a)) ?? [];
-    dto.interesteds =
-      entity.interesteds?.map((i) => this.toInterestedResponseDto(i)) ?? [];
-    dto.urls = entity.profileUrls?.map((u) => this.toProfileUrlResponseDto(u)) ?? [];
+      entity.activityHistories?.map((a) => this.toActivityResponseDto(a)) ?? [];
+    dto.interested =
+      entity.interested?.map((i) => this.toInterestedResponseDto(i)) ?? [];
+    dto.urls =
+      entity.profileUrls?.map((u) => this.toProfileUrlResponseDto(u)) ?? [];
 
     return dto;
   }
-
-
 }

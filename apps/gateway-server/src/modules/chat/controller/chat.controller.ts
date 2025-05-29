@@ -182,7 +182,7 @@ export default class ChatController {
     @Param('chatRoomId') chatRoomId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('chat.softdelete', { user, chatRoomId })
+      .send('chat.soft.delete', { user, chatRoomId })
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -200,7 +200,7 @@ export default class ChatController {
     @Param('userId') userId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('chat.softdelete.member', { user, chatRoomId, userId })
+      .send('chat.soft.delete.member', { user, chatRoomId, userId })
       .toPromise();
 
     return CommonResponse.createResponse({

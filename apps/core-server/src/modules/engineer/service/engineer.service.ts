@@ -50,10 +50,10 @@ export default class EngineerService {
       },
       relations: [
         'projectStacks.stackId',
-        'engineerProposales.userId.profileId.careers',
-        'engineerProposales.userId.profileId.profileStacks',
-        'engineerProposales.userId.profileId.profilePositions',
-        'engineerProposales.partId',
+        'engineerProposals.userId.profileId.careers',
+        'engineerProposals.userId.profileId.profileStacks',
+        'engineerProposals.userId.profileId.profilePositions',
+        'engineerProposals.partId',
         'engineerSupports.userId.profileId.careers',
         'engineerSupports.userId.profileId.profileStacks',
         'engineerSupports.userId.profileId.profilePositions',
@@ -107,7 +107,7 @@ export default class EngineerService {
       const getPositions = (profile): string[] =>
         profile?.profilePositions?.map((p) => p.position) ?? [];
 
-      const proposals = project.engineerProposales
+      const proposals = project.engineerProposals
         .filter((p) => filterPerson(p.userId.profileId))
         .map((p) => ({
           name: p.userId.name,

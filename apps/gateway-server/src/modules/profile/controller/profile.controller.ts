@@ -118,7 +118,7 @@ export default class ProfileController {
   @Patch('/isProfile')
   public async updateIsProfile(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('profile.update.isprofile', user)
+      .send('profile.update.is.profile', user)
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -239,7 +239,7 @@ export default class ProfileController {
     @Param('keywordId') keywordId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('profile.softdelete.search', { user, keywordId })
+      .send('profile.soft.delete.search', { user, keywordId })
       .toPromise();
 
     return CommonResponse.createResponse({

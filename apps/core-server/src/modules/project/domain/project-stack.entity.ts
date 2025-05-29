@@ -6,6 +6,7 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Relation,
 } from 'typeorm';
 import Project from './project.entity';
 import Stack from '../../stack/domain/stack.entity';
@@ -36,12 +37,12 @@ export default class ProjectStack extends BaseTimeEntity {
     nullable: false,
   })
   @JoinColumn({ name: 'project_id' })
-  projectId: Project;
+  projectId: Relation<Project>;
 
   @ManyToOne(() => Stack, (stack) => stack.projectStacks, {
     onDelete: 'CASCADE',
     nullable: false,
   })
   @JoinColumn({ name: 'stack_id' })
-  stackId: Stack;
+  stackId: Relation<Stack>;
 }

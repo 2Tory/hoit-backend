@@ -165,20 +165,6 @@ export default class AuthController {
     });
   }
 
-  @ApiOperation({ summary: '회원 탈퇴' })
-  @Delete('/')
-  public async softDelete(@GetUser() user: User): Promise<any> {
-    const data = await this.userServiceClient
-      .send('user.softdelete', user)
-      .toPromise();
-
-    return CommonResponse.createResponse({
-      data,
-      message: '회원 탈퇴 성공',
-      statusCode: 200,
-    });
-  }
-
   @ApiOperation({ summary: '이메일 인증번호 발송' })
   @ApiBody({ type: RequestSendVerificationCodeDto })
   @Post('/send/verificationCode')

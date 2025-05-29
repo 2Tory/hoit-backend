@@ -10,6 +10,7 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Relation,
 } from 'typeorm';
 import Project from './project.entity';
 import Part from './part.entity';
@@ -77,19 +78,19 @@ export default class ProjectMember extends BaseTimeEntity {
     nullable: false,
   })
   @JoinColumn({ name: 'project_id' })
-  projectId: Project;
+  projectId: Relation<Project>;
 
   @ManyToOne(() => User, (user) => user.projectMembers, {
     onDelete: 'CASCADE',
     nullable: false,
   })
   @JoinColumn({ name: 'user_id' })
-  userId: User;
+  userId: Relation<User>;
 
   @ManyToOne(() => Part, (part) => part.projectMembers, {
     onDelete: 'CASCADE',
     nullable: true,
   })
   @JoinColumn({ name: 'part_id' })
-  partId: Part;
+  partId: Relation<Part>;
 }

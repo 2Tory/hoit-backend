@@ -5,6 +5,7 @@ import {
   Entity,
   OneToMany,
   PrimaryGeneratedColumn,
+  Relation,
   Unique,
 } from 'typeorm';
 import ProjectStack from '../../project/domain/project-stack.entity';
@@ -48,11 +49,11 @@ export default class Stack extends BaseTimeEntity {
   isDeleted: boolean;
 
   @OneToMany(() => ProjectStack, (projectStack) => projectStack.stackId)
-  projectStacks: ProjectStack[];
+  projectStacks: Relation<ProjectStack>[];
 
   @OneToMany(() => ProfileStack, (profileStack) => profileStack.stack)
-  profileStacks: ProfileStack[];
+  profileStacks: Relation<ProfileStack>[];
 
   @OneToMany(() => PortfolioStack, (portfolioStack) => portfolioStack.stack)
-  portfolioStacks: PortfolioStack[];
+  portfolioStacks: Relation<PortfolioStack>[];
 }

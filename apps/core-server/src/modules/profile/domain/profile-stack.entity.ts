@@ -6,6 +6,7 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Relation,
 } from 'typeorm';
 import { ProfileLevel } from '../enum/profile.level.enum';
 import Profile from './profile.entity';
@@ -51,12 +52,12 @@ export default class ProfileStack extends BaseTimeEntity {
     nullable: false,
   })
   @JoinColumn({ name: 'profile_id' })
-  profileId: Profile;
+  profileId: Relation<Profile>;
 
   @ManyToOne(() => Stack, (stack) => stack.projectStacks, {
     onDelete: 'CASCADE',
     nullable: false,
   })
   @JoinColumn({ name: 'stack_id' })
-  stack: Stack;
+  stack: Relation<Stack>;
 }

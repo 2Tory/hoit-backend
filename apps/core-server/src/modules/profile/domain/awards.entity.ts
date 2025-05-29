@@ -6,6 +6,7 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Relation,
 } from 'typeorm';
 import Profile from './profile.entity';
 
@@ -76,5 +77,5 @@ export default class Awards extends BaseTimeEntity {
     nullable: false,
   })
   @JoinColumn({ name: 'profile_id' })
-  profileId: Profile;
+  profileId: Relation<Profile>;
 }

@@ -1,5 +1,5 @@
 import { BaseTimeEntity, ExitReasonType, FontSizeType, LanguageType, ThemeType } from "common-nestjs";
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Relation } from "typeorm";
 import User from "../../user/domain/user.entity";
 
 @Entity({ name: 'TB_SETTING' })
@@ -9,7 +9,11 @@ export default class Setting extends BaseTimeEntity {
     Object.assign(this, partial);
   }
 
-  @PrimaryGeneratedColumn({ type: 'int', name: 'setting_id', comment: 'TB_SETTING PK' })
+  @PrimaryGeneratedColumn({
+    type: 'int',
+    name: 'setting_id',
+    comment: 'TB_SETTING PK',
+  })
   settingId: number;
 
   @Column({
@@ -55,7 +59,7 @@ export default class Setting extends BaseTimeEntity {
     nullable: false,
     comment: '채팅 알림 여부',
   })
-  chat: boolean
+  chat: boolean;
 
   @Column({
     type: 'boolean',
@@ -64,7 +68,7 @@ export default class Setting extends BaseTimeEntity {
     nullable: false,
     comment: '보낸 요청 알림 여부',
   })
-  requestSent: boolean
+  requestSent: boolean;
 
   @Column({
     type: 'boolean',
@@ -73,7 +77,7 @@ export default class Setting extends BaseTimeEntity {
     nullable: false,
     comment: '받은 요청 알림 여부',
   })
-  requestReceived: boolean
+  requestReceived: boolean;
 
   @Column({
     type: 'boolean',
@@ -82,12 +86,12 @@ export default class Setting extends BaseTimeEntity {
     nullable: false,
     comment: '추천 프로젝트 알림 여부',
   })
-  recommendedProject: boolean
+  recommendedProject: boolean;
 
-  @ManyToOne(() => User, user => user.setting, {
+  @ManyToOne(() => User, (user) => user.setting, {
     onDelete: 'CASCADE',
     nullable: false,
   })
   @JoinColumn({ name: 'user_id' })
-  userId: User;
+  userId: Relation<User>;
 }

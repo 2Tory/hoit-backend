@@ -105,7 +105,7 @@ export default class PortfolioController {
     @Param('portfolioId') portfolioId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('portfolio.softdelete', { user, portfolioId })
+      .send('portfolio.soft.delete', { user, portfolioId })
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -123,7 +123,7 @@ export default class PortfolioController {
     @Body() dto: RequestIsPortfolioDto,
   ): Promise<any> {
     await this.userServiceClient
-      .send('user.update.isportfolio', { user, dto })
+      .send('user.update.is.portfolio', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponseMessage({

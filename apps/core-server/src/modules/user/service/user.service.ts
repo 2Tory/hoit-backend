@@ -4,7 +4,7 @@ import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 // ** Custom Module Imports
 import UserRepository from '../repository/user.repository';
 import AccountLocalRepository from '../repository/account-local.repository';
-import AccountGoogleRepository from '../repository/account-googole.repository';
+import AccountGoogleRepository from '../repository/account-google.repository';
 import { RedisService } from '@liaoliaots/nestjs-redis';
 import { MailService } from '../../mail/service/mail.service';
 import SystemService from '../../system/service/system.service';

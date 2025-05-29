@@ -22,8 +22,8 @@ export default class ProfileRepository extends Repository<Profile> {
         'profileUrls',
         'profilePositions',
         'careers',
-        'activityHistorys',
-        'interesteds',
+        'activityHistories',
+        'interested',
       ],
     });
   }

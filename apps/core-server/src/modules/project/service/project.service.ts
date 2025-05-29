@@ -130,7 +130,7 @@ export default class ProjectService {
         'projectTags',
         'parts',
         'parts.engineerSupports',
-        'competencys',
+        'competencies',
         'projectMembers.userId',
         'projectMembers.userId.profileId',
         'projectMembers.partId',
@@ -167,7 +167,7 @@ export default class ProjectService {
       leaderName: leader?.name ?? null,
       stacks: project.projectStacks.map((s) => s.stackId.stack),
       tags: project.projectTags.map((t) => t.tag),
-      competency: project.competencys.map((c) => c.competency),
+      competency: project.competencies.map((c) => c.competency),
       members,
       partStatus,
       recruitmentPeriod: project.recruitmentPeriod,
@@ -318,7 +318,7 @@ export default class ProjectService {
     );
     return d === 0 ? 'D-DAY' : d > 0 ? `D-${d}` : '마감';
   }
-  
+
   /**
    * 프로젝트 아이디로 정보 조회
    * @describe 프로젝트 정보 조회
@@ -331,8 +331,7 @@ export default class ProjectService {
     const project = await this.projectRepository.findOne({
       where: { projectId, isDeleted: false },
     });
-    if (!project)
-      throw new NotFoundException('존재하지 않는 프로젝트입니다.');
+    if (!project) throw new NotFoundException('존재하지 않는 프로젝트입니다.');
     return project;
   }
 }

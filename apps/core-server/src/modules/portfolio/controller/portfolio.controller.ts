@@ -63,7 +63,7 @@ export default class PortfolioController {
   /**
    * 포트폴리오 삭제
    */
-  @MessagePattern('portfolio.softdelete')
+  @MessagePattern('portfolio.soft.delete')
   public async softDelete(
     @Payload()
     data: {

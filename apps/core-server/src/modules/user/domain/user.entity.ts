@@ -30,7 +30,7 @@ export default class User extends BaseTimeEntity {
     super();
     Object.assign(this, partial);
   }
-  
+
   @PrimaryGeneratedColumn({ type: 'int', name: 'user_id' })
   userId: number;
 
@@ -165,7 +165,7 @@ export default class User extends BaseTimeEntity {
     () => EngineerProposal,
     (engineerProposal) => engineerProposal.userId,
   )
-  engineerProposales: EngineerProposal[];
+  engineerProposals: EngineerProposal[];
 
   @OneToMany(() => ChatRoomMember, (chatRoomMember) => chatRoomMember.userId)
   chatRoomMembers: ChatRoomMember[];

@@ -92,7 +92,7 @@ export default class ProjectController {
     @Param('projectId') projectId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.softdelete', { user, projectId })
+      .send('project.soft.delete', { user, projectId })
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -201,7 +201,7 @@ export default class ProjectController {
     @Param('keywordId') keywordId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.softdelete.search', { user, keywordId })
+      .send('project.soft.delete.search', { user, keywordId })
       .toPromise();
 
     return CommonResponse.createResponse({

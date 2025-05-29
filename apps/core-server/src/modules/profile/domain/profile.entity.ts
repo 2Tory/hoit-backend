@@ -7,6 +7,7 @@ import {
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
+  Relation,
 } from 'typeorm';
 import { ProfileStatus } from '../enum/profile.status.enum';
 import User from '../../user/domain/user.entity';
@@ -25,7 +26,7 @@ export default class Profile extends BaseTimeEntity {
     super();
     Object.assign(this, partial);
   }
-  
+
   @PrimaryGeneratedColumn({
     type: 'int',
     name: 'profile_id',
@@ -113,35 +114,35 @@ export default class Profile extends BaseTimeEntity {
     nullable: false,
   })
   @JoinColumn({ name: 'user_id' })
-  userId: User;
+  userId: Relation<User>;
 
   @OneToMany(() => ProfileStack, (profileStack) => profileStack.profileId)
-  profileStacks: ProfileStack[];
+  profileStacks: Relation<ProfileStack>[];
 
   @OneToMany(() => Awards, (awards) => awards.profileId)
-  awards: Awards[];
+  awards: Relation<Awards>[];
 
   @OneToMany(() => Certificate, (certificate) => certificate.profileId)
-  certificates: Certificate[];
+  certificates: Relation<Certificate>[];
 
   @OneToMany(() => ProfileUrl, (profileUrl) => profileUrl.profileId)
-  profileUrls: ProfileUrl[];
+  profileUrls: Relation<ProfileUrl>[];
 
   @OneToMany(
     () => ProfilePosition,
     (profilePosition) => profilePosition.profileId,
   )
-  profilePositions: ProfilePosition[];
+  profilePositions: Relation<ProfilePosition>[];
 
   @OneToMany(() => Career, (career) => career.profile)
-  careers: Career[];
+  careers: Relation<Career>[];
 
   @OneToMany(
     () => ActivityHistory,
     (activityHistory) => activityHistory.profile,
   )
-  activityHistorys: ActivityHistory[];
+  activityHistories: Relation<ActivityHistory>[];
 
   @OneToMany(() => Interested, (interested) => interested.profileId)
-  interesteds: Interested[];
+  interested: Relation<Interested>[];
 }

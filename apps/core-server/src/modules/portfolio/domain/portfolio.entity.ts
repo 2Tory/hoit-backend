@@ -1,5 +1,5 @@
 import { BaseTimeEntity } from "common-nestjs";
-import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, Relation } from "typeorm";
 import User from "../../user/domain/user.entity";
 import PortfolioPosition from "./portfolio-position.entity";
 import PortfolioStack from "./portfolio-stack.entity";
@@ -109,26 +109,26 @@ export default class Portfolio extends BaseTimeEntity {
     nullable: false,
   })
   @JoinColumn({ name: 'user_id' })
-  userId: User;
+  userId: Relation<User>;
 
   @OneToMany(
     () => PortfolioPosition,
     (portfolioPosition) => portfolioPosition.portfolioId,
   )
-  portfolioPositions: PortfolioPosition[];
+  portfolioPositions: Relation<PortfolioPosition>[];
 
   @OneToMany(
     () => PortfolioStack,
     (portfolioStack) => portfolioStack.portfolioId,
   )
-  portfolioStacks: PortfolioStack[];
+  portfolioStacks: Relation<PortfolioStack>[];
 
   @OneToMany(
     () => PortfolioImage,
     (portfolioImage) => portfolioImage.portfolioId,
   )
-  portfolioImages: PortfolioImage[];
+  portfolioImages: Relation<PortfolioImage>[];
 
   @OneToMany(() => PortfolioUrl, (portfolioUrl) => portfolioUrl.portfolioId)
-  portfolioUrls: PortfolioUrl[];
+  portfolioUrls: Relation<PortfolioUrl>[];
 }

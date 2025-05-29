@@ -1,5 +1,5 @@
 import { BaseTimeEntity } from "common-nestjs";
-import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Relation } from "typeorm";
 import Profile from "./profile.entity";
 
 @Entity({ name: 'TB_PROFILE_URL' })
@@ -8,7 +8,7 @@ export default class ProfileUrl extends BaseTimeEntity {
     super();
     Object.assign(this, partial);
   }
-  
+
   @PrimaryGeneratedColumn({
     type: 'int',
     name: 'profile_url_id',
@@ -51,5 +51,5 @@ export default class ProfileUrl extends BaseTimeEntity {
     nullable: false,
   })
   @JoinColumn({ name: 'profile_id' })
-  profileId: Profile;
+  profileId: Relation<Profile>;
 }

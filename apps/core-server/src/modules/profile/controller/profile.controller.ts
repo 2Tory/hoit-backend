@@ -69,13 +69,13 @@ export default class ProfileController {
   /**
    * 내 프로필 공개여부 수정
    */
-  @MessagePattern('profile.update.isprofile')
+  @MessagePattern('profile.update.is.profile')
   public async updateIsProfile(user: User) {}
 
   /**
    * Engineer 프로필 정보 전체 조회
    */
-  @MessagePattern('profile.findall')
+  @MessagePattern('profile.find.all')
   public async findAll(user: User) {}
 
   /**
@@ -95,37 +95,37 @@ export default class ProfileController {
   /**
    * 내 프로필 정보 조회
    */
-  @MessagePattern('profile.findone.me')
+  @MessagePattern('profile.find.one.me')
   public async findMe(user: User) {}
 
   /**
    * 내 프로필 스펙 요약 정보 조회
    */
-  @MessagePattern('profile.findone.summary')
+  @MessagePattern('profile.find.one.summary')
   public async findSummary(user: User) {}
 
   /**
    * Engineer 프로필 최소정보(이름, 프로필명) 조회
    */
-  @MessagePattern('profile.findone.simple')
+  @MessagePattern('profile.find.one.simple')
   public async findSimple() {}
 
   /**
    * Engineer 기술 스택 조회
    */
-  @MessagePattern('profile.findall.stack')
+  @MessagePattern('profile.find.all.stack')
   public async findAllStack() {}
 
   /**
    * 프로필 최근 검색어 조회
    */
-  @MessagePattern('profile.findall.search')
+  @MessagePattern('profile.find.all.search')
   public async findSearchKeyword(user: User) {}
 
   /**
    * 프로필 최근 검색어 삭제
    */
-  @MessagePattern('profile.softdelete.search')
+  @MessagePattern('profile.soft.delete.search')
   public async softDeleteSearchKeyword(
     @Payload()
     data: {
@@ -137,7 +137,7 @@ export default class ProfileController {
   /**
    * 프로필 검색어 유사 단어 조회
    */
-  @MessagePattern('profile.softdelete.search')
+  @MessagePattern('profile.soft.delete.search')
   public async findSimilarKeyword(
     @Payload()
     data: {

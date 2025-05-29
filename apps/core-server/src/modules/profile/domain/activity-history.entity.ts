@@ -6,6 +6,7 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Relation,
 } from 'typeorm';
 import Profile from './profile.entity';
 
@@ -79,10 +80,10 @@ export default class ActivityHistory extends BaseTimeEntity {
   })
   isDeleted: boolean;
 
-  @ManyToOne(() => Profile, (profile) => profile.activityHistorys, {
+  @ManyToOne(() => Profile, (profile) => profile.activityHistories, {
     onDelete: 'CASCADE',
     nullable: false,
   })
   @JoinColumn({ name: 'profile_id' })
-  profile: Profile;
+  profile: Relation<Profile>;
 }
