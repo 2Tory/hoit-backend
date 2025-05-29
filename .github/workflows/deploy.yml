@@ -28,4 +28,12 @@ jobs:
         run: |
           ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "rm -rf ~/hoit-backend/*"
           rsync -av -e "ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }}" --exclude='node_modules' ./ ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:~/hoit-backend/
+          
+          echo "${{ secrets.CORE_ENV_STAG }}" | ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cat > ~/hoit-backend/apps/core-server/.env.staging"
+          echo "${{ secrets.GATEWAY_ENV_STAG }}" | ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cat > ~/hoit-backend/apps/gateway-server/.env.staging"
+          echo "${{ secrets.TASK_ENV_STAG }}" | ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cat > ~/hoit-backend/apps/task-server/.env.staging"
+          echo "${{ secrets.LOG_ENV_STAG }}" | ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cat > ~/hoit-backend/apps/log-server/.env.staging"
+          echo "${{ secrets.PUSH_ENV_STAG }}" | ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cat > ~/hoit-backend/apps/push-server/.env.staging"
+          echo "${{ secrets.CHAT_ENV_STAG }}" | ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cat > ~/hoit-backend/apps/chat-server/.env.staging"
+          
           ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "source /home/${{ secrets.SSH_USER }}/.nvm/nvm.sh && nvm use 18 && cd ~/hoit-backend && pnpm install && pnpm build:stg --no-cache && pm2 reload ecosystem.config.js --only hoit-core-staging,hoit-gateway-staging,hoit-task-staging,hoit-log-staging,hoit-push-staging,hoit-chat-staging && pm2 save"
