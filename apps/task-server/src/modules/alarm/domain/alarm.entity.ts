@@ -4,6 +4,7 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Relation,
 } from 'typeorm';
 import { BaseTimeEntity } from 'common-nestjs';
 import { AlarmTypeEnum } from 'common-nestjs';
@@ -55,7 +56,6 @@ export default class Alarm extends BaseTimeEntity {
 
   @Column({
     type: 'tinyint',
-    length: 1,
     default: 0,
     name: 'is_checked',
     nullable: false,
@@ -65,7 +65,6 @@ export default class Alarm extends BaseTimeEntity {
 
   @Column({
     type: 'tinyint',
-    length: 1,
     default: 0,
     name: 'is_deleted',
     nullable: false,
@@ -75,9 +74,9 @@ export default class Alarm extends BaseTimeEntity {
 
   @ManyToOne(() => Content, (Content) => Content.alarms)
   @JoinColumn({ name: 'content_id' })
-  content: Content;
+  content: Relation<Content>;
 
   @ManyToOne(() => Comment, (Comment) => Comment.alarms)
   @JoinColumn({ name: 'comment_id' })
-  comment: Comment;
+  comment: Relation<Comment>;
 }

@@ -50,7 +50,6 @@ export default class Issue extends BaseTimeEntity {
 
   @Column({
     type: 'tinyint',
-    length: 1,
     default: 0,
     name: 'is_deleted',
     nullable: false,
@@ -63,5 +62,5 @@ export default class Issue extends BaseTimeEntity {
   ticket: Relation<Ticket>;
 
   @OneToOne(() => Content, (Content) => Content.issue)
-  content: Content;
+  content: Relation<Content>;
 }

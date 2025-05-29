@@ -74,7 +74,6 @@ export default class Ticket extends BaseTimeEntity {
 
   @Column({
     type: 'tinyint',
-    length: 1,
     default: 0,
     name: 'is_deleted',
     nullable: false,
@@ -87,8 +86,8 @@ export default class Ticket extends BaseTimeEntity {
   wbs: Relation<Wbs>;
 
   @OneToMany(() => Issue, (Issue) => Issue.ticket)
-  issues: Issue[];
+  issues: Relation<Issue>[];
 
   @OneToOne(() => Content, (Content) => Content.ticket)
-  content: Content;
+  content: Relation<Content>;
 }

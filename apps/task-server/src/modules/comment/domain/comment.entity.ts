@@ -5,6 +5,7 @@ import {
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
+  Relation,
 } from 'typeorm';
 import { BaseTimeEntity } from 'common-nestjs';
 import Content from '../../content/domain/content.entity';
@@ -49,7 +50,6 @@ export default class Comment extends BaseTimeEntity {
 
   @Column({
     type: 'tinyint',
-    length: 1,
     default: 0,
     name: 'is_deleted',
     nullable: false,
@@ -59,14 +59,14 @@ export default class Comment extends BaseTimeEntity {
 
   @ManyToOne(() => Content, (Content) => Content.comments, { nullable: false })
   @JoinColumn({ name: 'content_id' })
-  content: Content;
+  content: Relation<Content>;
 
   @OneToMany(() => Mention, (Mention) => Mention.comment)
-  mentions: Mention[];
+  mentions: Relation<Mention>[];
 
   @OneToMany(() => Alarm, (Alarm) => Alarm.comment)
-  alarms: Alarm[];
+  alarms: Relation<Alarm>[];
 
   @OneToMany(() => Alarm, (AdminAlarm) => AdminAlarm.comment)
-  adminAlarms: AdminAlarm[];
+  adminAlarms: Relation<AdminAlarm>[];
 }

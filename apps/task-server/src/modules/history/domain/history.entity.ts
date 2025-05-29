@@ -4,6 +4,7 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Relation,
 } from 'typeorm';
 import {
   BaseTimeEntity,
@@ -101,7 +102,6 @@ export default class History extends BaseTimeEntity {
 
   @Column({
     type: 'tinyint',
-    length: 1,
     default: 0,
     name: 'is_deleted',
     nullable: false,
@@ -111,5 +111,5 @@ export default class History extends BaseTimeEntity {
 
   @ManyToOne(() => Content, (Content) => Content.historys, { nullable: false })
   @JoinColumn({ name: 'content_id' })
-  content: Content;
+  content: Relation<Content>;
 }

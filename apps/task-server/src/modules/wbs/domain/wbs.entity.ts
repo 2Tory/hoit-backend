@@ -1,4 +1,10 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  Relation,
+} from 'typeorm';
 import { BaseTimeEntity } from 'common-nestjs';
 import Ticket from '../../ticket/domain/ticket.entity';
 
@@ -6,7 +12,7 @@ import Ticket from '../../ticket/domain/ticket.entity';
 export default class Wbs extends BaseTimeEntity {
   @PrimaryGeneratedColumn({
     type: 'int',
-    // unsigned: 'true',
+    unsigned: true,
     name: 'wbs_id',
     comment: 'WBS PK',
   })
@@ -40,7 +46,6 @@ export default class Wbs extends BaseTimeEntity {
 
   @Column({
     type: 'tinyint',
-    length: 1,
     default: 0,
     name: 'is_deleted',
     nullable: false,
@@ -49,5 +54,5 @@ export default class Wbs extends BaseTimeEntity {
   isDeleted: boolean;
 
   @OneToMany(() => Ticket, (Ticket) => Ticket.wbs)
-  tickets: Ticket[];
+  tickets: Relation<Ticket>[];
 }

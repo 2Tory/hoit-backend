@@ -107,7 +107,6 @@ export default class Content extends BaseTimeEntity {
 
   @Column({
     type: 'tinyint',
-    length: 1,
     default: 0,
     name: 'is_deleted',
     nullable: false,
@@ -124,17 +123,17 @@ export default class Content extends BaseTimeEntity {
   issue: Relation<Issue>;
 
   @OneToMany(() => History, (History) => History.content)
-  historys: History[];
+  historys: Relation<History>[];
 
   @OneToMany(() => Comment, (Comment) => Comment.content)
-  comments: Comment[];
+  comments: Relation<Comment>[];
 
   @OneToMany(() => Mention, (Mention) => Mention.content)
-  mentions: Mention[];
+  mentions: Relation<Mention>[];
 
   @OneToMany(() => Alarm, (Alarm) => Alarm.content)
-  alarms: Alarm[];
+  alarms: Relation<Alarm>[];
 
   @OneToMany(() => Alarm, (AdminAlarm) => AdminAlarm.content)
-  adminAlarms: AdminAlarm[];
+  adminAlarms: Relation<AdminAlarm>[];
 }
