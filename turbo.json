@@ -6,6 +6,12 @@
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**"]
     },
+    "build:stg": {
+      "dependsOn": ["^build"]
+    },
+    "build:prod": {
+      "dependsOn": ["^build"]
+    },
     "build:package": {
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**"]
