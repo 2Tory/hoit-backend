@@ -11,9 +11,9 @@ import Profile from '../domain/profile.entity';
 
 @CustomRepository(Profile)
 export default class ProfileRepository extends Repository<Profile> {
-  public async findOneByUserId(user: User): Promise<Profile> {
+  public async findOneByUserId(userId: number): Promise<Profile> {
     return await this.findOne({
-      where: { userId: Equal(user.userId) },
+      where: { userId: Equal(userId), isDeleted: false },
       relations: [
         'userId',
         'profileStacks.stack',
@@ -30,9 +30,16 @@ export default class ProfileRepository extends Repository<Profile> {
 
   public async findByIds(ids: number[]): Promise<Profile[]> {
     return await this.find({
-      where: { profileId: In(ids), deletedDate: null },
+      where: { profileId: In(ids), isDeleted: false },
       select: ['profileId', 'profileTitle', 'status'],
       relations: ['userId', 'profileStacks.stack'],
     });
+  }
+
+  public async softDeleteWithUpdate(profileId: number): Promise<void> {
+    await this.update(
+      { profileId: Equal(profileId), isDeleted: false },
+      { isDeleted: true, deletedDate: new Date() },
+    );
   }
 }

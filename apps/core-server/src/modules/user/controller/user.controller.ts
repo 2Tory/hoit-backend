@@ -107,7 +107,9 @@ export default class UserController {
    * 회원탈퇴
    */
   @MessagePattern('user.soft.delete')
-  public async softDelete(user: User) {}
+  public async softDelete(user: User): Promise<void> {
+    await this.userService.softDelete(user)
+  }
 
   /**
    * 포트폴리오 공개여부 수정

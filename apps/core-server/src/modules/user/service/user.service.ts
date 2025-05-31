@@ -32,6 +32,13 @@ import { RequestIsPortfolioDto } from 'common-nestjs';
 import AccountGoogle from '../domain/account-google.entity';
 import User from '../domain/user.entity';
 import { Transactional } from 'typeorm-transactional';
+import { Equal } from 'typeorm';
+import ProfileService from '../../profile/service/profile.service';
+import PortfolioService from '../../portfolio/service/portfolio.service';
+import ProjectService from '../../project/service/project.service';
+import InteractionService from '../../interaction/service/interaction.service';
+import EngineerService from '../../engineer/service/engineer.service';
+import ChatService from '../../chat/service/chat.service';
 
 @Injectable()
 export default class UserService {
@@ -41,8 +48,13 @@ export default class UserService {
     private readonly accountGoogleRepository: AccountGoogleRepository,
     private readonly redisService: RedisService,
     private readonly mailService: MailService,
-    @Inject(forwardRef(() => SystemService))
-    private readonly systemService: SystemService,
+    @Inject(forwardRef(() => ProfileService)) private readonly profileService: ProfileService,
+    @Inject(forwardRef(() => PortfolioService)) private readonly portfolioService: PortfolioService,
+    @Inject(forwardRef(() => ProjectService)) private readonly projectService: ProjectService,
+    @Inject(forwardRef(() => InteractionService)) private readonly interactionService: InteractionService,
+    @Inject(forwardRef(() => EngineerService)) private readonly engineerService: EngineerService,
+    @Inject(forwardRef(() => SystemService)) private readonly systemService: SystemService,
+    @Inject(forwardRef(() => ChatService)) private readonly chatService: ChatService,
   ) {
     this.redisClient = this.redisService.getClient();
   }
@@ -217,9 +229,50 @@ export default class UserService {
       const info = this.mapper.toEntityFromSaveUser(user.userId, dto);
       return await this.userRepository.save(info);
     } catch (error) {
-      this.logger.error('에러 메시지', error.stack);
+      this.logger.error(error.stack);
       throw new InternalServerErrorException(
-        `유저 정보 수정 중 문제가 발생했습니다: ${error.message || error}`,
+        `유저 정보 수정 중 문제가 발생했습니다`,
+      );
+    }
+  }
+
+  @Transactional()
+  public async softDelete(user: User): Promise<void> {
+    try {
+      const userInfo = await this.userRepository.findOneWithLoginType(
+        user.userId,
+      );
+      if (!userInfo) {
+        throw new NotFoundException('유저 정보가 없습니다.');
+      }
+
+      // 세팅 정보 제거
+      await this.systemService.softDeleteAll(user.userId)
+      // 프로젝트 요청 및 제안 제거 
+      await this.engineerService.softDeleteSupport(user.userId)
+      // 프로젝트 제거
+      const projectIds = await this.projectService.softDeleteMyProjectData(user.userId);
+      // 채팅정보 제거
+      await this.chatService.softDeletedMyChat(user.userId, projectIds)
+      // 포트포리오 제거 
+      await this.portfolioService.softDeleteAll(user.userId);
+      // 프로필 제거 
+      const profileId = await this.profileService.softDelete(user.userId)
+      // 관심, 차단 제거
+      await this.interactionService.softDeleteMyInteractions(user.userId, profileId, projectIds)
+
+
+      // 로그인 정보 제거
+      if (userInfo.accountLocal) { await this.accountLocalRepository.softDeleteWithUpdate(userInfo.accountLocal.accountLocalId)}
+      else { await this.accountGoogleRepository.softDeleteWithUpdate(userInfo.accountGoogle.accountGoogleId) }
+
+      // user 제거
+      await this.userRepository.softDeleteWithUpdate(user.userId)
+    } catch (error) {
+      this.logger.error(error.stack);
+      if (error instanceof NotFoundException) throw error;
+      throw new InternalServerErrorException(
+        '유저 정보 삭제 중 오류가 발생했습니다.',
       );
     }
   }
@@ -244,12 +297,10 @@ export default class UserService {
         isPortfolio: dto.isPortfolio,
       });
     } catch (error) {
-      this.logger.error('에러 메시지', error.stack);
+      this.logger.error(error.stack);
       if (error instanceof NotFoundException) throw error;
       throw new InternalServerErrorException(
-        `포트폴리오 공개여부 수정 중 문제가 발생했습니다: ${
-          error.message || error
-        }`,
+        `포트폴리오 공개여부 수정 중 문제가 발생했습니다`,
       );
     }
   }

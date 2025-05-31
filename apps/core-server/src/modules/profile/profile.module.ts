@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 
 // ** Typeorm Imports
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -53,8 +53,8 @@ import StackModule from '../stack/stack.module';
       ProfileUrlRepository,
       ProfileRepository,
     ]),
-    UserModule,
-    StackModule
+    forwardRef(() => UserModule),
+    StackModule,
   ],
   exports: [ProfileService, TypeOrmExModule],
   controllers: [ProfileController],

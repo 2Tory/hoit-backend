@@ -1,6 +1,14 @@
-import { BaseTimeEntity, SystemNotificationType } from "common-nestjs";
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Relation } from "typeorm";
-import User from "../../user/domain/user.entity";
+import { BaseTimeEntity, SystemNotificationType } from 'common-nestjs';
+import {
+  Column,
+  DeleteDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  Relation,
+} from 'typeorm';
+import User from '../../user/domain/user.entity';
 
 @Entity({ name: 'TB_NOTIFICATION' })
 export default class Notification extends BaseTimeEntity {
@@ -37,6 +45,18 @@ export default class Notification extends BaseTimeEntity {
     comment: '알림내용',
   })
   content: string;
+
+  @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+  deletedDate: Date;
+
+  @Column({
+    type: 'tinyint',
+    default: 0,
+    name: 'is_deleted',
+    nullable: false,
+    comment: '삭제 여부',
+  })
+  isDeleted: boolean;
 
   @ManyToOne(() => User, (user) => user.notifications, {
     onDelete: 'CASCADE',

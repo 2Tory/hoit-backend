@@ -21,6 +21,7 @@ import { GetUser } from 'common-nestjs';
 
 // ** Swagger Imports
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiOperation,
   ApiQuery,
@@ -42,6 +43,7 @@ import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
 @UseGuards(JwtAccessGuard)
+@ApiBearerAuth('access-token')
 @Controller({ path: '/engineer', version: '1' })
 export default class EngineerController {
   constructor(

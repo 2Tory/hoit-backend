@@ -48,9 +48,9 @@ export default class StackService {
       const info = this.stackRepository.create({ stack });
       return await this.stackRepository.save(info);
     } catch (error) {
-      this.logger.error('에러 메시지', error.stack);
+      this.logger.error(error.stack);
       throw new InternalServerErrorException(
-        `스택을 저장 중 문제가 발생했습니다: ${error.message || error}`,
+        `스택을 저장 중 문제가 발생했습니다`,
       );
     }
   }
@@ -90,7 +90,7 @@ export default class StackService {
     } catch (error) {
       this.logger.error(`에러 메시지: ${error.message}`, error.stack);
       throw new InternalServerErrorException(
-        `스택을 저장 중 문제가 발생했습니다: ${error.message || error}`,
+        `스택을 저장 중 문제가 발생했습니다`,
       );
     }
   }

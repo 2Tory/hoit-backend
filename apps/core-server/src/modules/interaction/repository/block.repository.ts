@@ -1,5 +1,5 @@
 // ** Typeorm Imports
-import { Equal, Repository } from 'typeorm';
+import { Equal, In, Repository } from 'typeorm';
 
 // ** Custom Module Imports
 import { CustomRepository, TargetType } from 'common-nestjs';
@@ -25,5 +25,27 @@ export default class BlockRepository extends Repository<Block> {
         where: { userId: Equal(userId), targetId, targetType, deletedDate: null },
         withDeleted: true,
       });
-    }
+  }
+
+public async softDeleteMyBlocksWithUpdate(userId: number): Promise<void> {
+    await this.update(
+      { userId: Equal(userId), isDeleted: false },
+      { isDeleted: true, deletedDate: new Date() },
+    );
+  }
+
+  public async softDeleteIncomingBlocksWithUpdate(profileId: number, projectIds: number[]): Promise<void> {
+
+    await this.update(
+      {targetId: profileId, targetType: TargetType.PROFILE, isDeleted: false}, 
+      {isDeleted: true, deletedDate: new Date()}
+    )
+    if(projectIds && projectIds.length > 0)
+    await this.update(
+      {targetId: In(projectIds), targetType: TargetType.PROJECT, isDeleted: false},
+      {isDeleted: true, deletedDate: new Date()}
+    )
+
+  }
+
 }

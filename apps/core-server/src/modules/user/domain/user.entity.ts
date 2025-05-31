@@ -176,8 +176,8 @@ export default class User extends BaseTimeEntity {
   @OneToMany(() => Notification, (notification) => notification.userId)
   notifications: Notification[];
 
-  @OneToMany(() => Setting, (setting) => setting.userId)
-  setting: Setting[];
+  @OneToOne(() => Setting, (setting) => setting.userId)
+  setting: Setting;
 
   @OneToMany(() => Like, (like) => like.userId)
   likes: Like[];

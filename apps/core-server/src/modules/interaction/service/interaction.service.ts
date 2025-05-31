@@ -1,4 +1,4 @@
-import { Equal } from 'typeorm';
+import { Equal, Transaction } from 'typeorm';
 // ** Nest Imports
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 
@@ -98,9 +98,7 @@ export default class InteractionService {
       )
         throw error;
       throw new InternalServerErrorException(
-        `프로필 관심 등록 및 취소 중 오류 발생했습니다: ${
-          error.message || error
-        }`,
+        `프로필 관심 등록 및 취소 중 오류 발생했습니다`,
       );
     }
   }
@@ -133,19 +131,19 @@ export default class InteractionService {
         profileId,
         TargetType.PROFILE,
       );
-      
+
       if (existing) {
-        if(existing.deletedDate == null){
-          await this.cancelBlock(existing)
-          return 'cancel'
+        if (existing.deletedDate == null) {
+          await this.cancelBlock(existing);
+          return 'cancel';
         } else {
-          await this.restoreSoftDeletedBlock(existing)
-          return 'save'
+          await this.restoreSoftDeletedBlock(existing);
+          return 'save';
         }
       }
       const newBlock = this.mapper.toEntityFromProfileBlockDto(userId, dto);
       await this.blockRepository.save(newBlock);
-      return 'save'
+      return 'save';
     } catch (error) {
       if (
         error instanceof NotFoundException ||
@@ -153,9 +151,7 @@ export default class InteractionService {
       )
         throw error;
       throw new InternalServerErrorException(
-        `프로필 차단 등록 및 취소 중 오류 발생했습니다: ${
-          error.message || error
-        }`,
+        `프로필 차단 등록 및 취소 중 오류 발생했습니다`,
       );
     }
   }
@@ -240,9 +236,7 @@ export default class InteractionService {
       )
         throw error;
       throw new InternalServerErrorException(
-        `프로젝트 관심 등록 및 취소 중 오류 발생했습니다: ${
-          error.message || error
-        }`,
+        `프로젝트 관심 등록 및 취소 중 오류 발생했습니다`,
       );
     }
   }
@@ -259,6 +253,29 @@ export default class InteractionService {
     const targetIds = likes.map((like) => like.targetId);
     const projects = await this.projectService.findByIds(targetIds);
     return this.responseMapper.toLikeProjectDto(projects);
+  }
+
+  /**
+   * 회원 탈퇴 시 본인의 좋아요/차단 정보 삭제
+   * @param userId 회원 id
+   * @param profileId 본인 프로필 id
+   * @param projectIds 본인이 메이커인 프로젝트 id
+   */
+  @Transactional()
+  public async softDeleteMyInteractions(userId: number, profileId: number, projectIds: number[]): Promise<void> {
+    try {
+      // 본인이 관심을 준 프로필 및 프로젝트 정보 제거
+      await this.likeRepository.softDeleteMyLikesWithUpdate(userId)
+      await this.likeRepository.softDeleteIncomingLikesWithUpdate(profileId, projectIds)
+
+      // 본인이 차단한 프로필 및 프로젝트 정보 제거
+      await this.blockRepository.softDeleteMyBlocksWithUpdate(userId)
+      await this.blockRepository.softDeleteIncomingBlocksWithUpdate(profileId, projectIds)
+
+    } catch (error) {
+      this.logger.error(error.stack)
+      throw new InternalServerErrorException('유저의 관심 및 차단 프로필/프로젝트 정보 삭제 시 오류가 발생했습니다.')
+    }
   }
 
   /**
@@ -299,9 +316,7 @@ export default class InteractionService {
       )
         throw error;
       throw new InternalServerErrorException(
-        `프로젝트 차단 등록 및 취소 중 오류 발생했습니다: ${
-          error.message || error
-        }`,
+        `프로젝트 차단 등록 및 취소 중 오류 발생했습니다`,
       );
     }
   }

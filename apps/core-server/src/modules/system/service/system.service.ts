@@ -30,7 +30,7 @@ export default class SystemService {
   constructor(
     private readonly notificationRepository: NotificationRepository,
     private readonly settingRepository: SettingRepository,
-    private readonly faqRepository: FaqRepository
+    private readonly faqRepository: FaqRepository,
   ) {}
 
   private logger = new Logger(SystemService.name);
@@ -47,9 +47,9 @@ export default class SystemService {
       const system = this.mapper.toEntityDefaultSystem(user);
       return await this.settingRepository.save(system);
     } catch (error) {
-      this.logger.error('에러 메시지', error.stack);
+      this.logger.error(error.stack);
       throw new InternalServerErrorException(
-        `기본 세팅 정보 저장 중 문제가 발생했습니다: ${error.message || error}`,
+        `기본 세팅 정보 저장 중 문제가 발생했습니다`,
       );
     }
   }
@@ -90,10 +90,10 @@ export default class SystemService {
 
       return await this.settingRepository.save(setting);
     } catch (error) {
-      this.logger.error('에러 메시지', error.stack);
-      if(error instanceof BadRequestException) throw error
+      this.logger.error(error.stack);
+      if (error instanceof BadRequestException) throw error;
       throw new InternalServerErrorException(
-        `유저 테마 수정 중 문제가 발생했습니다: ${error.message || error}`,
+        `유저 테마 수정 중 문제가 발생했습니다`,
       );
     }
   }
@@ -137,10 +137,10 @@ export default class SystemService {
 
       return await this.settingRepository.save(setting);
     } catch (error) {
-      this.logger.error('에러 메시지', error.stack);
-      if(error instanceof BadRequestException) throw error
+      this.logger.error(error.stack);
+      if (error instanceof BadRequestException) throw error;
       throw new InternalServerErrorException(
-        `유저 알림 수정 중 문제가 발생했습니다: ${error.message || error}`,
+        `유저 알림 수정 중 문제가 발생했습니다`,
       );
     }
   }
@@ -181,15 +181,29 @@ export default class SystemService {
 
       return await this.settingRepository.save(setting);
     } catch (error) {
-      this.logger.error('에러 메시지', error.stack);
-      if(error instanceof BadRequestException) throw error
+      this.logger.error(error.stack);
+      if (error instanceof BadRequestException) throw error;
       throw new InternalServerErrorException(
-        `유저 언어 수정 중 문제가 발생했습니다: ${error.message || error}`,
+        `유저 언어 수정 중 문제가 발생했습니다`,
       );
     }
   }
-  public async findAllFaq(user:User): Promise<SystemFaqDto[]>{
-    const faq = await this.faqRepository.find({where: {deletedDate: null}})
-    return this.responseMapper.toSystemFaqDto(faq)
+  public async findAllFaq(user: User): Promise<SystemFaqDto[]> {
+    const faq = await this.faqRepository.find({ where: { deletedDate: null } });
+    return this.responseMapper.toSystemFaqDto(faq);
+  }
+
+  /**
+   * 회원 탈퇴 시, 세팅정보 및 알림정보 삭제
+   * @param userId 회원 ID
+   */
+  @Transactional()
+  public async softDeleteAll(userId: number): Promise<void>{
+    try {
+    await this.settingRepository.softDeleteWithUpdate(userId)
+    await this.notificationRepository.softDeleteWithUpdate(userId);
+    } catch(error) {
+      throw new InternalServerErrorException('회원 기본 세팅 정보 및 알림 정보 삭제 중 오류가 발생했습니다.')
+    }
   }
 }

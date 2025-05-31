@@ -1,5 +1,11 @@
 // ** Nest Imports
-import { ForbiddenException, forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  ForbiddenException,
+  forwardRef,
+  Inject,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import { DataSource, EntityManager, Equal } from 'typeorm';
 
 // ** Custom Module Imports
@@ -10,7 +16,12 @@ import PortfolioUrlRepository from '../repository/portfolio-url.repository';
 import PortfolioRepository from '../repository/portfolio.repository';
 import Portfolio from '../domain/portfolio.entity';
 import User from '../../user/domain/user.entity';
-import { BadRequestException, InternalServerErrorException, NotFoundException, PortfolioListDto } from 'common-nestjs';
+import {
+  BadRequestException,
+  InternalServerErrorException,
+  NotFoundException,
+  PortfolioListDto,
+} from 'common-nestjs';
 import PortfolioMapper from '../mapper/portfolio.mapper';
 // ** Utils Imports
 
@@ -22,7 +33,6 @@ import { Transactional } from 'typeorm-transactional';
 import UserService from '../../user/service/user.service';
 import PortfolioResponseMapper from '../mapper/portfolio.response.mapper';
 import StackService from '../../stack/service/stack.service';
-
 
 @Injectable()
 export default class PortfolioService {
@@ -36,7 +46,6 @@ export default class PortfolioService {
     private readonly userService: UserService,
     @Inject(forwardRef(() => StackService))
     private readonly stackService: StackService,
-
   ) {}
 
   private logger = new Logger(PortfolioService.name);
@@ -74,7 +83,7 @@ export default class PortfolioService {
 
       // 스택 저장
       for (const stack of dto.stacks) {
-        const info = await this.stackService.findOrSaveStack(stack)
+        const info = await this.stackService.findOrSaveStack(stack);
         const stackInfo = this.mapper.toEntityFromSavePortfolioStack(
           portfolio,
           info,
@@ -98,12 +107,12 @@ export default class PortfolioService {
 
       return await this.findOne(user, port.portfolioId);
     } catch (error) {
-      this.logger.error('에러 메시지', error.stack);
+      this.logger.error(error.stack);
       if (error instanceof NotFoundException) {
         throw error;
       }
       throw new InternalServerErrorException(
-        `포트폴리오 저장 중 문제가 발생했습니다: ${error.message || error}`,
+        `포트폴리오 저장 중 문제가 발생했습니다`,
       );
     }
   }
@@ -178,7 +187,7 @@ export default class PortfolioService {
 
         // 삭제 처리
         if (info.portfolioPositionId && info.isDeleted) {
-          await this.portfolioPositionRepository.softDelete(
+          await this.portfolioPositionRepository.softDeleteWithUpdate(
             info.portfolioPositionId,
           );
           continue;
@@ -190,22 +199,23 @@ export default class PortfolioService {
       // 스택 수정
       for (const stack of dto.stacks) {
         const info = await this.stackService.findOrSaveStack(stack);
-        const existingPortfolioStack = await this.portfolioStackRepository.findOne({
-          where: {
-            portfolioId: Equal(portfolio.portfolioId),
-            stack: Equal(info.stackId),
-            deletedDate: null,
-          },
-        });
-        const stackInfo = this.mapper.toEntityFromUpdatePortfolioStack(portfolio, info, stack);
-        if (existingPortfolioStack){
-          stackInfo.portfolioStackId = existingPortfolioStack.portfolioStackId
+        const existingPortfolioStack =
+          await this.portfolioStackRepository.findOne({
+            where: {
+              portfolioId: Equal(portfolio.portfolioId),
+              stack: Equal(info.stackId),
+              deletedDate: null,
+            },
+          });
+        const stackInfo = this.mapper.toEntityFromUpdatePortfolioStack(
+          portfolio,
+          info,
+          stack,
+        );
+        if (existingPortfolioStack) {
+          stackInfo.portfolioStackId = existingPortfolioStack.portfolioStackId;
           if (stackInfo.isDeleted) {
-            await this.portfolioStackRepository.update(
-              existingPortfolioStack.portfolioStackId,
-              { isDeleted: true },
-            );
-            await this.portfolioStackRepository.softDelete(
+            await this.portfolioStackRepository.softDeleteWithUpdate(
               existingPortfolioStack.portfolioStackId,
             );
             continue;
@@ -241,7 +251,7 @@ export default class PortfolioService {
 
           // 삭제 처리
           if (info.isDeleted) {
-            await this.portfolioImageRepository.softDelete(
+            await this.portfolioImageRepository.softDeleteWithUpdate(
               info.portfolioImageId,
             );
             continue;
@@ -267,7 +277,9 @@ export default class PortfolioService {
 
           // 삭제 처리
           if (info.isDeleted) {
-            await this.portfolioUrlRepository.softDelete(info.portfolioUrlId);
+            await this.portfolioUrlRepository.softDeleteWithUpdate(
+              info.portfolioUrlId,
+            );
             continue;
           }
         }
@@ -277,7 +289,7 @@ export default class PortfolioService {
 
       return await this.findOne(user, portfolio.portfolioId);
     } catch (error) {
-      this.logger.error('에러 메시지', error.stack);
+      this.logger.error(error.stack);
       if (
         error instanceof NotFoundException ||
         error instanceof BadRequestException
@@ -285,7 +297,7 @@ export default class PortfolioService {
         throw error;
       }
       throw new InternalServerErrorException(
-        `포트폴리오 수정 중 문제가 발생했습니다: ${error.message || error}`,
+        `포트폴리오 수정 중 문제가 발생했습니다`,
       );
     }
   }
@@ -304,6 +316,8 @@ export default class PortfolioService {
       if (!exist)
         throw new NotFoundException('해당 포트폴리오가 존재하지 않습니다.');
 
+      await this.softDeleteAttribute(exist.portfolioId);
+
       const displayOrder = exist.displayOrder;
       await this.portfolioRepository
         .createQueryBuilder()
@@ -314,14 +328,61 @@ export default class PortfolioService {
         .execute();
 
       // 포트폴리오 삭제.
-      return await this.portfolioRepository.softDelete(portfolioId);
+      return await this.portfolioRepository.softDeleteWithUpdate(portfolioId);
     } catch (error) {
-      this.logger.error('에러 메시지', error.stack);
+      this.logger.error(error.stack);
       if (error instanceof NotFoundException) {
         throw error;
       }
       throw new InternalServerErrorException(
-        `포트폴리오 삭제 중 문제가 발생했습니다: ${error.message || error}`,
+        `포트폴리오 삭제 중 문제가 발생했습니다`,
+      );
+    }
+  }
+
+  /**
+   * 포트폴리오 전체 soft 삭제
+   * @description: 유저 포트폴리오 전체 정보를 soft 삭제합니다
+   */
+  @Transactional()
+  public async softDeleteAll(userId: number): Promise<any> {
+    try {
+      const portfolios = await this.portfolioRepository.find({
+        where: { userId: Equal(userId), isDeleted: false },
+        select: ['portfolioId'],
+      })
+      const portfolioIds = portfolios.map((p) => p.portfolioId)
+      console.log(portfolioIds)
+      // 포트폴리오 삭제
+      await this.softDeleteAttribute(portfolioIds);
+      await this.portfolioRepository.softDeleteWithUpdate(portfolioIds);
+    } catch (error) {
+      this.logger.error(error.stack);
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new InternalServerErrorException(
+        `포트폴리오 삭제 중 문제가 발생했습니다`,
+      );
+    }
+  }
+
+  @Transactional()
+  private async softDeleteAttribute(
+    portfolioIds: number[] | number,
+  ): Promise<void> {
+    try {
+      await this.portfolioImageRepository.softDeleteWithUpdate(portfolioIds);
+      await this.portfolioPositionRepository.softDeleteWithUpdate(portfolioIds);
+      await this.portfolioStackRepository.softDeleteWithUpdate(portfolioIds);
+      await this.portfolioUrlRepository.softDeleteWithUpdate(portfolioIds);
+    } catch (error) {
+      this.logger.error(error.stack);
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      throw new InternalServerErrorException(
+        `포트폴리오 세부 내용 삭제 중 문제가 발생했습니다`,
       );
     }
   }
@@ -405,9 +466,10 @@ export default class PortfolioService {
         existingIds.length === inputIds.length &&
         existingIds.every((id, idx) => id === inputIds[idx]);
 
-
       if (!isMatch) {
-        throw new BadRequestException('포트폴리오 목록이 현재와 일치하지 않습니다.');
+        throw new BadRequestException(
+          '포트폴리오 목록이 현재와 일치하지 않습니다.',
+        );
       }
 
       const updatedPortfolios = exists.map((portfolio) => {
@@ -424,7 +486,7 @@ export default class PortfolioService {
 
       return await this.findAllMe(user);
     } catch (error) {
-      this.logger.error('에러 메시지', error.stack);
+      this.logger.error(error.stack);
       if (
         error instanceof NotFoundException ||
         error instanceof BadRequestException
@@ -432,9 +494,7 @@ export default class PortfolioService {
         throw error;
       }
       throw new InternalServerErrorException(
-        `포트폴리오 우선순위 수정 중 문제가 발생했습니다: ${
-          error.message || error
-        }`,
+        `포트폴리오 우선순위 수정 중 문제가 발생했습니다`,
       );
     }
   }

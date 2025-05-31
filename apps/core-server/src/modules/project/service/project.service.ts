@@ -28,7 +28,7 @@ import {
   User,
 } from 'common-nestjs';
 import Project from '../domain/project.entity';
-import { ILike } from 'typeorm';
+import { Equal, ILike } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
 
 @Injectable()
@@ -110,7 +110,7 @@ export default class ProjectService {
     } catch (error) {
       this.logger.error('에러메세지', error.stack);
       throw new InternalServerErrorException(
-        `프로젝트 저장 중 문제가 발생했습니다: ${error.message || error}`,
+        `프로젝트 저장 중 문제가 발생했습니다`,
       );
     }
   }
@@ -307,6 +307,58 @@ export default class ProjectService {
     await this.projectRepository.softDelete(projectId);
     await this.projectRepository.update(projectId, { isDeleted: true });
   }
+
+  /**
+   * 회원 탈퇴 시, 본인의 프로젝트 정보 제거
+   * @param userId 본인 user Id
+   */
+  @Transactional()
+  public async softDeleteMyProjectData(userId: number): Promise<number[]> {
+    await this.softDeleteEngineer(userId);
+    return await this.softDeleteMyProjectAll(userId);
+  }
+  /**
+   * 메이커의 프로젝트 전체 삭제
+   * @param userId 메이커 userId
+   * @returns 메이커의 projectId 배열
+   */
+  @Transactional()
+  private async softDeleteMyProjectAll(userId: number): Promise<number[]> {
+    try {
+      const projects = await this.projectRepository.find({where: {userId: Equal(userId), isDeleted: false}})
+      const projectIds = projects.map((p) => p.projectId)
+
+      // 프로젝트 속성 삭제
+      if(projectIds && projectIds.length > 0){
+        await this.projectCompetencyRepository.softDeleteWithUpdate(projectIds);
+        await this.projectPartRepository.softDeleteWithUpdate(projectIds);
+        await this.projectStackRepository.softDeleteWithUpdate(projectIds);
+        await this.projectTagRepository.softDeleteWithUpdate(projectIds);
+      
+        await this.projectRepository.softDeleteWithUpdate(projectIds, userId);
+
+      }
+      return projectIds
+    } catch (error) {
+      this.logger.error(error.stack)
+      throw new InternalServerErrorException('유저의 프로젝트 전체 제거 중 오류가 발생했습니다.')
+    }
+  }
+
+  /**
+   * 본인이 엔지니어로 참여중인 프로젝트의 멤버 데이터 제거
+   * @param userId 본인 유저 ID
+   */
+  @Transactional()
+  private async softDeleteEngineer(userId: number): Promise<void> {
+    try{
+      await this.projectMemberRepository.softDeleteEngineerWithUpdate(userId);
+    } catch (error) {
+      this.logger.error(error.stack)
+      throw new InternalServerErrorException('프로젝트 멤버 정보 삭제 중 오류가 발생했습니다.')
+    }
+  }
+
 
   /**
    * 프로젝트 지원 듀데이트 계산

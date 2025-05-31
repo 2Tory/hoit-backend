@@ -5,6 +5,7 @@ import {
 } from 'common-nestjs';
 import {
   Column,
+  DeleteDateColumn,
   Entity,
   JoinColumn,
   OneToOne,
@@ -14,8 +15,7 @@ import {
 import User from './user.entity';
 
 @Entity({ name: 'TB_ACCOUNT_LOCAL' })
-export default class AccountLocal extends BaseTimeEntity{
-
+export default class AccountLocal extends BaseTimeEntity {
   @PrimaryGeneratedColumn({ type: 'int', name: 'account_local_id' })
   accountLocalId: number;
 
@@ -45,6 +45,18 @@ export default class AccountLocal extends BaseTimeEntity{
     nullable: false,
   })
   passwordSalts: string;
+
+  @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+  deletedDate: Date;
+
+  @Column({
+    type: 'tinyint',
+    default: 0,
+    name: 'is_deleted',
+    nullable: false,
+    comment: '삭제 여부',
+  })
+  isDeleted: boolean;
 
   @OneToOne(() => User, (user) => user.accountLocal, {
     onDelete: 'CASCADE',

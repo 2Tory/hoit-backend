@@ -69,7 +69,7 @@ export default class ProfileService {
     user: User,
     dto: RequestProfileImageDto,
   ): Promise<{ profileImage: string }> {
-    const profile = await this.profileRepository.findOneByUserId(user);
+    const profile = await this.profileRepository.findOneByUserId(user.userId);
 
     if (!profile) {
       throw new NotFoundException('프로필이 존재하지 않습니다.');
@@ -92,9 +92,7 @@ export default class ProfileService {
       const basic = await this.userService.update(user, dto);
 
       // 기존 프로필 존재 여부 확인
-      const existingProfile = await this.profileRepository.findOneByUserId(
-        user,
-      );
+      const existingProfile = await this.profileRepository.findOneByUserId(user.userId);
 
       if (existingProfile) {
         throw new ConflictException('이미 프로필이 존재합니다.');
@@ -172,12 +170,12 @@ export default class ProfileService {
         await this.profileUrlRepository.save(urlInfo);
       }
 
-      return await this.profileRepository.findOneByUserId(user);
+      return await this.profileRepository.findOneByUserId(user.userId);
     } catch (error) {
-      this.logger.error('에러 메시지', error.stack);
+      this.logger.error(error.stack);
       if (error instanceof ConflictException) throw error;
       throw new InternalServerErrorException(
-        `프로필 저장 중 문제가 발생했습니다: ${error.message || error}`,
+        `프로필 저장 중 문제가 발생했습니다`,
       );
     }
   }
@@ -195,9 +193,7 @@ export default class ProfileService {
       // user 기본정보 수정
       const basic = await this.userService.update(user, dto);
       // 기존 프로필 존재 여부 확인
-      const existingProfile = await this.profileRepository.findOneByUserId(
-        user,
-      );
+      const existingProfile = await this.profileRepository.findOneByUserId(user.userId);
 
       if (!existingProfile) {
         throw new NotFoundException('해당 프로필이 존재하지 않습니다.');
@@ -233,10 +229,7 @@ export default class ProfileService {
 
       // 포지션 삭제
       for (const profilePositionId of dto.delPositionIds ?? []) {
-        await this.profilePositionRepository.softDelete({
-          profileId: Equal(profile.profileId),
-          profilePositionId,
-        });
+        await this.profilePositionRepository.softDeleteWithUpdate(profile.profileId, profilePositionId);
       }
 
       // 경력 추가 및 수정
@@ -253,7 +246,7 @@ export default class ProfileService {
 
           // 경력 삭제
           if (career.isDeleted) {
-            await this.careerRepository.softDelete(career.careerId);
+            await this.careerRepository.softDeleteWithUpdate(profile.profileId, career.careerId);
             continue;
           } else badge = true;
         }
@@ -283,8 +276,7 @@ export default class ProfileService {
               existingProfileStack.profileStackId,
               { isDeleted: true },
             );
-            await this.profileStackRepository.softDelete(
-              existingProfileStack.profileStackId,
+            await this.profileStackRepository.softDeleteWithUpdate(profile.profileId, existingProfileStack.profileStackId,
             );
             continue;
           }
@@ -311,7 +303,7 @@ export default class ProfileService {
 
         // 수상경력 삭제
         if (award.awardsId && award.isDeleted) {
-          await this.awardsRepository.softDelete(award.awardsId);
+          await this.awardsRepository.softDeleteWithUpdate(profile.profileId, award.awardsId);
           continue;
         }
         await this.awardsRepository.save(award);
@@ -340,9 +332,7 @@ export default class ProfileService {
 
         // 자격증 삭제
         if (certificate.certificateId && certificate.isDeleted) {
-          await this.certificateRepository.softDelete(
-            certificate.certificateId,
-          );
+          await this.certificateRepository.softDeleteWithUpdate(profile.profileId, certificate.certificateId);
           continue;
         }
         await this.certificateRepository.save(certificate);
@@ -371,9 +361,7 @@ export default class ProfileService {
 
         // 활동 이력 삭제
         if (activity.activityHistoryId && activity.isDeleted) {
-          await this.activityHistoryRepository.softDelete(
-            activity.activityHistoryId,
-          );
+          await this.activityHistoryRepository.softDeleteWithUpdate(profile.profileId, activity.activityHistoryId);
           continue;
         }
         await this.activityHistoryRepository.save(activity);
@@ -407,10 +395,7 @@ export default class ProfileService {
         });
         if (!exists)
           throw new NotFoundException('해당 관심내역이 존재하지 않습니다.');
-        await this.interestedRepository.softDelete({
-          profileId: profile,
-          interestedId,
-        });
+        await this.interestedRepository.softDeleteWithUpdate(profile.profileId, interestedId);
       }
 
       // URL 수정
@@ -428,15 +413,15 @@ export default class ProfileService {
 
         // url 삭제
         if (url.profileUrlId && url.isDeleted) {
-          await this.profileUrlRepository.softDelete(url.profileUrlId);
+          await this.profileUrlRepository.softDeleteWithUpdate(profile.profileId, url.profileUrlId);
           continue;
         }
         await this.profileUrlRepository.save(url);
       }
 
-      return await this.profileRepository.findOneByUserId(user);
+      return await this.profileRepository.findOneByUserId(user.userId);
     } catch (error) {
-      this.logger.error('에러 메시지', error.stack);
+      this.logger.error(error.stack);
       if (
         error instanceof NotFoundException ||
         error instanceof ForbiddenException
@@ -444,9 +429,40 @@ export default class ProfileService {
         throw error;
       }
       throw new InternalServerErrorException(
-        `프로필 수정 중 문제가 발생했습니다: ${error.message || error}`,
+        `프로필 수정 중 문제가 발생했습니다`,
       );
     }
+  }
+
+  /**
+   * 유저의 프로필을 제거합니다.
+   * @param userId 유저 id
+   * @returns profileId 프로필 아이디
+   */
+  @Transactional()
+  public async softDelete(userId: number): Promise<number> {
+    try {
+      const profile = await this.profileRepository.findOneByUserId(userId);
+      const profileId = profile.profileId
+      
+      await this.activityHistoryRepository.softDeleteWithUpdate(profileId);
+      await this.awardsRepository.softDeleteWithUpdate(profileId);
+      await this.careerRepository.softDeleteWithUpdate(profileId);
+      await this.certificateRepository.softDeleteWithUpdate(profileId);
+      await this.interestedRepository.softDeleteWithUpdate(profileId);
+      await this.profilePositionRepository.softDeleteWithUpdate(profileId);
+      await this.profileStackRepository.softDeleteWithUpdate(profileId);
+      await this.profileUrlRepository.softDeleteWithUpdate(profileId);
+
+      await this.profileRepository.softDeleteWithUpdate(profileId);
+
+      return profile.profileId
+    } catch (error) {
+      this.logger.error(error.stack)
+      throw new InternalServerErrorException('프로필 삭제 중 오류가 발생했습니다.')
+    }
+
+
   }
 
   /**
@@ -495,7 +511,7 @@ export default class ProfileService {
    */
   public async findOneByProfileId(profileId: number): Promise<void> {
     const profile = await this.profileRepository.findOne({
-      where: { profileId },
+      where: { profileId, isDeleted: false },
     });
 
     if (!profile) throw new NotFoundException('존재하지 않는 프로필입니다.');

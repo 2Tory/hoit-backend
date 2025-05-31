@@ -1,5 +1,5 @@
 // ** Typeorm Imports
-import { Repository } from "typeorm";
+import { Equal, Repository } from "typeorm";
 
 // ** Custom Module Imports
 import { CustomRepository } from "common-nestjs";
@@ -8,4 +8,20 @@ import { CustomRepository } from "common-nestjs";
 import ChatRoomMember from "../domain/chat-room.member.entity";
 
 @CustomRepository(ChatRoomMember)
-export default class ChatRoomMemberRepository extends Repository<ChatRoomMember>{}
+export default class ChatRoomMemberRepository extends Repository<ChatRoomMember> {
+  
+  public async findAllChatRoomId(userId: number): Promise<number[]> {
+    const chat = await this.find({
+      where: { userId: Equal(userId), isDeleted: false },
+      relations: ['chatRoom'],
+    });
+    return chat.map((c) => c.chatRoom.chatRoomId);
+  }
+
+  public async softDeleteMyAllWithUpdate(userId: number): Promise<void> {
+    await this.update(
+      { userId: Equal(userId), isDeleted: false },
+      { isDeleted: true, deletedDate: new Date() },
+    );
+  }
+}

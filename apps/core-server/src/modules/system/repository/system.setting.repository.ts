@@ -14,7 +14,7 @@ export default class SettingRepository extends Repository<Setting> {
     return await this.findOne({
       where: { userId: Equal(user.userId) },
       select: ['settingId', 'theme', 'fontSize'],
-      relations: ['userId']
+      relations: ['userId'],
     });
   }
 
@@ -28,7 +28,7 @@ export default class SettingRepository extends Repository<Setting> {
         'requestReceived',
         'recommendedProject',
       ],
-      relations:['userId']
+      relations: ['userId'],
     });
   }
 
@@ -36,7 +36,14 @@ export default class SettingRepository extends Repository<Setting> {
     return await this.findOne({
       where: { userId: Equal(user.userId) },
       select: ['settingId', 'language'],
-      relations: ['userId']
+      relations: ['userId'],
     });
+  }
+
+  public async softDeleteWithUpdate(userId: number): Promise<void> {
+    await this.update(
+      { userId: Equal(userId), isDeleted: false },
+      { isDeleted: true, deletedDate: new Date() },
+    );
   }
 }

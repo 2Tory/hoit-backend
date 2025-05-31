@@ -11,6 +11,7 @@ import ProjectRepository from '../../project/repository/project.repository';
 // ** Dto Imports
 import {
   BadRequestException,
+  InternalServerErrorException,
   NotFoundException,
   ProjectEducation,
   ProjectMemberSpot,
@@ -24,6 +25,7 @@ import {
 } from 'common-nestjs';
 import Career from '../../profile/domain/career.entity';
 import Project from '../../project/domain/project.entity';
+import { Transactional } from 'typeorm-transactional';
 
 @Injectable()
 export default class EngineerService {
@@ -315,6 +317,20 @@ export default class EngineerService {
       projectId: dto.projectId,
       parts,
     };
+  }
+  /**
+   * 본인이 지원한 정보 제거
+   * @description 본인이 지원한 정보
+   * @param userId 
+   */
+  @Transactional()
+  public async softDeleteSupport(userId: number): Promise<void> {
+    try {
+      await this.engineerSupportRepository.softDeleteWithUpdate(userId);
+    } catch (error) {
+      this.logger.error(error.stack)
+      throw new InternalServerErrorException('엔지니어가 지원한 정보 제거 중 오류가 발생했습니다.')
+    }
   }
 
   private async validateProjectAndParts(projectId: number, partIds: number[]) {

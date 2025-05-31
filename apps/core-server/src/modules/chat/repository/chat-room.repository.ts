@@ -1,11 +1,26 @@
 // ** Typeorm Imports
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 
 // ** Custom Module Imports
-import { CustomRepository } from "common-nestjs";
+import { ChatRoomType, CustomRepository } from "common-nestjs";
 
 // ** Dto Imports
 import ChatRoom from "../domain/chat-room.entity";
 
 @CustomRepository(ChatRoom)
-export default class ChatRoomRepository extends Repository<ChatRoom>{}
+export default class ChatRoomRepository extends Repository<ChatRoom>{
+
+  public async softDeleteMyProjectChatWithUpdate(projectIds: number[]): Promise<void> {
+    await this.update(
+      {projectId: In(projectIds), isDeleted: false},
+      {isDeleted: true, deletedDate: new Date()}
+    )
+  }
+
+  public async softDeleteMyPersonalChatWithUpdate(chatRoomIds: number[]): Promise<void> {
+    await this.update(
+      { chatRoomId: In(chatRoomIds), isDeleted: false, roomType: ChatRoomType.INDIVIDUAL },
+      { isDeleted: true, deletedDate: new Date() },
+    );
+  }
+}

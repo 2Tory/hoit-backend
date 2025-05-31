@@ -1,8 +1,16 @@
-import { BaseTimeEntity, SupportRole, SupportStatus } from "common-nestjs";
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Relation } from "typeorm";
-import Project from "../../project/domain/project.entity";
-import Part from "../../project/domain/part.entity";
-import User from "../../user/domain/user.entity";
+import { BaseTimeEntity, SupportRole, SupportStatus } from 'common-nestjs';
+import {
+  Column,
+  DeleteDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  Relation,
+} from 'typeorm';
+import Project from '../../project/domain/project.entity';
+import Part from '../../project/domain/part.entity';
+import User from '../../user/domain/user.entity';
 
 @Entity({ name: 'TB_ENGINEER_SUPPORT' })
 export default class EngineerSupport extends BaseTimeEntity {
@@ -32,6 +40,18 @@ export default class EngineerSupport extends BaseTimeEntity {
     comment: '현재상태(요청, 거절, 승인)',
   })
   status: SupportStatus;
+
+  @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+  deletedDate: Date;
+
+  @Column({
+    type: 'tinyint',
+    default: 0,
+    name: 'is_deleted',
+    nullable: false,
+    comment: '삭제 여부',
+  })
+  isDeleted: boolean;
 
   @ManyToOne(() => Project, (project) => project.engineerSupports, {
     onDelete: 'CASCADE',

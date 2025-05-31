@@ -1,5 +1,5 @@
 // ** Typeorm Imports
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 
 // ** Custom Module Imports
 import { CustomRepository } from "common-nestjs";
@@ -8,4 +8,11 @@ import { CustomRepository } from "common-nestjs";
 import Part from "../domain/part.entity";
 
 @CustomRepository(Part)
-export default class ProjectPartRepository extends Repository<Part>{}
+export default class ProjectPartRepository extends Repository<Part>{
+  public async softDeleteWithUpdate(projectIds: number[]): Promise<void> {
+      await this.update(
+        { projectId: In(projectIds), isDeleted: false },
+        { isDeleted: true, deletedDate: new Date() },
+      );
+    }
+}

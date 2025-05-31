@@ -1,6 +1,20 @@
-import { BaseTimeEntity, ExitReasonType, FontSizeType, LanguageType, ThemeType } from "common-nestjs";
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Relation } from "typeorm";
-import User from "../../user/domain/user.entity";
+import {
+  BaseTimeEntity,
+  ExitReasonType,
+  FontSizeType,
+  LanguageType,
+  ThemeType,
+} from 'common-nestjs';
+import {
+  Column,
+  DeleteDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  Relation,
+} from 'typeorm';
+import User from '../../user/domain/user.entity';
 
 @Entity({ name: 'TB_SETTING' })
 export default class Setting extends BaseTimeEntity {
@@ -87,6 +101,18 @@ export default class Setting extends BaseTimeEntity {
     comment: '추천 프로젝트 알림 여부',
   })
   recommendedProject: boolean;
+
+  @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+  deletedDate: Date;
+
+  @Column({
+    type: 'tinyint',
+    default: 0,
+    name: 'is_deleted',
+    nullable: false,
+    comment: '삭제 여부',
+  })
+  isDeleted: boolean;
 
   @ManyToOne(() => User, (user) => user.setting, {
     onDelete: 'CASCADE',
