@@ -455,6 +455,39 @@ export default class ProjectService {
   }
 
   /**
+   * 프로젝트 유사 검색어 조회
+   */
+  public async findSimilarKeyword(
+    user: User,
+    keyword: string,
+  ): Promise<string[]> {
+    const projects = await this.projectRepository.find({
+      where: { isDeleted: false },
+      relations: ['projectTags', 'projectStacks.stackId', 'parts'],
+    });
+
+    const keywordLower = keyword.toLowerCase();
+    const result = new Set<string>();
+
+    for (const project of projects) {
+      project.projectTags?.forEach((t) => {
+        const tag = t.tag;
+        if (tag.toLowerCase().includes(keywordLower)) result.add(tag);
+      });
+      project.projectStacks?.forEach((s) => {
+        const stack = s.stackId.stack;
+        if (stack.toLowerCase().includes(keywordLower)) result.add(stack);
+      });
+      project.parts?.forEach((p) => {
+        const part = p.part;
+        if (part.toLowerCase().includes(keywordLower)) result.add(part);
+      });
+    }
+
+    return Array.from(result);
+  }
+
+  /**
    * 회원 탈퇴 시, 본인의 프로젝트 정보 제거
    * @param userId 본인 user Id
    */

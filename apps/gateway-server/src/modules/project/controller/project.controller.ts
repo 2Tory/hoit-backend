@@ -241,7 +241,7 @@ export default class ProjectController {
 
     return CommonResponse.createResponse({
       data,
-      message: '프로젝트 최근 검색어 조회 삭제 성공',
+      message: '프로젝트 유사 검색어 조회 성공',
       statusCode: 200,
     });
   }

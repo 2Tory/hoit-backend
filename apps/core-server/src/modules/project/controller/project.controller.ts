@@ -154,12 +154,17 @@ export default class ProjectController {
   /**
    * 프로젝트 검색어 유사 단어 조회
    */
-  @MessagePattern('project.soft.delete.search')
+  @MessagePattern('project.find.keyword')
   public async findSimilarKeyword(
     @Payload()
     data: {
       user: User;
       keyword: string;
     },
-  ) {}
+  ) {
+    return await this.projectService.findSimilarKeyword(
+      data.user,
+      data.keyword,
+    );
+  }
 }
