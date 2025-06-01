@@ -14,14 +14,6 @@ export class RequestUpdateSupportDto {
   engineerSupportId: number;
 
   @ApiProperty({
-    example: SupportRole.CONFIRM,
-    description: '프로젝트 참여 지원 상태',
-    enum: SupportRole,
-  })
-  @IsEnum(SupportRole)
-  support: SupportRole;
-
-  @ApiProperty({
     example: SupportStatus.APPROVE,
     description: '프로젝트 참여 진행 상태',
     enum: SupportStatus,

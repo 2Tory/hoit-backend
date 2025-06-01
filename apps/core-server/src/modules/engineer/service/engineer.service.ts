@@ -19,6 +19,7 @@ import {
   RequestSaveProposalDto,
   RequestSaveSupportDto,
   RequestUpdateProposalDto,
+  RequestUpdateSupportDto,
   SupportRole,
   SupportStatus,
   User,
@@ -318,6 +319,47 @@ export default class EngineerService {
       parts,
     };
   }
+
+  /**
+   * 프로젝트 참여 지원 상태 변경
+   */
+  public async updateSupport(user: User, dto: RequestUpdateSupportDto) {
+    const support = await this.engineerSupportRepository.findOne({
+      where: { engineerSupportId: dto.engineerSupportId },
+      relations: ['userId', 'projectId', 'projectId.userId', 'partId'],
+    });
+
+    if (!support) {
+      throw new NotFoundException('해당 지원 정보를 찾을 수 없습니다.');
+    }
+
+    const isMaker = support.projectId.userId.userId === +user.userId;
+
+    if (![SupportStatus.REJECT, SupportStatus.APPROVE].includes(dto.status)) {
+      throw new BadRequestException('유효하지 않은 상태입니다.');
+    }
+
+    if (!isMaker) {
+      throw new BadRequestException('해당 상태로 변경할 권한이 없습니다.');
+    }
+
+    support.status = dto.status;
+
+    if (dto.status === SupportStatus.APPROVE) {
+      support.support = SupportRole.CONFIRM;
+    }
+
+    await this.engineerSupportRepository.save(support);
+
+    return {
+      engineerSupportId: support.engineerSupportId,
+      partId: support.partId.partId,
+      part: support.partId.part,
+      status: support.status,
+      support: support.support,
+    };
+  }
+
   /**
    * 본인이 지원한 정보 제거
    * @description 본인이 지원한 정보
