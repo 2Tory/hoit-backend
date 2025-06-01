@@ -248,11 +248,11 @@ export default class EngineerService {
     const engineerStatuses = [ProposalStatus.ACCEPTED, ProposalStatus.REJECTED];
 
     if (makerStatuses.includes(dto.proposalStatus) && !isMaker) {
-      throw new ForbiddenException('해당 상태로 변경할 권한이 없습니다.');
+      throw new BadRequestException('해당 상태로 변경할 권한이 없습니다.');
     }
 
     if (engineerStatuses.includes(dto.proposalStatus) && !isEngineer) {
-      throw new ForbiddenException('해당 상태로 변경할 권한이 없습니다.');
+      throw new BadRequestException('해당 상태로 변경할 권한이 없습니다.');
     }
 
     proposal.proposalStatus = dto.proposalStatus;
@@ -321,15 +321,17 @@ export default class EngineerService {
   /**
    * 본인이 지원한 정보 제거
    * @description 본인이 지원한 정보
-   * @param userId 
+   * @param userId
    */
   @Transactional()
   public async softDeleteSupport(userId: number): Promise<void> {
     try {
       await this.engineerSupportRepository.softDeleteWithUpdate(userId);
     } catch (error) {
-      this.logger.error(error.stack)
-      throw new InternalServerErrorException('엔지니어가 지원한 정보 제거 중 오류가 발생했습니다.')
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '엔지니어가 지원한 정보 제거 중 오류가 발생했습니다.',
+      );
     }
   }
 
