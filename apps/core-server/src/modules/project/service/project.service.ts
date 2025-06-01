@@ -178,6 +178,35 @@ export default class ProjectService {
   }
 
   /**
+   * 내가 생성한 프로젝트 조회
+   */
+  public async findAllMeProject(user: User) {
+    const projects = await this.projectRepository.find({
+      where: {
+        userId: +user.userId as any,
+        isDeleted: false,
+      },
+    });
+
+    if (!projects) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
+
+    const result = projects.map((project) => {
+      const dDay = this.calculateDday(project.recruitmentPeriod);
+      const recruitmentStatus = dDay === '마감' ? '모집 완료' : dDay;
+
+      return {
+        projectId: project.projectId,
+        title: project.title,
+        detail: project.detail,
+        progressPeriod: project.progressPeriod,
+        recruitmentStatus,
+      };
+    });
+
+    return result;
+  }
+
+  /**
    * 참여중인 프로젝트 리스트  조회
    */
   public async findAllParticipating(user: User) {
@@ -215,8 +244,8 @@ export default class ProjectService {
         return {
           projectId: project.projectId,
           title: project.title,
-          progressPeriod: project.progressPeriod,
           detail: project.detail,
+          progressPeriod: project.progressPeriod,
           currentStatus: status,
           recruitmentStatus,
           recruitmentPeriod: project.recruitmentPeriod,
@@ -325,23 +354,26 @@ export default class ProjectService {
   @Transactional()
   private async softDeleteMyProjectAll(userId: number): Promise<number[]> {
     try {
-      const projects = await this.projectRepository.find({where: {userId: Equal(userId), isDeleted: false}})
-      const projectIds = projects.map((p) => p.projectId)
+      const projects = await this.projectRepository.find({
+        where: { userId: Equal(userId), isDeleted: false },
+      });
+      const projectIds = projects.map((p) => p.projectId);
 
       // 프로젝트 속성 삭제
-      if(projectIds && projectIds.length > 0){
+      if (projectIds && projectIds.length > 0) {
         await this.projectCompetencyRepository.softDeleteWithUpdate(projectIds);
         await this.projectPartRepository.softDeleteWithUpdate(projectIds);
         await this.projectStackRepository.softDeleteWithUpdate(projectIds);
         await this.projectTagRepository.softDeleteWithUpdate(projectIds);
-      
-        await this.projectRepository.softDeleteWithUpdate(projectIds, userId);
 
+        await this.projectRepository.softDeleteWithUpdate(projectIds, userId);
       }
-      return projectIds
+      return projectIds;
     } catch (error) {
-      this.logger.error(error.stack)
-      throw new InternalServerErrorException('유저의 프로젝트 전체 제거 중 오류가 발생했습니다.')
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '유저의 프로젝트 전체 제거 중 오류가 발생했습니다.',
+      );
     }
   }
 
@@ -351,14 +383,15 @@ export default class ProjectService {
    */
   @Transactional()
   private async softDeleteEngineer(userId: number): Promise<void> {
-    try{
+    try {
       await this.projectMemberRepository.softDeleteEngineerWithUpdate(userId);
     } catch (error) {
-      this.logger.error(error.stack)
-      throw new InternalServerErrorException('프로젝트 멤버 정보 삭제 중 오류가 발생했습니다.')
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '프로젝트 멤버 정보 삭제 중 오류가 발생했습니다.',
+      );
     }
   }
-
 
   /**
    * 프로젝트 지원 듀데이트 계산
