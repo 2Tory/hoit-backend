@@ -87,5 +87,7 @@ export default class EngineerController {
       user: User;
       dto: RequestUpdateSupportDto;
     },
-  ) {}
+  ) {
+    return await this.engineerService.updateSupport(data.user, data.dto);
+  }
 }
