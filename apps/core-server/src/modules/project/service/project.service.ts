@@ -246,17 +246,11 @@ export default class ProjectService {
           title: project.title,
           detail: project.detail,
           progressPeriod: project.progressPeriod,
-          currentStatus: status,
           recruitmentStatus,
-          recruitmentPeriod: project.recruitmentPeriod,
+          currentStatus: status,
+          isDeleted: project.isDeleted,
         };
       },
-    );
-
-    results.sort(
-      (a, b) =>
-        new Date(a.recruitmentPeriod).getTime() -
-        new Date(b.recruitmentPeriod).getTime(),
     );
 
     return results;
