@@ -130,7 +130,9 @@ export default class ProjectController {
    * 프로젝트 최근 검색어 조회
    */
   @MessagePattern('project.find.all.search')
-  public async findSearchKeyword(user: User) {}
+  public async findSearchKeyword(user: User) {
+    return await this.projectService.findSearchKeyword(user);
+  }
 
   /**
    * 프로젝트 최근 검색어 삭제
