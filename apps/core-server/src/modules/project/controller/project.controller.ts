@@ -137,14 +137,19 @@ export default class ProjectController {
   /**
    * 프로젝트 최근 검색어 삭제
    */
-  @MessagePattern('project.soft.delete.search')
+  @MessagePattern('project.soft.delete.search.keyword')
   public async softDeleteSearchKeyword(
     @Payload()
     data: {
       user: User;
       keywordId: number;
     },
-  ) {}
+  ) {
+    return await this.projectService.softDeleteSearchKeyword(
+      data.user,
+      data.keywordId,
+    );
+  }
 
   /**
    * 프로젝트 검색어 유사 단어 조회

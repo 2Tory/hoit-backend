@@ -219,7 +219,7 @@ export default class ProjectController {
     @Param('keywordId') keywordId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.soft.delete.search', { user, keywordId })
+      .send('project.soft.delete.search.keyword', { user, keywordId })
       .toPromise();
 
     return CommonResponse.createResponse({

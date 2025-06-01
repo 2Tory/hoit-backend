@@ -430,6 +430,31 @@ export default class ProjectService {
   }
 
   /**
+   * 프로젝트 최근 검색어 삭제
+   */
+  public async softDeleteSearchKeyword(
+    user: User,
+    keywordId: number,
+  ): Promise<void> {
+    const keyword = await this.projectSearchKeywordRepository.findOne({
+      where: {
+        keywordId,
+        userId: user.userId as any,
+        isDeleted: false,
+      },
+    });
+
+    if (!keyword) {
+      throw new NotFoundException('검색어를 찾을 수 없습니다.');
+    }
+
+    keyword.isDeleted = true;
+    keyword.deletedDate = new Date();
+
+    await this.projectSearchKeywordRepository.save(keyword);
+  }
+
+  /**
    * 회원 탈퇴 시, 본인의 프로젝트 정보 제거
    * @param userId 본인 user Id
    */
