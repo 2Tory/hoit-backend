@@ -23,6 +23,7 @@ import Block from '../../interaction/domain/block.entity';
 import Report from '../../interaction/domain/report.entity';
 import AccountLocal from './account-local.entity';
 import AccountGoogle from './account-google.entity';
+import ProjectSearchKeyword from '../../project/domain/project.search.entity';
 
 @Entity({ name: 'TB_USER' })
 export default class User extends BaseTimeEntity {
@@ -190,4 +191,10 @@ export default class User extends BaseTimeEntity {
 
   @OneToMany(() => Block, (block) => block.userId)
   blocks: Block[];
+
+  @OneToMany(
+    () => ProjectSearchKeyword,
+    (projectSearchKeyword) => projectSearchKeyword.userId,
+  )
+  keywords: ProjectSearchKeyword[];
 }

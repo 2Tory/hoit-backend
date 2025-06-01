@@ -180,6 +180,24 @@ export default class ProjectController {
     });
   }
 
+  @ApiOperation({ summary: '프로젝트 검색' })
+  @Get('/search/keyword')
+  public async searchProjectByKeyword(
+    @GetUser() user: User,
+    @Query('keyword') keyword: string,
+  ): Promise<any> {
+    console.log(keyword);
+    const data = await this.userServiceClient
+      .send('project.search.keyword', { user, keyword })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 검색 성공',
+      statusCode: 200,
+    });
+  }
+
   @ApiOperation({ summary: '프로젝트 최근 검색어 조회' })
   @Get('/search')
   public async findSearchKeyword(@GetUser() user: User): Promise<any> {

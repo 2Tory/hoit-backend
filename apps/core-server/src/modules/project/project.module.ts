@@ -21,6 +21,8 @@ import ProjectTagRepository from './repository/project-tag.repository';
 import ProjectService from './service/project.service';
 import ProjectController from './controller/project.controller';
 import EngineerModule from '../engineer/engineer.module';
+import ProjectSearchKeyword from './domain/project.search.entity';
+import projectSearchKeywordRepository from './repository/project.earch.repository';
 
 @Module({
   imports: [
@@ -32,6 +34,7 @@ import EngineerModule from '../engineer/engineer.module';
       Part,
       ProjectMember,
       ProjectTag,
+      ProjectSearchKeyword,
     ]),
     TypeOrmExModule.forCustomRepository([
       ProjectRepository,
@@ -40,6 +43,7 @@ import EngineerModule from '../engineer/engineer.module';
       ProjectPartRepository,
       ProjectMemberRepository,
       ProjectTagRepository,
+      projectSearchKeywordRepository,
     ]),
   ],
   exports: [ProjectService, TypeOrmExModule],
