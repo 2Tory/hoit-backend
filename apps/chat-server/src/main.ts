@@ -29,7 +29,7 @@ async function bootstrap() {
   app.useLogger(app.get(LoggerService));
 
   // ** Server ON Handler
-  await app.listen(configService.get('SERVER_PORT'));
+  await app.listen(+configService.get('SERVER_PORT') || 8580);
 }
 bootstrap()
   .then((res) => {

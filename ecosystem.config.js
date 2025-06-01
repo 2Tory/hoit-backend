@@ -4,7 +4,7 @@ module.exports = {
     {
       name: 'hoit-core-staging',
       script: 'pnpm',
-      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only dist/main',
+      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only ./src/main.ts',
       interpreter: 'node',
       exec_mode: 'fork',
       cwd: './apps/core-server',
@@ -24,7 +24,7 @@ module.exports = {
     {
       name: 'hoit-core-production',
       script: 'pnpm',
-      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only dist/main',
+      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only ./src/main.ts',
       interpreter: 'node',
       exec_mode: 'fork',
       cwd: './apps/core-server',
@@ -42,7 +42,7 @@ module.exports = {
     {
       name: 'hoit-gateway-staging',
       script: 'pnpm',
-      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only dist/main',
+      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only ./src/main.ts',
       interpreter: 'node',
       exec_mode: 'fork',
       cwd: './apps/gateway-server',
@@ -62,7 +62,7 @@ module.exports = {
     {
       name: 'hoit-gateway-production',
       script: 'pnpm',
-      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only dist/main',
+      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only ./src/main.ts',
       interpreter: 'node',
       exec_mode: 'fork',
       cwd: './apps/gateway-server',
@@ -80,7 +80,7 @@ module.exports = {
     {
       name: 'hoit-task-staging',
       script: 'pnpm',
-      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only dist/main',
+      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only ./src/main.ts',
       interpreter: 'node',
       exec_mode: 'fork',
       cwd: './apps/task-server',
@@ -100,7 +100,7 @@ module.exports = {
     {
       name: 'hoit-task-production',
       script: 'pnpm',
-      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only dist/main',
+      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only ./src/main.ts',
       interpreter: 'node',
       exec_mode: 'fork',
       cwd: './apps/task-server',
@@ -118,7 +118,7 @@ module.exports = {
     {
       name: 'hoit-log-staging',
       script: 'pnpm',
-      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only dist/main',
+      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only ./src/main.ts',
       interpreter: 'node',
       exec_mode: 'fork',
       cwd: './apps/log-server',
@@ -138,7 +138,7 @@ module.exports = {
     {
       name: 'hoit-log-production',
       script: 'pnpm',
-      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only dist/main',
+      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only ./src/main.ts',
       interpreter: 'node',
       exec_mode: 'fork',
       cwd: './apps/log-server',
@@ -156,7 +156,7 @@ module.exports = {
     {
       name: 'hoit-push-staging',
       script: 'pnpm',
-      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only dist/main',
+      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only ./src/main.ts',
       interpreter: 'node',
       exec_mode: 'fork',
       cwd: './apps/push-server',
@@ -176,7 +176,7 @@ module.exports = {
     {
       name: 'hoit-push-production',
       script: 'pnpm',
-      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only dist/main',
+      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only ./src/main.ts',
       interpreter: 'node',
       exec_mode: 'fork',
       cwd: './apps/push-server',
@@ -194,7 +194,7 @@ module.exports = {
     {
       name: 'hoit-chat-staging',
       script: 'pnpm',
-      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only dist/main',
+      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only ./src/main.ts',
       interpreter: 'node',
       exec_mode: 'fork',
       cwd: './apps/chat-server',
@@ -214,7 +214,7 @@ module.exports = {
     {
       name: 'hoit-chat-production',
       script: 'pnpm',
-      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only dist/main',
+      args: 'exec cross-env NODE_ENV=staging ts-node-dev --respawn --transpile-only ./src/main.ts',
       interpreter: 'node',
       exec_mode: 'fork',
       cwd: './apps/chat-server',

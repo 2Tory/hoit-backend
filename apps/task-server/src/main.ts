@@ -27,7 +27,7 @@ async function bootstrap() {
   app.connectMicroservice<MicroserviceOptions>({
     transport: Transport.TCP,
     options: {
-      host: '127.0.0.1', // 또는 서비스가 실행되는 Docker 네트워크의 IP
+      host: 'localhost',
       port: 8280,
     },
   });
@@ -51,7 +51,7 @@ async function bootstrap() {
 
   // ** Server ON Handler
   await app.startAllMicroservices();
-  await app.listen(configService.get('SERVER_PORT'));
+  // await app.listen(configService.get('SERVER_PORT'));
 }
 bootstrap()
   .then((res) => {

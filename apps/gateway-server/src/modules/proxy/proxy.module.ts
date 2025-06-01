@@ -7,22 +7,22 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
       {
         name: 'USER_SERVICE',
         transport: Transport.TCP,
-        options: { host: '127.0.0.1', port: 8180 },
+        options: { host: 'localhost', port: 8180 },
       },
       {
         name: 'TASK_SERVICE',
         transport: Transport.TCP,
-        options: { host: '127.0.0.1', port: 8280 },
+        options: { host: 'localhost', port: 8280 },
       },
       {
         name: 'LOG_SERVICE',
         transport: Transport.TCP,
-        options: { host: '127.0.0.1', port: 8380 },
+        options: { host: 'localhost', port: 8380 },
       },
       {
         name: 'PUSH_SERVICE',
         transport: Transport.TCP,
-        options: { host: '127.0.0.1', port: 8480 },
+        options: { host: 'localhost', port: 8480 },
       },
     ]),
   ],
