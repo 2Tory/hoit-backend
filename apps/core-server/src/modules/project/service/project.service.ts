@@ -30,6 +30,7 @@ import {
 import Project from '../domain/project.entity';
 import { Equal, ILike } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
+import projectSearchKeywordRepository from '../repository/project.earch.repository';
 
 @Injectable()
 export default class ProjectService {
@@ -42,6 +43,7 @@ export default class ProjectService {
     private readonly projectTagRepository: ProjectTagRepository,
     private readonly engineerSupportRepository: EngineerSupportRepository,
     private readonly engineerProposalRepository: EngineerProposalRepository,
+    private readonly projectSearchKeywordRepository: projectSearchKeywordRepository,
   ) {}
 
   private logger = new Logger(ProjectService.name);
@@ -329,6 +331,87 @@ export default class ProjectService {
 
     await this.projectRepository.softDelete(projectId);
     await this.projectRepository.update(projectId, { isDeleted: true });
+  }
+
+  /**
+   * 프로젝트 키워드 검색
+   */
+  public async findSearchProject(user: User, keyword: string) {
+    const projects = await this.projectRepository.find({
+      where: {
+        isDeleted: false,
+      },
+      relations: [
+        'parts.engineerSupports',
+        'projectStacks.stackId',
+        'projectTags',
+        'projectMembers.userId',
+      ],
+    });
+
+    const keywordLower = keyword.toLowerCase();
+
+    const existingKeyword = await this.projectSearchKeywordRepository.findOne({
+      where: { userId: user.userId as any, keyword },
+    });
+
+    if (existingKeyword) {
+      existingKeyword.modifiedDate = new Date();
+      await this.projectSearchKeywordRepository.save(existingKeyword);
+    } else {
+      const newKeyword = this.projectSearchKeywordRepository.create({
+        userId: +user.userId as any,
+        keyword,
+      });
+      await this.projectSearchKeywordRepository.save(newKeyword);
+    }
+
+    return projects
+      .filter((project) => {
+        return (
+          project.projectTags?.some((t) =>
+            t.tag.toLowerCase().includes(keywordLower),
+          ) ||
+          project.projectStacks?.some((s) =>
+            s.stackId.stack.toLowerCase().includes(keywordLower),
+          ) ||
+          project.parts?.some((p) =>
+            p.part.toLowerCase().includes(keywordLower),
+          )
+        );
+      })
+      .map((project) => {
+        const dDay = this.calculateDday(project.recruitmentPeriod);
+        const recruitmentStatus = dDay === '마감' ? '모집 완료' : dDay;
+
+        const teamLeader = project.projectMembers.find(
+          (m) =>
+            m.role === ProjectMemberRole.LEADER ||
+            m.role === ProjectMemberRole.CREATER,
+        );
+
+        const parts = project.parts.map((p) => ({
+          part: p.part,
+          personnel: p.personnel,
+          supportCount: p.engineerSupports?.length ?? 0,
+        }));
+
+        return {
+          projectId: project.projectId,
+          title: project.title,
+          detail: project.detail,
+          progressPeriod: project.progressPeriod,
+          recruitmentStatus,
+          tags: project.projectTags.map((t) => t.tag),
+          stacks: project.projectStacks.map((s) => s.stackId.stack),
+          teamLeaderName: teamLeader?.userId?.name ?? null,
+          parts,
+          education: project.education,
+          personalHistory: project.personalHistory,
+          recruitmentPeriod: project.recruitmentPeriod,
+          location: project.location,
+        };
+      });
   }
 
   /**

@@ -112,6 +112,21 @@ export default class ProjectController {
   }
 
   /**
+   * 프로젝트 검색
+   */
+  @MessagePattern('project.search.keyword')
+  public async findSearchProject(
+    @Payload()
+    data: {
+      user: User;
+      keyword: string;
+    },
+  ) {
+    console.log(data.keyword);
+    return await this.projectService.findSearchProject(data.user, data.keyword);
+  }
+
+  /**
    * 프로젝트 최근 검색어 조회
    */
   @MessagePattern('project.find.all.search')
