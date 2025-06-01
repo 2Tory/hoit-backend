@@ -199,7 +199,7 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 최근 검색어 조회' })
-  @Get('/search')
+  @Get('/search/list')
   public async findSearchKeyword(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('project.find.all.search', user)

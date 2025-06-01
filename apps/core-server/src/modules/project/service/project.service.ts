@@ -415,6 +415,21 @@ export default class ProjectService {
   }
 
   /**
+   * 프로젝트 최근 검색어 조회
+   */
+  public async findSearchKeyword(user: User) {
+    const keywords = await this.projectSearchKeywordRepository.find({
+      where: {
+        userId: user.userId as any,
+        isDeleted: false,
+      },
+      order: { modifiedDate: 'DESC' },
+      take: 10,
+    });
+    return keywords.map((k) => k.keyword);
+  }
+
+  /**
    * 회원 탈퇴 시, 본인의 프로젝트 정보 제거
    * @param userId 본인 user Id
    */
