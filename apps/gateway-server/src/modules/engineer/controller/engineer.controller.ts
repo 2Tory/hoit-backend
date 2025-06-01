@@ -127,7 +127,7 @@ export default class EngineerController {
 
   @ApiOperation({ summary: '프로젝트 참여 지원 상태 변경' })
   @ApiBody({ type: RequestUpdateSupportDto })
-  @Patch('/')
+  @Patch('/support')
   public async updateSupport(
     @GetUser() user: User,
     @Body() dto: RequestUpdateSupportDto,

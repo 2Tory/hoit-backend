@@ -199,7 +199,7 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 최근 검색어 조회' })
-  @Get('/search')
+  @Get('/search/list')
   public async findSearchKeyword(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
       .send('project.find.all.search', user)
@@ -219,7 +219,7 @@ export default class ProjectController {
     @Param('keywordId') keywordId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.soft.delete.search', { user, keywordId })
+      .send('project.soft.delete.search.keyword', { user, keywordId })
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -241,7 +241,7 @@ export default class ProjectController {
 
     return CommonResponse.createResponse({
       data,
-      message: '프로젝트 최근 검색어 조회 삭제 성공',
+      message: '프로젝트 유사 검색어 조회 성공',
       statusCode: 200,
     });
   }

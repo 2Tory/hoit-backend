@@ -415,6 +415,79 @@ export default class ProjectService {
   }
 
   /**
+   * 프로젝트 최근 검색어 조회
+   */
+  public async findSearchKeyword(user: User) {
+    const keywords = await this.projectSearchKeywordRepository.find({
+      where: {
+        userId: user.userId as any,
+        isDeleted: false,
+      },
+      order: { modifiedDate: 'DESC' },
+      take: 10,
+    });
+    return keywords.map((k) => k.keyword);
+  }
+
+  /**
+   * 프로젝트 최근 검색어 삭제
+   */
+  public async softDeleteSearchKeyword(
+    user: User,
+    keywordId: number,
+  ): Promise<void> {
+    const keyword = await this.projectSearchKeywordRepository.findOne({
+      where: {
+        keywordId,
+        userId: user.userId as any,
+        isDeleted: false,
+      },
+    });
+
+    if (!keyword) {
+      throw new NotFoundException('검색어를 찾을 수 없습니다.');
+    }
+
+    keyword.isDeleted = true;
+    keyword.deletedDate = new Date();
+
+    await this.projectSearchKeywordRepository.save(keyword);
+  }
+
+  /**
+   * 프로젝트 유사 검색어 조회
+   */
+  public async findSimilarKeyword(
+    user: User,
+    keyword: string,
+  ): Promise<string[]> {
+    const projects = await this.projectRepository.find({
+      where: { isDeleted: false },
+      relations: ['projectTags', 'projectStacks.stackId', 'parts'],
+    });
+
+    const keywordLower = keyword.toLowerCase();
+    const result = new Set<string>();
+
+    for (const project of projects) {
+      project.projectTags?.forEach((t) => {
+        const tag = t.tag;
+        if (tag.toLowerCase().includes(keywordLower)) result.add(tag);
+      });
+      project.projectStacks?.forEach((s) => {
+        const stack = s.stackId.stack;
+        if (stack.toLowerCase().includes(keywordLower)) result.add(stack);
+      });
+      project.parts?.forEach((p) => {
+        const part = p.part;
+        if (part.toLowerCase().includes(keywordLower)) result.add(part);
+      });
+    }
+
+    return Array.from(result);
+  }
+
+  /**
    * 회원 탈퇴 시, 본인의 프로젝트 정보 제거
    * @param userId 본인 user Id
    */

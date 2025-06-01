@@ -130,29 +130,41 @@ export default class ProjectController {
    * 프로젝트 최근 검색어 조회
    */
   @MessagePattern('project.find.all.search')
-  public async findSearchKeyword(user: User) {}
+  public async findSearchKeyword(user: User) {
+    return await this.projectService.findSearchKeyword(user);
+  }
 
   /**
    * 프로젝트 최근 검색어 삭제
    */
-  @MessagePattern('project.soft.delete.search')
+  @MessagePattern('project.soft.delete.search.keyword')
   public async softDeleteSearchKeyword(
     @Payload()
     data: {
       user: User;
       keywordId: number;
     },
-  ) {}
+  ) {
+    return await this.projectService.softDeleteSearchKeyword(
+      data.user,
+      data.keywordId,
+    );
+  }
 
   /**
    * 프로젝트 검색어 유사 단어 조회
    */
-  @MessagePattern('project.soft.delete.search')
+  @MessagePattern('project.find.keyword')
   public async findSimilarKeyword(
     @Payload()
     data: {
       user: User;
       keyword: string;
     },
-  ) {}
+  ) {
+    return await this.projectService.findSimilarKeyword(
+      data.user,
+      data.keyword,
+    );
+  }
 }
