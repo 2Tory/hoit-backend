@@ -3,13 +3,13 @@ import { ApiProperty } from '@nestjs/swagger';
 
 // ** enum, dto Imports
 import { ProfileStatus } from '../../../enum/profile/profile.status.enum'; 
-import { RequestUserUpdateDto } from '../user/user.update.dto'; 
+import { RequestUserSimpleUpdateDto, RequestUserUpdateDto } from '../user/user.update.dto'; 
 
 
 // ** Pipe Imports
 import { IsArray, IsEnum, IsNumber, IsOptional, IsString, Length } from 'class-validator';
 
-export class RequestProfileBasicUpdateDto extends RequestUserUpdateDto {
+export class RequestProfileBasicUpdateDto extends RequestUserSimpleUpdateDto {
   @ApiProperty({ example: 1, description: '프로필 Id' })
   @IsNumber()
   profileId: number;

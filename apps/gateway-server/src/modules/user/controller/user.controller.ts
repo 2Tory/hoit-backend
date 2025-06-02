@@ -80,10 +80,10 @@ export default class UserController {
 
   @ApiOperation({ summary: '개인정보 수정' })
   @ApiBody({ type: RequestUserUpdateDto })
-  @Patch('/user')
+  @Patch('/')
   public async updateUser(
     @GetUser() user: User,
-    @Body() dto: RequestUserValidatePasswordDto,
+    @Body() dto: RequestUserUpdateDto,
   ): Promise<any> {
     const data = await this.userServiceClient
       .send('user.update', { user, dto })

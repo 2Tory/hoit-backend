@@ -17,6 +17,7 @@ import {
   RequestGoogleLoginDto,
   RequestSendVerificationCodeDto,
   RequestUserPasswordDto,
+  RequestUserSimpleUpdateDto,
   RequestUserUpdateDto,
   RequestUserValidatePasswordDto,
   RequestVerifyCodeDto,
@@ -234,14 +235,14 @@ export default class UserService {
    * @description: 유저 정보를 수정합니다.
    */
   @Transactional()
-  public async update(user: User, dto: RequestUserUpdateDto): Promise<User> {
+  public async update(user: User, dto: RequestUserUpdateDto | RequestUserSimpleUpdateDto): Promise<User> {
     try {
-      const info = this.mapper.toEntityFromSaveUser(user.userId, dto);
+      const info = this.mapper.toEntityFromUser(user.userId, dto);
       return await this.userRepository.save(info);
     } catch (error) {
       this.logger.error(error.stack);
       throw new InternalServerErrorException(
-        `유저 정보 수정 중 문제가 발생했습니다`,
+        `개인정보 정보 수정 중 문제가 발생했습니다`,
       );
     }
   }

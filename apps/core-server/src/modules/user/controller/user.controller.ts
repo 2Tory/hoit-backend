@@ -102,7 +102,9 @@ export default class UserController {
    * 개인정보 수정
    */
   @MessagePattern('user.update')
-  public async update(data: RequestUserUpdateDto) {}
+  public async update(@Payload() data: {user: User, dto: RequestUserUpdateDto}): Promise<User> {
+    return await this.userService.update(data.user, data.dto);
+  }
 
   /**
    * 회원탈퇴
