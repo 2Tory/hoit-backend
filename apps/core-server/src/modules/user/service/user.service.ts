@@ -160,7 +160,7 @@ export default class UserService {
     dto: RequestUserValidatePasswordDto,
   ): Promise<void> {
     const local = await this.accountLocalRepository.findOne({
-      where: { userId: user },
+      where: { userId: user , isDeleted: false},
     });
     if (!local) throw new NotFoundException('계정 정보가 없습니다.');
     await local.validationPassword(dto.password);

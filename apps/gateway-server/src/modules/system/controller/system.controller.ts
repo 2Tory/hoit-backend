@@ -55,42 +55,6 @@ export default class SystemController {
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
   ) {}
 
-  @ApiOperation({ summary: '비밀번호 확인' })
-  @ApiBody({ type: RequestUserValidatePasswordDto })
-  @Post('/user/password')
-  public async validatePassword(
-    @GetUser() user: User,
-    @Body() dto: RequestUserValidatePasswordDto,
-  ): Promise<any> {
-    const data = await this.userServiceClient
-      .send('user.validate.password', { user, dto })
-      .toPromise();
-
-    return CommonResponse.createResponse({
-      data,
-      message: '비밀번호 확인 성공',
-      statusCode: 200,
-    });
-  }
-
-  @ApiOperation({ summary: '개인정보 수정' })
-  @ApiBody({ type: RequestUserUpdateDto })
-  @Patch('/user')
-  public async updateUser(
-    @GetUser() user: User,
-    @Body() dto: RequestUserValidatePasswordDto,
-  ): Promise<any> {
-    const data = await this.userServiceClient
-      .send('user.update', { user, dto })
-      .toPromise();
-
-    return CommonResponse.createResponse({
-      data,
-      message: '개인정보 수정 성공',
-      statusCode: 200,
-    });
-  }
-
   @ApiOperation({ summary: '테마 조회' })
   @ApiResponse({ type: SystemThemeResponseDto })
   @Get('/theme')

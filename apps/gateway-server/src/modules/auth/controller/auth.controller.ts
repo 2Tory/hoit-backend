@@ -15,6 +15,7 @@ import {
   CommonResponse,
   GetUser,
   RequestGoogleLoginDto,
+  RequestUserValidatePasswordDto,
   User,
 } from 'common-nestjs';
 
@@ -164,6 +165,24 @@ export default class AuthController {
       statusCode: 200,
     });
   }
+
+    @ApiOperation({ summary: '비밀번호 확인' })
+    @ApiBody({ type: RequestUserValidatePasswordDto })
+    @Post('/user/password')
+    public async validatePassword(
+      @GetUser() user: User,
+      @Body() dto: RequestUserValidatePasswordDto,
+    ): Promise<any> {
+      const data = await this.userServiceClient
+        .send('user.validate.password', { user, dto })
+        .toPromise();
+  
+      return CommonResponse.createResponse({
+        data,
+        message: '비밀번호 확인 성공',
+        statusCode: 200,
+      });
+    }
 
   @ApiOperation({ summary: '이메일 인증번호 발송' })
   @ApiBody({ type: RequestSendVerificationCodeDto })

@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Controller, Delete, Get, Inject, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Patch, UseGuards } from '@nestjs/common';
 
 // ** Module Imports
 import UserService from '../service/user.service';
@@ -7,13 +7,14 @@ import UserService from '../service/user.service';
 // ** Swagger Imports
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
 
 // ** Utils Imports
-import { CommonResponse, User } from 'common-nestjs';
+import { CommonResponse, RequestUserUpdateDto, RequestUserValidatePasswordDto, User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
@@ -59,6 +60,24 @@ export default class UserController {
     return CommonResponse.createResponse({
       data,
       message: '회원 탈퇴 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '개인정보 수정' })
+  @ApiBody({ type: RequestUserUpdateDto })
+  @Patch('/user')
+  public async updateUser(
+    @GetUser() user: User,
+    @Body() dto: RequestUserValidatePasswordDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('user.update', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '개인정보 수정 성공',
       statusCode: 200,
     });
   }
