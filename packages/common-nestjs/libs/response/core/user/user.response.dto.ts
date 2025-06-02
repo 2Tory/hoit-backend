@@ -4,8 +4,9 @@ import { ApiProperty } from '@nestjs/swagger';
 // ** Pipe Imports
 import { GenderType } from '../../../enum/user/gender-type.enum';
 import { Expose } from 'class-transformer';
+import { ResponseDto } from '../../../types';
 
-export class UserResponseDto {
+export class UserInfoDto {
   @Expose()
   @ApiProperty({ example: 'test@test.com', description: '이메일' })
   email: string;
@@ -24,13 +25,6 @@ export class UserResponseDto {
 
   @Expose()
   @ApiProperty({
-    example: 'https://example.com/image.jpg',
-    description: '프로필 이미지 URL',
-  })
-  profileImage?: string;
-
-  @Expose()
-  @ApiProperty({
     example: 'Republic of Korea, Seoul',
     description: '활동 지역 (국가, 도시)',
   })
@@ -39,4 +33,13 @@ export class UserResponseDto {
   @Expose()
   @ApiProperty({ example: 'MALE', description: '성별 (MALE, FEMALE)' })
   gender: GenderType;
+}
+
+// ** GET : /api/v1/user
+export class UserResponseDto extends ResponseDto {
+  @ApiProperty({
+    type: UserInfoDto,
+    description: '응답 데이터',
+  })
+  data: UserInfoDto;
 }

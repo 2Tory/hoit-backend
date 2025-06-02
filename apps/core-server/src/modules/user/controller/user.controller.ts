@@ -15,6 +15,7 @@ import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
   RequestGoogleLoginDto,
+  UserInfoDto,
 } from 'common-nestjs';
 import { RequestUserSaveDto } from 'common-nestjs';
 import { RequestUserUpdateDto } from 'common-nestjs';
@@ -108,7 +109,7 @@ export default class UserController {
    */
   @MessagePattern('user.soft.delete')
   public async softDelete(user: User): Promise<void> {
-    await this.userService.softDelete(user)
+    await this.userService.softDelete(user);
   }
 
   /**
@@ -137,5 +138,13 @@ export default class UserController {
     },
   ) {
     return await this.userService.validatePassword(data.user, data.dto);
+  }
+
+  /**
+   * 개인정보 조회
+   */
+  @MessagePattern('user.find.one')
+  public async findOne(user: User): Promise<UserInfoDto> {
+    return await this.userService.findOne(user);
   }
 }
