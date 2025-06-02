@@ -22,4 +22,5 @@ export default class UserRepository extends Repository<User> {
       deletedDate: new Date(),
     });
   }
+
 }

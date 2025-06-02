@@ -41,8 +41,8 @@ export default class UserController {
     private readonly userService: UserService,
   ) {}
 
-  @Get('/')
-  public async findOne(@GetUser() user: JwtPayload): Promise<any> {
+  @Get('/jwtpayload')
+  public async findOneJwtpayload(@GetUser() user: JwtPayload): Promise<any> {
     return CommonResponse.createResponse({
       data: user,
       message: 'Find Success',
@@ -60,6 +60,20 @@ export default class UserController {
     return CommonResponse.createResponse({
       data,
       message: '회원 탈퇴 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '개인정보 조회' })
+  @Get('/')
+  public async findOne(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('user.find.one', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '개인정보 성공',
       statusCode: 200,
     });
   }

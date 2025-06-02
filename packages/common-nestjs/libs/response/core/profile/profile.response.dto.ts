@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import { ResponseDto } from '../../../types/index';
-import { UserResponseDto } from '../user/user.response.dto';
+import { UserInfoDto } from '../user/user.response.dto';
 import { ProfileStatus } from '../../../enum/profile/profile.status.enum';
 import { ProfileStackResponseDto } from './profile.stack.response.dto';
 import { AwardsResponseDto } from './awards.response.dto';
@@ -14,7 +14,7 @@ import { ProfilePositionResponseDto } from './profile.position.response.dto';
 import { Expose } from 'class-transformer';
 import { CareerResponseDto } from './career.response.dto';
 
-export class ProfileBasicDto extends UserResponseDto {
+export class ProfileBasicDto extends UserInfoDto {
   @ApiProperty({ example: 1, description: '프로필 ID' })
   @Expose()
   profileId: number;
