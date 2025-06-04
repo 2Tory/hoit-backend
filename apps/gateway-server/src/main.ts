@@ -67,7 +67,7 @@ async function bootstrap() {
   });
 
   // ** Swagger Setting
-  if (['development', 'local'].includes(NODE_ENV)) {
+  if (['development', 'local', 'staging'].includes(NODE_ENV)) {
     swaggerConfig(app);
   }
 
