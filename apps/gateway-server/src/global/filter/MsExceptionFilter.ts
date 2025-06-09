@@ -11,10 +11,10 @@ export class MsExceptionFilter implements ExceptionFilter {
 
     const errorMessage = res.message || 'An error occurred in USER_SERVICE';
 
-    response.status(res.statusCode).json({
-      statusCode: res.statusCode,
+    response.status(res?.statusCode || 500).json({
+      statusCode: res?.statusCode,
       message: errorMessage,
-      errorCode: exception.errorCode,
+      errorCode: exception?.errorCode || 500,
     });
   }
 }
