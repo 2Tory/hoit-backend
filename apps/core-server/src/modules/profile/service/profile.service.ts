@@ -563,6 +563,18 @@ export default class ProfileService {
     return [...projectKeywords, ...globalKeywords]
   }
 
+  public async findSimilarKeyword(user: User, keyword: string): Promise<String[]>{
+    const stackList = await this.stackService.findSimilarStacks(keyword);
+    const positionList = await this.profilePositionRepository.findSimilarPositions(keyword)
+    const keywordList = await this.profileSearchKeywordRepository.findSimilarKeyword(keyword)
+    const stacks = stackList.map((s) => s.stack);
+    const positions = positionList.map((p) => p.position);
+    const keywords = keywordList.map((k) => k.keyword)
+
+    const allKeywords = [...stacks, ...positions, ...keywords];
+    return Array.from(new Set(allKeywords));
+  }
+
   /**
    * 엔지니어 프로필 검색 - 검색어 저장 및 수정
    * @param userId 유저 ID

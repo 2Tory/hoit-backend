@@ -56,5 +56,15 @@ export default class profileSearchKeywordRepository extends Repository<ProfileSe
         .getRawMany();
     }
   }
+
+  public async findSimilarKeyword(keyword: string): Promise<ProfileSearchKeyword[]>{
+      return await this.createQueryBuilder('profileSearchKeyword')
+        .select('distinct profileSearchKeyword.keyword')
+        .where('profileSearchKeyword.isDeleted = false')
+        .andWhere('LOWER(profileSearchKeyword.keyword) LIKE :keyword', {
+          keyword: `%${keyword.toLowerCase()}%`,
+        })
+        .getRawMany();
+    }
   
 }

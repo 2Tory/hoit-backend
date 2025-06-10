@@ -1,5 +1,5 @@
 // ** Typeorm Imports
-import { Equal, Repository } from 'typeorm';
+import { Equal, ILike, Repository } from 'typeorm';
 
 // ** Custom Module Imports
 import { CustomRepository } from 'common-nestjs';
@@ -16,5 +16,15 @@ export default class ProfilePositionRepository extends Repository<ProfilePositio
       isDeleted: true,
       deletedDate: new Date(),
     });
+  }
+
+  public async findSimilarPositions(position: string): Promise<ProfilePosition[]>{
+    return await this.createQueryBuilder('profilePosition')
+      .select('distinct profilePosition.position')
+      .where('profilePosition.isDeleted = false')
+      .andWhere('LOWER(profilePosition.position) LIKE :position', {
+        position: `%${position.toLowerCase()}%`,
+      })
+      .getRawMany();
   }
 }

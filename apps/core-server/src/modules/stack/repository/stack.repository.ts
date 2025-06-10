@@ -1,5 +1,5 @@
 // ** Typeorm Imports
-import { Repository } from 'typeorm';
+import { ILike, Like, Repository } from 'typeorm';
 
 // ** Custom Module Imports
 import { CustomRepository } from 'common-nestjs';
@@ -8,4 +8,12 @@ import { CustomRepository } from 'common-nestjs';
 import Stack from '../domain/stack.entity';
 
 @CustomRepository(Stack)
-export default class StackRepository extends Repository<Stack> {}
+export default class StackRepository extends Repository<Stack> {
+
+  public async findSimilarStack(stack: string): Promise<Stack[]>{
+    return await this.find({
+      where: { isDeleted: false, stack: ILike(`%${stack}%`) },
+      select: ['stack'],
+    });
+  }
+}

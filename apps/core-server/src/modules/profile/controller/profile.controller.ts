@@ -156,12 +156,14 @@ export default class ProfileController {
   /**
    * 프로필 검색어 유사 단어 조회
    */
-  @MessagePattern('profile.soft.delete.search')
+  @MessagePattern('profile.find.keyword')
   public async findSimilarKeyword(
     @Payload()
     data: {
       user: User;
       keyword: string;
     },
-  ) {}
+  ): Promise<String[]> {
+    return await this.profileService.findSimilarKeyword(data.user, data.keyword);
+  }
 }

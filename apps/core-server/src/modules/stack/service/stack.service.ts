@@ -81,17 +81,22 @@ export default class StackService {
         );
       }
       const existing = await this.stackRepository.findOne({
-        where: { stack, deletedDate: null },
+        where: { stack: stack.toLowerCase(), deletedDate: null },
       });
       if (existing) {
         return existing;
       }
-      return await this.save(stack);
+      return await this.save(stack.toLowerCase());
     } catch (error) {
       this.logger.error(`에러 메시지: ${error.message}`, error.stack);
       throw new InternalServerErrorException(
         `스택을 저장 중 문제가 발생했습니다`,
       );
     }
+  }
+
+  public async findSimilarStacks(keyword: string) {
+    const stacks = await this.stackRepository.findSimilarStack(keyword);
+    return stacks;
   }
 }
