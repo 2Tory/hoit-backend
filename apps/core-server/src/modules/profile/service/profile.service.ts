@@ -530,12 +530,8 @@ export default class ProfileService {
   /**
    * 프로필 검색
    */
-  public async findSearchProfile(user: User, keyword: string, projectId: number) {
-    if(projectId) {
-      console.log(projectId)
-      await this.projectService.findMyProjectId(user.userId, projectId)
-    }
-    const keywordInfo = await this.saveKeyword(user.userId, projectId, keyword)
+  public async findSearchProfile(user: User, keyword: string) {
+    const keywordInfo = await this.saveKeyword(user.userId, keyword)
     const profiles = await this.profileRepository.findAllByKeyword(user.userId, keywordInfo.keyword)
 
     return this.responseMapper.toProfilesDto(profiles)
@@ -545,22 +541,8 @@ export default class ProfileService {
    * 프로필 최신 검색어 조회
    */
   public async findSearchKeyword(user: User): Promise<ProfileSearchKeywordDto[]> {
-    const projects = await this.projectService.findAllMeProject(user.userId, ProjectStatus.RECRUIT);
-    const projectIds = projects.map(p => p.projectId)
-
-    const projectKeywordsList = await Promise.all(
-      projectIds.map((projectId) =>
-        this.profileSearchKeywordRepository.findAllSearchKeyword(
-          user.userId,
-          projectId,
-        ),
-      ),
-    );
-    const projectKeywords = this.responseMapper.toProfileKeywordDto(projectKeywordsList, false)
-    // 프로젝트 선택 안했을 때
-    const globalKeywordList = await this.profileSearchKeywordRepository.findAllSearchKeyword(user.userId, null);
-    const globalKeywords = this.responseMapper.toProfileKeywordDto(globalKeywordList, true)
-    return [...projectKeywords, ...globalKeywords]
+    const keywordList = await this.profileSearchKeywordRepository.findAllSearchKeyword(user.userId);
+    return this.responseMapper.toProfileKeywordDto(keywordList);
   }
 
   public async findSimilarKeyword(user: User, keyword: string): Promise<String[]>{
@@ -583,16 +565,15 @@ export default class ProfileService {
    * @returns profileSearchKeyword
    */
   @Transactional()
-  private async saveKeyword(userId: number, projectId: number, keyword: string): Promise<ProfileSearchKeyword> {
+  private async saveKeyword(userId: number, keyword: string): Promise<ProfileSearchKeyword> {
     try{
       const keywordLower = keyword.toLowerCase()
-      if (!projectId) projectId = null
-      const existingKeyword = await this.profileSearchKeywordRepository.findOneByKeyword(userId, keywordLower, projectId)
+      const existingKeyword = await this.profileSearchKeywordRepository.findOneByKeyword(userId, keywordLower)
       if(existingKeyword) {
         existingKeyword.modifiedDate = new Date()
         return await this.profileSearchKeywordRepository.save(existingKeyword)
       } else {
-        const entity = this.mapper.toEntityFromKeyword(userId, projectId, keyword)
+        const entity = this.mapper.toEntityFromKeyword(userId, keyword)
         return await this.profileSearchKeywordRepository.save(entity);
       }
     } catch (error) {

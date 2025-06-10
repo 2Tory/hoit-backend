@@ -224,16 +224,14 @@ export default class ProfileController {
 
   @ApiOperation({ summary: '프로필 검색' })
   @ApiQuery({ name: 'keyword', required: true, type: String })
-  @ApiQuery({ name: 'projectId', required: false, type: Number })
   @ApiResponse({type: ProfilesResponseDto})
   @Get('/search/keyword')
   public async searchProfileByKeyword(
     @GetUser() user: User,
     @Query('keyword') keyword: string,
-    @Query('projectId') projectId?: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('profile.search.keyword', { user, keyword, projectId })
+      .send('profile.search.keyword', { user, keyword })
       .toPromise();
 
     return CommonResponse.createResponse({

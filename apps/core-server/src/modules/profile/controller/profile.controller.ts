@@ -127,10 +127,9 @@ export default class ProfileController {
     data: {
       user: User;
       keyword: string;
-      projectId: number;
     },
   ): Promise<ProfileDto[]>{
-    return await this.profileService.findSearchProfile(data.user, data.keyword, data.projectId);
+    return await this.profileService.findSearchProfile(data.user, data.keyword);
   }
 
   /**

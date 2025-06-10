@@ -10,7 +10,6 @@ import {
   ProfileUrlResponseDto,
   ProfileDto,
   ProfileSearchKeywordDto,
-  SearchKeywordDto,
 } from 'common-nestjs';
 import Profile from '../domain/profile.entity';
 import ProfilePosition from '../domain/profile-position.entity';
@@ -138,22 +137,9 @@ export class ProfileResponseMapper {
     });
   }
 
-  public toProfileKeywordDto(entities: ProfileSearchKeyword[][] | ProfileSearchKeyword[], isGlobal: boolean): ProfileSearchKeywordDto[] {
-    if(isGlobal){
-      const keywords = (entities as ProfileSearchKeyword[]).map((k) => {
-        return plainToInstance(SearchKeywordDto, k, {excludeExtraneousValues: true})
-      })
-      return [plainToInstance(ProfileSearchKeywordDto, { projectId: null, keywords }, { excludeExtraneousValues: true })];
-    } else {
-      return (entities as ProfileSearchKeyword[][]).map((entity) => {
-        const projectId = entity[0].projectId;
-  
-        const keywords = entity.map((k) =>
-          plainToInstance(SearchKeywordDto, k, { excludeExtraneousValues: true }),
-        );
-  
-        return plainToInstance(ProfileSearchKeywordDto, {projectId, keywords}, {excludeExtraneousValues: true})
-      })
-    }
+  public toProfileKeywordDto(entities: ProfileSearchKeyword[]): ProfileSearchKeywordDto[] {
+    return (entities as ProfileSearchKeyword[]).map((k) => {
+      return plainToInstance(ProfileSearchKeywordDto, k, {excludeExtraneousValues: true})
+    })
   }
 }

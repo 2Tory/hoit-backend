@@ -189,9 +189,4 @@ export default class Project extends BaseTimeEntity {
   @OneToMany(() => ChatRoom, (chatRoom) => chatRoom.projectId)
   chatRooms: Relation<ChatRoom>[];
 
-  @OneToMany(
-    () => ProfileSearchKeyword,
-    (profileSearchKeyword) => profileSearchKeyword.userId,
-  )
-  keywords: ProfileSearchKeyword[];
 }

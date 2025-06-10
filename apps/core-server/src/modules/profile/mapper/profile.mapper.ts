@@ -236,9 +236,7 @@ export class ProfileMapper {
     });
   }
 
-  public toEntityFromKeyword(userId: number, projectId: number, keyword: string): ProfileSearchKeyword {
-    if (projectId == -1) 
-      projectId = null;
-    return plainToInstance(ProfileSearchKeyword, {userId, projectId, keyword})
+  public toEntityFromKeyword(userId: number, keyword: string): ProfileSearchKeyword {
+    return plainToInstance(ProfileSearchKeyword, {userId, keyword})
   }
 }

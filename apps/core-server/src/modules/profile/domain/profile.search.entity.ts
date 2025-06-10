@@ -48,10 +48,4 @@ export default class ProfileSearchKeyword extends BaseTimeEntity {
   @JoinColumn({ name: 'user_id' })
   userId: Relation<User>;
 
-  @ManyToOne(() => Project, (project) => project.keywords, {
-    onDelete: 'CASCADE',
-    nullable: true,
-  })
-  @JoinColumn({ name: 'project_id' })
-  projectId: Relation<Project>;
 }
