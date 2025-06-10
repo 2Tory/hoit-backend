@@ -27,6 +27,7 @@ import Interested from '../domain/interested.entity';
 import ProfileUrl from '../domain/profile-url.entity';
 import { plainToInstance } from 'class-transformer';
 import Stack from '../../stack/domain/stack.entity';
+import ProfileSearchKeyword from '../domain/profile.search.entity';
 
 export class ProfileMapper {
   public toEntityFromSaveProfile(
@@ -98,19 +99,25 @@ export class ProfileMapper {
     });
   }
 
-  public toEntityFromSaveProfileStack(profile: Profile, stack: Stack, level: ProfileLevel): ProfileStack {
-    return new ProfileStack({profileId: profile, stack, level})
-
+  public toEntityFromSaveProfileStack(
+    profile: Profile,
+    stack: Stack,
+    level: ProfileLevel,
+  ): ProfileStack {
+    return new ProfileStack({ profileId: profile, stack, level });
   }
 
-  public toEntityFromUpdateProfileStack( profile: Profile, stack: Stack, dto: RequestProfileStackUpdateDto ): ProfileStack {
+  public toEntityFromUpdateProfileStack(
+    profile: Profile,
+    stack: Stack,
+    dto: RequestProfileStackUpdateDto,
+  ): ProfileStack {
     return new ProfileStack({
       profileId: profile,
       stack,
       level: dto.level,
-      isDeleted: dto.isDeleted ?? false
-    })
-
+      isDeleted: dto.isDeleted ?? false,
+    });
   }
 
   public toEntityFromSaveAwards(
@@ -227,5 +234,11 @@ export class ProfileMapper {
       profileUrlName: dto.profileUrlName,
       isDeleted: dto.isDeleted,
     });
+  }
+
+  public toEntityFromKeyword(userId: number, projectId: number, keyword: string): ProfileSearchKeyword {
+    if (projectId == -1) 
+      projectId = null;
+    return plainToInstance(ProfileSearchKeyword, {userId, projectId, keyword})
   }
 }

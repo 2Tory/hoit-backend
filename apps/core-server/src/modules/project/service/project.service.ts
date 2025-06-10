@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 
 // ** Custom Module Imports
@@ -16,10 +16,12 @@ import EngineerProposalRepository from '../../engineer/repository/engineer-propo
 
 // ** Dto Imports
 import {
+  ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
   ProjectMemberRole,
   ProjectMemberSpot,
+  ProjectStatus,
   ProposalStatus,
   RequestProjectSaveDto,
   RequestProjectUpdateDto,
@@ -30,7 +32,7 @@ import {
 import Project from '../domain/project.entity';
 import { Equal, ILike } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
-import projectSearchKeywordRepository from '../repository/project.earch.repository';
+import projectSearchKeywordRepository from '../repository/project.search.repository';
 
 @Injectable()
 export default class ProjectService {
@@ -64,6 +66,7 @@ export default class ProjectService {
         education: dto.education,
         personalHistory: dto.personalHistory,
         location: dto.location,
+        status: ProjectStatus.RECRUIT,
         userId: { userId: +user.userId },
       });
 
@@ -182,13 +185,10 @@ export default class ProjectService {
   /**
    * 내가 생성한 프로젝트 조회
    */
-  public async findAllMeProject(user: User) {
-    const projects = await this.projectRepository.find({
-      where: {
-        userId: +user.userId as any,
-        isDeleted: false,
-      },
-    });
+  public async findAllMeProject(user: User, status: ProjectStatus) {
+    const where: any = {userId: +user.userId, isDeleted: false,};
+    if (status != null) { where.status = status }
+    const projects = await this.projectRepository.find({where});
 
     if (!projects) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
 
@@ -485,6 +485,14 @@ export default class ProjectService {
     }
 
     return Array.from(result);
+  }
+
+  public async findMyProjectId(userId: number, projectId: number): Promise<void> {
+    const exist = await this.projectRepository.findMyProjectId(userId, projectId)
+
+    if(!exist) {
+      throw new ForbiddenException('해당 프로젝트를 조회할 권한이 없습니다.');
+    }
   }
 
   /**

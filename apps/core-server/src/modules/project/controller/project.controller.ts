@@ -4,7 +4,7 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
 import ProjectService from '../service/project.service';
-import { RequestProjectSaveDto } from 'common-nestjs';
+import { ProjectStatus, RequestProjectSaveDto } from 'common-nestjs';
 import { RequestProjectUpdateDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
 
@@ -67,8 +67,11 @@ export default class ProjectController {
    * 내가 생성한 프로젝트 리스트 전체 조회
    */
   @MessagePattern('project.find.all.me')
-  public async findAllMe(user: User) {
-    return await this.projectService.findAllMeProject(user);
+  public async findAllMe(
+    @Payload() data: {
+    user: User, status: ProjectStatus
+  }) {
+    return await this.projectService.findAllMeProject(data.user, data.status);
   }
 
   /**

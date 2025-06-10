@@ -117,3 +117,12 @@ export class ProfileResponseDto extends ResponseDto {
   })
   data: ProfileDto;
 }
+
+
+export class ProfilesResponseDto extends ResponseDto {
+  @ApiProperty({
+    type: ProfileDto,
+    description: '응답 데이터',
+  })
+  data: ProfileDto[];
+}

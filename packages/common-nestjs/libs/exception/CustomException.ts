@@ -65,6 +65,25 @@ export class BadRequestException extends CustomRpcException {
   }
 }
 
+export class ForbiddenException extends CustomRpcException {
+  private errorCode: number;
+  constructor(message: string, errorCode?: number) {
+    super({
+      statusCode: 403,
+      message,
+    });
+    this.errorCode = errorCode ?? 403;
+  }
+
+  getError(): IErrorResponse {
+    return {
+      statusCode: 403,
+      message: this.message,
+      errorCode: this.errorCode,
+    };
+  }
+}
+
 export class InternalServerErrorException extends CustomRpcException {
   private errorCode: number;
   constructor(message: string, errorCode?: number) {

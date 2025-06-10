@@ -1,5 +1,6 @@
 import {
   comparePassword,
+  ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
   RequestProfileImageDto,
@@ -7,7 +8,6 @@ import {
 } from 'common-nestjs';
 // ** Nest Imports
 import {
-  ForbiddenException,
   forwardRef,
   Inject,
   Injectable,
@@ -38,6 +38,10 @@ import Profile from '../domain/profile.entity';
 import { Transactional } from 'typeorm-transactional';
 import StackService from '../../stack/service/stack.service';
 import Stack from '../../stack/domain/stack.entity';
+import ProfileSearchKeywordRepository from '../repository/profile.search.repository';
+import ProfileSearchKeyword from '../domain/profile.search.entity';
+import { ProfileResponseMapper } from '../mapper/profile.response.mapper';
+import ProjectService from '../../project/service/project.service';
 
 @Injectable()
 export default class ProfileService {
@@ -51,15 +55,19 @@ export default class ProfileService {
     private readonly profilePositionRepository: ProfilePositionRepository,
     private readonly profileStackRepository: ProfileStackRepository,
     private readonly profileUrlRepository: ProfileUrlRepository,
+    private readonly profileSearchKeywordRepository: ProfileSearchKeywordRepository,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     @Inject(forwardRef(() => StackService))
     private readonly stackService: StackService,
+    @Inject(forwardRef(() => ProjectService))
+    private readonly projectService: ProjectService,
   ) {}
 
   private logger = new Logger(ProfileService.name);
 
   private mapper = new ProfileMapper();
+  private responseMapper = new ProfileResponseMapper()
 
   /**
    * 프로필 이미지 저장
@@ -515,5 +523,35 @@ export default class ProfileService {
     });
 
     if (!profile) throw new NotFoundException('존재하지 않는 프로필입니다.');
+  }
+
+  public async findSearchProfile(user: User, keyword: string, projectId: number) {
+    if(projectId) {
+      console.log(projectId)
+      await this.projectService.findMyProjectId(user.userId, projectId)
+    }
+    const keywordInfo = await this.saveKeyword(user.userId, projectId, keyword)
+    const profiles = await this.profileRepository.findAllByKeyword(user.userId, keywordInfo.keyword)
+
+    return this.responseMapper.toProfilesDto(profiles)
+  }
+
+  @Transactional()
+  private async saveKeyword(userId: number, projectId: number, keyword: string): Promise<ProfileSearchKeyword> {
+    try{
+      const keywordLower = keyword.toLowerCase()
+      if (!projectId) projectId = null
+      const existingKeyword = await this.profileSearchKeywordRepository.findOneByKeyword(userId, keywordLower, projectId)
+
+      if(existingKeyword) {
+        return await this.profileSearchKeywordRepository.save(existingKeyword)
+      } else {
+        const entity = this.mapper.toEntityFromKeyword(userId, projectId, keyword)
+        return await this.profileSearchKeywordRepository.save(entity);
+      }
+    } catch (error) {
+      this.logger.error(error.stack)
+      throw new InternalServerErrorException('프로필 검색어 저장 중 오류가 발생했습니다.')
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { Equal, In } from 'typeorm';
+import { Brackets, Equal, In } from 'typeorm';
 // ** Typeorm Imports
 import { Repository } from 'typeorm';
 
@@ -42,4 +42,44 @@ export default class ProfileRepository extends Repository<Profile> {
       { isDeleted: true, deletedDate: new Date() },
     );
   }
+
+  public async findAllByKeyword(userId:number, keyword: string): Promise<Profile[]> {
+    const search = await this.createQueryBuilder('profile')
+      .leftJoinAndSelect('profile.userId', 'user')
+      .leftJoinAndSelect('profile.profileStacks', 'profileStack')
+      .leftJoinAndSelect('profileStack.stack', 'stacks')
+      .leftJoinAndSelect('profile.profilePositions', 'profilePositions')
+      .where('profile.isDeleted = false')
+      .andWhere('user.userId != :userId', {userId})
+      .andWhere(
+        new Brackets((qb) => {
+          qb.where('LOWER(stacks.stack) LIKE :keyword', {
+            keyword: `%${keyword}%`,
+          }).orWhere('LOWER(profilePositions.position) LIKE :keyword', {
+            keyword: `%${keyword}%`,
+          });
+        }),
+      )
+      .getMany();
+
+      const profileIds = search.map((s) => s.profileId);
+
+      if (profileIds.length === 0) return [];
+
+      return this.find({
+        where: { profileId: In(profileIds), isDeleted: false },
+        relations: [
+          'userId',
+          'profileStacks.stack',
+          'awards',
+          'certificates',
+          'profileUrls',
+          'profilePositions',
+          'careers',
+          'activityHistories',
+          'interested',
+        ],
+      });
+  }
+  
 }

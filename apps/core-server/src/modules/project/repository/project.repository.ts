@@ -23,4 +23,11 @@ export default class ProjectRepository extends Repository<Project> {
       { isDeleted: true, deletedDate: new Date() },
     );
   }
+  
+  public async findMyProjectId(userId: number, projectId: number){
+    return await this.findOne({
+      where: {isDeleted: false, projectId, userId: Equal(userId)},
+      select: ['projectId']
+    })
+  }
 }

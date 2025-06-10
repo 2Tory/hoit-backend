@@ -25,6 +25,7 @@ import EngineerSupport from '../../engineer/domain/engineer-support.entity';
 import EngineerProposal from '../../engineer/domain/engineer-proposal.entity';
 import ChatRoom from '../../chat/domain/chat-room.entity';
 import ProjectTag from './project-tag.entity';
+import ProfileSearchKeyword from '../../profile/domain/profile.search.entity';
 
 @Entity({ name: 'TB_PROJECT' })
 export default class Project extends BaseTimeEntity {
@@ -187,4 +188,10 @@ export default class Project extends BaseTimeEntity {
 
   @OneToMany(() => ChatRoom, (chatRoom) => chatRoom.projectId)
   chatRooms: Relation<ChatRoom>[];
+
+  @OneToMany(
+    () => ProfileSearchKeyword,
+    (profileSearchKeyword) => profileSearchKeyword.userId,
+  )
+  keywords: ProfileSearchKeyword[];
 }

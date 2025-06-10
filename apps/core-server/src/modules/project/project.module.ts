@@ -22,7 +22,7 @@ import ProjectService from './service/project.service';
 import ProjectController from './controller/project.controller';
 import EngineerModule from '../engineer/engineer.module';
 import ProjectSearchKeyword from './domain/project.search.entity';
-import projectSearchKeywordRepository from './repository/project.earch.repository';
+import projectSearchKeywordRepository from './repository/project.search.repository';
 
 @Module({
   imports: [

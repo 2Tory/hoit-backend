@@ -12,6 +12,7 @@ import User from '../../user/domain/user.entity';
 
 // ** Dto Imports
 import {
+  ProfileDto,
   RequestProfileImageDto,
   RequestProfileSaveDto,
   RequestProfileUpdateDto,
@@ -115,6 +116,21 @@ export default class ProfileController {
    */
   @MessagePattern('profile.find.all.stack')
   public async findAllStack() {}
+
+  /**
+   * 프로필 검색
+   */
+  @MessagePattern('profile.search.keyword')
+  public async findSearchProfile(
+    @Payload()
+    data: {
+      user: User;
+      keyword: string;
+      projectId: number;
+    },
+  ): Promise<ProfileDto[]>{
+    return await this.profileService.findSearchProfile(data.user, data.keyword, data.projectId);
+  }
 
   /**
    * 프로필 최근 검색어 조회

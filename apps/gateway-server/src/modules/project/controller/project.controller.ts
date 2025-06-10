@@ -14,7 +14,7 @@ import {
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
-import { RequestProjectSaveDto } from 'common-nestjs';
+import { ProjectStatus, RequestProjectSaveDto } from 'common-nestjs';
 import { RequestProjectUpdateDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
@@ -25,6 +25,7 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiOperation,
+  ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -103,10 +104,14 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '내가 생성한 프로젝트 리스트 전체 조회' })
+  @ApiQuery({ name: 'status', required: false, type: String })
   @Get('/me')
-  public async findAllMe(@GetUser() user: User): Promise<any> {
+  public async findAllMe(
+    @GetUser() user: User,
+    @Query('status') status?: ProjectStatus
+  ): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.find.all.me', user)
+      .send('project.find.all.me', {user, status})
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -181,7 +186,7 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 검색' })
-  @Get('/search/keyword')
+  @Get('/search/{keyword}')
   public async searchProjectByKeyword(
     @GetUser() user: User,
     @Query('keyword') keyword: string,

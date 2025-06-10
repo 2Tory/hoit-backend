@@ -28,6 +28,9 @@ import ProfileUrlRepository from './repository/profile-url.repository';
 import ProfileRepository from './repository/profile.repository';
 import UserModule from '../user/user.module';
 import StackModule from '../stack/stack.module';
+import ProfileSearchKeyword from './domain/profile.search.entity';
+import profileSearchKeywordRepository from './repository/profile.search.repository';
+import ProjectModule from '../project/project.module';
 
 @Module({
   imports: [
@@ -41,6 +44,7 @@ import StackModule from '../stack/stack.module';
       ProfileStack,
       ProfileUrl,
       Profile,
+      ProfileSearchKeyword,
     ]),
     TypeOrmExModule.forCustomRepository([
       ActivityHistoryRepository,
@@ -52,8 +56,10 @@ import StackModule from '../stack/stack.module';
       ProfileStackRepository,
       ProfileUrlRepository,
       ProfileRepository,
+      profileSearchKeywordRepository,
     ]),
     forwardRef(() => UserModule),
+    forwardRef(() => ProjectModule),
     StackModule,
   ],
   exports: [ProfileService, TypeOrmExModule],

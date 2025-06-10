@@ -352,7 +352,6 @@ export default class PortfolioService {
         select: ['portfolioId'],
       })
       const portfolioIds = portfolios.map((p) => p.portfolioId)
-      console.log(portfolioIds)
       // 포트폴리오 삭제
       await this.softDeleteAttribute(portfolioIds);
       await this.portfolioRepository.softDeleteWithUpdate(portfolioIds);

@@ -1,5 +1,6 @@
 export enum ProjectStatus{
     PROGRESS = 'PROGRESS',
     END = 'END',
-    TEMP = 'TEMP'
+    TEMP = 'TEMP',
+    RECRUIT = 'RECRUIT'
 }

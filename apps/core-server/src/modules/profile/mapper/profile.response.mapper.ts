@@ -105,4 +105,33 @@ export class ProfileResponseMapper {
 
     return dto;
   }
+
+  public toProfilesDto(entities: Profile[]): ProfileDto[] {
+    return entities.map((entity) => {
+      const entityData = { ...entity, ...entity.userId };
+  
+      const dto = plainToInstance(ProfileDto, entityData, {
+        excludeExtraneousValues: true,
+      });
+  
+      dto.positions =
+        entity.profilePositions?.map((p) =>
+          this.toProfilePositionResponseDto(p),
+        ) ?? [];
+      dto.careers = entity.careers?.map((c) => this.toCareerResponseDto(c)) ?? [];
+      dto.stacks =
+        entity.profileStacks?.map((s) => this.toProfileStackResponseDto(s)) ?? [];
+      dto.awards = entity.awards?.map((a) => this.toAwardsResponseDto(a)) ?? [];
+      dto.certificates =
+        entity.certificates?.map((c) => this.toCertificatesResponseDto(c)) ?? [];
+      dto.activityHistories =
+        entity.activityHistories?.map((a) => this.toActivityResponseDto(a)) ?? [];
+      dto.interested =
+        entity.interested?.map((i) => this.toInterestedResponseDto(i)) ?? [];
+      dto.urls =
+        entity.profileUrls?.map((u) => this.toProfileUrlResponseDto(u)) ?? [];
+  
+      return dto;
+    });
+  }
 }
