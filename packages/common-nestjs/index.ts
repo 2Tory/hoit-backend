@@ -92,6 +92,7 @@ export * from './libs/response/core/profile/interested.response.dto';
 export * from './libs/response/core/profile/profile.position.response.dto';
 export * from './libs/response/core/profile/profile.stack.response.dto';
 export * from './libs/response/core/profile/profile.url.response.dto';
+export * from './libs/response/core/profile/profile.search.keyword.response.dto'
 
 export * from './libs/response/core/portfolio/portfolio.image.response.dto';
 export * from './libs/response/core/portfolio/portfolio.position.response.dto';

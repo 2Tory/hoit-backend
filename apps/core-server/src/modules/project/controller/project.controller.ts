@@ -71,7 +71,7 @@ export default class ProjectController {
     @Payload() data: {
     user: User, status: ProjectStatus
   }) {
-    return await this.projectService.findAllMeProject(data.user, data.status);
+    return await this.projectService.findAllMeProject(+data.user.userId, data.status);
   }
 
   /**

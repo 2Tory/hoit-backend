@@ -9,6 +9,8 @@ import {
   ProfileStackResponseDto,
   ProfileUrlResponseDto,
   ProfileDto,
+  ProfileSearchKeywordDto,
+  SearchKeywordDto,
 } from 'common-nestjs';
 import Profile from '../domain/profile.entity';
 import ProfilePosition from '../domain/profile-position.entity';
@@ -20,6 +22,7 @@ import ActivityHistory from '../domain/activity-history.entity';
 import Interested from '../domain/interested.entity';
 import ProfileUrl from '../domain/profile-url.entity';
 import { plainToInstance } from 'class-transformer';
+import ProfileSearchKeyword from '../domain/profile.search.entity';
 
 export class ProfileResponseMapper {
   public toActivityResponseDto(entity: ActivityHistory): ActivityResponseDto {
@@ -133,5 +136,24 @@ export class ProfileResponseMapper {
   
       return dto;
     });
+  }
+
+  public toProfileKeywordDto(entities: ProfileSearchKeyword[][] | ProfileSearchKeyword[], isGlobal: boolean): ProfileSearchKeywordDto[] {
+    if(isGlobal){
+      const keywords = (entities as ProfileSearchKeyword[]).map((k) => {
+        return plainToInstance(SearchKeywordDto, k, {excludeExtraneousValues: true})
+      })
+      return [plainToInstance(ProfileSearchKeywordDto, { projectId: null, keywords }, { excludeExtraneousValues: true })];
+    } else {
+      return (entities as ProfileSearchKeyword[][]).map((entity) => {
+        const projectId = entity[0].projectId;
+  
+        const keywords = entity.map((k) =>
+          plainToInstance(SearchKeywordDto, k, { excludeExtraneousValues: true }),
+        );
+  
+        return plainToInstance(ProfileSearchKeywordDto, {projectId, keywords}, {excludeExtraneousValues: true})
+      })
+    }
   }
 }

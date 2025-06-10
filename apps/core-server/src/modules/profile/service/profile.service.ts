@@ -3,6 +3,8 @@ import {
   ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
+  ProfileSearchKeywordDto,
+  ProjectStatus,
   RequestProfileImageDto,
   RequestProfileUpdateDto,
 } from 'common-nestjs';
@@ -536,6 +538,32 @@ export default class ProfileService {
     return this.responseMapper.toProfilesDto(profiles)
   }
 
+  public async findSearchKeyword(user: User): Promise<ProfileSearchKeywordDto[]> {
+    const projects = await this.projectService.findAllMeProject(user.userId, ProjectStatus.RECRUIT);
+    const projectIds = projects.map(p => p.projectId)
+
+    const projectKeywordsList = await Promise.all(
+      projectIds.map((projectId) =>
+        this.profileSearchKeywordRepository.findAllSearchKeyword(
+          user.userId,
+          projectId,
+        ),
+      ),
+    );
+    const projectKeywords = this.responseMapper.toProfileKeywordDto(projectKeywordsList, false)
+    // 프로젝트 선택 안했을 때
+    const globalKeywordList = await this.profileSearchKeywordRepository.findAllSearchKeyword(user.userId, null);
+    const globalKeywords = this.responseMapper.toProfileKeywordDto(globalKeywordList, true)
+    return [...projectKeywords, ...globalKeywords]
+  }
+
+  /**
+   * 엔지니어 프로필 검색 - 검색어 저장 및 수정
+   * @param userId 유저 ID
+   * @param projectId 프로젝트 ID
+   * @param keyword 키워드
+   * @returns profileSearchKeyword
+   */
   @Transactional()
   private async saveKeyword(userId: number, projectId: number, keyword: string): Promise<ProfileSearchKeyword> {
     try{

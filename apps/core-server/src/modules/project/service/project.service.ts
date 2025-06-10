@@ -185,8 +185,8 @@ export default class ProjectService {
   /**
    * 내가 생성한 프로젝트 조회
    */
-  public async findAllMeProject(user: User, status: ProjectStatus) {
-    const where: any = {userId: +user.userId, isDeleted: false,};
+  public async findAllMeProject(userId: number, status: ProjectStatus) {
+    const where: any = {userId, isDeleted: false,};
     if (status != null) { where.status = status }
     const projects = await this.projectRepository.find({
       where,

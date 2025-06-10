@@ -13,6 +13,7 @@ import User from '../../user/domain/user.entity';
 // ** Dto Imports
 import {
   ProfileDto,
+  ProfileSearchKeywordDto,
   RequestProfileImageDto,
   RequestProfileSaveDto,
   RequestProfileUpdateDto,
@@ -136,7 +137,9 @@ export default class ProfileController {
    * 프로필 최근 검색어 조회
    */
   @MessagePattern('profile.find.all.search')
-  public async findSearchKeyword(user: User) {}
+  public async findSearchKeyword(user: User): Promise<ProfileSearchKeywordDto[]>{
+    return await this.profileService.findSearchKeyword(user)
+  }
 
   /**
    * 프로필 최근 검색어 삭제
