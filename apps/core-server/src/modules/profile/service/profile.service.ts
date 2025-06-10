@@ -545,6 +545,9 @@ export default class ProfileService {
     return this.responseMapper.toProfileKeywordDto(keywordList);
   }
 
+  /**
+   * 프로필 키워드 유사 검색어 조회
+   */
   public async findSimilarKeyword(user: User, keyword: string): Promise<String[]>{
     const stackList = await this.stackService.findSimilarStacks(keyword);
     const positionList = await this.profilePositionRepository.findSimilarPositions(keyword)
@@ -555,6 +558,21 @@ export default class ProfileService {
 
     const allKeywords = [...stacks, ...positions, ...keywords];
     return Array.from(new Set(allKeywords));
+  }
+
+  @Transactional()
+  public async softDeleteSearchKeyword(user: User, keywordId: number): Promise<void> {
+    try{
+      const keyword = await this.profileSearchKeywordRepository.findOneByKeywordId(user.userId, keywordId)
+      if(!keyword) {
+        throw new NotFoundException('해당 검색어를 찾을 수 없습니다.')
+      }
+      await this.profileSearchKeywordRepository.softDeleteWithUpdate(keyword.keywordId)
+    } catch (error) {
+      this.logger.error(error.stack)
+      if (error instanceof NotFoundException) throw error
+      throw new InternalServerErrorException('프로필 최신 검색어 삭제 중 오류가 발생했습니다.')
+    } 
   }
 
   /**

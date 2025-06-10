@@ -150,7 +150,9 @@ export default class ProfileController {
       user: User;
       keywordId: number;
     },
-  ) {}
+  ) {
+    await this.profileService.softDeleteSearchKeyword(data.user, data.keywordId)
+  }
 
   /**
    * 프로필 검색어 유사 단어 조회

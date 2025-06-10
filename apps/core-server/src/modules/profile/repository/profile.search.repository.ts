@@ -25,7 +25,8 @@ export default class profileSearchKeywordRepository extends Repository<ProfileSe
   public async findAllSearchKeyword(userId: number): Promise<ProfileSearchKeyword[]> {
     return this.createQueryBuilder('profileSearchKeyword')
     .select([
-      'profileSearchKeyword.keyword as keyword', // DISTINCT keyword
+      'profileSearchKeyword.keywordId as keywordId',
+      'profileSearchKeyword.keyword as keyword', 
       'profileSearchKeyword.createdDate as createdDate',
     ])
     .where('profileSearchKeyword.userId = :userId', { userId })
@@ -44,4 +45,14 @@ export default class profileSearchKeywordRepository extends Repository<ProfileSe
       })	
       .getRawMany();	
   }	
+
+  public async findOneByKeywordId(userId: number, keywordId: number): Promise<ProfileSearchKeyword> {
+    return await this.findOne({
+      where: {isDeleted: false, userId: Equal(userId), keywordId}
+    })
+  }
+
+  public async softDeleteWithUpdate(keywordId: number): Promise<void> {
+    await this.update(keywordId, { isDeleted: true, deletedDate: new Date() });
+  }
 }

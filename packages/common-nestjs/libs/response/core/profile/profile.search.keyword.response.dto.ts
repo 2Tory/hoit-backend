@@ -7,6 +7,10 @@ import { IsArray } from 'class-validator';
 
 
 export class ProfileSearchKeywordDto {
+  @ApiProperty({ example: 1, description: '검색어 ID' })
+  @Expose()
+  keywordId: number;
+
   @ApiProperty({ example: 'java', description: '검색어' })
   @Expose()
   keyword: string;
