@@ -527,6 +527,9 @@ export default class ProfileService {
     if (!profile) throw new NotFoundException('존재하지 않는 프로필입니다.');
   }
 
+  /**
+   * 프로필 검색
+   */
   public async findSearchProfile(user: User, keyword: string, projectId: number) {
     if(projectId) {
       console.log(projectId)
@@ -538,6 +541,9 @@ export default class ProfileService {
     return this.responseMapper.toProfilesDto(profiles)
   }
 
+  /**
+   * 프로필 최신 검색어 조회
+   */
   public async findSearchKeyword(user: User): Promise<ProfileSearchKeywordDto[]> {
     const projects = await this.projectService.findAllMeProject(user.userId, ProjectStatus.RECRUIT);
     const projectIds = projects.map(p => p.projectId)
@@ -570,8 +576,8 @@ export default class ProfileService {
       const keywordLower = keyword.toLowerCase()
       if (!projectId) projectId = null
       const existingKeyword = await this.profileSearchKeywordRepository.findOneByKeyword(userId, keywordLower, projectId)
-
       if(existingKeyword) {
+        existingKeyword.modifiedDate = new Date()
         return await this.profileSearchKeywordRepository.save(existingKeyword)
       } else {
         const entity = this.mapper.toEntityFromKeyword(userId, projectId, keyword)
