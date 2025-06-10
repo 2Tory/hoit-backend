@@ -188,7 +188,12 @@ export default class ProjectService {
   public async findAllMeProject(user: User, status: ProjectStatus) {
     const where: any = {userId: +user.userId, isDeleted: false,};
     if (status != null) { where.status = status }
-    const projects = await this.projectRepository.find({where});
+    const projects = await this.projectRepository.find({
+      where,
+      order: {
+        createdDate: 'DESC',
+      },
+    });
 
     if (!projects) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
 
