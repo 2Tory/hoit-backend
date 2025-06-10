@@ -1,7 +1,7 @@
 // ** Swagger Imports
 import { ApiProperty } from '@nestjs/swagger';
 
-import { ResponseDto } from '../../../types/index';
+import { ResponseDto } from '../../../types';
 import { ThemeType } from '../../../enum/system/theme-type.enum';
 import { FontSizeType } from '../../../enum/system/font-size-type.enum';
 
