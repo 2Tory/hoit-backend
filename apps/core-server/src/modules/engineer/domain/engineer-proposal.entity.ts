@@ -1,6 +1,7 @@
 import { BaseTimeEntity, ProposalStatus } from 'common-nestjs';
 import {
   Column,
+  DeleteDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -29,6 +30,18 @@ export default class EngineerProposal extends BaseTimeEntity {
     comment: '제안상태(제안, 제안취소, 승인, 거절, 수락)',
   })
   proposalStatus: ProposalStatus;
+
+  @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+  deletedDate: Date;
+
+  @Column({
+    type: 'tinyint',
+    default: 0,
+    name: 'is_deleted',
+    nullable: false,
+    comment: '삭제 여부',
+  })
+  isDeleted: boolean;
 
   @ManyToOne(() => Project, (project) => project.engineerProposals, {
     onDelete: 'CASCADE',

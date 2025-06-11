@@ -15,12 +15,14 @@ import ChatRoomRepository from "./repository/chat-room.repository";
 import ChatRoomMemberRepository from "./repository/chat-room.member.repository";
 import ChatMessageRepository from "./repository/chat-message.repository";
 import ProjectModule from "../project/project.module";
+import EngineerModule from "../engineer/engineer.module";
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([ChatRoom, ChatRoomMember, ChatMessage]),
     TypeOrmExModule.forCustomRepository([ChatRoomRepository, ChatRoomMemberRepository, ChatMessageRepository]),
     forwardRef(() => ProjectModule),
+    forwardRef(() => EngineerModule),
   ],
   exports: [ChatService],
   controllers: [ChatController],

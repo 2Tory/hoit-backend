@@ -1,5 +1,5 @@
 // ** Typeorm Imports
-import { Repository } from "typeorm";
+import { Equal, Repository } from "typeorm";
 
 // ** Custom Module Imports
 import { CustomRepository } from "common-nestjs";
@@ -8,4 +8,11 @@ import { CustomRepository } from "common-nestjs";
 import EngineerProposal from "../domain/engineer-proposal.entity";
 
 @CustomRepository(EngineerProposal)
-export default class EngineerProposalRepository extends Repository<EngineerProposal>{}
+export default class EngineerProposalRepository extends Repository<EngineerProposal>{
+  
+  public async findOneByUserAndProject(userId: number, projectId: number): Promise<EngineerProposal>{
+      return await this.findOne({
+        where: {isDeleted: false, userId: Equal(userId), projectId: Equal(projectId), }
+      })
+    }
+}

@@ -26,7 +26,9 @@ export default class ChatController {
    * 채팅방 리스트 조회
    */
   @MessagePattern('chat.find.all')
-  public async findAll(user: User) {}
+  public async findAll(user: User) {
+
+  }
 
   /**
    * 유저 채팅방 생성
@@ -38,7 +40,9 @@ export default class ChatController {
       user: User;
       dto: RequestChatSaveUserDto;
     },
-  ) {}
+  ) {
+    return await this.chatService.saveUserRoom(data.user, data.dto)
+  }
 
   /**
    * 유저 채팅방 조회

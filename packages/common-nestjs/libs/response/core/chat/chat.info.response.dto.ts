@@ -5,7 +5,6 @@ import { ChatRoomType } from '../../../enum/chat/chat-room.type.enum';
 import { ChatMemberDto } from './chat.member.dto';
 import { ResponseDto } from '../../../types';
 
-
 export class ChatInfoDto {
   @ApiProperty({
     example: 1,
@@ -30,6 +29,15 @@ export class ChatInfoDto {
   chatRoomType: ChatRoomType;
 }
 
+export class ChatIndividualDto extends ChatInfoDto {
+  @ApiProperty({
+    description: '멤버',
+    type: ChatMemberDto,
+  })
+  @Expose()
+  chatMember: ChatMemberDto;
+}
+
 export class ChatGroupDto extends ChatInfoDto {
   @ApiProperty({
     description: '멤버',
@@ -40,6 +48,14 @@ export class ChatGroupDto extends ChatInfoDto {
   chatMembers: ChatMemberDto[];
 }
 
+// ** POST : /api/v1/chat/user
+export class ChatIndividualResponseDto extends ResponseDto {
+  @ApiProperty({
+    type: ChatIndividualDto,
+    description: '응답 데이터',
+  })
+  data: ChatIndividualDto;
+}
 
 // ** POST : /api/v1/chat/group
 export class ChatGroupResponseDto extends ResponseDto {

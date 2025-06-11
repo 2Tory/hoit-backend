@@ -1,4 +1,4 @@
-import { ChatGroupDto } from './../../../../../../packages/common-nestjs/libs/response/core/chat/chat.info.response.dto';
+import { ChatGroupDto, ChatIndividualDto } from './../../../../../../packages/common-nestjs/libs/response/core/chat/chat.info.response.dto';
 // ** Dto, Enum, Entity Imports
 
 import { ChatMemberDto } from 'common-nestjs';
@@ -15,8 +15,13 @@ export class ChatResponseMapper {
       return plainToInstance(ChatMemberDto, mem, {excludeExtraneousValues: true})
     })
     const data = { ...chat, chatMembers: members };
-    const result = plainToInstance(ChatGroupDto, data, {excludeExtraneousValues: true});
-    return result
+    return plainToInstance(ChatGroupDto, data, {excludeExtraneousValues: true});
+  }
+
+  public toIndividualRoomInfoDto(chat: ChatRoom, chatMember: ChatRoomMember): ChatIndividualDto {
+    const member = plainToInstance(ChatMemberDto, chatMember, {excludeExtraneousValues: true});
+    const data = {...chat, chatMember: member}
+    return plainToInstance(ChatIndividualDto, data, { excludeExtraneousValues: true });
   }
 
 

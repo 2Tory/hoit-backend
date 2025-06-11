@@ -377,6 +377,19 @@ export default class EngineerService {
     }
   }
 
+  /**
+   * 프로젝트 제안 및 참여 요청 여부 확인
+   */
+  public async hasSupportOrProposal(userId: number, projectId: number): Promise<void> {
+    const support = await this.engineerSupportRepository.findOneByUserAndProject(userId, projectId)
+    const proposal = await this.engineerProposalRepository.findOneByUserAndProject(userId, projectId)
+
+    if(!support && !proposal) {
+      throw new BadRequestException('해당 프로젝트에 대한 제안 또는 참여 요청이 존재하지 않습니다.');
+
+    }
+  }
+
   private async validateProjectAndParts(projectId: number, partIds: number[]) {
     const project = await this.projectRepository.findOne({
       where: {
