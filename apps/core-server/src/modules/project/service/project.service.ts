@@ -33,6 +33,7 @@ import Project from '../domain/project.entity';
 import { Equal, ILike } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
 import projectSearchKeywordRepository from '../repository/project.search.repository';
+import ProjectMember from '../domain/project-member.entity';
 
 @Injectable()
 export default class ProjectService {
@@ -492,6 +493,9 @@ export default class ProjectService {
     return Array.from(result);
   }
 
+  /**
+   * 내 프로젝트인지 확인
+   */
   public async findMyProjectId(userId: number, projectId: number): Promise<void> {
     const exist = await this.projectRepository.findMyProjectId(userId, projectId)
 
@@ -509,6 +513,14 @@ export default class ProjectService {
     await this.softDeleteEngineer(userId);
     return await this.softDeleteMyProjectAll(userId);
   }
+
+  /**
+   * 프로젝트 합류 멤버 조회
+   */
+  public async findProjectMembers(projectId: number): Promise<ProjectMember[]> {
+    return await this.projectMemberRepository.findAllProjectMembers(projectId);
+  }
+
   /**
    * 메이커의 프로젝트 전체 삭제
    * @param userId 메이커 userId

@@ -32,7 +32,7 @@ export default class ChatController {
    * 유저 채팅방 생성
    */
   @MessagePattern('chat.save.user')
-  public async saveUserRoome(
+  public async saveUserRoom(
     @Payload()
     data: {
       user: User;
@@ -56,13 +56,15 @@ export default class ChatController {
    * 단체 채팅방 생성
    */
   @MessagePattern('chat.save.group')
-  public async saveGroupRoome(
+  public async saveGroupRoom(
     @Payload()
     data: {
       user: User;
       dto: RequestChatSaveGroupDto;
     },
-  ) {}
+  ) {
+    return await this.chatService.saveGroupRoom(data.user, data.dto);
+  }
 
   /**
    * 단체 채팅방 조회

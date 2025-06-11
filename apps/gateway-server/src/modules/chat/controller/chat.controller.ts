@@ -9,6 +9,7 @@ import {
   Patch,
   Post,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
@@ -21,7 +22,7 @@ import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
 
 // ** Swagger Imports
-import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
@@ -31,8 +32,11 @@ import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
 } from 'common-nestjs';
+import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 @ApiTags('Chat')
+@UseGuards(JwtAccessGuard)
+@ApiBearerAuth('access-token')
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
 @Controller({ path: '/chat', version: '1' })

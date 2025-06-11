@@ -1,12 +1,16 @@
 // ** Nest Imports
-import { Injectable, Logger } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 
 // ** Custom Module Imports
 import ChatRoomRepository from '../repository/chat-room.repository';
 import ChatRoomMemberRepository from '../repository/chat-room.member.repository';
 import ChatMessageRepository from '../repository/chat-message.repository';
 import { Transactional } from 'typeorm-transactional';
-import { InternalServerErrorException } from 'common-nestjs';
+import { BadRequestException, ChatRoomType, ConflictException, ForbiddenException, InternalServerErrorException, RequestChatSaveGroupDto, User } from 'common-nestjs';
+import ProjectService from '../../project/service/project.service';
+import { NotFoundError } from 'rxjs';
+import { ChatMapper } from '../mapper/chat.mapper';
+import { ChatResponseMapper } from '../mapper/chat.response.mapper';
 
 // ** Utils Imports
 
@@ -18,9 +22,55 @@ export default class ChatService {
     private readonly chatRoomRepository: ChatRoomRepository,
     private readonly chatRoomMemberRepository: ChatRoomMemberRepository,
     private readonly chatMessageRepository: ChatMessageRepository,
+    @Inject(forwardRef(() => ProjectService))
+    private readonly projectService: ProjectService,
   ) {}
 
   private logger = new Logger(ChatService.name);
+
+  private mapper = new ChatMapper();
+  private responseMapper = new ChatResponseMapper();
+
+  @Transactional()
+  public async saveGroupRoom(user: User, dto: RequestChatSaveGroupDto) {
+    try {
+      const userId = +user.userId;
+      await this.projectService.findMyProjectId(userId, dto.projectId);
+      await this.hasGroupChatRoom(dto.projectId);
+
+      const members = await this.projectService.findProjectMembers( dto.projectId );
+      if (!members || members.length == 0)
+        throw new BadRequestException(
+          '프로젝트에 멤버가 없어 채팅방을 생성할 수 없습니다.',
+        );
+
+      const info = this.mapper.toChatRoomEntity(userId,dto.projectId,ChatRoomType.GROUP);
+      const chat = await this.chatRoomRepository.save(info);
+
+      const chatMembers = await Promise.all(
+        members.map((member) => {
+          const mem = this.mapper.toChatRoomMemberEntity(
+            +member.userId.userId,
+            chat.chatRoomId,
+          );
+          return this.chatRoomMemberRepository.save(mem);
+        }),
+      );
+      return this.responseMapper.toGroupChatRoomInfoDto(chat, chatMembers);
+
+    } catch (error) {
+      this.logger.error(error.stack);
+      if (
+        error instanceof ForbiddenException ||
+        error instanceof BadRequestException ||
+        error instanceof ConflictException
+      )
+        throw error;
+      throw new InternalServerErrorException(
+        '프로젝트 그룹 채팅방 생성 중 오류가 발생했습니다.',
+      );
+    }
+  }
 
   /**
    * 회원탈퇴시 본인 참여 정보 및 메이커 프로젝트 채팅방 삭제
@@ -28,24 +78,49 @@ export default class ChatService {
    * @param projectIds 메이커 프로젝트 id 배열
    */
   @Transactional()
-  public async softDeletedMyChat(userId: number, projectIds: number[] ): Promise<void> {
+  public async softDeletedMyChat(
+    userId: number,
+    projectIds: number[],
+  ): Promise<void> {
     try {
-      const chatRoomIds = await this.chatRoomMemberRepository.findAllChatRoomId(userId)
+      const chatRoomIds = await this.chatRoomMemberRepository.findAllChatRoomId(
+        userId,
+      );
 
       await this.chatRoomMemberRepository.softDeleteMyAllWithUpdate(userId);
-      
+
       // 본인이 메이커인 프로젝트 그룹 채팅 및 개인 채팅방 삭제
       if (projectIds && projectIds.length > 0) {
-        await this.chatRoomRepository.softDeleteMyProjectChatWithUpdate(projectIds)
+        await this.chatRoomRepository.softDeleteMyProjectChatWithUpdate(
+          projectIds,
+        );
       }
       // 본인이 참여중인 프로젝트 개인 채팅방 삭제
-      await this.chatRoomRepository.softDeleteMyPersonalChatWithUpdate(chatRoomIds)
-      
+      await this.chatRoomRepository.softDeleteMyPersonalChatWithUpdate(
+        chatRoomIds,
+      );
 
       // 채팅방 멤버에서 본인 정보 제거
     } catch (error) {
-      this.logger.error(error.stack)
-      throw new InternalServerErrorException('유저 참여 채팅 정보 삭제 시 오류가 발생했습니다.')
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '유저 참여 채팅 정보 삭제 시 오류가 발생했습니다.',
+      );
     }
+  }
+
+  /**
+   * 프로젝트 그룹채팅방 여부 확인
+   */
+  private async hasGroupChatRoom(projectId: number): Promise<void> {
+    const exist = await this.chatRoomRepository.findOneByProjectId(
+      projectId,
+      ChatRoomType.GROUP,
+    );
+
+    if (exist)
+      throw new ConflictException(
+        '이미 해당 프로젝트에 대한 그룹 채팅방이 존재합니다.',
+      );
   }
 }

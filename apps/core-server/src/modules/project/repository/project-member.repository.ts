@@ -10,6 +10,12 @@ import ProjectMember from '../domain/project-member.entity';
 @CustomRepository(ProjectMember)
 export default class ProjectMemberRepository extends Repository<ProjectMember> {
   
+  public async findAllProjectMembers(projectId: number): Promise<ProjectMember[]> {
+    return await this.find({
+      where: { isDeleted: false, projectId: Equal(projectId) },
+      relations: ['userId']
+    });
+  }
   public async softDeleteEngineerWithUpdate(userId: number): Promise<void> {
     await this.update(
       { userId: Equal(userId), spot: ProjectMemberSpot.ENGINEER, isDeleted: false },

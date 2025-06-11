@@ -83,6 +83,9 @@ export * from './libs/response/auth/auth.response.dto';
 
 export * from './libs/response/core/user/user.response.dto';
 
+export * from './libs/response/core/chat/chat.info.response.dto';
+export * from './libs/response/core/chat/chat.member.dto';
+
 export * from './libs/response/core/profile/profile.response.dto';
 export * from './libs/response/core/profile/activity.response.dto';
 export * from './libs/response/core/profile/awards.response.dto';

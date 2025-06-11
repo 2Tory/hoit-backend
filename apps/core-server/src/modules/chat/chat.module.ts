@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Module } from "@nestjs/common";
+import { forwardRef, Module } from "@nestjs/common";
 
 // ** Typeorm Imports
 import { TypeOrmModule } from "@nestjs/typeorm";
@@ -14,11 +14,13 @@ import ChatMessage from "./domain/chat-message.entity";
 import ChatRoomRepository from "./repository/chat-room.repository";
 import ChatRoomMemberRepository from "./repository/chat-room.member.repository";
 import ChatMessageRepository from "./repository/chat-message.repository";
+import ProjectModule from "../project/project.module";
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([ChatRoom, ChatRoomMember, ChatMessage]),
     TypeOrmExModule.forCustomRepository([ChatRoomRepository, ChatRoomMemberRepository, ChatMessageRepository]),
+    forwardRef(() => ProjectModule),
   ],
   exports: [ChatService],
   controllers: [ChatController],

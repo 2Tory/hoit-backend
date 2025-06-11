@@ -6,6 +6,11 @@ import ChatMessage from "./chat-message.entity";
 
 @Entity({ name: 'TB_CHAT_ROOM' })
 export default class ChatRoom extends BaseTimeEntity {
+  constructor(partial?: Partial<ChatRoom>) {
+    super();
+    Object.assign(this, partial);
+  }
+
   @PrimaryGeneratedColumn({
     type: 'int',
     name: 'chat_room_id',
