@@ -36,4 +36,4 @@ jobs:
           echo "${{ secrets.PUSH_ENV_STAG }}" | ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cat > ~/hoit-backend/apps/push-server/.env.staging"
           echo "${{ secrets.CHAT_ENV_STAG }}" | ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "cat > ~/hoit-backend/apps/chat-server/.env.staging"
 
-          ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "source /home/${{ secrets.SSH_USER }}/.nvm/nvm.sh && nvm use 18 && cd ~/hoit-backend && pnpm install && pm2 reload all
+          ssh -i ~/.ssh/id_rsa -p ${{ secrets.SSH_PORT }} ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "source /home/${{ secrets.SSH_USER }}/.nvm/nvm.sh && nvm use 18 && cd ~/hoit-backend && pnpm install && pm2 reload all"
