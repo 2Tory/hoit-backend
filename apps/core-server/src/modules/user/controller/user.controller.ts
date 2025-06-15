@@ -16,6 +16,7 @@ import {
   createUnauthorizedResponse,
   RequestGoogleLoginDto,
   UserInfoDto,
+  UserInternalResponseDto,
 } from 'common-nestjs';
 import { RequestUserSaveDto } from 'common-nestjs';
 import { RequestUserUpdateDto } from 'common-nestjs';
@@ -102,7 +103,9 @@ export default class UserController {
    * 개인정보 수정
    */
   @MessagePattern('user.update')
-  public async update(@Payload() data: {user: User, dto: RequestUserUpdateDto}): Promise<User> {
+  public async update(
+    @Payload() data: { user: User; dto: RequestUserUpdateDto },
+  ): Promise<User> {
     return await this.userService.update(data.user, data.dto);
   }
 
@@ -148,5 +151,15 @@ export default class UserController {
   @MessagePattern('user.find.one')
   public async findOne(user: User): Promise<UserInfoDto> {
     return await this.userService.findOne(user);
+  }
+
+  /**
+   * 유저 정보 조회
+   */
+  @MessagePattern('user.find.one.internal')
+  public async findOneInternal(
+    @Payload() data: User,
+  ): Promise<UserInternalResponseDto> {
+    return await this.userService.findOneInternal(data);
   }
 }

@@ -68,6 +68,18 @@ export * from './libs/dto/core/system/system.update.language.dto';
 
 export * from './libs/dto/task/wbs/wbs.dto';
 
+// ** internal dto
+export * from './libs/dto/internal/request/project.internal.request.dto';
+export * from './libs/dto/internal/request/project.member.role.internal.request.dto';
+export * from './libs/dto/internal/request/project.member.list.internal.request.dto';
+export * from './libs/dto/internal/request/project.part.list.internal.request.dto';
+
+export * from './libs/dto/internal/response/project.internal.response.dto';
+export * from './libs/dto/internal/response/project.member.role.internal.response.dto';
+export * from './libs/dto/internal/response/project.member.list.internal.response.dto';
+export * from './libs/dto/internal/response/project.part.list.internal.response.dto';
+export * from './libs/dto/internal/response/user.internal.response.dto';
+
 // ** utils
 export * from './libs/util/aes/index';
 export * from './libs/util/logger/logger.service';
@@ -95,7 +107,7 @@ export * from './libs/response/core/profile/interested.response.dto';
 export * from './libs/response/core/profile/profile.position.response.dto';
 export * from './libs/response/core/profile/profile.stack.response.dto';
 export * from './libs/response/core/profile/profile.url.response.dto';
-export * from './libs/response/core/profile/profile.search.keyword.response.dto'
+export * from './libs/response/core/profile/profile.search.keyword.response.dto';
 
 export * from './libs/response/core/portfolio/portfolio.image.response.dto';
 export * from './libs/response/core/portfolio/portfolio.position.response.dto';

@@ -4,7 +4,14 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
 import ProjectService from '../service/project.service';
-import { ProjectStatus, RequestProjectSaveDto } from 'common-nestjs';
+import {
+  ProjectInternalRequestDto,
+  ProjectMemberListInternalRequestDto,
+  ProjectMemberRoleInternalRequestDto,
+  ProjectPartListInternalRequestDto,
+  ProjectStatus,
+  RequestProjectSaveDto,
+} from 'common-nestjs';
 import { RequestProjectUpdateDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
 
@@ -82,10 +89,12 @@ export default class ProjectController {
    */
   @MessagePattern('project.find.all.me')
   public async findAllMe(
-    @Payload() data: {
-    user: User, status: ProjectStatus
-  }) {
-    return await this.projectService.findAllMeProject(+data.user.userId, data.status);
+    @Payload() data: { user: User; status: ProjectStatus },
+  ) {
+    return await this.projectService.findAllMeProject(
+      +data.user.userId,
+      data.status,
+    );
   }
 
   /**
@@ -184,6 +193,85 @@ export default class ProjectController {
     return await this.projectService.findSimilarKeyword(
       data.user,
       data.keyword,
+    );
+  }
+
+  /**
+   * 프로젝트 정보 조회
+   */
+  @MessagePattern('project.find.one.internal')
+  public async findOneInternal(
+    @Payload()
+    data: {
+      user: User;
+      dto: ProjectInternalRequestDto;
+    },
+  ) {
+    return await this.projectService.findOneProjectInternal(
+      data.user,
+      data.dto,
+    );
+  }
+
+  /**
+   * 프로젝트 리스트 조회
+   */
+  @MessagePattern('project.find.list.internal')
+  public async findProjectListInternal(
+    @Payload()
+    data: User,
+  ) {
+    return await this.projectService.findProjectListInternal(data);
+  }
+
+  /**
+   * 프로젝트 멤버 리스트 조회
+   */
+  @MessagePattern('project.find.member.list.internal')
+  public async findProjectMemberListInternal(
+    @Payload()
+    data: {
+      user: User;
+      dto: ProjectMemberListInternalRequestDto;
+    },
+  ) {
+    return await this.projectService.findProjectMemberListInternal(
+      data.user,
+      data.dto,
+    );
+  }
+
+  /**
+   * 프로젝트 파트 리스트 조회
+   */
+  @MessagePattern('project.find.part.list.internal')
+  public async findProjectPartListInternal(
+    @Payload()
+    data: {
+      user: User;
+      dto: ProjectPartListInternalRequestDto;
+    },
+  ) {
+    return await this.projectService.findProjectPartListInternal(
+      data.user,
+      data.dto,
+    );
+  }
+
+  /**
+   * 프로젝트 멤버 여부, 역할 확인
+   */
+  @MessagePattern('project.find.member.role.internal')
+  public async findProjectMemberRoleInternal(
+    @Payload()
+    data: {
+      user: User;
+      dto: ProjectMemberRoleInternalRequestDto;
+    },
+  ) {
+    return await this.projectService.findProjectMemberRoleInternal(
+      data.user,
+      data.dto,
     );
   }
 }

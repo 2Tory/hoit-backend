@@ -28,6 +28,14 @@ import {
   SupportRole,
   SupportStatus,
   User,
+  ProjectInternalResponseDto,
+  ProjectInternalRequestDto,
+  ProjectMemberListInternalRequestDto,
+  ProjectMemberListInternalResponseDto,
+  ProjectPartListInternalRequestDto,
+  ProjectPartListInternalResponseDto,
+  ProjectMemberRoleInternalRequestDto,
+  ProjectMemberRoleInternalResponseDto,
 } from 'common-nestjs';
 import Project from '../domain/project.entity';
 import { Equal, ILike } from 'typeorm';
@@ -191,8 +199,10 @@ export default class ProjectService {
    * 내가 생성한 프로젝트 조회
    */
   public async findAllMeProject(userId: number, status: ProjectStatus) {
-    const where: any = {userId, isDeleted: false,};
-    if (status != null) { where.status = status }
+    const where: any = { userId, isDeleted: false };
+    if (status != null) {
+      where.status = status;
+    }
     const projects = await this.projectRepository.find({
       where,
       order: {
@@ -549,10 +559,16 @@ export default class ProjectService {
   /**
    * 내 프로젝트인지 확인
    */
-  public async findMyProjectId(userId: number, projectId: number): Promise<void> {
-    const exist = await this.projectRepository.findMyProjectId(userId, projectId)
+  public async findMyProjectId(
+    userId: number,
+    projectId: number,
+  ): Promise<void> {
+    const exist = await this.projectRepository.findMyProjectId(
+      userId,
+      projectId,
+    );
 
-    if(!exist) {
+    if (!exist) {
       throw new ForbiddenException('해당 프로젝트를 조회할 권한이 없습니다.');
     }
   }
@@ -646,5 +662,195 @@ export default class ProjectService {
     });
     if (!project) throw new NotFoundException('존재하지 않는 프로젝트입니다.');
     return project;
+  }
+
+  /**
+   * 프로젝트 리스트 조회
+   */
+  public async findProjectListInternal(
+    user: User,
+  ): Promise<ProjectInternalResponseDto[]> {
+    try {
+      const projectMembers = await this.projectMemberRepository.find({
+        where: { userId: user.userId as any, isDeleted: false },
+        relations: ['projectId', 'userId', 'partId'],
+      });
+      if (projectMembers.length === 0)
+        throw new NotFoundException('프로젝트가 없습니다.');
+
+      return projectMembers.map((member) => {
+        return {
+          projectUid: member?.projectId?.projectUid,
+          memberUid: member?.projectMemberUid,
+          title: member?.projectId?.title,
+          detail: member?.projectId?.detail,
+          startDate: member?.projectId?.startDate,
+          endDate: member?.projectId?.endDate,
+          status: member?.projectId?.status,
+          part: member?.partId?.part,
+          role: member?.role,
+          spot: member?.spot,
+        };
+      });
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '프로젝트 리스트 조회 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
+   * 프로젝트 정보 조회
+   */
+  public async findOneProjectInternal(
+    user: User,
+    dto: ProjectInternalRequestDto,
+  ): Promise<ProjectInternalResponseDto> {
+    try {
+      const project = await this.projectRepository
+        .createQueryBuilder('project')
+        .leftJoinAndSelect(
+          'project.projectMembers',
+          'projectMember',
+          'projectMember.userId = :userId',
+          { userId: user.userId as any },
+        )
+        .leftJoinAndSelect('projectMember.userId', 'user')
+        .leftJoinAndSelect('projectMember.partId', 'part')
+        .where('project.projectUid = :projectUid', {
+          projectUid: dto.projectUid,
+        })
+        .andWhere('project.isDeleted = false')
+        .getOne();
+      if (!project)
+        throw new NotFoundException('존재하지 않는 프로젝트입니다.');
+      return {
+        projectUid: project?.projectUid,
+        memberUid: project?.projectMembers[0]?.projectMemberUid,
+        title: project?.title,
+        detail: project?.detail,
+        startDate: project?.startDate,
+        endDate: project?.endDate,
+        status: project?.status,
+        part: project?.projectMembers[0]?.partId?.part,
+        role: project?.projectMembers[0]?.role,
+        spot: project?.projectMembers[0]?.spot,
+      };
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '프로젝트 정보 조회 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
+   * 프로젝트 멤버 리스트 조회
+   */
+  public async findProjectMemberListInternal(
+    user: User,
+    dto: ProjectMemberListInternalRequestDto,
+  ): Promise<ProjectMemberListInternalResponseDto[]> {
+    try {
+      const projectMembers = await this.projectRepository
+        .createQueryBuilder('project')
+        .leftJoinAndSelect('project.projectMembers', 'projectMember')
+        .leftJoinAndSelect('projectMember.userId', 'user')
+        .leftJoinAndSelect('projectMember.partId', 'part')
+        .where('project.projectUid = :projectUid', {
+          projectUid: dto.projectUid,
+        })
+        .andWhere('project.isDeleted = false')
+        .getMany();
+
+      if (projectMembers.length === 0)
+        throw new NotFoundException(
+          '존재하지 않는 프로젝트 또는 멤버가 없습니다.',
+        );
+      return projectMembers.map((member) => {
+        return {
+          memberUid: member?.projectMembers[0]?.projectMemberUid,
+          name: member?.projectMembers[0]?.userId?.name,
+          profileImage: member?.projectMembers[0]?.userId?.profileImage,
+          partId: member?.projectMembers[0]?.partId?.partId,
+          part: member?.projectMembers[0]?.partId?.part,
+          role: member?.projectMembers[0]?.role,
+          spot: member?.projectMembers[0]?.spot,
+          colorCode: member?.projectMembers[0]?.colorCode,
+        };
+      });
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '프로젝트 멤버 리스트 조회 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
+   * 프로젝트 파트 리스트 조회
+   */
+  public async findProjectPartListInternal(
+    user: User,
+    dto: ProjectPartListInternalRequestDto,
+  ): Promise<ProjectPartListInternalResponseDto[]> {
+    try {
+      const projectParts = await this.projectRepository.find({
+        where: { projectUid: dto.projectUid, isDeleted: false },
+        relations: ['parts'],
+      });
+      if (projectParts.length === 0)
+        throw new NotFoundException('존재하지 않는 프로젝트 또는 파트입니다.');
+      return projectParts.map((project) => {
+        return {
+          partId: project?.parts[0]?.partId,
+          part: project?.parts[0]?.part,
+          personnel: project?.parts[0]?.personnel,
+        };
+      });
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '프로젝트 파트 리스트 조회 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
+   *  프로젝트 멤버 여부, 역할 확인
+   */
+  public async findProjectMemberRoleInternal(
+    user: User,
+    dto: ProjectMemberRoleInternalRequestDto,
+  ): Promise<ProjectMemberRoleInternalResponseDto> {
+    try {
+      const projectMember = await this.projectRepository
+        .createQueryBuilder('project')
+        .leftJoinAndSelect(
+          'project.projectMembers',
+          'projectMember',
+          'projectMember.userId = :userId AND projectMember.projectMemberUid = :projectMemberUid',
+          { userId: user.userId as any, projectMemberUid: dto.memberUid },
+        )
+        .leftJoinAndSelect('projectMember.userId', 'userId')
+        .leftJoinAndSelect('projectMember.partId', 'partId')
+        .where('project.projectUid = :projectUid', {
+          projectUid: dto.projectUid,
+        })
+        .andWhere('project.isDeleted = false')
+        .getOne();
+      if (!projectMember)
+        throw new NotFoundException('존재하지 않는 프로젝트 또는 멤버입니다.');
+      return {
+        role: projectMember?.projectMembers[0]?.role,
+        spot: projectMember?.projectMembers[0]?.spot,
+      };
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '프로젝트 멤버 여부, 역할 확인 중 오류가 발생했습니다.',
+      );
+    }
   }
 }

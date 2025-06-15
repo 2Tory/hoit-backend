@@ -22,6 +22,7 @@ import {
   RequestUserValidatePasswordDto,
   RequestVerifyCodeDto,
   UserInfoDto,
+  UserInternalResponseDto,
 } from 'common-nestjs';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -235,7 +236,10 @@ export default class UserService {
    * @description: 유저 정보를 수정합니다.
    */
   @Transactional()
-  public async update(user: User, dto: RequestUserUpdateDto | RequestUserSimpleUpdateDto): Promise<User> {
+  public async update(
+    user: User,
+    dto: RequestUserUpdateDto | RequestUserSimpleUpdateDto,
+  ): Promise<User> {
     try {
       const info = this.mapper.toEntityFromUser(user.userId, dto);
       return await this.userRepository.save(info);
@@ -354,5 +358,38 @@ export default class UserService {
     }
 
     return this.responseMapper.toUserResponseDto(u);
+  }
+
+  /**
+   * 유저 정보 조회
+   * @description: task server에서 유저 정보를 조회합니다.
+   */
+  public async findOneInternal(user: User): Promise<UserInternalResponseDto> {
+    try {
+      const userInfo = await this.userRepository.findOne({
+        where: { userId: user.userId, deletedDate: null },
+        relations: ['accountLocal', 'accountGoogle'],
+      });
+
+      if (!userInfo) {
+        throw new NotFoundException('유저 정보가 없습니다.');
+      }
+
+      return {
+        name: userInfo?.name,
+        email:
+          userInfo?.accountLocal?.email || userInfo?.accountGoogle?.googleKey,
+        phoneNumber: userInfo?.phoneNumber,
+        birth: userInfo?.birth,
+        gender: userInfo?.gender,
+        profileImage: userInfo?.profileImage,
+        country: userInfo?.country,
+      };
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '유저 정보 조회 중 오류가 발생했습니다.',
+      );
+    }
   }
 }
