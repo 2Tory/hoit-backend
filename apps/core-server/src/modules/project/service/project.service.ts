@@ -63,7 +63,11 @@ export default class ProjectService {
    * 프로젝트 저장
    */
   @Transactional()
-  public async saveProject(user: User, dto: RequestProjectSaveDto, isTemporary = false) {
+  public async saveProject(
+    user: User,
+    dto: RequestProjectSaveDto,
+    isTemporary = false,
+  ) {
     try {
       const project = this.projectRepository.create({
         projectUid: randomUUID(),
@@ -268,7 +272,8 @@ export default class ProjectService {
         parts,
         progressRate: project.parts.reduce(
           (total, part) =>
-            total + part.engineerSupports.filter(
+            total +
+            part.engineerSupports.filter(
               (es) => es.support === SupportRole.CONFIRM,
             ).length,
           0,
@@ -675,6 +680,7 @@ export default class ProjectService {
         where: { userId: user.userId as any, isDeleted: false },
         relations: ['projectId', 'userId', 'partId'],
       });
+
       if (projectMembers.length === 0)
         throw new NotFoundException('프로젝트가 없습니다.');
 
@@ -708,23 +714,14 @@ export default class ProjectService {
     dto: ProjectInternalRequestDto,
   ): Promise<ProjectInternalResponseDto> {
     try {
-      const project = await this.projectRepository
-        .createQueryBuilder('project')
-        .leftJoinAndSelect(
-          'project.projectMembers',
-          'projectMember',
-          'projectMember.userId = :userId',
-          { userId: user.userId as any },
-        )
-        .leftJoinAndSelect('projectMember.userId', 'user')
-        .leftJoinAndSelect('projectMember.partId', 'part')
-        .where('project.projectUid = :projectUid', {
-          projectUid: dto.projectUid,
-        })
-        .andWhere('project.isDeleted = false')
-        .getOne();
+      const project = await this.projectRepository.findProjectByProjectUid(
+        user.userId as any,
+        dto.projectUid,
+      );
+
       if (!project)
         throw new NotFoundException('존재하지 않는 프로젝트입니다.');
+
       return {
         projectUid: project?.projectUid,
         memberUid: project?.projectMembers[0]?.projectMemberUid,
@@ -753,16 +750,9 @@ export default class ProjectService {
     dto: ProjectMemberListInternalRequestDto,
   ): Promise<ProjectMemberListInternalResponseDto[]> {
     try {
-      const projectMembers = await this.projectRepository
-        .createQueryBuilder('project')
-        .leftJoinAndSelect('project.projectMembers', 'projectMember')
-        .leftJoinAndSelect('projectMember.userId', 'user')
-        .leftJoinAndSelect('projectMember.partId', 'part')
-        .where('project.projectUid = :projectUid', {
-          projectUid: dto.projectUid,
-        })
-        .andWhere('project.isDeleted = false')
-        .getMany();
+      const projectMembers = await this.projectRepository.findProjectMemberList(
+        dto.projectUid,
+      );
 
       if (projectMembers.length === 0)
         throw new NotFoundException(
@@ -800,8 +790,10 @@ export default class ProjectService {
         where: { projectUid: dto.projectUid, isDeleted: false },
         relations: ['parts'],
       });
+
       if (projectParts.length === 0)
         throw new NotFoundException('존재하지 않는 프로젝트 또는 파트입니다.');
+
       return projectParts.map((project) => {
         return {
           partId: project?.parts[0]?.partId,
@@ -825,24 +817,17 @@ export default class ProjectService {
     dto: ProjectMemberRoleInternalRequestDto,
   ): Promise<ProjectMemberRoleInternalResponseDto> {
     try {
-      const projectMember = await this.projectRepository
-        .createQueryBuilder('project')
-        .leftJoinAndSelect(
-          'project.projectMembers',
-          'projectMember',
-          'projectMember.userId = :userId AND projectMember.projectMemberUid = :projectMemberUid',
-          { userId: user.userId as any, projectMemberUid: dto.memberUid },
-        )
-        .leftJoinAndSelect('projectMember.userId', 'userId')
-        .leftJoinAndSelect('projectMember.partId', 'partId')
-        .where('project.projectUid = :projectUid', {
-          projectUid: dto.projectUid,
-        })
-        .andWhere('project.isDeleted = false')
-        .getOne();
+      const projectMember = await this.projectRepository.findOneWithMemberRole(
+        user.userId as any,
+        dto.projectUid,
+        dto.memberUid,
+      );
+
       if (!projectMember)
         throw new NotFoundException('존재하지 않는 프로젝트 또는 멤버입니다.');
+
       return {
+        name: projectMember?.projectMembers[0]?.userId?.name,
         role: projectMember?.projectMembers[0]?.role,
         spot: projectMember?.projectMembers[0]?.spot,
       };
