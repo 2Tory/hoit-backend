@@ -68,6 +68,24 @@ export default class ProjectController {
     });
   }
 
+  @ApiOperation({ summary: '프로젝트 임시 저장' })
+  @ApiBody({ type: RequestProjectSaveDto })
+  @Post('/temporary')
+  public async saveTemporary(
+    @GetUser() user: User,
+    @Body() dto: RequestProjectSaveDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.save.temporary', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 임시 저장 성공',
+      statusCode: 200,
+    });
+  }
+
   @ApiOperation({ summary: '프로젝트 수정' })
   @ApiBody({ type: RequestProjectUpdateDto })
   @Patch('/')

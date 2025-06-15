@@ -33,6 +33,20 @@ export default class ProjectController {
   }
 
   /**
+   * /프로젝트 임시 저장
+   */
+  @MessagePattern('project.save.temporary')
+  public async saveTemporary(
+    @Payload()
+      data: {
+      user: User;
+      dto: RequestProjectSaveDto;
+    },
+  ) {
+    return await this.projectService.saveProject(data.user, data.dto, true);
+  }
+
+  /**
    * 프로젝트 수정
    */
   @MessagePattern('project.update')
