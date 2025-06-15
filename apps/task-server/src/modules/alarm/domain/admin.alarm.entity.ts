@@ -1,5 +1,6 @@
 import {
   Column,
+  DeleteDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -70,6 +71,9 @@ export default class AdminAlarm extends BaseTimeEntity {
     comment: '삭제 여부',
   })
   isDeleted: boolean;
+
+  @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+  deletedDate: Date;
 
   @ManyToOne(() => Content, (Content) => Content.adminAlarms)
   @JoinColumn({ name: 'content_id' })

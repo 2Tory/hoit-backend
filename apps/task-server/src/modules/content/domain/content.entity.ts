@@ -1,5 +1,6 @@
 import {
   Column,
+  DeleteDateColumn,
   Entity,
   JoinColumn,
   OneToMany,
@@ -113,6 +114,9 @@ export default class Content extends BaseTimeEntity {
     comment: '삭제 여부',
   })
   isDeleted: boolean;
+
+  @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+  deletedDate: Date;
 
   @OneToOne(() => Ticket, (Ticket) => Ticket.content)
   @JoinColumn({ name: 'ticket_id' })

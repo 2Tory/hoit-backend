@@ -1,4 +1,9 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  DeleteDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { BaseTimeEntity } from 'common-nestjs';
 
 @Entity({ name: 'TB_TEMPLATE' })
@@ -7,16 +12,25 @@ export default class Template extends BaseTimeEntity {
     type: 'int',
     unsigned: true,
     name: 'template_id',
-    comment: 'template PK',
+    comment: '템플릿 PK',
   })
   Id: number;
 
   @Column({
-    type: 'json',
+    type: 'varchar',
+    length: 200,
     nullable: false,
-    comment: 'template 내용',
+    name: 'template_name',
+    comment: '템플릿 이름',
   })
-  description: object;
+  templateName: string;
+
+  @Column({
+    type: 'text',
+    nullable: false,
+    comment: '템플릿 내용',
+  })
+  description: string;
 
   @Column({
     type: 'tinyint',
@@ -26,4 +40,7 @@ export default class Template extends BaseTimeEntity {
     comment: '삭제 여부',
   })
   isDeleted: boolean;
+
+  @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+  deletedDate: Date;
 }

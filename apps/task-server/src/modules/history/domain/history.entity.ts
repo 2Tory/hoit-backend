@@ -1,5 +1,6 @@
 import {
   Column,
+  DeleteDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -108,6 +109,9 @@ export default class History extends BaseTimeEntity {
     comment: '삭제 여부',
   })
   isDeleted: boolean;
+
+  @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+  deletedDate: Date;
 
   @ManyToOne(() => Content, (Content) => Content.historys, { nullable: false })
   @JoinColumn({ name: 'content_id' })

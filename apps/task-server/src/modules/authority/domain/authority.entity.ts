@@ -1,4 +1,9 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  DeleteDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import {
   AuthorityLevelEnum,
   AuthorityTypeEnum,
@@ -48,4 +53,7 @@ export default class Authority extends BaseTimeEntity {
     comment: '삭제 여부',
   })
   isDeleted: boolean;
+
+  @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+  deletedDate: Date;
 }

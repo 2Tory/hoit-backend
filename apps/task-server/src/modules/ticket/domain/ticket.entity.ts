@@ -1,5 +1,6 @@
 import {
   Column,
+  DeleteDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -80,6 +81,9 @@ export default class Ticket extends BaseTimeEntity {
     comment: '삭제 여부',
   })
   isDeleted: boolean;
+
+  @DeleteDateColumn({ name: 'deleted_date', nullable: true })
+  deletedDate: Date;
 
   @ManyToOne(() => Wbs, (Wbs) => Wbs.tickets, { nullable: false })
   @JoinColumn({ name: 'wbs_id' })
