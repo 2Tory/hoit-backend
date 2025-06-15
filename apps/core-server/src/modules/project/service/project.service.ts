@@ -55,7 +55,7 @@ export default class ProjectService {
    * 프로젝트 저장
    */
   @Transactional()
-  public async saveProject(user: User, dto: RequestProjectSaveDto) {
+  public async saveProject(user: User, dto: RequestProjectSaveDto, isTemporary = false) {
     try {
       const project = this.projectRepository.create({
         projectUid: randomUUID(),
@@ -70,6 +70,10 @@ export default class ProjectService {
         status: ProjectStatus.RECRUIT,
         userId: { userId: +user.userId },
       });
+
+      if (isTemporary) {
+        project.status = ProjectStatus.TEMP;
+      }
 
       const savedProject = await this.projectRepository.save(project);
 
