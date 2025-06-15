@@ -4,7 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 // ** Dto, Enum, Entity Imports
 
 // ** Pipe Imports
-import { Expose, Type } from 'class-transformer';
+import { Expose } from 'class-transformer';
 import { ResponseDto } from '../../../types';
 import { BaseProjectDto } from './base.project.dto';
 
@@ -37,4 +37,38 @@ export class BlockProjectResponseDto extends ResponseDto {
     description: '응답 데이터',
   })
   data: BlockProjectDto[];
+}
+
+export class ListProjectDto {
+  @ApiProperty({ example: 1, description: '프로젝트 ID' })
+  projectId: number;
+
+  @ApiProperty({ example: '프로젝트 제목', description: '프로젝트 제목' })
+  title: string;
+
+  @ApiProperty({ example: '프로젝트 UID', description: '프로젝트 고유 아이디' })
+  detail: string;
+
+  @ApiProperty({ example: '시작일', description: '2025-01-01' })
+  startDate: Date;
+
+  @ApiProperty({ example: '종료일', description: '2025-12-31' })
+  endDate: Date;
+
+  @ApiProperty({ example: '총 참여인원', description: '10' })
+  totalPersonnel: number;
+
+  @ApiProperty({ example: '파트', description: '1파트 2명' })
+  parts: string[];
+
+  @ApiProperty({ example: '진행률', description: '50' })
+  progressRate: number;
+}
+
+export class ListProjectResponseDto extends ResponseDto {
+  @ApiProperty({
+    type: [ListProjectDto],
+    description: '응답 데이터',
+  })
+  data: ListProjectDto[];
 }

@@ -78,7 +78,9 @@ export default class ProjectController {
    * 프로젝트 리스트 전체 조회
    */
   @MessagePattern('project.find.all')
-  public async findAll(user: User) {}
+  public async findAll() {
+    return await this.projectService.findAllProjects();
+  }
 
   /**
    * 프로젝트 정보 조회

@@ -14,7 +14,7 @@ import {
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
-import { ProjectStatus, RequestProjectSaveDto } from 'common-nestjs';
+import { ListProjectResponseDto, ProjectStatus, RequestProjectSaveDto } from 'common-nestjs';
 import { RequestProjectUpdateDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
@@ -122,6 +122,7 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 리스트 전체 조회' })
+  @ApiResponse({ type: ListProjectResponseDto, isArray: true })
   @Get('/')
   public async findAll(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
