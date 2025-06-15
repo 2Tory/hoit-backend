@@ -215,6 +215,55 @@ export default class ProjectService {
   }
 
   /**
+   * 프로젝트 전체 리스트 조회
+   */
+  public async findAllProjects() {
+    const projects = await this.projectRepository.find({
+      where: { isDeleted: false },
+      order: { createdDate: 'DESC' },
+      relations: [
+        'projectStacks.stackId',
+        'projectTags',
+        'parts.engineerSupports',
+        'projectMembers.userId',
+      ],
+    });
+
+    return projects.map((project) => {
+      project.projectMembers.find(
+        (m) =>
+          m.role === ProjectMemberRole.LEADER ||
+          m.role === ProjectMemberRole.CREATER,
+      );
+      const parts = project.parts.map((p) => ({
+        part: p.part,
+        personnel: p.personnel,
+        supportCount: p.engineerSupports?.length ?? 0,
+      }));
+
+      return {
+        projectId: project.projectId,
+        title: project.title,
+        detail: project.detail,
+        startDate: project.startDate,
+        endDate: project.endDate,
+        totalPersonnel: project.parts.reduce(
+          (total, part) => total + part.personnel,
+          0,
+        ),
+        parts,
+        progressRate: project.parts.reduce(
+          (total, part) =>
+            total + part.engineerSupports.filter(
+              (es) => es.support === SupportRole.CONFIRM,
+            ).length,
+          0,
+        ),
+      };
+    });
+  }
+
+  /**
    * 참여중인 프로젝트 리스트  조회
    */
   public async findAllParticipating(user: User) {
