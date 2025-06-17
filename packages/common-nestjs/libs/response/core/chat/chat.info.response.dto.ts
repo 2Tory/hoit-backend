@@ -15,14 +15,21 @@ export class ChatInfoDto {
 
   @ApiProperty({
     example: 1,
-    description: '채팅방 Id',
+    description: '프로젝트 Id',
   })
   @Expose()
   projectId: number;
 
   @ApiProperty({
+    example: '프로젝트 이름',
+    description: '프로젝트 명',
+  })
+  @Expose()
+  title: string;
+
+  @ApiProperty({
     example: ChatRoomType.GROUP,
-    description: '테마 타입',
+    description: '채팅방 타입',
     enum: ChatRoomType,
   })
   @Expose()
@@ -59,6 +66,14 @@ export class ChatIndividualResponseDto extends ResponseDto {
 
 // ** POST : /api/v1/chat/group
 export class ChatGroupResponseDto extends ResponseDto {
+  @ApiProperty({
+    type: ChatGroupDto,
+    description: '응답 데이터',
+  })
+  data: ChatGroupDto;
+}
+
+export class ChatInfoResponseDto extends ResponseDto {
   @ApiProperty({
     type: ChatGroupDto,
     description: '응답 데이터',

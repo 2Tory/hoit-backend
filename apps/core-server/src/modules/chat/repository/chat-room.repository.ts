@@ -15,14 +15,6 @@ export default class ChatRoomRepository extends Repository<ChatRoom>{
     });
   }
 
-  // return await this.createQueryBuilder('profilePosition')
-  //     .select('distinct profilePosition.position')
-  //     .where('profilePosition.isDeleted = false')
-  //     .andWhere('LOWER(profilePosition.position) LIKE :position', {
-  //       position: `%${position.toLowerCase()}%`,
-  //     })
-  //     .getRawMany();
-  // }
   public async findOneIndividualByProjectId(projectId: number, userId: number, targetId:number): Promise<ChatRoom> {
     return await this.createQueryBuilder('chatRoom')
       .select('chatRoom')
@@ -36,6 +28,27 @@ export default class ChatRoomRepository extends Repository<ChatRoom>{
       .having('COUNT(DISTINCT chatRoomMember.userId) = 2')
       .getOne();
     }
+
+  public async findByUserIdAndChatRoomId(userId: number, chatRoomId: number): Promise<ChatRoom> {
+    return await this.createQueryBuilder('chatRoom')
+      .innerJoin(
+        'chatRoom.chatRoomMembers',
+        'chatRoomMember',
+        'chatRoomMember.userId = :userId AND chatRoomMember.isDeleted = false',
+        { userId },
+      )
+      .where('chatRoom.chatRoomId = :chatRoomId', { chatRoomId })
+      .andWhere('chatRoom.isDeleted = false')
+      .getOne();
+  }
+      
+  public async findOneByChatRoomId(chatRoomId: number): Promise<ChatRoom> {
+    return await this.findOne({
+      where: { isDeleted: false, chatRoomId },
+      relations: ['projectId', 'chatRoomMembers', 'chatRoomMembers.userId'],
+      withDeleted: true,
+    });
+  }
 
   public async softDeleteMyProjectChatWithUpdate(projectIds: number[]): Promise<void> {
     await this.update(

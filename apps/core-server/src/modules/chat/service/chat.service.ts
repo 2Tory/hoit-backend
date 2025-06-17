@@ -1,4 +1,4 @@
-import { RequestChatSaveUserDto } from 'common-nestjs';
+import { ChatGroupDto, ChatIndividualDto, RequestChatSaveUserDto } from 'common-nestjs';
 // ** Nest Imports
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 
@@ -39,7 +39,7 @@ export default class ChatService {
    * 프로젝트 개인 채팅방 생성
    */
   @Transactional()
-  public async saveUserRoom(user: User, dto: RequestChatSaveUserDto) {
+  public async saveUserRoom(user: User, dto: RequestChatSaveUserDto): Promise<ChatIndividualDto> {
     const userId = +user.userId;
     try {
       await this.projectService.findMyProjectId(userId, dto.projectId);
@@ -73,7 +73,7 @@ export default class ChatService {
    * 프로젝트 그룹 채팅방 생성
    */
   @Transactional()
-  public async saveGroupRoom(user: User, dto: RequestChatSaveGroupDto) {
+  public async saveGroupRoom(user: User, dto: RequestChatSaveGroupDto): Promise<ChatGroupDto> {
     try {
       const userId = +user.userId;
       await this.projectService.findMyProjectId(userId, dto.projectId);
@@ -119,6 +119,17 @@ export default class ChatService {
   }
 
   /**
+   * 채팅방 정보 조회
+   */
+  public async findChatInfo(user: User, chatRoomId: number): Promise<ChatGroupDto> {
+    // 채팅방 참여 여부 확인
+    await this.validateChatRoomMember(+user.userId, chatRoomId)
+    const chat = await this.chatRoomRepository.findOneByChatRoomId(chatRoomId);
+    chat.chatRoomMembers = chat.chatRoomMembers.filter(member => !member.isDeleted);
+    return this.responseMapper.toChatInfoResponseDto(chat);
+  }
+
+  /**
    * 회원탈퇴시 본인 참여 정보 및 메이커 프로젝트 채팅방 삭제
    * @param userId 유저 ID
    * @param projectIds 메이커 프로젝트 id 배열
@@ -136,11 +147,12 @@ export default class ChatService {
       await this.chatRoomMemberRepository.softDeleteMyAllWithUpdate(userId);
 
       // 본인이 메이커인 프로젝트 그룹 채팅 및 개인 채팅방 삭제
-      if (projectIds && projectIds.length > 0) {
-        await this.chatRoomRepository.softDeleteMyProjectChatWithUpdate(
-          projectIds,
-        );
-      }
+      // if (projectIds && projectIds.length > 0) {
+      //   await this.chatRoomRepository.softDeleteMyProjectChatWithUpdate(
+      //     projectIds,
+      //   );
+      // }
+
       // 본인이 참여중인 프로젝트 개인 채팅방 삭제
       await this.chatRoomRepository.softDeleteMyPersonalChatWithUpdate(
         chatRoomIds,
@@ -176,5 +188,15 @@ export default class ChatService {
       throw new ConflictException(
         '이미 해당 프로젝트에 대한 그룹 채팅방이 존재합니다.',
       );
+  }
+
+  /**
+   * 채팅방 참여 여부 확인
+   */
+  private async validateChatRoomMember(userId: number, chatRoomId: number): Promise<void> {
+    const exist = await this.chatRoomRepository.findByUserIdAndChatRoomId(userId, chatRoomId);
+    console.log(exist)
+    if (!exist)
+      throw new ForbiddenException('해당 채팅방에 접근할 수 있는 권한이 없습니다.');
   }
 }

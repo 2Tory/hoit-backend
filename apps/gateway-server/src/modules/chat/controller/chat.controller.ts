@@ -129,6 +129,23 @@ export default class ChatController {
     });
   }
 
+  @ApiOperation({ summary: '채팅방 정보 조회' })
+  @Get('/info/:chatRoomId')
+  public async findChatInfo(
+    @GetUser() user: User,
+    @Param('chatRoomId') chatRoomId: number,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('chat.find.info', { user, chatRoomId })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '채팅방 정보 조회 성공',
+      statusCode: 200,
+    });
+  }
+
   @ApiOperation({ summary: '채팅 전송' })
   @ApiBody({ type: RequestChatSendMessageDto })
   @Post('/send')
