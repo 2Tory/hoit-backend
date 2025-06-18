@@ -251,6 +251,10 @@ export default class UserService {
     }
   }
 
+  /**
+   * 회원탈퇴
+   * @description 회원탈퇴 시 회원정보 전체 삭제
+   */
   @Transactional()
   public async softDelete(user: User): Promise<void> {
     try {
@@ -266,21 +270,21 @@ export default class UserService {
       // 프로젝트 요청 및 제안 제거
       await this.engineerService.softDeleteSupport(user.userId);
       // 프로젝트 제거
-      const projectIds = await this.projectService.softDeleteMyProjectData(
-        user.userId,
-      );
+      const projectIds = await this.projectService.softDeleteMyProjectData(user.userId);
       // 채팅정보 제거
-      await this.chatService.softDeletedMyChat(user.userId, projectIds);
+      await this.chatService.softDeletedMyChat(user.userId);
       // 포트포리오 제거
       await this.portfolioService.softDeleteAll(user.userId);
       // 프로필 제거
       const profileId = await this.profileService.softDelete(user.userId);
       // 관심, 차단 제거
-      await this.interactionService.softDeleteMyInteractions(
-        user.userId,
-        profileId,
-        projectIds,
-      );
+      if (profileId !== -1) {
+        await this.interactionService.softDeleteMyInteractions(user.userId, profileId,projectIds);
+      }
+
+      // 최근검색어 삭제
+      await this.profileService.softDeleteWithUpdateByUserId(user.userId);
+      await this.projectService.softDeleteWithUpdateByUserId(user.userId);
 
       // 로그인 정보 제거
       if (userInfo.accountLocal) {

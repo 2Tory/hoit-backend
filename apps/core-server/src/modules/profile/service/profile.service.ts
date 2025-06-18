@@ -9,12 +9,7 @@ import {
   RequestProfileUpdateDto,
 } from 'common-nestjs';
 // ** Nest Imports
-import {
-  forwardRef,
-  Inject,
-  Injectable,
-  Logger,
-} from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 import { DataSource, Equal } from 'typeorm';
 
 // ** Custom Module Imports
@@ -69,7 +64,7 @@ export default class ProfileService {
   private logger = new Logger(ProfileService.name);
 
   private mapper = new ProfileMapper();
-  private responseMapper = new ProfileResponseMapper()
+  private responseMapper = new ProfileResponseMapper();
 
   /**
    * 프로필 이미지 저장
@@ -102,7 +97,9 @@ export default class ProfileService {
       const basic = await this.userService.update(user, dto);
 
       // 기존 프로필 존재 여부 확인
-      const existingProfile = await this.profileRepository.findOneByUserId(user.userId);
+      const existingProfile = await this.profileRepository.findOneByUserId(
+        user.userId,
+      );
 
       if (existingProfile) {
         throw new ConflictException('이미 프로필이 존재합니다.');
@@ -203,7 +200,9 @@ export default class ProfileService {
       // user 기본정보 수정
       const basic = await this.userService.update(user, dto);
       // 기존 프로필 존재 여부 확인
-      const existingProfile = await this.profileRepository.findOneByUserId(user.userId);
+      const existingProfile = await this.profileRepository.findOneByUserId(
+        user.userId,
+      );
 
       if (!existingProfile) {
         throw new NotFoundException('해당 프로필이 존재하지 않습니다.');
@@ -239,7 +238,10 @@ export default class ProfileService {
 
       // 포지션 삭제
       for (const profilePositionId of dto.delPositionIds ?? []) {
-        await this.profilePositionRepository.softDeleteWithUpdate(profile.profileId, profilePositionId);
+        await this.profilePositionRepository.softDeleteWithUpdate(
+          profile.profileId,
+          profilePositionId,
+        );
       }
 
       // 경력 추가 및 수정
@@ -256,7 +258,10 @@ export default class ProfileService {
 
           // 경력 삭제
           if (career.isDeleted) {
-            await this.careerRepository.softDeleteWithUpdate(profile.profileId, career.careerId);
+            await this.careerRepository.softDeleteWithUpdate(
+              profile.profileId,
+              career.careerId,
+            );
             continue;
           } else badge = true;
         }
@@ -286,7 +291,9 @@ export default class ProfileService {
               existingProfileStack.profileStackId,
               { isDeleted: true },
             );
-            await this.profileStackRepository.softDeleteWithUpdate(profile.profileId, existingProfileStack.profileStackId,
+            await this.profileStackRepository.softDeleteWithUpdate(
+              profile.profileId,
+              existingProfileStack.profileStackId,
             );
             continue;
           }
@@ -313,7 +320,10 @@ export default class ProfileService {
 
         // 수상경력 삭제
         if (award.awardsId && award.isDeleted) {
-          await this.awardsRepository.softDeleteWithUpdate(profile.profileId, award.awardsId);
+          await this.awardsRepository.softDeleteWithUpdate(
+            profile.profileId,
+            award.awardsId,
+          );
           continue;
         }
         await this.awardsRepository.save(award);
@@ -342,7 +352,10 @@ export default class ProfileService {
 
         // 자격증 삭제
         if (certificate.certificateId && certificate.isDeleted) {
-          await this.certificateRepository.softDeleteWithUpdate(profile.profileId, certificate.certificateId);
+          await this.certificateRepository.softDeleteWithUpdate(
+            profile.profileId,
+            certificate.certificateId,
+          );
           continue;
         }
         await this.certificateRepository.save(certificate);
@@ -371,7 +384,10 @@ export default class ProfileService {
 
         // 활동 이력 삭제
         if (activity.activityHistoryId && activity.isDeleted) {
-          await this.activityHistoryRepository.softDeleteWithUpdate(profile.profileId, activity.activityHistoryId);
+          await this.activityHistoryRepository.softDeleteWithUpdate(
+            profile.profileId,
+            activity.activityHistoryId,
+          );
           continue;
         }
         await this.activityHistoryRepository.save(activity);
@@ -405,7 +421,10 @@ export default class ProfileService {
         });
         if (!exists)
           throw new NotFoundException('해당 관심내역이 존재하지 않습니다.');
-        await this.interestedRepository.softDeleteWithUpdate(profile.profileId, interestedId);
+        await this.interestedRepository.softDeleteWithUpdate(
+          profile.profileId,
+          interestedId,
+        );
       }
 
       // URL 수정
@@ -423,7 +442,10 @@ export default class ProfileService {
 
         // url 삭제
         if (url.profileUrlId && url.isDeleted) {
-          await this.profileUrlRepository.softDeleteWithUpdate(profile.profileId, url.profileUrlId);
+          await this.profileUrlRepository.softDeleteWithUpdate(
+            profile.profileId,
+            url.profileUrlId,
+          );
           continue;
         }
         await this.profileUrlRepository.save(url);
@@ -453,26 +475,29 @@ export default class ProfileService {
   public async softDelete(userId: number): Promise<number> {
     try {
       const profile = await this.profileRepository.findOneByUserId(userId);
-      const profileId = profile.profileId
-      
-      await this.activityHistoryRepository.softDeleteWithUpdate(profileId);
-      await this.awardsRepository.softDeleteWithUpdate(profileId);
-      await this.careerRepository.softDeleteWithUpdate(profileId);
-      await this.certificateRepository.softDeleteWithUpdate(profileId);
-      await this.interestedRepository.softDeleteWithUpdate(profileId);
-      await this.profilePositionRepository.softDeleteWithUpdate(profileId);
-      await this.profileStackRepository.softDeleteWithUpdate(profileId);
-      await this.profileUrlRepository.softDeleteWithUpdate(profileId);
+      if (profile) {
+        const profileId = profile.profileId;
 
-      await this.profileRepository.softDeleteWithUpdate(profileId);
+        await this.activityHistoryRepository.softDeleteWithUpdate(profileId);
+        await this.awardsRepository.softDeleteWithUpdate(profileId);
+        await this.careerRepository.softDeleteWithUpdate(profileId);
+        await this.certificateRepository.softDeleteWithUpdate(profileId);
+        await this.interestedRepository.softDeleteWithUpdate(profileId);
+        await this.profilePositionRepository.softDeleteWithUpdate(profileId);
+        await this.profileStackRepository.softDeleteWithUpdate(profileId);
+        await this.profileUrlRepository.softDeleteWithUpdate(profileId);
 
-      return profile.profileId
+        await this.profileRepository.softDeleteWithUpdate(profileId);
+
+        return profile.profileId;
+      }
+      return -1;
     } catch (error) {
-      this.logger.error(error.stack)
-      throw new InternalServerErrorException('프로필 삭제 중 오류가 발생했습니다.')
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '프로필 삭제 중 오류가 발생했습니다.',
+      );
     }
-
-
   }
 
   /**
@@ -531,48 +556,85 @@ export default class ProfileService {
    * 프로필 검색
    */
   public async findSearchProfile(user: User, keyword: string) {
-    const keywordInfo = await this.saveKeyword(user.userId, keyword)
-    const profiles = await this.profileRepository.findAllByKeyword(user.userId, keywordInfo.keyword)
+    const keywordInfo = await this.saveKeyword(user.userId, keyword);
+    const profiles = await this.profileRepository.findAllByKeyword(
+      user.userId,
+      keywordInfo.keyword,
+    );
 
-    return this.responseMapper.toProfilesDto(profiles)
+    return this.responseMapper.toProfilesDto(profiles);
   }
 
   /**
    * 프로필 최신 검색어 조회
    */
-  public async findSearchKeyword(user: User): Promise<ProfileSearchKeywordDto[]> {
-    const keywordList = await this.profileSearchKeywordRepository.findAllSearchKeyword(user.userId);
+  public async findSearchKeyword(
+    user: User,
+  ): Promise<ProfileSearchKeywordDto[]> {
+    const keywordList =
+      await this.profileSearchKeywordRepository.findAllSearchKeyword(
+        user.userId,
+      );
     return this.responseMapper.toProfileKeywordDto(keywordList);
   }
 
   /**
    * 프로필 키워드 유사 검색어 조회
    */
-  public async findSimilarKeyword(user: User, keyword: string): Promise<String[]>{
+  public async findSimilarKeyword(
+    user: User,
+    keyword: string,
+  ): Promise<String[]> {
     const stackList = await this.stackService.findSimilarStacks(keyword);
-    const positionList = await this.profilePositionRepository.findSimilarPositions(keyword)
-    const keywordList = await this.profileSearchKeywordRepository.findSimilarKeyword(keyword)
+    const positionList =
+      await this.profilePositionRepository.findSimilarPositions(keyword);
+    const keywordList =
+      await this.profileSearchKeywordRepository.findSimilarKeyword(keyword);
     const stacks = stackList.map((s) => s.stack);
     const positions = positionList.map((p) => p.position);
-    const keywords = keywordList.map((k) => k.keyword)
+    const keywords = keywordList.map((k) => k.keyword);
 
     const allKeywords = [...stacks, ...positions, ...keywords];
     return Array.from(new Set(allKeywords));
   }
 
+  /**
+   * 프로필 검색어 삭제
+   * @param user 로그인 유저 정보
+   * @param keywordId 키워드 ID
+   */
   @Transactional()
-  public async softDeleteSearchKeyword(user: User, keywordId: number): Promise<void> {
-    try{
-      const keyword = await this.profileSearchKeywordRepository.findOneByKeywordId(user.userId, keywordId)
-      if(!keyword) {
-        throw new NotFoundException('해당 검색어를 찾을 수 없습니다.')
+  public async softDeleteSearchKeyword(
+    user: User,
+    keywordId: number,
+  ): Promise<void> {
+    try {
+      const keyword =
+        await this.profileSearchKeywordRepository.findOneByKeywordId(
+          user.userId,
+          keywordId,
+        );
+      if (!keyword) {
+        throw new NotFoundException('해당 검색어를 찾을 수 없습니다.');
       }
-      await this.profileSearchKeywordRepository.softDeleteWithUpdate(keyword.keywordId)
+      await this.profileSearchKeywordRepository.softDeleteWithUpdate(
+        keyword.keywordId,
+      );
     } catch (error) {
-      this.logger.error(error.stack)
-      if (error instanceof NotFoundException) throw error
-      throw new InternalServerErrorException('프로필 최신 검색어 삭제 중 오류가 발생했습니다.')
-    } 
+      this.logger.error(error.stack);
+      if (error instanceof NotFoundException) throw error;
+      throw new InternalServerErrorException(
+        '프로필 최신 검색어 삭제 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
+   * 최근 검색어 전체 삭제
+   * @description 회원탈퇴시 최근 검색어 전체 삭제
+   */
+  public async softDeleteWithUpdateByUserId(userId: number): Promise<void> {
+    await this.profileSearchKeywordRepository.softDeleteWithUpdateByUserId(userId);
   }
 
   /**
@@ -583,20 +645,29 @@ export default class ProfileService {
    * @returns profileSearchKeyword
    */
   @Transactional()
-  private async saveKeyword(userId: number, keyword: string): Promise<ProfileSearchKeyword> {
-    try{
-      const keywordLower = keyword.toLowerCase()
-      const existingKeyword = await this.profileSearchKeywordRepository.findOneByKeyword(userId, keywordLower)
-      if(existingKeyword) {
-        existingKeyword.modifiedDate = new Date()
-        return await this.profileSearchKeywordRepository.save(existingKeyword)
+  private async saveKeyword(
+    userId: number,
+    keyword: string,
+  ): Promise<ProfileSearchKeyword> {
+    try {
+      const keywordLower = keyword.toLowerCase();
+      const existingKeyword =
+        await this.profileSearchKeywordRepository.findOneByKeyword(
+          userId,
+          keywordLower,
+        );
+      if (existingKeyword) {
+        existingKeyword.modifiedDate = new Date();
+        return await this.profileSearchKeywordRepository.save(existingKeyword);
       } else {
-        const entity = this.mapper.toEntityFromKeyword(userId, keyword)
+        const entity = this.mapper.toEntityFromKeyword(userId, keyword);
         return await this.profileSearchKeywordRepository.save(entity);
       }
     } catch (error) {
-      this.logger.error(error.stack)
-      throw new InternalServerErrorException('프로필 검색어 저장 중 오류가 발생했습니다.')
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '프로필 검색어 저장 중 오류가 발생했습니다.',
+      );
     }
   }
 }

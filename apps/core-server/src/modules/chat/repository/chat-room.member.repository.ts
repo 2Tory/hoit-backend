@@ -1,15 +1,14 @@
 // ** Typeorm Imports
-import { Equal, Repository } from "typeorm";
+import { Equal, Repository } from 'typeorm';
 
 // ** Custom Module Imports
-import { CustomRepository } from "common-nestjs";
+import { CustomRepository } from 'common-nestjs';
 
 // ** Dto Imports
-import ChatRoomMember from "../domain/chat-room.member.entity";
+import ChatRoomMember from '../domain/chat-room.member.entity';
 
 @CustomRepository(ChatRoomMember)
 export default class ChatRoomMemberRepository extends Repository<ChatRoomMember> {
-  
   public async findAllChatRoomId(userId: number): Promise<number[]> {
     const chat = await this.find({
       where: { userId: Equal(userId), isDeleted: false },
@@ -18,7 +17,19 @@ export default class ChatRoomMemberRepository extends Repository<ChatRoomMember>
     return chat.map((c) => c.chatRoom.chatRoomId);
   }
 
-  public async softDeleteWithUpdate(userId: number, chatRoomId: number): Promise<void> {
+  public async findAllActiveMember(
+    chatRoomId: number,
+  ): Promise<ChatRoomMember[]> {
+    return await this.find({
+      where: { chatRoom: Equal(chatRoomId), isDeleted: false },
+      relations: ['userId'],
+    });
+  }
+
+  public async softDeleteWithUpdate(
+    userId: number,
+    chatRoomId: number,
+  ): Promise<void> {
     await this.update(
       { chatRoom: Equal(chatRoomId), userId: Equal(userId) },
       { isDeleted: true, deletedDate: new Date() },

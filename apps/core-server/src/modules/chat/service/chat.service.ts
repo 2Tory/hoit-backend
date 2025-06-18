@@ -1,4 +1,9 @@
-import { ChatGroupDto, ChatIndividualDto, NotFoundException, RequestChatSaveUserDto } from 'common-nestjs';
+import {
+  ChatGroupDto,
+  ChatIndividualDto,
+  NotFoundException,
+  RequestChatSaveUserDto,
+} from 'common-nestjs';
 // ** Nest Imports
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 
@@ -7,7 +12,15 @@ import ChatRoomRepository from '../repository/chat-room.repository';
 import ChatRoomMemberRepository from '../repository/chat-room.member.repository';
 import ChatMessageRepository from '../repository/chat-message.repository';
 import { Transactional } from 'typeorm-transactional';
-import { BadRequestException, ChatRoomType, ConflictException, ForbiddenException, InternalServerErrorException, RequestChatSaveGroupDto, User } from 'common-nestjs';
+import {
+  BadRequestException,
+  ChatRoomType,
+  ConflictException,
+  ForbiddenException,
+  InternalServerErrorException,
+  RequestChatSaveGroupDto,
+  User,
+} from 'common-nestjs';
 import ProjectService from '../../project/service/project.service';
 import { NotFoundError } from 'rxjs';
 import { ChatMapper } from '../mapper/chat.mapper';
@@ -43,20 +56,33 @@ export default class ChatService {
    * @returns 개인 채팅방 정보 ChatIndividualDto
    */
   @Transactional()
-  public async saveUserRoom(user: User, dto: RequestChatSaveUserDto): Promise<ChatIndividualDto> {
+  public async saveUserRoom(
+    user: User,
+    dto: RequestChatSaveUserDto,
+  ): Promise<ChatIndividualDto> {
     const userId = +user.userId;
     try {
       await this.projectService.findMyProjectId(userId, dto.projectId);
-      await this.engineerService.hasSupportOrProposal(dto.userId, dto.projectId);
+      await this.engineerService.hasSupportOrProposal(
+        dto.userId,
+        dto.projectId,
+      );
       await this.hasIndividualChatRoom(dto.projectId, userId, dto.userId);
 
-      const info = this.mapper.toChatRoomEntity(userId, dto.projectId, ChatRoomType.INDIVIDUAL);
+      const info = this.mapper.toChatRoomEntity(
+        userId,
+        dto.projectId,
+        ChatRoomType.INDIVIDUAL,
+      );
       const chat = await this.chatRoomRepository.save(info);
 
-      const member = this.mapper.toChatRoomMemberEntity(dto.userId, chat.chatRoomId);
+      const member = this.mapper.toChatRoomMemberEntity(
+        dto.userId,
+        chat.chatRoomId,
+      );
       const me = this.mapper.toChatRoomMemberEntity(userId, chat.chatRoomId);
       const chatMember = await this.chatRoomMemberRepository.save(member);
-      await this.chatRoomMemberRepository.save(me)
+      await this.chatRoomMemberRepository.save(me);
 
       return this.responseMapper.toIndividualRoomInfoDto(chat, chatMember);
     } catch (error) {
@@ -80,7 +106,10 @@ export default class ChatService {
    * @returns 그룹채팅 정보 ChatGroupDto
    */
   @Transactional()
-  public async saveGroupRoom(user: User, dto: RequestChatSaveGroupDto): Promise<ChatGroupDto> {
+  public async saveGroupRoom(
+    user: User,
+    dto: RequestChatSaveGroupDto,
+  ): Promise<ChatGroupDto> {
     try {
       const userId = +user.userId;
       await this.projectService.findMyProjectId(userId, dto.projectId);
@@ -131,11 +160,16 @@ export default class ChatService {
    * @param chatRoomId 채팅방 ID
    * @returns 채팅그룹 정보 ChatGroupDto
    */
-  public async findChatInfo(user: User, chatRoomId: number): Promise<ChatGroupDto> {
+  public async findChatInfo(
+    user: User,
+    chatRoomId: number,
+  ): Promise<ChatGroupDto> {
     // 채팅방 참여 여부 확인
-    await this.validateChatRoomMember(+user.userId, chatRoomId)
+    await this.validateChatRoomMember(+user.userId, chatRoomId);
     const chat = await this.chatRoomRepository.findOneByChatRoomId(chatRoomId);
-    chat.chatRoomMembers = chat.chatRoomMembers.filter(member => !member.isDeleted);
+    chat.chatRoomMembers = chat.chatRoomMembers.filter(
+      (member) => !member.isDeleted,
+    );
     return this.responseMapper.toChatInfoResponseDto(chat);
   }
 
@@ -144,54 +178,67 @@ export default class ChatService {
    * @description chatRoomId 채팅방 나가기
    */
   @Transactional()
-  public async softDeleteChatRoomMember(user: User, chatRoomId: number): Promise<void> {
-    const userId = +user.userId
-    await this.validateChatRoomMember(userId, chatRoomId)
+  public async softDeleteChatRoomMember(
+    user: User,
+    chatRoomId: number,
+  ): Promise<void> {
+    const userId = +user.userId;
+    await this.validateChatRoomMember(userId, chatRoomId);
     try {
-      const chatRoom= await this.chatRoomRepository.findOneByChatRoomId(chatRoomId)
+      const chatRoom = await this.chatRoomRepository.findOneByChatRoomId(
+        chatRoomId,
+      );
 
-      if(!chatRoom) { throw new NotFoundException('채팅방을 찾을 수 없습니다.') }
-      const activeMembers = chatRoom.chatRoomMembers.filter(m => !m.isDeleted)
-      
-      await this.chatRoomMemberRepository.softDeleteWithUpdate(userId, chatRoomId)
+      if (!chatRoom) {
+        throw new NotFoundException('채팅방을 찾을 수 없습니다.');
+      }
+      const activeMembers = chatRoom.chatRoomMembers.filter(
+        (m) => !m.isDeleted,
+      );
 
-      if (activeMembers.length === 1 ) {
+      await this.chatRoomMemberRepository.softDeleteWithUpdate(
+        userId,
+        chatRoomId,
+      );
+
+      if (activeMembers.length === 1) {
         await this.chatRoomRepository.softDeleteWithUpdate(chatRoomId);
       }
     } catch (error) {
-      this.logger.error(error.stack)
-      if (error instanceof NotFoundError || error instanceof ForbiddenException) throw error
-      throw new InternalServerErrorException('채팅방 나가기 중 오류가 발생했습니다.')
+      this.logger.error(error.stack);
+      if (error instanceof NotFoundError || error instanceof ForbiddenException)
+        throw error;
+      throw new InternalServerErrorException(
+        '채팅방 나가기 중 오류가 발생했습니다.',
+      );
     }
   }
 
   /**
-   * 회원탈퇴시 본인 참여 정보 및 메이커 프로젝트 채팅방 삭제
+   * 회원탈퇴시 본인 참여 정보
    * @param userId 유저 ID
    * @param projectIds 메이커 프로젝트 id 배열
    */
   @Transactional()
-  public async softDeletedMyChat(userId: number, projectIds: number[]): Promise<void> {
+  public async softDeletedMyChat(userId: number): Promise<void> {
     try {
       const chatRoomIds = await this.chatRoomMemberRepository.findAllChatRoomId(
         userId,
       );
 
-      await this.chatRoomMemberRepository.softDeleteMyAllWithUpdate(userId);
-
-      // 본인이 메이커인 프로젝트 그룹 채팅 및 개인 채팅방 삭제
-      // if (projectIds && projectIds.length > 0) {
-      //   await this.chatRoomRepository.softDeleteMyProjectChatWithUpdate(
-      //     projectIds,
-      //   );
-      // }
-
-      // 본인이 참여중인 프로젝트 개인 채팅방 삭제
-      await this.chatRoomRepository.softDeleteMyPersonalChatWithUpdate(
-        chatRoomIds,
+      await Promise.all(
+        chatRoomIds.map(async (chatRoomId) => {
+          const activeMembers =
+            await this.chatRoomMemberRepository.findAllActiveMember(chatRoomId);
+          if (
+            activeMembers.length === 1 &&
+            activeMembers[0].userId.userId === userId
+          ) {
+            await this.chatRoomRepository.softDeleteWithUpdate(chatRoomId);
+          }
+        }),
       );
-
-      // 채팅방 멤버에서 본인 정보 제거
+      await this.chatRoomMemberRepository.softDeleteMyAllWithUpdate(userId);
     } catch (error) {
       this.logger.error(error.stack);
       throw new InternalServerErrorException(
@@ -204,7 +251,9 @@ export default class ChatService {
    * 프로젝트 그룹채팅방 여부 확인
    */
   private async hasGroupChatRoom(projectId: number): Promise<void> {
-    const exist = await this.chatRoomRepository.findOneGroupByProjectId(projectId);
+    const exist = await this.chatRoomRepository.findOneGroupByProjectId(
+      projectId,
+    );
 
     if (exist)
       throw new ConflictException(
@@ -215,8 +264,16 @@ export default class ChatService {
   /**
    * 프로젝트 개인채팅방 여부 확인
    */
-  private async hasIndividualChatRoom(projectId: number, userId: number, targetId: number): Promise<void> {
-    const exist = await this.chatRoomRepository.findOneIndividualByProjectId( projectId, userId, targetId)
+  private async hasIndividualChatRoom(
+    projectId: number,
+    userId: number,
+    targetId: number,
+  ): Promise<void> {
+    const exist = await this.chatRoomRepository.findOneIndividualByProjectId(
+      projectId,
+      userId,
+      targetId,
+    );
     if (exist)
       throw new ConflictException(
         '이미 해당 프로젝트에 대한 그룹 채팅방이 존재합니다.',
@@ -226,9 +283,17 @@ export default class ChatService {
   /**
    * 채팅방 참여 여부 확인
    */
-  private async validateChatRoomMember(userId: number, chatRoomId: number): Promise<void> {
-    const exist = await this.chatRoomRepository.findByUserIdAndChatRoomId(userId, chatRoomId);
+  private async validateChatRoomMember(
+    userId: number,
+    chatRoomId: number,
+  ): Promise<void> {
+    const exist = await this.chatRoomRepository.findByUserIdAndChatRoomId(
+      userId,
+      chatRoomId,
+    );
     if (!exist)
-      throw new ForbiddenException('해당 채팅방에 접근할 수 있는 권한이 없습니다.');
+      throw new ForbiddenException(
+        '해당 채팅방에 접근할 수 있는 권한이 없습니다.',
+      );
   }
 }

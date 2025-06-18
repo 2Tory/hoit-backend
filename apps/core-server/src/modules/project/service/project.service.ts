@@ -529,6 +529,14 @@ export default class ProjectService {
   }
 
   /**
+   * 최근 검색어 전체 삭제
+   * @description 회원탈퇴시 최근 검색어 전체 삭제
+   */
+  public async softDeleteWithUpdateByUserId(userId: number): Promise<void> {
+    await this.projectSearchKeywordRepository.softDeleteWithUpdateByUserId(userId);
+  }
+
+  /**
    * 프로젝트 유사 검색어 조회
    */
   public async findSimilarKeyword(
@@ -627,7 +635,7 @@ export default class ProjectService {
   }
 
   /**
-   * 본인이 엔지니어로 참여중인 프로젝트의 멤버 데이터 제거
+   * 본인이 참여중인 프로젝트의 멤버 데이터 제거
    * @param userId 본인 유저 ID
    */
   @Transactional()

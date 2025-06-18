@@ -55,4 +55,8 @@ export default class profileSearchKeywordRepository extends Repository<ProfileSe
   public async softDeleteWithUpdate(keywordId: number): Promise<void> {
     await this.update(keywordId, { isDeleted: true, deletedDate: new Date() });
   }
+
+  public async softDeleteWithUpdateByUserId(userId: number): Promise<void> {
+    await this.update({userId: Equal(userId), isDeleted: false}, {isDeleted: true, deletedDate: new Date()})
+  }
 }

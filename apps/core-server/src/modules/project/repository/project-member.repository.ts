@@ -18,7 +18,7 @@ export default class ProjectMemberRepository extends Repository<ProjectMember> {
   }
   public async softDeleteEngineerWithUpdate(userId: number): Promise<void> {
     await this.update(
-      { userId: Equal(userId), spot: ProjectMemberSpot.ENGINEER, isDeleted: false },
+      { userId: Equal(userId), isDeleted: false },
       { isDeleted: true, deletedDate: new Date() },
     );
   }

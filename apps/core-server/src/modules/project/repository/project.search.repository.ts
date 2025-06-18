@@ -1,5 +1,5 @@
 // ** Typeorm Imports
-import { In, Repository } from 'typeorm';
+import { Equal, In, Repository } from 'typeorm';
 
 // ** Custom Module Imports
 import { CustomRepository } from 'common-nestjs';
@@ -8,4 +8,9 @@ import { CustomRepository } from 'common-nestjs';
 import ProjectSearchKeyword from '../domain/project.search.entity';
 
 @CustomRepository(ProjectSearchKeyword)
-export default class projectSearchKeywordRepository extends Repository<ProjectSearchKeyword> {}
+export default class projectSearchKeywordRepository extends Repository<ProjectSearchKeyword> {
+
+  public async softDeleteWithUpdateByUserId(userId: number): Promise<void> {
+      await this.update({userId: Equal(userId), isDeleted: false}, {isDeleted: true, deletedDate: new Date()})
+    }
+}
