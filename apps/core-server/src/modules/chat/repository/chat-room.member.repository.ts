@@ -18,6 +18,13 @@ export default class ChatRoomMemberRepository extends Repository<ChatRoomMember>
     return chat.map((c) => c.chatRoom.chatRoomId);
   }
 
+  public async softDeleteWithUpdate(userId: number, chatRoomId: number): Promise<void> {
+    await this.update(
+      { chatRoom: Equal(chatRoomId), userId: Equal(userId) },
+      { isDeleted: true, deletedDate: new Date() },
+    );
+  }
+
   public async softDeleteMyAllWithUpdate(userId: number): Promise<void> {
     await this.update(
       { userId: Equal(userId), isDeleted: false },

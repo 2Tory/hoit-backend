@@ -31,7 +31,7 @@ export default class ChatRoomRepository extends Repository<ChatRoom>{
 
   public async findByUserIdAndChatRoomId(userId: number, chatRoomId: number): Promise<ChatRoom> {
     return await this.createQueryBuilder('chatRoom')
-      .innerJoin(
+      .innerJoinAndSelect(
         'chatRoom.chatRoomMembers',
         'chatRoomMember',
         'chatRoomMember.userId = :userId AND chatRoomMember.isDeleted = false',
@@ -50,6 +50,12 @@ export default class ChatRoomRepository extends Repository<ChatRoom>{
     });
   }
 
+  public async softDeleteWithUpdate(chatRoomId: number): Promise<void> {
+    await this.update(
+      {chatRoomId, isDeleted: false},
+      {isDeleted: true, deletedDate: new Date()}
+    )
+  }
   public async softDeleteMyProjectChatWithUpdate(projectIds: number[]): Promise<void> {
     await this.update(
       {projectId: In(projectIds), isDeleted: false},

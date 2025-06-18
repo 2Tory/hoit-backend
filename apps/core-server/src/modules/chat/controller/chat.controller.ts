@@ -110,19 +110,21 @@ export default class ChatController {
    * 읽지 않은 채팅 조회
    */
   @MessagePattern('chat.unread')
-  public async findAllUnreadMessge(user: User) {}
+  public async findAllUnreadMessage(user: User) {}
 
   /**
    * 채팅방 나가기
    */
-  @MessagePattern('chat.soft.delete')
+  @MessagePattern('chat.room.member.soft.delete')
   public async softDelete(
     @Payload()
     data: {
       user: User;
       chatRoomId: number;
     },
-  ) {}
+  ) {
+    await this.chatService.softDeleteChatRoomMember(data.user, data.chatRoomId);
+  }
 
   /**
    * 채팅방 나가기

@@ -1,4 +1,4 @@
-import { ChatGroupDto, ChatIndividualDto, RequestChatSaveUserDto } from 'common-nestjs';
+import { ChatGroupDto, ChatIndividualDto, NotFoundException, RequestChatSaveUserDto } from 'common-nestjs';
 // ** Nest Imports
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 
@@ -13,6 +13,7 @@ import { NotFoundError } from 'rxjs';
 import { ChatMapper } from '../mapper/chat.mapper';
 import { ChatResponseMapper } from '../mapper/chat.response.mapper';
 import EngineerService from '../../engineer/service/engineer.service';
+import { Equal } from 'typeorm';
 
 // ** Utils Imports
 
@@ -37,6 +38,9 @@ export default class ChatService {
 
   /**
    * 프로젝트 개인 채팅방 생성
+   * @param user 로그인 user
+   * @param dto 개인 채팅방 정보 RequestChatSaveUserDto
+   * @returns 개인 채팅방 정보 ChatIndividualDto
    */
   @Transactional()
   public async saveUserRoom(user: User, dto: RequestChatSaveUserDto): Promise<ChatIndividualDto> {
@@ -71,6 +75,9 @@ export default class ChatService {
 
   /**
    * 프로젝트 그룹 채팅방 생성
+   * @param user 로그인 user 정보
+   * @param dto 그룹 채팅 정보 RequestChatSaveGroupDto
+   * @returns 그룹채팅 정보 ChatGroupDto
    */
   @Transactional()
   public async saveGroupRoom(user: User, dto: RequestChatSaveGroupDto): Promise<ChatGroupDto> {
@@ -120,6 +127,9 @@ export default class ChatService {
 
   /**
    * 채팅방 정보 조회
+   * @param user 로그인 user
+   * @param chatRoomId 채팅방 ID
+   * @returns 채팅그룹 정보 ChatGroupDto
    */
   public async findChatInfo(user: User, chatRoomId: number): Promise<ChatGroupDto> {
     // 채팅방 참여 여부 확인
@@ -130,15 +140,38 @@ export default class ChatService {
   }
 
   /**
+   * 채팅방 나가기
+   * @description chatRoomId 채팅방 나가기
+   */
+  @Transactional()
+  public async softDeleteChatRoomMember(user: User, chatRoomId: number): Promise<void> {
+    const userId = +user.userId
+    await this.validateChatRoomMember(userId, chatRoomId)
+    try {
+      const chatRoom= await this.chatRoomRepository.findOneByChatRoomId(chatRoomId)
+
+      if(!chatRoom) { throw new NotFoundException('채팅방을 찾을 수 없습니다.') }
+      const activeMembers = chatRoom.chatRoomMembers.filter(m => !m.isDeleted)
+      
+      await this.chatRoomMemberRepository.softDeleteWithUpdate(userId, chatRoomId)
+
+      if (activeMembers.length === 1 ) {
+        await this.chatRoomRepository.softDeleteWithUpdate(chatRoomId);
+      }
+    } catch (error) {
+      this.logger.error(error.stack)
+      if (error instanceof NotFoundError || error instanceof ForbiddenException) throw error
+      throw new InternalServerErrorException('채팅방 나가기 중 오류가 발생했습니다.')
+    }
+  }
+
+  /**
    * 회원탈퇴시 본인 참여 정보 및 메이커 프로젝트 채팅방 삭제
    * @param userId 유저 ID
    * @param projectIds 메이커 프로젝트 id 배열
    */
   @Transactional()
-  public async softDeletedMyChat(
-    userId: number,
-    projectIds: number[],
-  ): Promise<void> {
+  public async softDeletedMyChat(userId: number, projectIds: number[]): Promise<void> {
     try {
       const chatRoomIds = await this.chatRoomMemberRepository.findAllChatRoomId(
         userId,
@@ -195,7 +228,6 @@ export default class ChatService {
    */
   private async validateChatRoomMember(userId: number, chatRoomId: number): Promise<void> {
     const exist = await this.chatRoomRepository.findByUserIdAndChatRoomId(userId, chatRoomId);
-    console.log(exist)
     if (!exist)
       throw new ForbiddenException('해당 채팅방에 접근할 수 있는 권한이 없습니다.');
   }

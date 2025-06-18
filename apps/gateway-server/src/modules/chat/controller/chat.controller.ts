@@ -203,7 +203,7 @@ export default class ChatController {
     @Param('chatRoomId') chatRoomId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('chat.soft.delete', { user, chatRoomId })
+      .send('chat.room.member.soft.delete', { user, chatRoomId })
       .toPromise();
 
     return CommonResponse.createResponse({
