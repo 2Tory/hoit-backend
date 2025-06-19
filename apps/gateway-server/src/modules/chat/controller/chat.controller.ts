@@ -214,14 +214,14 @@ export default class ChatController {
   }
 
   @ApiOperation({ summary: '채팅방 멤버 내보내기' })
-  @Delete('/:chatRoomId/member/:userId')
+  @Delete('/:chatRoomId/:targetUserId')
   public async softDeleteMember(
     @GetUser() user: User,
     @Param('chatRoomId') chatRoomId: number,
-    @Param('userId') userId: number,
+    @Param('targetUserId') targetUserId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('chat.soft.delete.member', { user, chatRoomId, userId })
+      .send('chat.room.member.kick.soft.delete', { user, chatRoomId, targetUserId })
       .toPromise();
 
     return CommonResponse.createResponse({

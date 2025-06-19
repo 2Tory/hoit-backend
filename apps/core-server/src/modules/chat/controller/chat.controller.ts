@@ -129,13 +129,15 @@ export default class ChatController {
   /**
    * 채팅방 나가기
    */
-  @MessagePattern('chat.soft.delete.member')
+  @MessagePattern('chat.room.member.kick.soft.delete')
   public async softDeleteMember(
     @Payload()
     data: {
       user: User;
       chatRoomId: number;
-      userId: number;
+      targetUserId: number;
     },
-  ) {}
+  ) {
+    await this.chatService.softDeleteChatRoomMemberKick(data.user, data.chatRoomId, data.targetUserId)
+  }
 }

@@ -37,6 +37,15 @@ export default class ChatRoomRepository extends Repository<ChatRoom> {
       .getOne();
   }
 
+  public async findOneByMakerChatRoom(userId: number, chatRoomId: number): Promise<ChatRoom> {
+    return await this.createQueryBuilder('chatRoom')
+      .innerJoinAndSelect('chatRoom.chatRoomMembers', 'chatRoomMember','chatRoomMember.userId = :userId AND chatRoomMember.isDeleted = false', { userId })
+      .innerJoin('chatRoom.projectId', 'project', 'project.userId = :userId AND project.isDeleted = false', {userId})
+      .where('chatRoom.chatRoomId = :chatRoomId', { chatRoomId })
+      .andWhere('chatRoom.isDeleted = false')
+      .getOne();
+  }
+
   public async findByUserIdAndChatRoomId(
     userId: number,
     chatRoomId: number,
@@ -54,11 +63,11 @@ export default class ChatRoomRepository extends Repository<ChatRoom> {
   }
 
   public async findOneByChatRoomId(chatRoomId: number): Promise<ChatRoom> {
-    return await this.findOne({
-      where: { isDeleted: false, chatRoomId },
-      relations: ['projectId', 'chatRoomMembers', 'chatRoomMembers.userId'],
-      withDeleted: true,
-    });
+      return await this.findOne({
+        where: { isDeleted: false, chatRoomId },
+        relations: ['projectId', 'chatRoomMembers', 'chatRoomMembers.userId'],
+        withDeleted: true,
+      });
   }
 
   public async softDeleteWithUpdate(chatRoomId: number): Promise<void> {
