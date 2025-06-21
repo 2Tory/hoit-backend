@@ -21,6 +21,7 @@ import {
   ProjectMemberRole,
   RequestWbsChangeNameDto,
   RequestWbsCreateDto,
+  RequestWbsUpdateDto,
   User,
   WbsChangeNameDto,
   WbsCreateDto,
@@ -353,6 +354,74 @@ export default class WbsService {
       this.logger.error(error);
       throw new InternalServerErrorException(
         'WBS 조회 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  async updateWbs(user: User, dto: RequestWbsUpdateDto): Promise<WbsGetDto> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+        },
+      })
+      .toPromise();
+
+    console.log(project);
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    const userInfo = await this.userServiceClient
+      .send('project.find.member.role.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+          memberUid: project.memberUid,
+        },
+      })
+      .toPromise();
+
+    console.log(userInfo);
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
+    if (
+      !(
+        userInfo.role === ProjectMemberRole.CREATER ||
+        userInfo.role === ProjectMemberRole.LEADER
+      )
+    ) {
+      throw new ForbiddenException('권한이 없습니다.');
+    }
+
+    try {
+      const wbs = await this.wbsRepository.findOne({
+        where: { wbsId: dto.wbsId },
+      });
+      if (!wbs) {
+        throw new NotFoundException('WBS를 찾을 수 없습니다.');
+      }
+      await this.wbsRepository.updateWbs(
+        wbs,
+        dto.projectUid,
+        userInfo.uid,
+        userInfo.name,
+        dto,
+      );
+      return {
+        wbsId: wbs.wbsId,
+        title: wbs.title,
+        wbs: dto.wbs,
+      };
+    } catch (error) {
+      this.logger.error(error);
+      throw new InternalServerErrorException(
+        'WBS 수정 중 오류가 발생했습니다.',
       );
     }
   }

@@ -71,6 +71,7 @@ export * from './libs/dto/task/alarm/alarm.dto';
 export * from './libs/dto/task/wbs/wbs.create.dto';
 export * from './libs/dto/task/wbs/wbs.change.name.dto';
 export * from './libs/dto/task/wbs/wbs.get.dto';
+export * from './libs/dto/task/wbs/wbs.update.dto';
 
 // ** internal dto
 export * from './libs/dto/internal/request/project.internal.request.dto';

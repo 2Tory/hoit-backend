@@ -8,6 +8,7 @@ import {
   GetUser,
   RequestWbsChangeNameDto,
   RequestWbsCreateDto,
+  RequestWbsUpdateDto,
   User,
   WbsDto,
   WbsGetDto,
@@ -53,5 +54,13 @@ export default class WbsController {
     @Payload() payload: any,
   ): Promise<WbsGetDto> {
     return await this.Service.getWbs(user, payload);
+  }
+
+  @MessagePattern('wbs.update')
+  async updateWbs(
+    @GetUser() user: User,
+    @Payload() payload: RequestWbsUpdateDto,
+  ): Promise<WbsGetDto> {
+    return await this.Service.updateWbs(user, payload);
   }
 }

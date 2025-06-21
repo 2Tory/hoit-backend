@@ -28,6 +28,7 @@ import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
   GetUser,
+  RequestWbsUpdateDto,
   User,
   WbsChangeNameDto,
   WbsChangeNameResponseDto,
@@ -121,6 +122,22 @@ export default class WbsController {
     return CommonResponse.createResponse<WbsGetResponseDto>({
       data,
       message: 'WBS 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: 'WBS 수정' })
+  @ApiBody({ type: RequestWbsUpdateDto })
+  @ApiResponse({ type: WbsGetResponseDto })
+  @Patch('/:wbsId')
+  public async update(@GetUser() user: User): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('wbs.update', user)
+      .toPromise();
+
+    return CommonResponse.createResponse<WbsGetResponseDto>({
+      data,
+      message: 'WBS 수정 성공',
       statusCode: 200,
     });
   }
