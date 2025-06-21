@@ -1,16 +1,44 @@
 // ** Nest Imports
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Module Imports
 import WbsRepository from '../repository/wbs.repository';
+import TemplateRepository from '../../template/repository/template.repository';
+import TicketRepository from '../../ticket/repository/ticket.repository';
+import AuthorityRepository from '../../authority/repository/authority.repository';
+import HistoryRepository from '../../history/repository/history.repository';
+import ContentRepository from '../../content/repository/content.repository';
 
 // ** Utils Imports
 
 // ** Dto Imports
-
+import {
+  ForbiddenException,
+  HistoryStatusEnum,
+  InternalServerErrorException,
+  NotFoundException,
+  ProjectMemberRole,
+  RequestWbsChangeNameDto,
+  RequestWbsCreateDto,
+  User,
+  WbsChangeNameDto,
+  WbsCreateDto,
+  WbsGetDto,
+  WbsGetRequestDto,
+} from 'common-nestjs';
+import Wbs from '../domain/wbs.entity';
 @Injectable()
 export default class WbsService {
-  constructor(private readonly wbsRepository: WbsRepository) {}
+  constructor(
+    @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
+    private readonly wbsRepository: WbsRepository,
+    private readonly templateRepository: TemplateRepository,
+    private readonly ticketRepository: TicketRepository,
+    private readonly authorityRepository: AuthorityRepository,
+    private readonly historyRepository: HistoryRepository,
+    private readonly contentRepository: ContentRepository,
+  ) {}
 
   private logger = new Logger(WbsService.name);
 
@@ -35,5 +63,297 @@ export default class WbsService {
         createdDate: wbs.createdDate,
       };
     });
+  }
+
+  /**
+   * WBS 생성
+   */
+  async createWbs(user: User, dto: RequestWbsCreateDto): Promise<WbsCreateDto> {
+    try {
+      const project = await this.userServiceClient
+        .send('project.find.one.internal', {
+          user,
+          dto: {
+            projectUid: dto.projectUid,
+          },
+        })
+        .toPromise();
+
+      console.log(project);
+
+      if (!project) {
+        throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+      }
+
+      const userInfo = await this.userServiceClient
+        .send('project.find.member.role.internal', {
+          user,
+          dto: {
+            projectUid: dto.projectUid,
+            memberUid: project.memberUid,
+          },
+        })
+        .toPromise();
+
+      console.log(userInfo);
+
+      if (!userInfo) {
+        throw new NotFoundException('멤버를 찾을 수 없습니다.');
+      }
+
+      if (
+        !(
+          userInfo.role === ProjectMemberRole.CREATER ||
+          userInfo.role === ProjectMemberRole.LEADER
+        )
+      ) {
+        throw new ForbiddenException('권한이 없습니다.');
+      }
+
+      // wbs 생성
+      const wbs = await this.wbsRepository.create({
+        projectUid: dto.projectUid,
+        createrUid: project.memberUid,
+        createrName: userInfo.name,
+        title: '기본 WBS',
+      });
+
+      // 템플릿 사용 유무 확인
+      if (dto.templateId) {
+        const template = await this.templateRepository.findOne({
+          where: { templateId: dto.templateId },
+        });
+        if (!template) {
+          throw new NotFoundException('템플릿을 찾을 수 없습니다.');
+        }
+        // 템플릿 내용 으로 티켓 생성
+        const templateDescription = JSON.parse(template.description);
+        let depth1Order = 1;
+        let depth2Order = 1;
+        let depth3Order = 1;
+        templateDescription.forEach(async (depth1: any) => {
+          const depth1Ticket = await this.ticketRepository.create({
+            wbs: wbs,
+            projectUid: dto.projectUid,
+            title: depth1.name,
+            createrUid: project.memberUid,
+            createrName: userInfo.name,
+            order: depth1Order,
+          });
+          depth1.forEach(async (depth2: any) => {
+            const depth2Ticket = await this.ticketRepository.create({
+              wbs: wbs,
+              projectUid: dto.projectUid,
+              title: depth2.name,
+              createrUid: project.memberUid,
+              createrName: userInfo.name,
+              order: depth2Order,
+              parentId: depth1Ticket.ticketId,
+            });
+            depth2.forEach(async (depth3: any) => {
+              const ticket = await this.ticketRepository.create({
+                wbs: wbs,
+                projectUid: dto.projectUid,
+                title: depth3.name,
+                createrUid: project.memberUid,
+                createrName: userInfo.name,
+                order: depth3Order,
+                parentId: depth2Ticket.ticketId,
+              });
+              const content = await this.contentRepository.create({
+                ticket: ticket,
+                projectUid: dto.projectUid,
+                createrUid: project.memberUid,
+                createrName: userInfo.name,
+                title: depth3.name,
+              });
+              await this.historyRepository.create({
+                projectUid: dto.projectUid,
+                createrUid: project.memberUid,
+                createrName: userInfo.name,
+                status: HistoryStatusEnum.CREATE,
+                detail: `업무 '${ticket.title}'이(가) 생성되었습니다.`,
+                order: 1,
+                content: content,
+              });
+              depth3Order++;
+            });
+            depth3Order = 1;
+            depth2Order++;
+          });
+          depth2Order = 1;
+          depth1Order++;
+        });
+      }
+
+      return {
+        wbsId: wbs.wbsId,
+        title: wbs.title,
+        projectUid: wbs.projectUid,
+        createrUid: wbs.createrUid,
+        createrName: wbs.createrName,
+        createdDate: wbs.createdDate,
+      };
+    } catch (error) {
+      this.logger.error(error);
+      throw new InternalServerErrorException(
+        'WBS 생성 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
+   * WBS 제목 변경
+   */
+  async changeWbsTitle(
+    user: User,
+    dto: RequestWbsChangeNameDto,
+  ): Promise<WbsChangeNameDto> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    const userInfo = await this.userServiceClient
+      .send('project.find.member.role.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+          memberUid: project.memberUid,
+        },
+      })
+      .toPromise();
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
+    if (
+      !(
+        userInfo.role === ProjectMemberRole.CREATER ||
+        userInfo.role === ProjectMemberRole.LEADER
+      )
+    ) {
+      throw new ForbiddenException('권한이 없습니다.');
+    }
+
+    // wbs 제목 변경
+    try {
+      const wbs = await this.wbsRepository.findOne({
+        where: { wbsId: dto.wbsId },
+      });
+      if (!wbs) {
+        throw new NotFoundException('WBS를 찾을 수 없습니다.');
+      }
+      wbs.title = dto.title;
+      await this.wbsRepository.save(wbs);
+      return {
+        projectUid: wbs.projectUid,
+        wbsId: wbs.wbsId,
+        title: wbs.title,
+      };
+    } catch (error) {
+      this.logger.error(error);
+      throw new InternalServerErrorException(
+        'WBS 제목 변경 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
+   * WBS 조회
+   */
+  async getWbs(user: User, dto: WbsGetRequestDto): Promise<WbsGetDto> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트 멤버가 아닙니다.');
+    }
+
+    // wbs 조회
+    try {
+      const data = [];
+      const wbs = await this.wbsRepository.findOne({
+        where: { wbsId: dto.wbsId },
+      });
+      if (!wbs) {
+        throw new NotFoundException('WBS를 찾을 수 없습니다.');
+      }
+      const depth1Tickets = await this.ticketRepository.find({
+        where: { wbs: wbs, parentId: null },
+        order: { order: 'ASC' },
+      });
+      depth1Tickets.forEach(async (depth1Ticket) => {
+        data.push({
+          ticketId: depth1Ticket.ticketId,
+          title: depth1Ticket.title,
+          order: depth1Ticket.order,
+          children: [],
+        });
+        const depth2Tickets = await this.ticketRepository.find({
+          where: { wbs: wbs, parentId: depth1Ticket.ticketId },
+          order: { order: 'ASC' },
+        });
+        depth2Tickets.forEach(async (depth2Ticket) => {
+          data[data.length - 1].children.push({
+            ticketId: depth2Ticket.ticketId,
+            title: depth2Ticket.title,
+            order: depth2Ticket.order,
+            parentId: depth2Ticket.parentId,
+            children: [],
+          });
+          const depth3Tickets = await this.ticketRepository.find({
+            where: { wbs: wbs, parentId: depth2Ticket.ticketId },
+            order: { order: 'ASC' },
+          });
+          depth3Tickets.forEach(async (depth3Ticket) => {
+            const content = await this.contentRepository.findOne({
+              where: { ticket: depth3Ticket },
+            });
+            if (content) {
+              data[data.length - 1].children[
+                data[data.length - 1].children.length - 1
+              ].children.push({
+                ticketId: depth3Ticket.ticketId,
+                contentId: content.contentId,
+                title: depth3Ticket.title,
+                order: depth3Ticket.order,
+                parentId: depth3Ticket.parentId,
+                startDate: content.startDate,
+                endDate: content.endDate,
+                workerUid: content.workerUid,
+                workerName: content.workerName,
+                status: content.status,
+              });
+            }
+          });
+        });
+      });
+      return {
+        wbsId: wbs.wbsId,
+        title: wbs.title,
+        wbs: data,
+      };
+    } catch (error) {
+      this.logger.error(error);
+      throw new InternalServerErrorException(
+        'WBS 조회 중 오류가 발생했습니다.',
+      );
+    }
   }
 }

@@ -68,6 +68,9 @@ export * from './libs/dto/core/system/system.update.language.dto';
 
 export * from './libs/dto/task/wbs/wbs.dto';
 export * from './libs/dto/task/alarm/alarm.dto';
+export * from './libs/dto/task/wbs/wbs.create.dto';
+export * from './libs/dto/task/wbs/wbs.change.name.dto';
+export * from './libs/dto/task/wbs/wbs.get.dto';
 
 // ** internal dto
 export * from './libs/dto/internal/request/project.internal.request.dto';
@@ -124,6 +127,10 @@ export * from './libs/response/core/system/system.alarm.dto';
 export * from './libs/response/core/system/system.faq.dto';
 export * from './libs/response/core/system/system.language.dto';
 export * from './libs/response/core/system/system.theme.dto';
+
+export * from './libs/response/task/wbs/wbs.create.response.dto';
+export * from './libs/response/task/wbs/wbs.change.name.response.dto';
+export * from './libs/response/task/wbs/wbs.get.response.dto';
 
 // ** repository
 export * from './libs/repository/typeorm-ex.decorator';

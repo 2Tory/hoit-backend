@@ -1,5 +1,12 @@
 // ** Nest Imports
-import { Controller, Get, Inject, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Inject,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Module Imports
@@ -7,6 +14,7 @@ import { ClientProxy } from '@nestjs/microservices';
 // ** Swagger Imports
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiResponse,
   ApiTags,
@@ -20,7 +28,14 @@ import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
   GetUser,
-  User, WbsResponseDto,
+  User,
+  WbsChangeNameDto,
+  WbsChangeNameResponseDto,
+  WbsCreateDto,
+  WbsCreateResponseDto,
+  WbsGetRequestDto,
+  WbsGetResponseDto,
+  WbsResponseDto,
 } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
@@ -51,6 +66,61 @@ export default class WbsController {
     return CommonResponse.createResponse<WbsResponseDto>({
       data,
       message: 'WBS 전체 리스트 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
+   * WBS 생성
+   */
+  @ApiOperation({ summary: 'WBS 생성' })
+  @ApiBody({ type: WbsCreateDto })
+  @ApiResponse({ type: WbsCreateResponseDto })
+  @Post('/')
+  public async create(@GetUser() user: User): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('wbs.create', user)
+      .toPromise();
+
+    return CommonResponse.createResponse<WbsCreateResponseDto>({
+      data,
+      message: 'WBS 생성 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
+   * WBS 이름 수정
+   */
+  @ApiOperation({ summary: 'WBS 이름 수정' })
+  @ApiBody({ type: WbsChangeNameDto })
+  @ApiResponse({ type: WbsChangeNameResponseDto })
+  @Patch('/:wbsId')
+  public async changeName(@GetUser() user: User): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('wbs.change.name', user)
+      .toPromise();
+
+    return CommonResponse.createResponse<WbsChangeNameResponseDto>({
+      data,
+      message: 'WBS 이름 수정 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
+   * WBS 조회
+   */
+  @ApiOperation({ summary: 'WBS 조회' })
+  @ApiBody({ type: WbsGetRequestDto })
+  @ApiResponse({ type: WbsGetResponseDto })
+  @Get('/:wbsId')
+  public async get(@GetUser() user: User): Promise<any> {
+    const data = await this.taskServiceClient.send('wbs.get', user).toPromise();
+
+    return CommonResponse.createResponse<WbsGetResponseDto>({
+      data,
+      message: 'WBS 조회 성공',
       statusCode: 200,
     });
   }
