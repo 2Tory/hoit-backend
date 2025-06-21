@@ -46,6 +46,24 @@ export default class Content extends BaseTimeEntity {
     type: 'varchar',
     length: 100,
     nullable: false,
+    name: 'creater_uid',
+    comment: '생성자 uid',
+  })
+  createrUid: string;
+
+  @Column({
+    type: 'varchar',
+    length: 100,
+    nullable: false,
+    name: 'creater_name',
+    comment: '생성자 이름',
+  })
+  createrName: string;
+
+  @Column({
+    type: 'varchar',
+    length: 100,
+    nullable: true,
     name: 'worker_uid',
     comment: '작업자 uid',
   })
@@ -54,7 +72,7 @@ export default class Content extends BaseTimeEntity {
   @Column({
     type: 'varchar',
     length: 100,
-    nullable: false,
+    nullable: true,
     name: 'worker_name',
     comment: '작업자 이름',
   })
@@ -70,14 +88,31 @@ export default class Content extends BaseTimeEntity {
 
   @Column({
     type: 'text',
-    nullable: false,
+    nullable: true,
     comment: '내용',
   })
   detail: string;
 
   @Column({
+    type: 'datetime',
+    nullable: true,
+    comment: '시작일',
+    name: 'start_date',
+  })
+  startDate: Date | null;
+
+  @Column({
+    type: 'datetime',
+    nullable: true,
+    comment: '종료일',
+    name: 'end_date',
+  })
+  endDate: Date | null;
+
+  @Column({
     type: 'enum',
     enum: ContentPriorityEnum,
+    nullable: true,
     comment: '중요도',
   })
   priority: ContentPriorityEnum;
@@ -85,6 +120,7 @@ export default class Content extends BaseTimeEntity {
   @Column({
     type: 'enum',
     enum: ContentLevelEnum,
+    nullable: true,
     comment: '난이도',
   })
   level: ContentLevelEnum;
@@ -102,6 +138,7 @@ export default class Content extends BaseTimeEntity {
     type: 'enum',
     enum: ContentDelayEnum,
     name: 'delay_reason',
+    nullable: true,
     comment: '지연 사유',
   })
   delayReason: ContentDelayEnum;

@@ -14,7 +14,7 @@ export default class Template extends BaseTimeEntity {
     name: 'template_id',
     comment: '템플릿 PK',
   })
-  Id: number;
+  templateId: number;
 
   @Column({
     type: 'varchar',
