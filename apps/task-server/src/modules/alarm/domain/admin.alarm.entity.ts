@@ -33,7 +33,7 @@ export default class AdminAlarm extends BaseTimeEntity {
   @Column({
     type: 'varchar',
     length: 100,
-    nullable: false,
+    nullable: true,
     name: 'member_uid',
     comment: 'member uid',
   })
