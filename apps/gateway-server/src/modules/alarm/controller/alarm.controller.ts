@@ -1,11 +1,23 @@
 // ** Nest Imports
-import { Controller, Get, Inject } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Inject,
+  Param,
+  ParseIntPipe,
+  Put,
+} from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
 
 // ** Module Imports
 
 // ** Swagger Imports
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { ClientProxy } from '@nestjs/microservices';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 // ** Utils Imports
 
@@ -14,7 +26,10 @@ import {
   AlarmResponseDto,
   CommonResponse,
   createServerExceptionResponse,
-  createUnauthorizedResponse, GetUser, User, WbsResponseDto,
+  createUnauthorizedResponse,
+  GetUser,
+  ResponseDto,
+  User,
 } from 'common-nestjs';
 
 // ** Dto Imports
@@ -46,5 +61,21 @@ export default class AlarmController {
       message: '알림 전체 리스트 조회 성공',
       statusCode: 200,
     });
+  }
+
+  /**
+   * 알림 읽음 처리
+   * @returns 알림 읽음 처리 결과
+   */
+  @ApiOperation({ summary: '알림 읽음 처리' })
+  @ApiResponse({ type: ResponseDto })
+  @Put('/{alarmId}/read')
+  public async readAlarm(
+    @GetUser() user: User,
+    @Param('alarmId', ParseIntPipe) alarmId: number,
+  ): Promise<any> {
+    await this.taskServiceClient
+      .send('alarm.read', { user, alarmId })
+      .toPromise();
   }
 }
