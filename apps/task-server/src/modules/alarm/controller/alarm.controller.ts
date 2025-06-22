@@ -43,4 +43,18 @@ export default class AlarmController {
   ): Promise<void> {
     await this.alarmService.readAlarm(projectUid, memberUid, alarmId);
   }
+
+  /**
+   * 알림 전체 읽음 처리
+   * @param projectUid 프로젝트 UID
+   * @param memberUid 멤버 UID
+   */
+  @MessagePattern('alarm.read.all')
+  public async readAllAlarms(
+    projectUid: string,
+    memberUid: string,
+  ): Promise<void> {
+    const alarms = await this.alarmService.getAlarmList(projectUid, memberUid);
+      await this.alarmService.readAllAlarm(projectUid, memberUid);
+  }
 }
