@@ -20,7 +20,7 @@ import {
 @ApiTags('Template')
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
-@Controller({ path: '/', version: '1' })
+@Controller({ path: '/template', version: '1' })
 export default class TemplateController {
   constructor(
     @Inject('TASK_SERVICE') private readonly taskServiceClient: ClientProxy,

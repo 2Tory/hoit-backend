@@ -20,7 +20,7 @@ import {
 @ApiTags('Comment')
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
-@Controller({ path: '/', version: '1' })
+@Controller({ path: '/comment', version: '1' })
 export default class CommentController {
   constructor(
     @Inject('TASK_SERVICE') private readonly taskServiceClient: ClientProxy,

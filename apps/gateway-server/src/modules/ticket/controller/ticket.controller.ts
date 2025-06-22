@@ -20,7 +20,7 @@ import {
 @ApiTags('Ticket')
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
-@Controller({ path: '/', version: '1' })
+@Controller({ path: '/ticket', version: '1' })
 export default class TicketController {
   constructor(
     @Inject('TASK_SERVICE') private readonly taskServiceClient: ClientProxy,

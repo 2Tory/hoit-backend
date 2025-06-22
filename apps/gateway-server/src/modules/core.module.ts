@@ -20,6 +20,7 @@ import TemplateModule from './template/template.module';
 import WbsModule from './wbs/wbs.module';
 import MentionModule from './mention/mention.module';
 import StackModule from './stack/stack.module';
+import ContentModule from './content/content.module';
 
 @Module({
   imports: [
@@ -34,7 +35,7 @@ import StackModule from './stack/stack.module';
     EngineerModule,
     StackModule,
     AlarmModule,
-    CommentModule,
+    ContentModule,
     CommentModule,
     HistoryModule,
     IssueModule,

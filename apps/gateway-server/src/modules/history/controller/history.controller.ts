@@ -20,7 +20,7 @@ import {
 @ApiTags('History')
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
-@Controller({ path: '/', version: '1' })
+@Controller({ path: '/history', version: '1' })
 export default class HistoryController {
   constructor(
     @Inject('TASK_SERVICE') private readonly taskServiceClient: ClientProxy,

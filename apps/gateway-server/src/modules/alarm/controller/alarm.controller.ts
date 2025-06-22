@@ -38,7 +38,7 @@ import {
 @ApiBearerAuth('access-token')
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
-@Controller({ path: '/', version: '1' })
+@Controller({ path: '/alarm', version: '1' })
 export default class AlarmController {
   constructor(
     @Inject('TASK_SERVICE') private readonly taskServiceClient: ClientProxy,

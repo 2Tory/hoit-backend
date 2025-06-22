@@ -10,11 +10,25 @@ import Content from './domain/content.entity';
 import ContentRepository from './repository/content.repository';
 import ContentService from './service/content.service';
 import ContentController from './controller/content.controller';
+import AlarmModule from '../alarm/alarm.module';
+import TicketModule from '../ticket/ticket.module';
+import HistoryModule from '../history/history.module';
+import IssueModule from '../issue/issue.module';
+import { ClientProxyModule } from '../proxy/proxy.module';
+import WbsModule from '../wbs/wbs.module';
+import AuthorityModule from '../authority/authority.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Content]),
     TypeOrmExModule.forCustomRepository([ContentRepository]),
+    forwardRef(() => ClientProxyModule),
+    forwardRef(() => WbsModule),
+    forwardRef(() => AlarmModule),
+    forwardRef(() => TicketModule),
+    forwardRef(() => HistoryModule),
+    forwardRef(() => IssueModule),
+    forwardRef(() => AuthorityModule),
   ],
   exports: [TypeOrmExModule, TypeOrmModule, ContentService],
   controllers: [ContentController],
