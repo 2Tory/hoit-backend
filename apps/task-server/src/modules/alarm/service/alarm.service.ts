@@ -46,11 +46,33 @@ export default class AlarmService {
     });
 
     if (!alarm) {
-      this.logger.warn(`Alarm not found for ID: ${alarmId}`);
+      this.logger.warn(`알람을 찾을 수 없습니다: ${alarmId}`);
       return;
     }
 
     alarm.isChecked = true;
     await this.alarmRepository.save(alarm);
+  }
+
+  /**
+   * 알림 전체 읽음 처리
+   * @param projectUid 프로젝트 UID
+   * @param memberUid 멤버 UID
+   */
+  public async readAllAlarm(
+    projectUid: string,
+    memberUid: string,
+  ): Promise<void> {
+    const alarms = await this.getAlarmList(projectUid, memberUid);
+    if (alarms.length === 0) {
+      return;
+    }
+
+    for (const alarm of alarms) {
+      if (!alarm.isChecked) {
+        alarm.isChecked = true;
+        await this.alarmRepository.save(alarm);
+      }
+    }
   }
 }

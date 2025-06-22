@@ -68,7 +68,7 @@ export default class AlarmController {
    * @returns 알림 읽음 처리 결과
    */
   @ApiOperation({ summary: '알림 읽음 처리' })
-  @ApiResponse({ type: ResponseDto })
+  @ApiResponse({ type: CommonResponse })
   @Put('/{alarmId}/read')
   public async readAlarm(
     @GetUser() user: User,
@@ -77,5 +77,28 @@ export default class AlarmController {
     await this.taskServiceClient
       .send('alarm.read', { user, alarmId })
       .toPromise();
+
+    return CommonResponse.createResponseMessage({
+      message: '알림 읽음 처리 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
+   * 알림 전체 읽음 처리
+   * @returns 알림 전체 읽음 처리 결과
+   */
+  @ApiOperation({ summary: '알림 전체 읽음 처리' })
+  @ApiResponse({ type: CommonResponse })
+  @Put('/read')
+  public async readAllAlarms(@GetUser() user: User): Promise<any> {
+    await this.taskServiceClient
+      .send('alarm.read.all', user)
+      .toPromise();
+
+    return CommonResponse.createResponseMessage({
+      message: '알림 전체 읽음 처리 성공',
+      statusCode: 200,
+    });
   }
 }
