@@ -67,6 +67,7 @@ export * from './libs/dto/core/system/system.update.alarm.dto';
 export * from './libs/dto/core/system/system.update.language.dto';
 
 export * from './libs/dto/task/wbs/wbs.dto';
+export * from './libs/dto/task/alarm/alarm.dto';
 
 // ** utils
 export * from './libs/util/aes/index';
