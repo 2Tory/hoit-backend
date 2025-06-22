@@ -28,4 +28,19 @@ export default class AlarmController {
   ): Promise<any[]> {
     return await this.alarmService.getAlarmList(projectUid, memberUid);
   }
+
+  /**
+   * 알림 읽음 처리
+   * @param projectUid 프로젝트 UID
+   * @param memberUid 멤버 UID
+   * @param alarmId 알림 ID
+   */
+  @MessagePattern('alarm.read')
+  public async readAlarm(
+    projectUid: string,
+    memberUid: string,
+    alarmId: number,
+  ): Promise<void> {
+    await this.alarmService.readAlarm(projectUid, memberUid, alarmId);
+  }
 }

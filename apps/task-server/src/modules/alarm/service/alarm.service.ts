@@ -29,4 +29,28 @@ export default class AlarmService {
       order: { createdDate: 'DESC' },
     });
   }
+
+  /**
+   * 알림 읽음 처리
+   * @param projectUid 프로젝트 UID
+   * @param memberUid 멤버 UID
+   * @param alarmId 알림 ID
+   */
+  public async readAlarm(
+    projectUid: string,
+    memberUid: string,
+    alarmId: number,
+  ): Promise<void> {
+    const alarm = await this.alarmRepository.findOne({
+      where: { alarmId, projectUid, memberUid },
+    });
+
+    if (!alarm) {
+      this.logger.warn(`Alarm not found for ID: ${alarmId}`);
+      return;
+    }
+
+    alarm.isChecked = true;
+    await this.alarmRepository.save(alarm);
+  }
 }
