@@ -1,11 +1,14 @@
 // ** Nest Imports
 import {
+  Body,
   Controller,
   Get,
   Inject,
   Patch,
   Post,
   UseGuards,
+  Param,
+  Headers,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
@@ -18,9 +21,11 @@ import {
   ApiOperation,
   ApiResponse,
   ApiTags,
+  ApiParam,
 } from '@nestjs/swagger';
 
 // ** Utils Imports
+import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Response Imports
 import {
@@ -28,17 +33,15 @@ import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
   GetUser,
+  RequestWbsCreateDto,
   RequestWbsUpdateDto,
   User,
   WbsChangeNameDto,
   WbsChangeNameResponseDto,
-  WbsCreateDto,
   WbsCreateResponseDto,
-  WbsGetRequestDto,
   WbsGetResponseDto,
   WbsResponseDto,
 } from 'common-nestjs';
-import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Dto Imports
 
@@ -75,12 +78,15 @@ export default class WbsController {
    * WBS 생성
    */
   @ApiOperation({ summary: 'WBS 생성' })
-  @ApiBody({ type: WbsCreateDto })
+  @ApiBody({ type: RequestWbsCreateDto })
   @ApiResponse({ type: WbsCreateResponseDto })
   @Post('/')
-  public async create(@GetUser() user: User): Promise<any> {
+  public async create(
+    @GetUser() user: User,
+    @Body() dto: RequestWbsCreateDto,
+  ): Promise<any> {
     const data = await this.taskServiceClient
-      .send('wbs.create', user)
+      .send('wbs.create', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse<WbsCreateResponseDto>({
@@ -96,10 +102,13 @@ export default class WbsController {
   @ApiOperation({ summary: 'WBS 이름 수정' })
   @ApiBody({ type: WbsChangeNameDto })
   @ApiResponse({ type: WbsChangeNameResponseDto })
-  @Patch('/:wbsId')
-  public async changeName(@GetUser() user: User): Promise<any> {
+  @Patch('/changeName/:wbsId')
+  public async changeName(
+    @GetUser() user: User,
+    @Body() dto: WbsChangeNameDto,
+  ): Promise<any> {
     const data = await this.taskServiceClient
-      .send('wbs.change.name', user)
+      .send('wbs.change.name', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse<WbsChangeNameResponseDto>({
@@ -113,11 +122,17 @@ export default class WbsController {
    * WBS 조회
    */
   @ApiOperation({ summary: 'WBS 조회' })
-  @ApiBody({ type: WbsGetRequestDto })
+  @ApiParam({ name: 'wbsId', description: 'WBS ID' })
   @ApiResponse({ type: WbsGetResponseDto })
   @Get('/:wbsId')
-  public async get(@GetUser() user: User): Promise<any> {
-    const data = await this.taskServiceClient.send('wbs.get', user).toPromise();
+  public async get(
+    @GetUser() user: User,
+    @Param('wbsId') wbsId: number,
+    @Headers('projectUid') projectUid: string,
+  ): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('wbs.get', { user, dto: { projectUid, wbsId } })
+      .toPromise();
 
     return CommonResponse.createResponse<WbsGetResponseDto>({
       data,
@@ -130,9 +145,12 @@ export default class WbsController {
   @ApiBody({ type: RequestWbsUpdateDto })
   @ApiResponse({ type: WbsGetResponseDto })
   @Patch('/:wbsId')
-  public async update(@GetUser() user: User): Promise<any> {
+  public async update(
+    @GetUser() user: User,
+    @Body() dto: RequestWbsUpdateDto,
+  ): Promise<any> {
     const data = await this.taskServiceClient
-      .send('wbs.update', user)
+      .send('wbs.update', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse<WbsGetResponseDto>({

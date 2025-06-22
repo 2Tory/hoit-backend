@@ -12,6 +12,7 @@ import {
   User,
   WbsDto,
   WbsGetDto,
+  WbsGetRequestDto,
 } from 'common-nestjs';
 
 // ** Swagger Imports
@@ -34,33 +35,45 @@ export default class WbsController {
 
   @MessagePattern('wbs.create')
   async createWbs(
-    @GetUser() user: User,
-    @Payload() payload: RequestWbsCreateDto,
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestWbsCreateDto;
+    },
   ) {
-    return await this.Service.createWbs(user, payload);
+    return await this.Service.createWbs(data.user, data.dto);
   }
 
   @MessagePattern('wbs.change.name')
   async changeWbsName(
-    @GetUser() user: User,
-    @Payload() payload: RequestWbsChangeNameDto,
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestWbsChangeNameDto;
+    },
   ) {
-    return await this.Service.changeWbsTitle(user, payload);
+    return await this.Service.changeWbsTitle(data.user, data.dto);
   }
 
   @MessagePattern('wbs.get')
   async getWbs(
-    @GetUser() user: User,
-    @Payload() payload: any,
+    @Payload()
+    data: {
+      user: User;
+      dto: WbsGetRequestDto;
+    },
   ): Promise<WbsGetDto> {
-    return await this.Service.getWbs(user, payload);
+    return await this.Service.getWbs(data.user, data.dto);
   }
 
   @MessagePattern('wbs.update')
   async updateWbs(
-    @GetUser() user: User,
-    @Payload() payload: RequestWbsUpdateDto,
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestWbsUpdateDto;
+    },
   ): Promise<WbsGetDto> {
-    return await this.Service.updateWbs(user, payload);
+    return await this.Service.updateWbs(data.user, data.dto);
   }
 }

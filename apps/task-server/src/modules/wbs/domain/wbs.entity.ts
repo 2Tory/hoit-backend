@@ -51,6 +51,7 @@ export default class Wbs extends BaseTimeEntity {
     length: 200,
     nullable: false,
     comment: 'WBS 제목',
+    default: '기본 WBS',
   })
   title: string;
 

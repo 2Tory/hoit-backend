@@ -27,6 +27,7 @@ import {
   WbsCreateDto,
   WbsGetDto,
   WbsGetRequestDto,
+  ContentStatusEnum,
 } from 'common-nestjs';
 import Wbs from '../domain/wbs.entity';
 @Injectable()
@@ -80,8 +81,6 @@ export default class WbsService {
         })
         .toPromise();
 
-      console.log(project);
-
       if (!project) {
         throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
       }
@@ -96,11 +95,12 @@ export default class WbsService {
         })
         .toPromise();
 
-      console.log(userInfo);
-
       if (!userInfo) {
         throw new NotFoundException('멤버를 찾을 수 없습니다.');
       }
+
+      const createrUid = project.memberUid;
+      const createrName = userInfo.name;
 
       if (
         !(
@@ -111,12 +111,12 @@ export default class WbsService {
         throw new ForbiddenException('권한이 없습니다.');
       }
 
-      // wbs 생성
-      const wbs = await this.wbsRepository.create({
+      const wbs = await this.wbsRepository.save({
         projectUid: dto.projectUid,
-        createrUid: project.memberUid,
-        createrName: userInfo.name,
+        createrUid: createrUid,
+        createrName: createrName,
         title: '기본 WBS',
+        isDeleted: false,
       });
 
       // 템플릿 사용 유무 확인
@@ -134,49 +134,50 @@ export default class WbsService {
         let depth3Order = 1;
 
         for (const depth1 of templateDescription) {
-          const depth1Ticket = await this.ticketRepository.create({
+          const depth1Ticket = await this.ticketRepository.save({
             wbs: wbs,
             projectUid: dto.projectUid,
             title: depth1.name,
-            createrUid: project.memberUid,
-            createrName: userInfo.name,
+            createrUid: createrUid,
+            createrName: createrName,
             order: depth1Order,
+            parentId: null,
           });
 
           for (const depth2 of depth1) {
-            const depth2Ticket = await this.ticketRepository.create({
+            const depth2Ticket = await this.ticketRepository.save({
               wbs: wbs,
               projectUid: dto.projectUid,
               title: depth2.name,
-              createrUid: project.memberUid,
-              createrName: userInfo.name,
+              createrUid: createrUid,
+              createrName: createrName,
               order: depth2Order,
               parentId: depth1Ticket.ticketId,
             });
 
             for (const depth3 of depth2) {
-              const ticket = await this.ticketRepository.create({
+              const ticket = await this.ticketRepository.save({
                 wbs: wbs,
                 projectUid: dto.projectUid,
                 title: depth3.name,
-                createrUid: project.memberUid,
-                createrName: userInfo.name,
+                createrUid: createrUid,
+                createrName: createrName,
                 order: depth3Order,
                 parentId: depth2Ticket.ticketId,
               });
 
-              const content = await this.contentRepository.create({
+              const content = await this.contentRepository.save({
                 ticket: ticket,
                 projectUid: dto.projectUid,
-                createrUid: project.memberUid,
-                createrName: userInfo.name,
+                createrUid: createrUid,
+                createrName: createrName,
                 title: depth3.name,
               });
 
-              await this.historyRepository.create({
+              await this.historyRepository.save({
                 projectUid: dto.projectUid,
-                createrUid: project.memberUid,
-                createrName: userInfo.name,
+                createrUid: createrUid,
+                createrName: createrName,
                 status: HistoryStatusEnum.CREATE,
                 detail: `업무 '${ticket.title}'이(가) 생성되었습니다.`,
                 order: 1,
@@ -242,6 +243,10 @@ export default class WbsService {
       throw new NotFoundException('멤버를 찾을 수 없습니다.');
     }
 
+    // userInfo.uid가 없을 경우 project.memberUid 사용
+    const createrUid = project.memberUid;
+    const createrName = userInfo.name;
+
     if (
       !(
         userInfo.role === ProjectMemberRole.CREATER ||
@@ -306,29 +311,35 @@ export default class WbsService {
         throw new NotFoundException('WBS를 찾을 수 없습니다.');
       }
 
-      const depth1Tickets = await this.ticketRepository.find({
-        where: { wbs: wbs, parentId: null },
+      // 모든 티켓 조회하여 parentId 값 확인
+      const allTickets = await this.ticketRepository.find({
+        where: { wbs: { wbsId: wbs.wbsId } },
         order: { order: 'ASC' },
       });
 
+      // parentId가 null인 티켓만 필터링
+      const depth1Tickets = allTickets
+        .filter((ticket) => ticket.parentId === null)
+        .sort((a, b) => a.order - b.order);
+
       const wbsData = await Promise.all(
         depth1Tickets.map(async (depth1Ticket) => {
-          const depth2Tickets = await this.ticketRepository.find({
-            where: { wbs: wbs, parentId: depth1Ticket.ticketId },
-            order: { order: 'ASC' },
-          });
+          // depth2 티켓 필터링
+          const depth2Tickets = allTickets
+            .filter((ticket) => ticket.parentId === depth1Ticket.ticketId)
+            .sort((a, b) => a.order - b.order);
 
           const depth2Data = await Promise.all(
             depth2Tickets.map(async (depth2Ticket) => {
-              const depth3Tickets = await this.ticketRepository.find({
-                where: { wbs: wbs, parentId: depth2Ticket.ticketId },
-                order: { order: 'ASC' },
-              });
+              // depth3 티켓 필터링
+              const depth3Tickets = allTickets
+                .filter((ticket) => ticket.parentId === depth2Ticket.ticketId)
+                .sort((a, b) => a.order - b.order);
 
               const depth3Data = await Promise.all(
                 depth3Tickets.map(async (depth3Ticket) => {
                   const content = await this.contentRepository.findOne({
-                    where: { ticket: depth3Ticket },
+                    where: { ticket: { ticketId: depth3Ticket.ticketId } },
                   });
 
                   if (content) {
@@ -345,7 +356,18 @@ export default class WbsService {
                       status: content.status,
                     };
                   }
-                  return null;
+                  return {
+                    ticketId: depth3Ticket.ticketId,
+                    contentId: null,
+                    title: depth3Ticket.title,
+                    order: depth3Ticket.order,
+                    parentId: depth3Ticket.parentId,
+                    startDate: null,
+                    endDate: null,
+                    workerUid: null,
+                    workerName: null,
+                    status: null,
+                  };
                 }),
               );
 
@@ -392,8 +414,6 @@ export default class WbsService {
       })
       .toPromise();
 
-    console.log(project);
-
     if (!project) {
       throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
     }
@@ -408,11 +428,13 @@ export default class WbsService {
       })
       .toPromise();
 
-    console.log(userInfo);
-
     if (!userInfo) {
       throw new NotFoundException('멤버를 찾을 수 없습니다.');
     }
+
+    // userInfo.uid가 없을 경우 project.memberUid 사용
+    const createrUid = project.memberUid;
+    const createrName = userInfo.name;
 
     if (
       !(
@@ -430,14 +452,224 @@ export default class WbsService {
       if (!wbs) {
         throw new NotFoundException('WBS를 찾을 수 없습니다.');
       }
-      await this.wbsRepository.updateWbs(
-        wbs,
-        dto.projectUid,
-        userInfo.uid,
-        userInfo.name,
-        dto,
-      );
-      return await this.getWbs(
+
+      let depth1Order = 1;
+      let depth2Order = 1;
+      let depth3Order = 1;
+
+      for (const depth1 of dto.wbs) {
+        let depth1Ticket;
+
+        if (depth1.ticketId) {
+          depth1Ticket = await this.ticketRepository.findOne({
+            where: { ticketId: depth1.ticketId },
+          });
+        }
+
+        if (depth1Ticket) {
+          depth1Ticket.title = depth1.title;
+          depth1Ticket.order = depth1Order;
+          depth1Ticket.parentId = depth1.parentId;
+          await this.ticketRepository.save(depth1Ticket);
+        } else {
+          depth1Ticket = await this.ticketRepository.save({
+            wbs: wbs,
+            projectUid: dto.projectUid,
+            title: depth1.title,
+            createrUid: createrUid,
+            createrName: createrName,
+            order: depth1Order,
+            parentId: null,
+          });
+        }
+
+        for (const depth2 of depth1.children) {
+          let depth2Ticket;
+          if (depth2.ticketId) {
+            depth2Ticket = await this.ticketRepository.findOne({
+              where: { ticketId: depth2.ticketId },
+            });
+          }
+
+          if (depth2Ticket) {
+            depth2Ticket.title = depth2.title;
+            depth2Ticket.order = depth2Order;
+            depth2Ticket.parentId = depth1Ticket.ticketId;
+            await this.ticketRepository.save(depth2Ticket);
+          } else {
+            depth2Ticket = await this.ticketRepository.save({
+              wbs: wbs,
+              projectUid: dto.projectUid,
+              title: depth2.title,
+              createrUid: createrUid,
+              createrName: createrName,
+              order: depth2Order,
+              parentId: depth1Ticket.ticketId,
+            });
+          }
+
+          for (const depth3 of depth2.children) {
+            let depth3Ticket;
+            if (depth3.ticketId) {
+              depth3Ticket = await this.ticketRepository.findOne({
+                where: { ticketId: depth3.ticketId },
+              });
+            }
+
+            if (depth3Ticket) {
+              const content = await this.contentRepository.findOne({
+                where: { ticket: depth3Ticket },
+              });
+              if (content) {
+                let fastHistory = await this.historyRepository.findOne({
+                  where: { content: content },
+                  order: { order: 'DESC' },
+                });
+                if (!fastHistory) {
+                  fastHistory = await this.historyRepository.save({
+                    projectUid: dto.projectUid,
+                    createrUid: createrUid,
+                    createrName: createrName,
+                    status: HistoryStatusEnum.CREATE,
+                    detail: `업무 '${depth3Ticket.title}'이(가) 생성되었습니다.`,
+                    order: 1,
+                    content: content,
+                  });
+                }
+                let historyOrder = fastHistory.order;
+                if (content.title !== depth3.title) {
+                  await this.historyRepository.save({
+                    projectUid: dto.projectUid,
+                    createrUid: createrUid,
+                    createrName: createrName,
+                    status: HistoryStatusEnum.CHANGE,
+                    detail: `업무명이 '${content.title}'에서 '${depth3.title}'(으)로 수정되었습니다.`,
+                    order: ++historyOrder,
+                    content: content,
+                  });
+                  content.title = depth3.title;
+                }
+                if (content.startDate !== depth3.startDate) {
+                  await this.historyRepository.save({
+                    projectUid: dto.projectUid,
+                    createrUid: createrUid,
+                    createrName: createrName,
+                    status: HistoryStatusEnum.CHANGE,
+                    detail: `시작일이 '${content.startDate}'에서 '${depth3.startDate}'(으)로 수정되었습니다.`,
+                    order: ++historyOrder,
+                    content: content,
+                  });
+                  content.startDate = depth3.startDate;
+                }
+                if (content.endDate !== depth3.endDate) {
+                  await this.historyRepository.save({
+                    projectUid: dto.projectUid,
+                    createrUid: createrUid,
+                    createrName: createrName,
+                    status: HistoryStatusEnum.CHANGE,
+                    detail: `종료일이 '${content.endDate}'에서 '${depth3.endDate}'(으)로 수정되었습니다.`,
+                    order: ++historyOrder,
+                    content: content,
+                  });
+                  content.endDate = depth3.endDate;
+                }
+                if (content.workerUid !== depth3.workerUid) {
+                  await this.historyRepository.save({
+                    projectUid: dto.projectUid,
+                    createrUid: createrUid,
+                    createrName: createrName,
+                    status: HistoryStatusEnum.CHANGE,
+                    detail: `담당자가 '${content.workerName}'에서 '${depth3.workerName}'(으)로 수정되었습니다.`,
+                    order: ++historyOrder,
+                    content: content,
+                  });
+                  content.workerUid = depth3.workerUid;
+                  content.workerName = depth3.workerName;
+                }
+                if (content.status !== ContentStatusEnum[depth3.status]) {
+                  await this.historyRepository.save({
+                    projectUid: dto.projectUid,
+                    createrUid: createrUid,
+                    createrName: createrName,
+                    status: HistoryStatusEnum.CHANGE,
+                    detail: `업무 상태가 '${content.status}'에서 '${depth3.status}'(으)로 수정되었습니다.`,
+                    order: ++historyOrder,
+                    content: content,
+                  });
+                  content.status = ContentStatusEnum[depth3.status];
+                }
+
+                await this.contentRepository.save(content);
+              } else {
+                const content = await this.contentRepository.save({
+                  ticket: depth3Ticket,
+                  projectUid: dto.projectUid,
+                  createrUid: createrUid,
+                  createrName: createrName,
+                  title: depth3.title,
+                  startDate: depth3.startDate,
+                  endDate: depth3.endDate,
+                  workerUid: depth3.workerUid,
+                  workerName: depth3.workerName,
+                  status: ContentStatusEnum[depth3.status],
+                });
+                await this.historyRepository.save({
+                  projectUid: dto.projectUid,
+                  createrUid: createrUid,
+                  createrName: createrName,
+                  status: HistoryStatusEnum.CREATE,
+                  detail: `업무 '${depth3Ticket.title}'이(가) 생성되었습니다.`,
+                  order: 1,
+                  content: content,
+                });
+              }
+              depth3Ticket.title = depth3.title;
+              depth3Ticket.order = depth3Order;
+              depth3Ticket.parentId = depth2Ticket.ticketId;
+              await this.ticketRepository.save(depth3Ticket);
+            } else {
+              depth3Ticket = await this.ticketRepository.save({
+                wbs: wbs,
+                projectUid: dto.projectUid,
+                title: depth3.title,
+                createrUid: createrUid,
+                createrName: createrName,
+                order: depth3Order,
+                parentId: depth2Ticket.ticketId,
+              });
+
+              const content = await this.contentRepository.save({
+                ticket: depth3Ticket,
+                projectUid: dto.projectUid,
+                createrUid: createrUid,
+                createrName: createrName,
+                title: depth3.title,
+                startDate: depth3.startDate,
+                endDate: depth3.endDate,
+                workerUid: depth3.workerUid,
+                workerName: depth3.workerName,
+                status: ContentStatusEnum[depth3.status],
+              });
+              await this.historyRepository.save({
+                projectUid: dto.projectUid,
+                createrUid: createrUid,
+                createrName: createrName,
+                status: HistoryStatusEnum.CREATE,
+                detail: `업무 '${depth3Ticket.title}'이(가) 생성되었습니다.`,
+                order: 1,
+                content: content,
+              });
+            }
+            depth3Order++;
+          }
+          depth3Order = 1;
+          depth2Order++;
+        }
+        depth2Order = 1;
+        depth1Order++;
+      }
+
+      const wbsData = await this.getWbs(
         user,
         {
           projectUid: dto.projectUid,
@@ -445,6 +677,8 @@ export default class WbsService {
         },
         true,
       );
+
+      return wbsData;
     } catch (error) {
       this.logger.error(error);
       throw new InternalServerErrorException(

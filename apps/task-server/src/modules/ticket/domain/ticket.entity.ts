@@ -61,6 +61,7 @@ export default class Ticket extends BaseTimeEntity {
 
   @Column({
     type: 'int',
+    nullable: true,
     name: 'parent_id',
     comment: '부모 depth ticket_id',
   })
