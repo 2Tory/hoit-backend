@@ -15,8 +15,8 @@ export class RequestWbsUpdateDto {
   wbsId: number;
 
   @ApiProperty({
+    type: [Wbs1DepthDto],
     description: 'wbs 내용',
-    example: Wbs1DepthDto,
   })
   wbs: Wbs1DepthDto[];
 }

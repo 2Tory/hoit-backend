@@ -95,20 +95,20 @@ export class TicketDto {
   status: ContentStatusEnum;
 }
 
-export class Wbs1DepthDto extends WbsDepthDto {
-  @ApiProperty({
-    example: 1,
-    description: '하위 티켓',
-  })
-  children: Wbs2DepthDto[];
-}
-
 export class Wbs2DepthDto extends WbsDepthDto {
   @ApiProperty({
-    example: 1,
+    type: [TicketDto],
     description: '하위 티켓',
   })
   children: TicketDto[];
+}
+
+export class Wbs1DepthDto extends WbsDepthDto {
+  @ApiProperty({
+    type: [Wbs2DepthDto],
+    description: '하위 티켓',
+  })
+  children: Wbs2DepthDto[];
 }
 
 export class WbsGetDto {
@@ -124,6 +124,10 @@ export class WbsGetDto {
   })
   title: string;
 
+  @ApiProperty({
+    type: [Wbs1DepthDto],
+    description: 'WBS 구조',
+  })
   wbs: Wbs1DepthDto[];
 }
 

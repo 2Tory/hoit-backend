@@ -132,7 +132,8 @@ export default class WbsService {
         let depth1Order = 1;
         let depth2Order = 1;
         let depth3Order = 1;
-        templateDescription.forEach(async (depth1: any) => {
+
+        for (const depth1 of templateDescription) {
           const depth1Ticket = await this.ticketRepository.create({
             wbs: wbs,
             projectUid: dto.projectUid,
@@ -141,7 +142,8 @@ export default class WbsService {
             createrName: userInfo.name,
             order: depth1Order,
           });
-          depth1.forEach(async (depth2: any) => {
+
+          for (const depth2 of depth1) {
             const depth2Ticket = await this.ticketRepository.create({
               wbs: wbs,
               projectUid: dto.projectUid,
@@ -151,7 +153,8 @@ export default class WbsService {
               order: depth2Order,
               parentId: depth1Ticket.ticketId,
             });
-            depth2.forEach(async (depth3: any) => {
+
+            for (const depth3 of depth2) {
               const ticket = await this.ticketRepository.create({
                 wbs: wbs,
                 projectUid: dto.projectUid,
@@ -161,6 +164,7 @@ export default class WbsService {
                 order: depth3Order,
                 parentId: depth2Ticket.ticketId,
               });
+
               const content = await this.contentRepository.create({
                 ticket: ticket,
                 projectUid: dto.projectUid,
@@ -168,6 +172,7 @@ export default class WbsService {
                 createrName: userInfo.name,
                 title: depth3.name,
               });
+
               await this.historyRepository.create({
                 projectUid: dto.projectUid,
                 createrUid: project.memberUid,
@@ -178,13 +183,13 @@ export default class WbsService {
                 content: content,
               });
               depth3Order++;
-            });
+            }
             depth3Order = 1;
             depth2Order++;
-          });
+          }
           depth2Order = 1;
           depth1Order++;
-        });
+        }
       }
 
       return {
@@ -272,83 +277,102 @@ export default class WbsService {
   /**
    * WBS 조회
    */
-  async getWbs(user: User, dto: WbsGetRequestDto): Promise<WbsGetDto> {
-    const project = await this.userServiceClient
-      .send('project.find.one.internal', {
-        user,
-        dto: {
-          projectUid: dto.projectUid,
-        },
-      })
-      .toPromise();
+  async getWbs(
+    user: User,
+    dto: WbsGetRequestDto,
+    isInternal: boolean = false,
+  ): Promise<WbsGetDto> {
+    if (!isInternal) {
+      const project = await this.userServiceClient
+        .send('project.find.one.internal', {
+          user,
+          dto: {
+            projectUid: dto.projectUid,
+          },
+        })
+        .toPromise();
 
-    if (!project) {
-      throw new NotFoundException('프로젝트 멤버가 아닙니다.');
+      if (!project) {
+        throw new NotFoundException('프로젝트 멤버가 아닙니다.');
+      }
     }
 
     // wbs 조회
     try {
-      const data = [];
       const wbs = await this.wbsRepository.findOne({
         where: { wbsId: dto.wbsId },
       });
       if (!wbs) {
         throw new NotFoundException('WBS를 찾을 수 없습니다.');
       }
+
       const depth1Tickets = await this.ticketRepository.find({
         where: { wbs: wbs, parentId: null },
         order: { order: 'ASC' },
       });
-      depth1Tickets.forEach(async (depth1Ticket) => {
-        data.push({
-          ticketId: depth1Ticket.ticketId,
-          title: depth1Ticket.title,
-          order: depth1Ticket.order,
-          children: [],
-        });
-        const depth2Tickets = await this.ticketRepository.find({
-          where: { wbs: wbs, parentId: depth1Ticket.ticketId },
-          order: { order: 'ASC' },
-        });
-        depth2Tickets.forEach(async (depth2Ticket) => {
-          data[data.length - 1].children.push({
-            ticketId: depth2Ticket.ticketId,
-            title: depth2Ticket.title,
-            order: depth2Ticket.order,
-            parentId: depth2Ticket.parentId,
-            children: [],
-          });
-          const depth3Tickets = await this.ticketRepository.find({
-            where: { wbs: wbs, parentId: depth2Ticket.ticketId },
+
+      const wbsData = await Promise.all(
+        depth1Tickets.map(async (depth1Ticket) => {
+          const depth2Tickets = await this.ticketRepository.find({
+            where: { wbs: wbs, parentId: depth1Ticket.ticketId },
             order: { order: 'ASC' },
           });
-          depth3Tickets.forEach(async (depth3Ticket) => {
-            const content = await this.contentRepository.findOne({
-              where: { ticket: depth3Ticket },
-            });
-            if (content) {
-              data[data.length - 1].children[
-                data[data.length - 1].children.length - 1
-              ].children.push({
-                ticketId: depth3Ticket.ticketId,
-                contentId: content.contentId,
-                title: depth3Ticket.title,
-                order: depth3Ticket.order,
-                parentId: depth3Ticket.parentId,
-                startDate: content.startDate,
-                endDate: content.endDate,
-                workerUid: content.workerUid,
-                workerName: content.workerName,
-                status: content.status,
+
+          const depth2Data = await Promise.all(
+            depth2Tickets.map(async (depth2Ticket) => {
+              const depth3Tickets = await this.ticketRepository.find({
+                where: { wbs: wbs, parentId: depth2Ticket.ticketId },
+                order: { order: 'ASC' },
               });
-            }
-          });
-        });
-      });
+
+              const depth3Data = await Promise.all(
+                depth3Tickets.map(async (depth3Ticket) => {
+                  const content = await this.contentRepository.findOne({
+                    where: { ticket: depth3Ticket },
+                  });
+
+                  if (content) {
+                    return {
+                      ticketId: depth3Ticket.ticketId,
+                      contentId: content.contentId,
+                      title: depth3Ticket.title,
+                      order: depth3Ticket.order,
+                      parentId: depth3Ticket.parentId,
+                      startDate: content.startDate,
+                      endDate: content.endDate,
+                      workerUid: content.workerUid,
+                      workerName: content.workerName,
+                      status: content.status,
+                    };
+                  }
+                  return null;
+                }),
+              );
+
+              return {
+                ticketId: depth2Ticket.ticketId,
+                title: depth2Ticket.title,
+                order: depth2Ticket.order,
+                parentId: depth2Ticket.parentId,
+                children: depth3Data.filter((item) => item !== null),
+              };
+            }),
+          );
+
+          return {
+            ticketId: depth1Ticket.ticketId,
+            title: depth1Ticket.title,
+            order: depth1Ticket.order,
+            parentId: depth1Ticket.parentId,
+            children: depth2Data,
+          };
+        }),
+      );
+
       return {
         wbsId: wbs.wbsId,
         title: wbs.title,
-        wbs: data,
+        wbs: wbsData,
       };
     } catch (error) {
       this.logger.error(error);
@@ -413,11 +437,14 @@ export default class WbsService {
         userInfo.name,
         dto,
       );
-      return {
-        wbsId: wbs.wbsId,
-        title: wbs.title,
-        wbs: dto.wbs,
-      };
+      return await this.getWbs(
+        user,
+        {
+          projectUid: dto.projectUid,
+          wbsId: dto.wbsId,
+        },
+        true,
+      );
     } catch (error) {
       this.logger.error(error);
       throw new InternalServerErrorException(
