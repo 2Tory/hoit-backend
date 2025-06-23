@@ -77,23 +77,6 @@ export default class ChatController {
     });
   }
 
-  @ApiOperation({ summary: '유저 채팅방 조회' })
-  @Get('/user/:chatRoomId')
-  public async findUserChat(
-    @GetUser() user: User,
-    @Param('chatRoomId') chatRoomId: number,
-  ): Promise<any> {
-    const data = await this.userServiceClient
-      .send('chat.find.user', { user, chatRoomId })
-      .toPromise();
-
-    return CommonResponse.createResponse({
-      data,
-      message: '유저 채팅방 조회 성공',
-      statusCode: 200,
-    });
-  }
-
   @ApiOperation({ summary: '단체 채팅방 생성' })
   @ApiBody({ type: RequestChatSaveGroupDto })
   @Post('/group')
@@ -112,22 +95,6 @@ export default class ChatController {
     });
   }
 
-  @ApiOperation({ summary: '단체 채팅방 조회' })
-  @Get('/group/:chatRoomId')
-  public async findGroupChat(
-    @GetUser() user: User,
-    @Param('chatRoomId') chatRoomId: number,
-  ): Promise<any> {
-    const data = await this.userServiceClient
-      .send('chat.find.group', { user, chatRoomId })
-      .toPromise();
-
-    return CommonResponse.createResponse({
-      data,
-      message: '단체 채팅방 조회 성공',
-      statusCode: 200,
-    });
-  }
 
   @ApiOperation({ summary: '채팅방 정보 조회' })
   @Get('/info/:chatRoomId')
@@ -154,7 +121,7 @@ export default class ChatController {
     @Body() dto: RequestChatSendMessageDto,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('chat.send', { user, dto })
+      .send('chat.message.save', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse({

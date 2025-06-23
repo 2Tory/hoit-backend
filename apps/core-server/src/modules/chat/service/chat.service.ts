@@ -3,6 +3,7 @@ import {
   ChatIndividualDto,
   NotFoundException,
   RequestChatSaveUserDto,
+  RequestChatSendMessageDto,
 } from 'common-nestjs';
 // ** Nest Imports
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
@@ -27,6 +28,7 @@ import { ChatMapper } from '../mapper/chat.mapper';
 import { ChatResponseMapper } from '../mapper/chat.response.mapper';
 import EngineerService from '../../engineer/service/engineer.service';
 import { Equal } from 'typeorm';
+import ChatMessage from '../domain/chat-message.entity';
 
 // ** Utils Imports
 
@@ -173,6 +175,21 @@ export default class ChatService {
     return this.responseMapper.toChatInfoResponseDto(chat);
   }
 
+  @Transactional()
+  public async saveChatMessage(user: User, dto: RequestChatSendMessageDto): Promise<ChatMessage> {
+    try{
+      // 채팅방 참여 여부 확인
+      await this.validateMyChatParticipation(+user.userId, dto.chatRoomId)
+      const data = this.mapper.toChatMessageEntity(+user.userId, dto)
+      const chatMessage = await this.chatMessageRepository.save(data);
+      return chatMessage;
+    } catch (error) {
+      this.logger.error(error.stack)
+      if (error instanceof ForbiddenException) throw error
+      throw new InternalServerErrorException('채팅 전송 중 오류가 발생했습니다.')
+    }
+  }
+
   /**
    * 채팅방 나가기
    * @description chatRoomId 채팅방 나가기
@@ -219,20 +236,38 @@ export default class ChatService {
    * @description 본인이 메이커인 프로젝트 그룹 채팅방에서 채팅방 멤버 내보내기
    */
   @Transactional()
-  public async softDeleteChatRoomMemberKick(user: User, chatRoomId: number, targetUserId: number): Promise<void> {
-    const userId = +user.userId
+  public async softDeleteChatRoomMemberKick(
+    user: User,
+    chatRoomId: number,
+    targetUserId: number,
+  ): Promise<void> {
+    const userId = +user.userId;
     try {
-      const chatRoom = await this.chatRoomRepository.findOneByMakerChatRoom(userId, chatRoomId)
-      if(!chatRoom) throw new ForbiddenException('해당 채팅방에 접근할 수 있는 권한이 없습니다.')
-      await this.validateUserChatParticipation(targetUserId, chatRoomId)
+      const chatRoom = await this.chatRoomRepository.findOneByMakerChatRoom(
+        userId,
+        chatRoomId,
+      );
+      if (!chatRoom)
+        throw new ForbiddenException(
+          '해당 채팅방에 접근할 수 있는 권한이 없습니다.',
+        );
+      await this.validateUserChatParticipation(targetUserId, chatRoomId);
 
       // 멤버 내보내기
-      await this.chatRoomMemberRepository.softDeleteWithUpdate(targetUserId, chatRoomId)
-
+      await this.chatRoomMemberRepository.softDeleteWithUpdate(
+        targetUserId,
+        chatRoomId,
+      );
     } catch (error) {
-      this.logger.error(error.stack)
-      if(error instanceof ForbiddenException || error instanceof BadRequestException) throw error
-      throw new InternalServerErrorException('채팅방 멤버 내보내기 중 오류가 발생했습니다.')
+      this.logger.error(error.stack);
+      if (
+        error instanceof ForbiddenException ||
+        error instanceof BadRequestException
+      )
+        throw error;
+      throw new InternalServerErrorException(
+        '채팅방 멤버 내보내기 중 오류가 발생했습니다.',
+      );
     }
   }
 
@@ -273,7 +308,9 @@ export default class ChatService {
    * 프로젝트 그룹채팅방 여부 확인
    */
   private async hasGroupChatRoom(projectId: number): Promise<void> {
-    const exist = await this.chatRoomRepository.findOneGroupByProjectId(projectId,);
+    const exist = await this.chatRoomRepository.findOneGroupByProjectId(
+      projectId,
+    );
 
     if (exist)
       throw new ConflictException(
@@ -304,19 +341,35 @@ export default class ChatService {
    * 본인 채팅방 참여 여부 확인
    * @throw ForbiddenException 해당 채팅방에 접근할 수 있는 권한이 없습니다.
    */
-  private async validateMyChatParticipation(userId: number, chatRoomId: number): Promise<void> {
-    const exist = await this.chatRoomRepository.findByUserIdAndChatRoomId(userId,chatRoomId);
+  private async validateMyChatParticipation(
+    userId: number,
+    chatRoomId: number,
+  ): Promise<void> {
+    const exist = await this.chatRoomRepository.findByUserIdAndChatRoomId(
+      userId,
+      chatRoomId,
+    );
     if (!exist)
-      throw new ForbiddenException('해당 채팅방에 접근할 수 있는 권한이 없습니다.');
+      throw new ForbiddenException(
+        '해당 채팅방에 접근할 수 있는 권한이 없습니다.',
+      );
   }
 
   /**
    * 다른멤버 채팅방 참여 여부 확인
    * @throw BadRequestException 해당 유저는 채팅방에 참여하고 있지 않습니다.
    */
-  private async validateUserChatParticipation(targetId: number, chatRoomId: number): Promise<void> {
-    const exist = await this.chatRoomRepository.findByUserIdAndChatRoomId(targetId, chatRoomId);
+  private async validateUserChatParticipation(
+    targetId: number,
+    chatRoomId: number,
+  ): Promise<void> {
+    const exist = await this.chatRoomRepository.findByUserIdAndChatRoomId(
+      targetId,
+      chatRoomId,
+    );
     if (!exist)
-      throw new BadRequestException('해당 유저는 채팅방에 참여하고 있지 않습니다.');
+      throw new BadRequestException(
+        '해당 유저는 채팅방에 참여하고 있지 않습니다.',
+      );
   }
 }

@@ -11,6 +11,7 @@ import { ChatGroupDto, ChatIndividualDto, User } from 'common-nestjs';
 import { RequestChatSaveGroupDto } from 'common-nestjs';
 import { RequestChatSaveUserDto } from 'common-nestjs';
 import { RequestChatSendMessageDto } from 'common-nestjs';
+import ChatMessage from '../domain/chat-message.entity';
 
 // ** Swagger Imports
 
@@ -43,18 +44,6 @@ export default class ChatController {
   }
 
   /**
-   * 유저 채팅방 조회
-   */
-  @MessagePattern('chat.find.user')
-  public async findUserRoom(
-    @Payload()
-    data: {
-      user: User;
-      chatRoomId: number;
-    },
-  ) {}
-
-  /**
    * 단체 채팅방 생성
    */
   @MessagePattern('chat.save.group')
@@ -83,28 +72,18 @@ export default class ChatController {
   }
 
   /**
-   * 단체 채팅방 조회
-   */
-  @MessagePattern('chat.find.group')
-  public async findGroupRoom(
-    @Payload()
-    data: {
-      user: User;
-      chatRoomId: number;
-    },
-  ) {}
-
-  /**
    * 채팅 전송
    */
-  @MessagePattern('chat.send')
+  @MessagePattern('chat.message.save')
   public async sendMessage(
     @Payload()
     data: {
       user: User;
       dto: RequestChatSendMessageDto;
     },
-  ) {}
+  ): Promise<ChatMessage> {
+    return await this.chatService.saveChatMessage(data.user, data.dto);
+  }
 
   /**
    * 읽지 않은 채팅 조회
@@ -138,6 +117,10 @@ export default class ChatController {
       targetUserId: number;
     },
   ) {
-    await this.chatService.softDeleteChatRoomMemberKick(data.user, data.chatRoomId, data.targetUserId)
+    await this.chatService.softDeleteChatRoomMemberKick(
+      data.user,
+      data.chatRoomId,
+      data.targetUserId,
+    );
   }
 }

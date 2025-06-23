@@ -8,14 +8,6 @@ import { ChatRoomType } from '../../../enum/chat/chat-room.type.enum';
 import { IsEnum, IsNumber, IsString } from 'class-validator';
 
 export class RequestChatSendMessageDto {
-  @ApiProperty({
-    example: ChatRoomType.INDIVIDUAL,
-    description: '채팅방 타입',
-    enum: ChatRoomType,
-  })
-  @IsEnum(ChatRoomType)
-  chatRoomType: ChatRoomType;
-
   @ApiProperty({ example: 1, description: '채팅방 Id' })
   @IsNumber()
   chatRoomId: number;
