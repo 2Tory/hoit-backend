@@ -5,11 +5,6 @@ import { ApiProperty } from '@nestjs/swagger';
 import { ArrayNotEmpty, IsArray, IsNotEmpty, IsNumber } from 'class-validator';
 
 export class RequestSaveSupportDto {
-  @ApiProperty({ example: 1, description: '엔지니어 ID' })
-  @IsNumber()
-  @IsNotEmpty()
-  engineerId: number;
-
   @ApiProperty({ example: 1, description: '프로젝트 ID' })
   @IsNumber()
   @IsNotEmpty()

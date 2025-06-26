@@ -321,7 +321,7 @@ export default class EngineerService {
 
       const existing = await this.engineerSupportRepository.findOne({
         where: {
-          userId: dto.engineerId as any,
+          userId: user.userId as any,
           projectId: dto.projectId as any,
           partId: partId as any,
         },
@@ -338,7 +338,7 @@ export default class EngineerService {
       }
 
       const support = this.engineerSupportRepository.create({
-        userId: { userId: dto.engineerId },
+        userId: user.userId as any,
         projectId: { projectId: dto.projectId },
         partId: { partId },
         status: SupportStatus.REQUEST,
