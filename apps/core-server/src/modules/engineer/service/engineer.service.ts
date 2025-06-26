@@ -6,6 +6,7 @@ import EngineerProposalRepository from '../repository/engineer-proposal.reposito
 import EngineerSupportRepository from '../repository/engineer-support.repository';
 import ProjectRepository from '../../project/repository/project.repository';
 import UserRepository from '../../user/repository/user.repository';
+import ProjectMemberRepository from '../../project/repository/project-member.repository';
 
 // ** Utils Imports
 
@@ -15,6 +16,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
   ProjectEducation,
+  ProjectMemberRole,
   ProjectMemberSpot,
   ProposalStatus,
   RequestSaveProposalDto,
@@ -26,8 +28,8 @@ import {
   User,
 } from 'common-nestjs';
 import Career from '../../profile/domain/career.entity';
-import Project from '../../project/domain/project.entity';
 import { Transactional } from 'typeorm-transactional';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export default class EngineerService {
@@ -35,6 +37,7 @@ export default class EngineerService {
     private readonly engineerProposalRepository: EngineerProposalRepository,
     private readonly engineerSupportRepository: EngineerSupportRepository,
     private readonly projectRepository: ProjectRepository,
+    private readonly projectMemberRepository: ProjectMemberRepository,
     private readonly userRepository: UserRepository,
   ) {}
 
@@ -270,6 +273,30 @@ export default class EngineerService {
 
     proposal.proposalStatus = dto.proposalStatus;
     await this.engineerProposalRepository.save(proposal);
+
+    if (dto.proposalStatus === ProposalStatus.APPROVED) {
+      const exists = await this.projectMemberRepository.findOne({
+        where: {
+          userId: proposal.userId.userId as any,
+          projectId: proposal.projectId.projectId as any,
+          partId: proposal.partId.partId as any,
+        },
+      });
+
+      if (!exists) {
+        const member = this.projectMemberRepository.create({
+          projectMemberUid: uuidv4(),
+          userId: proposal.userId,
+          projectId: proposal.projectId,
+          partId: proposal.partId,
+          spot: ProjectMemberSpot.ENGINEER,
+          role: ProjectMemberRole.MEMBER,
+          colorCode: 'ffffff',
+        });
+
+        await this.projectMemberRepository.save(member);
+      }
+    }
 
     return {
       engineerProposalId: proposal.engineerProposalId,
