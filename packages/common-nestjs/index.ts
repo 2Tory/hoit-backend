@@ -75,6 +75,7 @@ export * from './libs/dto/task/wbs/wbs.update.dto';
 export * from './libs/dto/task/content/task.create.dto';
 export * from './libs/dto/task/content/task.update.dto';
 export * from './libs/dto/task/content/task.get.one.dto';
+export * from './libs/dto/task/authority/authority.dto';
 
 // ** internal dto
 export * from './libs/dto/internal/request/project.internal.request.dto';
@@ -157,6 +158,7 @@ export * from './libs/enum/alarm/alarm.type.enum';
 export * from './libs/enum/alarm/admin.alarm.type.enum';
 
 export * from './libs/enum/authority/authority.level.enum';
+export * from './libs/enum/authority/authority.step.enum';
 export * from './libs/enum/authority/authority.type.enum';
 
 export * from './libs/enum/content/content.level.enum';
