@@ -1,9 +1,8 @@
 // ** Nest Imports
-import { Controller, Get, Inject, Param } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Put } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Module Imports
-
 // ** Swagger Imports
 import {
   ApiBearerAuth,
@@ -13,10 +12,10 @@ import {
 } from '@nestjs/swagger';
 
 // ** Utils Imports
-
 // ** Response Imports
 import {
   AuthorityResponseDto,
+  AuthorityUpdateRequestDto,
   CommonResponse,
   createServerExceptionResponse,
   createUnauthorizedResponse,
@@ -69,6 +68,25 @@ export default class AuthorityController {
     return CommonResponse.createResponse({
       data,
       message: '프로젝트 권한 목록 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
+   * 프로젝트 권한 수정
+   * @param request 권한 수정 요청 DTO
+   */
+  @ApiOperation({ summary: '프로젝트 권한 수정' })
+  @Put('/')
+  public async updateAuthority(
+    @Body('request') request: AuthorityUpdateRequestDto,
+  ): Promise<any> {
+    await this.taskServiceClient
+      .send('authority.update', request)
+      .toPromise();
+
+    return CommonResponse.createResponseMessage({
+      message: '프로젝트 권한 수정 성공',
       statusCode: 200,
     });
   }

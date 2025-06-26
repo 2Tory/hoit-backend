@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 // ** Custom Module Imports
 import AuthorityRepository from '../repository/authority.repository';
@@ -7,6 +7,7 @@ import AuthorityRepository from '../repository/authority.repository';
 // ** Utils Imports
 
 // ** Dto Imports
+import { AuthorityLevelEnum } from 'common-nestjs';
 
 @Injectable()
 export default class AuthorityService {
@@ -40,5 +41,24 @@ export default class AuthorityService {
       where: { projectUid, isTemplate: false },
       order: { createdDate: 'DESC' },
     });
+  }
+
+  /**
+   * 권한 수정
+   * @param authorityId 권한 ID
+   * @param level 권한 레벨
+   */
+  public async updateAuthority(authorityId: number, level: AuthorityLevelEnum): Promise<any> {
+    try {
+      const authority = await this.authorityRepository.findOneBy({ authorityId });
+      if (!authority) {
+        throw new NotFoundException(`authority ID ${authorityId} 를 찾을 수 없습니다.`);
+      }
+      authority.level = level;
+      return await this.authorityRepository.save(authority);
+    } catch (error) {
+      this.logger.error(`Error updating authority with ID ${authorityId}`, error);
+      throw error;
+    }
   }
 }
