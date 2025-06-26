@@ -386,6 +386,28 @@ export default class EngineerService {
 
     if (dto.status === SupportStatus.APPROVE) {
       support.support = SupportRole.CONFIRM;
+
+      const exists = await this.projectMemberRepository.findOne({
+        where: {
+          userId: support.userId.userId as any,
+          projectId: support.projectId.projectId as any,
+          partId: support.partId.partId as any,
+        },
+      });
+
+      if (!exists) {
+        const member = this.projectMemberRepository.create({
+          projectMemberUid: uuidv4(),
+          userId: support.userId,
+          projectId: support.projectId,
+          partId: support.partId,
+          spot: ProjectMemberSpot.ENGINEER,
+          role: ProjectMemberRole.MEMBER,
+          colorCode: 'ffffff',
+        });
+
+        await this.projectMemberRepository.save(member);
+      }
     }
 
     await this.engineerSupportRepository.save(support);
