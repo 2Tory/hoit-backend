@@ -1,5 +1,6 @@
 // ** Nest Imports
 import { Controller } from '@nestjs/common';
+import { MessagePattern } from '@nestjs/microservices';
 
 // ** Module Imports
 import AuthorityService from '../service/authority.service';
@@ -13,4 +14,14 @@ import AuthorityService from '../service/authority.service';
 @Controller({ path: '/', version: '1' })
 export default class AuthorityController {
   constructor(private readonly authorityService: AuthorityService) {}
+
+  /**
+   * 권한 목록 조회
+   * @param projectUid 프로젝트 UID
+   * @returns 권한 목록
+   */
+  @MessagePattern('authority.find.all')
+  public async getAuthorityList(projectUid: string): Promise<any[]> {
+    return await this.authorityService.getAuthorityList(projectUid);
+  }
 }

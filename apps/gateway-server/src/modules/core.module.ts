@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 // ** Custom Module Imports
 import UserModule from './user/user.module';
 import AuthModule from './auth/auth.module';
+import AuthorityModule from './authority/authority.module';
 import ProfileModule from './profile/profile.module';
 import InteractionModule from './interaction/interaction.module';
 import PortfolioModule from './portfolio/portfolio.module';
@@ -43,6 +44,7 @@ import ContentModule from './content/content.module';
     TemplateModule,
     TicketModule,
     WbsModule,
+    AuthorityModule,
   ],
   providers: [],
   exports: [],

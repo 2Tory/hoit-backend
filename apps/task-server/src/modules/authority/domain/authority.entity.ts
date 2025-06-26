@@ -5,7 +5,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import {
-  AuthorityLevelEnum,
+  AuthorityLevelEnum, AuthorityStepEnum,
   AuthorityTypeEnum,
   BaseTimeEntity,
 } from 'common-nestjs';
@@ -28,6 +28,14 @@ export default class Authority extends BaseTimeEntity {
     comment: '프로젝트 uid',
   })
   projectUid: string;
+
+  @Column({
+    type: 'enum',
+    enum: AuthorityStepEnum,
+    nullable: false,
+    comment: '권한 단계',
+  })
+  step: AuthorityStepEnum;
 
   @Column({
     type: 'enum',
