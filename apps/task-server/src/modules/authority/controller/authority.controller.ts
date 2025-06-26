@@ -10,6 +10,7 @@ import AuthorityService from '../service/authority.service';
 // ** Utils Imports
 
 // ** Response Imports
+import { AuthorityUpdateRequestDto } from 'common-nestjs';
 
 @Controller({ path: '/', version: '1' })
 export default class AuthorityController {
@@ -32,5 +33,14 @@ export default class AuthorityController {
   @MessagePattern('authority.find.all')
   public async getAuthorityList(projectUid: string): Promise<any[]> {
     return await this.authorityService.getAuthorityList(projectUid);
+  }
+
+  /**
+   * 권한 수정
+   * @param request 권한 수정 요청 DTO
+   */
+  @MessagePattern('authority.update')
+  public async updateAuthority(request: AuthorityUpdateRequestDto): Promise<any> {
+    return await this.authorityService.updateAuthority(request.authorityId, request.level);
   }
 }

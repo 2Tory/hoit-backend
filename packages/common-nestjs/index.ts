@@ -76,6 +76,7 @@ export * from './libs/dto/task/content/task.create.dto';
 export * from './libs/dto/task/content/task.update.dto';
 export * from './libs/dto/task/content/task.get.one.dto';
 export * from './libs/dto/task/authority/authority.dto';
+export * from './libs/dto/task/authority/authority.update.dto';
 
 // ** internal dto
 export * from './libs/dto/internal/request/project.internal.request.dto';
