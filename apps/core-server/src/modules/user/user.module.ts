@@ -40,7 +40,7 @@ import ChatModule from '../chat/chat.module';
     forwardRef(() => EngineerModule),
     forwardRef(() => ChatModule),
   ],
-  exports: [UserService],
+  exports: [UserService, TypeOrmExModule],
   controllers: [UserController],
   providers: [UserService],
 })

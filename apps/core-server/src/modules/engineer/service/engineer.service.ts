@@ -5,6 +5,7 @@ import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
 import EngineerProposalRepository from '../repository/engineer-proposal.repository';
 import EngineerSupportRepository from '../repository/engineer-support.repository';
 import ProjectRepository from '../../project/repository/project.repository';
+import UserRepository from '../../user/repository/user.repository';
 
 // ** Utils Imports
 
@@ -34,6 +35,7 @@ export default class EngineerService {
     private readonly engineerProposalRepository: EngineerProposalRepository,
     private readonly engineerSupportRepository: EngineerSupportRepository,
     private readonly projectRepository: ProjectRepository,
+    private readonly userRepository: UserRepository,
   ) {}
 
   private logger = new Logger(EngineerService.name);
@@ -171,6 +173,16 @@ export default class EngineerService {
    * 프로젝트 참여 제안 요청
    */
   public async saveProposal(user: User, dto: RequestSaveProposalDto) {
+    const engineer = await this.userRepository.findOne({
+      where: {
+        userId: dto.engineerId,
+      },
+    });
+
+    if (!engineer) {
+      throw new NotFoundException('해당 엔지니어 정보를 찾을 수 없습니다.');
+    }
+
     const project = await this.validateProjectAndParts(
       dto.projectId,
       dto.partIds,
@@ -380,13 +392,25 @@ export default class EngineerService {
   /**
    * 프로젝트 제안 및 참여 요청 여부 확인
    */
-  public async hasSupportOrProposal(userId: number, projectId: number): Promise<void> {
-    const support = await this.engineerSupportRepository.findOneByUserAndProject(userId, projectId)
-    const proposal = await this.engineerProposalRepository.findOneByUserAndProject(userId, projectId)
+  public async hasSupportOrProposal(
+    userId: number,
+    projectId: number,
+  ): Promise<void> {
+    const support =
+      await this.engineerSupportRepository.findOneByUserAndProject(
+        userId,
+        projectId,
+      );
+    const proposal =
+      await this.engineerProposalRepository.findOneByUserAndProject(
+        userId,
+        projectId,
+      );
 
-    if(!support && !proposal) {
-      throw new BadRequestException('해당 프로젝트에 대한 제안 또는 참여 요청이 존재하지 않습니다.');
-
+    if (!support && !proposal) {
+      throw new BadRequestException(
+        '해당 프로젝트에 대한 제안 또는 참여 요청이 존재하지 않습니다.',
+      );
     }
   }
 
@@ -407,7 +431,7 @@ export default class EngineerService {
     const validPart = new Map(project.parts.map((p) => [p.partId, p.part]));
     const invalid = partIds.filter((id) => !validPart.has(id));
     if (invalid.length > 0) {
-      throw new BadRequestException(`잘못된 포지션 ID: ${invalid.join(', ')}`);
+      throw new BadRequestException(`잘못된 파트 ID: ${invalid.join(', ')}`);
     }
 
     return { validPart };
