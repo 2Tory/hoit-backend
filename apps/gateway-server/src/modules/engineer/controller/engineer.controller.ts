@@ -12,9 +12,11 @@ import {
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
-import { RequestSaveProposalDto } from 'common-nestjs';
+import {
+  RequestSaveProposalDto,
+  RequestUpdateProposalDto,
+} from 'common-nestjs';
 import { RequestSaveSupportDto } from 'common-nestjs';
-import { RequestUpdateProposalDto } from 'common-nestjs';
 import { RequestUpdateSupportDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
@@ -91,7 +93,7 @@ export default class EngineerController {
 
   @ApiOperation({ summary: '프로젝트 참여 제안 상태 변경' })
   @ApiBody({ type: RequestUpdateProposalDto })
-  @Patch('/')
+  @Patch('/proposal')
   public async updateProposal(
     @GetUser() user: User,
     @Body() dto: RequestUpdateProposalDto,
