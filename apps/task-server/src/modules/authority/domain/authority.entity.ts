@@ -62,6 +62,15 @@ export default class Authority extends BaseTimeEntity {
   })
   isDeleted: boolean;
 
+  @Column({
+    type: 'tinyint',
+    default: 0,
+    name: 'is_template',
+    nullable: false,
+    comment: '템플릿 여부',
+  })
+  isTemplate: boolean;
+
   @DeleteDateColumn({ name: 'deleted_date', nullable: true })
   deletedDate: Date;
 }

@@ -35,11 +35,30 @@ export default class AuthorityController {
   ) {}
 
   /**
+   * 프로젝트 권한 템플릿 조회
+   * @returns 권한 템플릿 목록
+   */
+  @ApiOperation({ summary: '프로젝트 권한 템플릿 조회' })
+  @ApiResponse({ type: AuthorityResponseDto, isArray: true })
+  @Get('/')
+  public async findTemplate(): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('authority.find.template', {})
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 권한 템플릿 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
    * 권한 목록 조회
    * @param projectUid 프로젝트 UID
    * @returns 권한 목록
    */
-  @ApiOperation({ summary: '권한 템플릿 리스트 조회' })
+  @ApiOperation({ summary: '프로젝트 권한 리스트 조회' })
   @ApiResponse({ type: AuthorityResponseDto, isArray: true })
   @Get('/:projectUid')
   public async findAll(@Param('projectUid') projectUid: string): Promise<any> {
@@ -49,7 +68,7 @@ export default class AuthorityController {
 
     return CommonResponse.createResponse({
       data,
-      message: '권한 목록 조회 성공',
+      message: '프로젝트 권한 목록 조회 성공',
       statusCode: 200,
     });
   }
