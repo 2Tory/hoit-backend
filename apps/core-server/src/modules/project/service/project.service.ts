@@ -141,10 +141,11 @@ export default class ProjectService {
    * 프로젝트 정보 조회
    */
   public async findOneProject(user: User, projectId: number) {
+    console.log(user, projectId);
     const project = await this.projectRepository.findOne({
       where: {
         projectId,
-        userId: +user.userId as any,
+        userId: user.userId as any,
         isDeleted: false,
       },
       relations: [
@@ -173,8 +174,8 @@ export default class ProjectService {
     }));
 
     const members = project.projectMembers.map((member) => ({
-      name: member.userId.name,
-      part: member.partId.part ?? null,
+      name: member.userId?.name ?? null,
+      part: member.partId?.part ?? null,
       role: member.role,
       spot: member.spot,
     }));
@@ -533,7 +534,9 @@ export default class ProjectService {
    * @description 회원탈퇴시 최근 검색어 전체 삭제
    */
   public async softDeleteWithUpdateByUserId(userId: number): Promise<void> {
-    await this.projectSearchKeywordRepository.softDeleteWithUpdateByUserId(userId);
+    await this.projectSearchKeywordRepository.softDeleteWithUpdateByUserId(
+      userId,
+    );
   }
 
   /**
