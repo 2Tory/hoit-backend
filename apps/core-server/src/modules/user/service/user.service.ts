@@ -146,14 +146,15 @@ export default class UserService {
    * 비밀번호 변경
    * @description: 유저의 비밀번호를 변경합니다.
    */
-  public async updatePassword(userId: User, dto: RequestUserPasswordDto) {
+  public async updatePassword(user: User, dto: RequestUserPasswordDto) {
     const { password, passwordSalts } = await generatePassword(dto.password);
 
     const local = await this.accountLocalRepository.findOne({
-      where: { userId },
+      where: {
+        userId: user.userId as any,
+      },
     });
 
-    console.log('local', local);
     if (!local) throw new NotFoundException('로컬 계정을 찾을 수 없습니다.');
 
     local.password = password;
@@ -270,7 +271,9 @@ export default class UserService {
       // 프로젝트 요청 및 제안 제거
       await this.engineerService.softDeleteSupport(user.userId);
       // 프로젝트 제거
-      const projectIds = await this.projectService.softDeleteMyProjectData(user.userId);
+      const projectIds = await this.projectService.softDeleteMyProjectData(
+        user.userId,
+      );
       // 채팅정보 제거
       await this.chatService.softDeletedMyChat(user.userId);
       // 포트포리오 제거
@@ -279,7 +282,11 @@ export default class UserService {
       const profileId = await this.profileService.softDelete(user.userId);
       // 관심, 차단 제거
       if (profileId !== -1) {
-        await this.interactionService.softDeleteMyInteractions(user.userId, profileId,projectIds);
+        await this.interactionService.softDeleteMyInteractions(
+          user.userId,
+          profileId,
+          projectIds,
+        );
       }
 
       // 최근검색어 삭제
