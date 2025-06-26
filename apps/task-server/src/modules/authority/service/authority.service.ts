@@ -10,10 +10,25 @@ import AuthorityRepository from '../repository/authority.repository';
 
 @Injectable()
 export default class AuthorityService {
-  constructor(private readonly authorityRepository: AuthorityRepository) {
-  }
+  constructor(private readonly authorityRepository: AuthorityRepository) {}
 
   private logger = new Logger(AuthorityService.name);
+
+  /**
+   * 프로젝트 권한 템플릿 조회
+   * @returns 권한 템플릿 목록
+   */
+  public async findTemplate(): Promise<any> {
+    try {
+      return await this.authorityRepository.find({
+        where: { isTemplate: true },
+        order: { createdDate: 'DESC' },
+      });
+    } catch (error) {
+      this.logger.error('Error fetching authority templates', error);
+      throw error;
+    }
+  }
 
   /**
    * 권한 목록 조회
@@ -22,8 +37,8 @@ export default class AuthorityService {
    */
   public async getAuthorityList(projectUid: string): Promise<any[]> {
     return await this.authorityRepository.find({
-      where: { projectUid },
+      where: { projectUid, isTemplate: false },
       order: { createdDate: 'DESC' },
     });
   }
-  }
+}
