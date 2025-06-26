@@ -88,9 +88,9 @@ export default class UserController {
    */
   @MessagePattern('user.update.password')
   public async updatePassword(
-    @Payload() data: { userId: User; dto: RequestUserPasswordDto },
+    @Payload() data: { user: User; dto: RequestUserPasswordDto },
   ) {
-    return await this.userService.updatePassword(data.userId, data.dto);
+    return await this.userService.updatePassword(data.user, data.dto);
   }
 
   /**

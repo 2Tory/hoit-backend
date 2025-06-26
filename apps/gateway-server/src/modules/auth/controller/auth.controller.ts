@@ -23,7 +23,13 @@ import {
 import AuthService from '../service/auth.service';
 
 // ** Swagger Imports
-import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 // ** Utils Imports
 import JwtAccessGuard from '../passport/auth.jwt-access.guard';
@@ -143,7 +149,8 @@ export default class AuthController {
   }
 
   @ApiOperation({ summary: '비밀번호 변경' })
-  @ApiBody({ type: RequestVerifyCodeDto })
+  @ApiBody({ type: RequestUserPasswordDto })
+  @ApiBearerAuth('access-token')
   @UseGuards(JwtAccessGuard)
   @Patch('/')
   public async updatePassword(
@@ -152,8 +159,8 @@ export default class AuthController {
   ): Promise<any> {
     const response = await this.userServiceClient
       .send('user.update.password', {
+        user,
         dto,
-        userId: user.userId,
       })
       .toPromise();
 
@@ -166,23 +173,23 @@ export default class AuthController {
     });
   }
 
-    @ApiOperation({ summary: '비밀번호 확인' })
-    @ApiBody({ type: RequestUserValidatePasswordDto })
-    @Post('/user/password')
-    public async validatePassword(
-      @GetUser() user: User,
-      @Body() dto: RequestUserValidatePasswordDto,
-    ): Promise<any> {
-      const data = await this.userServiceClient
-        .send('user.validate.password', { user, dto })
-        .toPromise();
-  
-      return CommonResponse.createResponse({
-        data,
-        message: '비밀번호 확인 성공',
-        statusCode: 200,
-      });
-    }
+  @ApiOperation({ summary: '비밀번호 확인' })
+  @ApiBody({ type: RequestUserValidatePasswordDto })
+  @Post('/user/password')
+  public async validatePassword(
+    @GetUser() user: User,
+    @Body() dto: RequestUserValidatePasswordDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('user.validate.password', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '비밀번호 확인 성공',
+      statusCode: 200,
+    });
+  }
 
   @ApiOperation({ summary: '이메일 인증번호 발송' })
   @ApiBody({ type: RequestSendVerificationCodeDto })
