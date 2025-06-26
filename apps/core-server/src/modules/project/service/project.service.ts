@@ -545,7 +545,10 @@ export default class ProjectService {
       order: { modifiedDate: 'DESC' },
       take: 10,
     });
-    return keywords.map((k) => k.keyword);
+    return keywords.map((k) => ({
+      keywordId: k.keywordId,
+      keyword: k.keyword,
+    }));
   }
 
   /**
