@@ -330,6 +330,10 @@ export default class ProjectService {
       },
     );
 
+    if (results.length === 0) {
+      throw new NotFoundException('참여중인 프로젝트가 없습니다.');
+    }
+
     return results;
   }
 
