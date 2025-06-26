@@ -13,10 +13,12 @@ import EngineerSupport from './domain/engineer-support.entity';
 import EngineerProposalRepository from './repository/engineer-proposal.repository';
 import EngineerSupportRepository from './repository/engineer-support.repository';
 import ProjectModule from '../project/project.module';
+import UserModule from '../user/user.module';
 
 @Module({
   imports: [
     forwardRef(() => ProjectModule),
+    forwardRef(() => UserModule),
     TypeOrmModule.forFeature([EngineerProposal, EngineerSupport]),
     TypeOrmExModule.forCustomRepository([
       EngineerProposalRepository,
