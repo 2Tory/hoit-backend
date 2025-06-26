@@ -14,7 +14,11 @@ import {
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
-import { ListProjectResponseDto, ProjectStatus, RequestProjectSaveDto } from 'common-nestjs';
+import {
+  ListProjectResponseDto,
+  ProjectStatus,
+  RequestProjectSaveDto,
+} from 'common-nestjs';
 import { RequestProjectUpdateDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
@@ -126,10 +130,10 @@ export default class ProjectController {
   @Get('/me')
   public async findAllMe(
     @GetUser() user: User,
-    @Query('status') status?: ProjectStatus
+    @Query('status') status?: ProjectStatus,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.find.all.me', {user, status})
+      .send('project.find.all.me', { user, status })
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -205,12 +209,12 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 검색' })
-  @Get('/search/{keyword}')
+  @ApiQuery({ name: 'keyword', required: false, type: String })
+  @Get('/search/keyword')
   public async searchProjectByKeyword(
     @GetUser() user: User,
     @Query('keyword') keyword: string,
   ): Promise<any> {
-    console.log(keyword);
     const data = await this.userServiceClient
       .send('project.search.keyword', { user, keyword })
       .toPromise();
