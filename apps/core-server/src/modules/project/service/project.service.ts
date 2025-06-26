@@ -340,6 +340,7 @@ export default class ProjectService {
   /**
    * 프로젝트 수정
    */
+  @Transactional()
   public async updateProject(user: User, dto: RequestProjectUpdateDto) {
     const project = await this.projectRepository.findOne({
       where: {
@@ -357,36 +358,75 @@ export default class ProjectService {
     project.form = dto.form;
     await this.projectRepository.save(project);
 
-    await this.projectStackRepository.delete({
-      projectId: { projectId: dto.projectId },
-    });
-    const stacks = dto.stack.map((stackId) =>
-      this.projectStackRepository.create({
-        projectId: project,
-        stackId: { stackId },
-      }),
-    );
-    await this.projectStackRepository.save(stacks);
+    if (dto.stackIds?.length) {
+      const existingStacks = await this.projectStackRepository.find({
+        where: {
+          projectId: project.projectId as any,
+        },
+        relations: ['stackId'],
+      });
 
-    await this.projectPartRepository.delete({
-      projectId: { projectId: dto.projectId },
+      const existingStackIds = new Set(
+        existingStacks.map((s) => s.stackId.stackId),
+      );
+      const incomingStackIds = new Set(dto.stackIds);
+
+      const newStackIds = dto.stackIds.filter(
+        (id) => !existingStackIds.has(id),
+      );
+
+      if (newStackIds.length) {
+        const inserts = newStackIds.map((stackId) =>
+          this.projectStackRepository.create({
+            projectId: project.projectId as any,
+            stackId: { stackId },
+          }),
+        );
+        await this.projectStackRepository.save(inserts);
+      }
+    }
+
+    // 기존 파트를 조회하고 personnel 수정 또는 새로 추가
+    const existingParts = await this.projectPartRepository.find({
+      where: {
+        projectId: project.projectId as any,
+      },
     });
-    const parts = dto.part.map((part, i) =>
-      this.projectPartRepository.create({
-        part,
-        personnel: dto.personnel[i],
-        projectId: project,
-      }),
-    );
-    await this.projectPartRepository.save(parts);
+
+    const partMap = new Map(existingParts.map((p) => [p.part, p]));
+
+    if (dto.parts?.length) {
+      for (const { part, personnel } of dto.parts) {
+        const existing = partMap.get(part);
+        if (existing) {
+          existing.personnel = personnel;
+          await this.projectPartRepository.save(existing);
+        } else {
+          const newPart = this.projectPartRepository.create({
+            part,
+            personnel,
+            projectId: project,
+          });
+          await this.projectPartRepository.save(newPart);
+        }
+      }
+    }
+
+    const updatedParts = await this.projectPartRepository.find({
+      where: {
+        projectId: project.projectId as any,
+      },
+    });
 
     return {
       projectId: project.projectId,
       detail: project.detail,
       form: project.form,
-      stack: dto.stack,
-      part: dto.part,
-      personnel: dto.personnel,
+      stack: dto.stackIds,
+      parts: updatedParts.map((p) => ({
+        part: p.part,
+        personnel: p.personnel,
+      })),
     };
   }
 
