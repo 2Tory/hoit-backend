@@ -65,4 +65,15 @@ export default class ProjectController {
       .send({ cmd: 'project.update.member.internal' }, { user, dto })
       .toPromise();
   }
+
+  @ApiOperation({ summary: '프로젝트 멤버 삭제' })
+  @Put('/delete/:memberId')
+  public async deleteProjectMember(
+    @GetUser() user: User,
+    @Param('memberId') memberId: string,
+  ): Promise<void> {
+    return await this.userServiceClient
+      .send({ cmd: 'project.soft.delete.member.internal' }, { user, memberId })
+      .toPromise();
+  }
 }

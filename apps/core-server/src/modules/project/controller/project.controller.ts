@@ -260,6 +260,23 @@ export default class ProjectController {
   }
 
   /**
+   * 프로젝트 멤버 삭제
+   */
+  @MessagePattern('project.soft.delete.member.internal')
+  public async softDeleteProjectMemberInternal(
+    @Payload()
+    data: {
+      user: User;
+      memberId: number;
+    },
+  ) {
+    return await this.projectService.softDeleteProjectMemberInternal(
+      data.user,
+      data.memberId,
+    );
+  }
+
+  /**
    * 프로젝트 파트 리스트 조회
    */
   @MessagePattern('project.find.part.list.internal')

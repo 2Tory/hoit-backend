@@ -867,6 +867,42 @@ export default class ProjectService {
   }
 
   /**
+   * 프로젝트 멤버 삭제
+   */
+  public async softDeleteProjectMemberInternal(
+    user: User,
+    memberId: number,
+  ): Promise<void> {
+    try {
+      const projectMember = await this.projectMemberRepository.findOne({
+        where: { projectMemberId: memberId, isDeleted: false },
+        relations: ['projectId', 'userId'],
+      });
+
+      if (!projectMember)
+        throw new NotFoundException('존재하지 않는 프로젝트 멤버입니다.');
+
+      if (
+        projectMember.role === ProjectMemberRole.CREATER ||
+        projectMember.role === ProjectMemberRole.LEADER
+      )
+        throw new ForbiddenException(
+          '프로젝트 생성자 또는 팀장은 삭제할 수 없습니다.',
+        );
+
+      projectMember.isDeleted = true;
+      projectMember.deletedDate = new Date();
+
+      await this.projectMemberRepository.save(projectMember);
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '프로젝트 멤버 삭제 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
    * 프로젝트 파트 리스트 조회
    */
   public async findProjectPartListInternal(
