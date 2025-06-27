@@ -7,7 +7,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
   ProjectInternalRequestDto,
-  ProjectInternalResponseDto,
+  ProjectInternalResponseDto, ProjectMemberCreateRequestDto,
   ProjectMemberListInternalRequestDto,
   ProjectMemberListInternalResponseDto,
   ProjectMemberRole,
@@ -898,6 +898,38 @@ export default class ProjectService {
       this.logger.error(error.stack);
       throw new InternalServerErrorException(
         '프로젝트 멤버 삭제 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
+   * 프로젝트 멤버 추가
+   */
+  public async addProjectMemberInternal(
+    user: User,
+    dto: ProjectMemberCreateRequestDto,
+  ): Promise<void> {
+    try {
+      const project = await this.projectRepository.findOne({
+        where: { projectUid: dto.projectUid, isDeleted: false },
+        relations: ['parts'],
+      });
+
+      if (!project)
+        throw new NotFoundException('존재하지 않는 프로젝트입니다.');
+
+      const creatorMember = this.projectMemberRepository.create({
+        projectMemberUid: randomUUID(),
+        userId: { userId: +user.userId },
+        projectId: project,
+        spot: ProjectMemberSpot.MAKER,
+        role: ProjectMemberRole.CREATER,
+      });
+      await this.projectMemberRepository.save(creatorMember);
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '프로젝트 멤버 추가 중 오류가 발생했습니다.',
       );
     }
   }

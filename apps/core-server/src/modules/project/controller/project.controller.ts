@@ -1,26 +1,21 @@
 // ** Nest Imports
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
-
-// ** Module Imports
-import ProjectService from '../service/project.service';
 import {
   ProjectInternalRequestDto,
+  ProjectMemberCreateRequestDto,
   ProjectMemberListInternalRequestDto,
   ProjectMemberRoleInternalRequestDto,
   ProjectMemberUpdateRequestDto,
   ProjectPartListInternalRequestDto,
   ProjectStatus,
   RequestProjectSaveDto,
+  RequestProjectUpdateDto,
+  User,
 } from 'common-nestjs';
-import { RequestProjectUpdateDto } from 'common-nestjs';
-import { User } from 'common-nestjs';
 
-// ** Swagger Imports
-
-// ** Utils Imports
-
-// ** Response Imports
+// ** Module Imports
+import ProjectService from '../service/project.service';
 
 @Controller({ path: '/project', version: '1' })
 export default class ProjectController {
@@ -46,7 +41,7 @@ export default class ProjectController {
   @MessagePattern('project.save.temporary')
   public async saveTemporary(
     @Payload()
-      data: {
+    data: {
       user: User;
       dto: RequestProjectSaveDto;
     },
@@ -273,6 +268,23 @@ export default class ProjectController {
     return await this.projectService.softDeleteProjectMemberInternal(
       data.user,
       data.memberId,
+    );
+  }
+
+  /**
+   * 프로젝트 멤버 추가
+   */
+  @MessagePattern('project.add.member.internal')
+  public async addProjectMemberInternal(
+    @Payload()
+    data: {
+      user: User;
+      dto: ProjectMemberCreateRequestDto;
+    },
+  ) {
+    return await this.projectService.addProjectMemberInternal(
+      data.user,
+      data.dto,
     );
   }
 
