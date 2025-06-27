@@ -321,4 +321,21 @@ export default class ProjectController {
       data.dto,
     );
   }
+
+  /**
+   * 프로젝트 설정 정보 조회
+   */
+  @MessagePattern('project.find.setting.internal')
+  public async findProjectSettingInternal(
+    @Payload()
+    data: {
+      user: User;
+      projectId: number;
+    },
+  ) {
+    return await this.projectService.findProjectSettingInternal(
+      data.user,
+      data.projectId,
+    );
+  }
 }

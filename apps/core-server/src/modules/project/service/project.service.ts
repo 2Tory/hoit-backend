@@ -7,16 +7,18 @@ import {
   InternalServerErrorException,
   NotFoundException,
   ProjectInternalRequestDto,
-  ProjectInternalResponseDto, ProjectMemberCreateRequestDto,
+  ProjectInternalResponseDto,
   ProjectMemberListInternalRequestDto,
   ProjectMemberListInternalResponseDto,
   ProjectMemberRole,
   ProjectMemberRoleInternalRequestDto,
   ProjectMemberRoleInternalResponseDto,
   ProjectMemberSpot,
+  ProjectMemberCreateRequestDto,
   ProjectMemberUpdateRequestDto,
   ProjectPartListInternalRequestDto,
   ProjectPartListInternalResponseDto,
+  ProjectResponseDto,
   ProjectStatus,
   RequestProjectSaveDto,
   RequestProjectUpdateDto,
@@ -993,5 +995,78 @@ export default class ProjectService {
         '프로젝트 멤버 여부, 역할 확인 중 오류가 발생했습니다.',
       );
     }
+  }
+
+  /**
+   * 프로젝트 설정 정보 조회
+   */
+  public async findProjectSetting(
+    user: User,
+    projectId: number,
+  ): Promise<Project> {
+    const project = await this.projectRepository.findOne({
+      where: {
+        projectId,
+        userId: user.userId as any,
+        isDeleted: false,
+      },
+      relations: [
+        'projectStacks.stackId',
+        'projectTags',
+        'parts',
+        'competencies',
+        'projectMembers.userId',
+        'projectMembers.partId',
+      ],
+    });
+
+    if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
+
+    return project;
+  }
+
+  /**
+   * 프로젝트 설정 정보 조회 (내부용)
+   */
+  public async findProjectSettingInternal(
+    user: User,
+    projectId: number,
+  ): Promise<ProjectResponseDto> {
+    const project = await this.projectRepository.findOne({
+      where: {
+        projectId,
+        userId: user.userId as any,
+        isDeleted: false,
+      },
+      relations: [
+        'projectStacks.stackId',
+        'projectTags',
+        'parts',
+        'competencies',
+        'projectMembers.userId',
+        'projectMembers.partId',
+      ],
+    });
+
+    if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
+
+    const parts = await this.projectPartRepository.find({
+      where: { projectId: Equal(projectId), isDeleted: false },
+    });
+
+    return {
+      id: projectId,
+      name: project.title,
+      description: project.detail,
+      startDate: project.startDate,
+      endDate: project.endDate,
+      status: project.status,
+      parts: parts.map((part) => ({
+        id: part.partId,
+        name: part.part,
+      })),
+      createdDate: project.createdDate,
+      modifiedDate: project.modifiedDate,
+    };
   }
 }
