@@ -72,13 +72,4 @@ export class RequestUserSaveDto {
   @ApiProperty({ example: true, description: '개인정보 처리방침 동의 여부' })
   @IsBoolean()
   course: boolean;
-
-  @ApiProperty({
-    example: 'google-key-123456',
-    required: false,
-    description: '구글 로그인 사용자일 경우만',
-  })
-  @IsOptional()
-  @IsString()
-  googleKey?: string;
 }
