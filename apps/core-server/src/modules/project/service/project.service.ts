@@ -141,11 +141,9 @@ export default class ProjectService {
    * 프로젝트 정보 조회
    */
   public async findOneProject(user: User, projectId: number) {
-    console.log(user, projectId);
     const project = await this.projectRepository.findOne({
       where: {
         projectId,
-        userId: user.userId as any,
         isDeleted: false,
       },
       relations: [
@@ -164,6 +162,7 @@ export default class ProjectService {
 
     const partStatus = project.parts.map((part) => ({
       partId: part.partId,
+      part: part.part,
       recruitment: part.personnel,
       support: part.engineerSupports.filter(
         (es) => es.support === SupportRole.SUPPORT,
