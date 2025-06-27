@@ -4,7 +4,7 @@ import {
   Controller,
   Get,
   Inject,
-  Param,
+  Param, Post,
   Put,
   UseGuards,
 } from '@nestjs/common';
@@ -74,6 +74,17 @@ export default class ProjectController {
   ): Promise<void> {
     return await this.userServiceClient
       .send({ cmd: 'project.soft.delete.member.internal' }, { user, memberId })
+      .toPromise();
+  }
+
+  @ApiOperation({ summary: '프로젝트 멤버 추가' })
+  @Post('/')
+  public async addProjectMember(
+    @GetUser() user: User,
+    @Body() dto: ProjectMemberUpdateRequestDto,
+  ): Promise<void> {
+    return await this.userServiceClient
+      .send({ cmd: 'project.add.member.internal' }, { user, dto })
       .toPromise();
   }
 }
