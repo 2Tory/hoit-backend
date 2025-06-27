@@ -53,14 +53,13 @@ export default class EngineerController {
   ) {}
 
   @ApiOperation({ summary: '매칭 프로젝트 리스트 조회' })
-  @ApiQuery({ name: 'careers', required: false, isArray: true, type: String })
-  @ApiQuery({ name: 'stacks', required: false, isArray: true, type: String })
-  @ApiBody({ type: RequestSaveProposalDto })
+  @ApiQuery({ name: 'career', required: false, type: String })
+  @ApiQuery({ name: 'stack', required: false, type: String })
   @Get('/')
   public async findAll(
     @GetUser() user: User,
-    @Query('careers') career?: string,
-    @Query('stacks') stack?: string,
+    @Query('career') career?: string,
+    @Query('stack') stack?: string,
   ): Promise<any> {
     const data = await this.userServiceClient
       .send('enginner.find.all', { user, career, stack })
