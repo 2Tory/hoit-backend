@@ -1,47 +1,44 @@
 // ** Nest Imports
 import { Injectable, Logger } from '@nestjs/common';
-import { randomUUID } from 'crypto';
-
-// ** Custom Module Imports
-import ProjectRepository from '../repository/project.repository';
-import ProjectStackRepository from '../repository/project-stack.repository';
-import ProjectPartRepository from '../repository/project-part.repository';
-import CompetencyRepository from '../repository/competency.repository';
-import ProjectMemberRepository from '../repository/project-member.repository';
-import ProjectTagRepository from '../repository/project-tag.repository';
-import EngineerSupportRepository from '../../engineer/repository/engineer-support.repository';
-import EngineerProposalRepository from '../../engineer/repository/engineer-proposal.repository';
-
-// ** Utils Imports
 
 // ** Dto Imports
 import {
   ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
+  ProjectInternalRequestDto,
+  ProjectInternalResponseDto,
+  ProjectMemberListInternalRequestDto,
+  ProjectMemberListInternalResponseDto,
   ProjectMemberRole,
+  ProjectMemberRoleInternalRequestDto,
+  ProjectMemberRoleInternalResponseDto,
   ProjectMemberSpot,
+  ProjectMemberUpdateRequestDto,
+  ProjectPartListInternalRequestDto,
+  ProjectPartListInternalResponseDto,
   ProjectStatus,
-  ProposalStatus,
   RequestProjectSaveDto,
   RequestProjectUpdateDto,
   SupportRole,
-  SupportStatus,
   User,
-  ProjectInternalResponseDto,
-  ProjectInternalRequestDto,
-  ProjectMemberListInternalRequestDto,
-  ProjectMemberListInternalResponseDto,
-  ProjectPartListInternalRequestDto,
-  ProjectPartListInternalResponseDto,
-  ProjectMemberRoleInternalRequestDto,
-  ProjectMemberRoleInternalResponseDto,
 } from 'common-nestjs';
-import Project from '../domain/project.entity';
-import { Equal, ILike } from 'typeorm';
+import { randomUUID } from 'crypto';
+import { Equal } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
-import projectSearchKeywordRepository from '../repository/project.search.repository';
+import EngineerProposalRepository from '../../engineer/repository/engineer-proposal.repository';
+import EngineerSupportRepository from '../../engineer/repository/engineer-support.repository';
 import ProjectMember from '../domain/project-member.entity';
+import Project from '../domain/project.entity';
+import CompetencyRepository from '../repository/competency.repository';
+import ProjectMemberRepository from '../repository/project-member.repository';
+import ProjectPartRepository from '../repository/project-part.repository';
+import ProjectStackRepository from '../repository/project-stack.repository';
+import ProjectTagRepository from '../repository/project-tag.repository';
+
+// ** Custom Module Imports
+import ProjectRepository from '../repository/project.repository';
+import projectSearchKeywordRepository from '../repository/project.search.repository';
 
 @Injectable()
 export default class ProjectService {
@@ -832,6 +829,39 @@ export default class ProjectService {
       this.logger.error(error.stack);
       throw new InternalServerErrorException(
         '프로젝트 멤버 리스트 조회 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
+   * 프로젝트 멤버 수정
+   */
+  public async updateProjectMemberInternal(
+    user: User,
+    dto: ProjectMemberUpdateRequestDto,
+  ): Promise<void> {
+    try {
+      const projectMember = await this.projectMemberRepository.findOne({
+        where: { projectMemberId: dto.projectMemberId, isDeleted: false },
+        relations: ['userId'],
+      });
+
+      if (!projectMember)
+        throw new NotFoundException('존재하지 않는 프로젝트 멤버입니다.');
+
+      if (projectMember.role === ProjectMemberRole.MEMBER)
+        throw new ForbiddenException('프로젝트 멤버를 수정할 권한이 없습니다.');
+
+      projectMember.role = dto.role;
+      projectMember.partId = await this.projectPartRepository.findOne({
+        where: { part: dto.part, projectId: projectMember.projectId },
+      });
+
+      await this.projectMemberRepository.save(projectMember);
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '프로젝트 멤버 수정 중 오류가 발생했습니다.',
       );
     }
   }

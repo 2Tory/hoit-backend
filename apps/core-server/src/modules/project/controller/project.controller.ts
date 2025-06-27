@@ -8,6 +8,7 @@ import {
   ProjectInternalRequestDto,
   ProjectMemberListInternalRequestDto,
   ProjectMemberRoleInternalRequestDto,
+  ProjectMemberUpdateRequestDto,
   ProjectPartListInternalRequestDto,
   ProjectStatus,
   RequestProjectSaveDto,
@@ -236,6 +237,23 @@ export default class ProjectController {
     },
   ) {
     return await this.projectService.findProjectMemberListInternal(
+      data.user,
+      data.dto,
+    );
+  }
+
+  /**
+   * 프로젝트 멤버 수정
+   */
+  @MessagePattern('project.update.member.internal')
+  public async updateProjectMemberInternal(
+    @Payload()
+    data: {
+      user: User;
+      dto: ProjectMemberUpdateRequestDto;
+    },
+  ) {
+    return await this.projectService.updateProjectMemberInternal(
       data.user,
       data.dto,
     );
