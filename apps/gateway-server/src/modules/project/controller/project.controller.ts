@@ -15,7 +15,7 @@ import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
 import {
-  ListProjectResponseDto,
+  ListProjectResponseDto, ProjectResponse,
   ProjectStatus,
   RequestProjectSaveDto,
 } from 'common-nestjs';
@@ -270,6 +270,24 @@ export default class ProjectController {
     return CommonResponse.createResponse({
       data,
       message: '프로젝트 유사 검색어 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 세팅 리스트 조회'})
+  @ApiResponse({ type: ProjectResponse, isArray: true })
+  @Get('/:projectId/settings')
+  public async findProjectSettings(
+    @GetUser() user: User,
+    @Param('projectId') projectId: number,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.find.setting.internal', { user, projectId })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 세팅 리스트 조회 성공',
       statusCode: 200,
     });
   }

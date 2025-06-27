@@ -1,47 +1,45 @@
 // ** Nest Imports
 import { Injectable, Logger } from '@nestjs/common';
-import { randomUUID } from 'crypto';
-
-// ** Custom Module Imports
-import ProjectRepository from '../repository/project.repository';
-import ProjectStackRepository from '../repository/project-stack.repository';
-import ProjectPartRepository from '../repository/project-part.repository';
-import CompetencyRepository from '../repository/competency.repository';
-import ProjectMemberRepository from '../repository/project-member.repository';
-import ProjectTagRepository from '../repository/project-tag.repository';
-import EngineerSupportRepository from '../../engineer/repository/engineer-support.repository';
-import EngineerProposalRepository from '../../engineer/repository/engineer-proposal.repository';
 
 // ** Utils Imports
-
 // ** Dto Imports
 import {
   ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
+  ProjectInternalRequestDto,
+  ProjectInternalResponseDto,
+  ProjectMemberListInternalRequestDto,
+  ProjectMemberListInternalResponseDto,
   ProjectMemberRole,
+  ProjectMemberRoleInternalRequestDto,
+  ProjectMemberRoleInternalResponseDto,
   ProjectMemberSpot,
+  ProjectPartListInternalRequestDto,
+  ProjectPartListInternalResponseDto,
+  ProjectResponseDto,
   ProjectStatus,
-  ProposalStatus,
   RequestProjectSaveDto,
   RequestProjectUpdateDto,
   SupportRole,
-  SupportStatus,
   User,
-  ProjectInternalResponseDto,
-  ProjectInternalRequestDto,
-  ProjectMemberListInternalRequestDto,
-  ProjectMemberListInternalResponseDto,
-  ProjectPartListInternalRequestDto,
-  ProjectPartListInternalResponseDto,
-  ProjectMemberRoleInternalRequestDto,
-  ProjectMemberRoleInternalResponseDto,
 } from 'common-nestjs';
-import Project from '../domain/project.entity';
-import { Equal, ILike } from 'typeorm';
+import { randomUUID } from 'crypto';
+import { Equal } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
-import projectSearchKeywordRepository from '../repository/project.search.repository';
+import EngineerProposalRepository from '../../engineer/repository/engineer-proposal.repository';
+import EngineerSupportRepository from '../../engineer/repository/engineer-support.repository';
 import ProjectMember from '../domain/project-member.entity';
+import Project from '../domain/project.entity';
+import CompetencyRepository from '../repository/competency.repository';
+import ProjectMemberRepository from '../repository/project-member.repository';
+import ProjectPartRepository from '../repository/project-part.repository';
+import ProjectStackRepository from '../repository/project-stack.repository';
+import ProjectTagRepository from '../repository/project-tag.repository';
+
+// ** Custom Module Imports
+import ProjectRepository from '../repository/project.repository';
+import projectSearchKeywordRepository from '../repository/project.search.repository';
 
 @Injectable()
 export default class ProjectService {
@@ -895,5 +893,78 @@ export default class ProjectService {
         '프로젝트 멤버 여부, 역할 확인 중 오류가 발생했습니다.',
       );
     }
+  }
+
+  /**
+   * 프로젝트 설정 정보 조회
+   */
+  public async findProjectSetting(
+    user: User,
+    projectId: number,
+  ): Promise<Project> {
+    const project = await this.projectRepository.findOne({
+      where: {
+        projectId,
+        userId: user.userId as any,
+        isDeleted: false,
+      },
+      relations: [
+        'projectStacks.stackId',
+        'projectTags',
+        'parts',
+        'competencies',
+        'projectMembers.userId',
+        'projectMembers.partId',
+      ],
+    });
+
+    if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
+
+    return project;
+  }
+
+  /**
+   * 프로젝트 설정 정보 조회 (내부용)
+   */
+  public async findProjectSettingInternal(
+    user: User,
+    projectId: number,
+  ): Promise<ProjectResponseDto> {
+    const project = await this.projectRepository.findOne({
+      where: {
+        projectId,
+        userId: user.userId as any,
+        isDeleted: false,
+      },
+      relations: [
+        'projectStacks.stackId',
+        'projectTags',
+        'parts',
+        'competencies',
+        'projectMembers.userId',
+        'projectMembers.partId',
+      ],
+    });
+
+    if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
+
+    const parts = await this.projectPartRepository.find({
+      where: { projectId: Equal(projectId), isDeleted: false },
+    });
+
+    return {
+      id: projectId,
+      name: project.title,
+      description: project.detail,
+      startDate: project.startDate,
+      endDate: project.endDate,
+      status: project.status,
+      parts: parts.map((part) => ({
+        id: part.partId,
+        name: part.part,
+      })),
+      createdDate: project.createdDate,
+      modifiedDate: project.modifiedDate,
+    };
   }
 }
