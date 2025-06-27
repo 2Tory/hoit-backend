@@ -323,6 +323,7 @@ export default class ProjectService {
           title: project.title,
           detail: project.detail,
           progressPeriod: project.progressPeriod,
+          createDate: project.createdDate,
           recruitmentStatus,
           currentStatus: status,
           isDeleted: project.isDeleted,
