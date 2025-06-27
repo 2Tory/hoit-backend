@@ -1,5 +1,13 @@
 // ** Nest Imports
-import { Controller, Get, Inject, Param, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Swagger Imports
@@ -17,6 +25,7 @@ import {
   createUnauthorizedResponse,
   GetUser,
   ProjectMemberListInternalResponseDto,
+  ProjectMemberUpdateRequestDto,
   User,
 } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
@@ -45,5 +54,15 @@ export default class ProjectController {
       .toPromise();
   }
 
-
+  @ApiOperation({ summary: '프로젝트 멤버 수정' })
+  @ApiQuery({ name: 'projectId', required: true, type: String })
+  @Put('/')
+  public async updateProjectMember(
+    @GetUser() user: User,
+    @Body() dto: ProjectMemberUpdateRequestDto,
+  ): Promise<void> {
+    return await this.userServiceClient
+      .send({ cmd: 'project.update.member.internal' }, { user, dto })
+      .toPromise();
+  }
 }
