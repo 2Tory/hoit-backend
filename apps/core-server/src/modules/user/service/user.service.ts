@@ -184,14 +184,8 @@ export default class UserService {
    * @description: 유저를 저장합니다.
    */
   public async save(dto: RequestUserSaveDto): Promise<User> {
-    if (dto.googleKey) {
-      if (await this.accountGoogleRepository.existsByGoogleKey(dto.googleKey)) {
-        throw new BadRequestException('이미 가입된 Google 계정입니다.', 409);
-      }
-    } else {
-      if (await this.accountLocalRepository.existsByEmail(dto.email)) {
-        throw new BadRequestException('이미 가입된 이메일입니다.', 409);
-      }
+    if (await this.accountLocalRepository.existsByEmail(dto.email)) {
+      throw new BadRequestException('이미 가입된 이메일입니다.', 409);
     }
 
     const user = this.userRepository.create({
@@ -211,20 +205,13 @@ export default class UserService {
 
     await this.userRepository.save(user);
 
-    if (dto.googleKey) {
-      await this.accountGoogleRepository.save({
-        userId: user,
-        googleKey: dto.googleKey,
-      });
-    } else {
-      const { password, passwordSalts } = await generatePassword(dto.password);
-      await this.accountLocalRepository.save({
-        userId: user,
-        email: dto.email,
-        password,
-        passwordSalts,
-      });
-    }
+    const { password, passwordSalts } = await generatePassword(dto.password);
+    await this.accountLocalRepository.save({
+      userId: user,
+      email: dto.email,
+      password,
+      passwordSalts,
+    });
 
     // 기본 세팅 저장
     await this.systemService.save(user);
