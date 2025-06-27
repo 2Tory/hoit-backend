@@ -8,17 +8,18 @@ import {
   NotFoundException,
   ProjectInternalRequestDto,
   ProjectInternalResponseDto,
+  ProjectMemberCreateRequestDto,
   ProjectMemberListInternalRequestDto,
   ProjectMemberListInternalResponseDto,
   ProjectMemberRole,
   ProjectMemberRoleInternalRequestDto,
   ProjectMemberRoleInternalResponseDto,
   ProjectMemberSpot,
-  ProjectMemberCreateRequestDto,
   ProjectMemberUpdateRequestDto,
   ProjectPartListInternalRequestDto,
   ProjectPartListInternalResponseDto,
   ProjectResponseDto,
+  ProjectSettingUpdateDto,
   ProjectStatus,
   RequestProjectSaveDto,
   RequestProjectUpdateDto,
@@ -1085,9 +1086,33 @@ export default class ProjectService {
     if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
 
     if (project.status === ProjectStatus.TEMP)
-      throw new ForbiddenException('임시 프로젝트는 상태를 변경할 수 없습니다.');
+      throw new ForbiddenException(
+        '임시 프로젝트는 상태를 변경할 수 없습니다.',
+      );
 
     project.status = status;
+    await this.projectRepository.save(project);
+  }
+
+  /**
+   * 프로젝트 수정
+   */
+  public async updateProjectSettingInternal(
+    user: User,
+    projectId: number,
+    dto: ProjectSettingUpdateDto,
+  ): Promise<void> {
+    const project = await this.projectRepository.findOne({
+      where: { projectId, userId: user.userId as any, isDeleted: false },
+      relations: ['projectStacks', 'projectTags', 'parts'],
+    });
+
+    if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
+
+    if (dto.title) project.title = dto.title;
+    if (dto.detail) project.detail = dto.detail;
+    if (dto.endDate) project.endDate = dto.endDate;
+
     await this.projectRepository.save(project);
   }
 }

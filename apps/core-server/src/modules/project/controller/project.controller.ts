@@ -7,7 +7,7 @@ import {
   ProjectMemberListInternalRequestDto,
   ProjectMemberRoleInternalRequestDto,
   ProjectMemberUpdateRequestDto,
-  ProjectPartListInternalRequestDto,
+  ProjectPartListInternalRequestDto, ProjectSettingUpdateDto,
   ProjectStatus,
   RequestProjectSaveDto,
   RequestProjectUpdateDto,
@@ -355,6 +355,25 @@ export default class ProjectController {
       data.user,
       data.projectId,
       data.status,
+    );
+  }
+
+  /**
+   * 프로젝트 수정
+   */
+  @MessagePattern('project.update.setting.internal')
+  public async updateProjectSettingInternal(
+    @Payload()
+    data: {
+      user: User;
+      projectId: number;
+      dto: ProjectSettingUpdateDto
+    },
+  ) {
+    return await this.projectService.updateProjectSettingInternal(
+      data.user,
+      data.projectId,
+      data.dto,
     );
   }
 }
