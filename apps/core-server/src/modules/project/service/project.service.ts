@@ -1069,4 +1069,25 @@ export default class ProjectService {
       modifiedDate: project.modifiedDate,
     };
   }
+
+  /**
+   * 프로젝트 상태 변경
+   */
+  public async updateProjectStatusInternal(
+    user: User,
+    projectId: number,
+    status: ProjectStatus,
+  ): Promise<void> {
+    const project = await this.projectRepository.findOne({
+      where: { projectId, userId: user.userId as any, isDeleted: false },
+    });
+
+    if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
+
+    if (project.status === ProjectStatus.TEMP)
+      throw new ForbiddenException('임시 프로젝트는 상태를 변경할 수 없습니다.');
+
+    project.status = status;
+    await this.projectRepository.save(project);
+  }
 }
