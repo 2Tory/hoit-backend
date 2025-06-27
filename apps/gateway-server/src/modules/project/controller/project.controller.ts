@@ -123,14 +123,10 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '내가 생성한 프로젝트 리스트 전체 조회' })
-  @ApiQuery({ name: 'status', required: false, type: String })
   @Get('/me')
-  public async findAllMe(
-    @GetUser() user: User,
-    @Query('status') status?: ProjectStatus,
-  ): Promise<any> {
+  public async findAllMe(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.find.all.me', { user, status })
+      .send('project.find.all.me', { user })
       .toPromise();
 
     return CommonResponse.createResponse({

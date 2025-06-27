@@ -224,6 +224,7 @@ export default class ProjectService {
         projectId: project.projectId,
         title: project.title,
         detail: project.detail,
+        createDate: project.createdDate,
         progressPeriod: project.progressPeriod,
         recruitmentStatus,
       };
