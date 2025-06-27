@@ -291,4 +291,21 @@ export default class ProjectController {
       statusCode: 200,
     });
   }
+
+  @ApiOperation({ summary: '프로젝트 상태 변경' })
+  @Patch('/:projectId/status')
+  public async updateProjectStatus(
+    @GetUser() user: User,
+    @Param('projectId') projectId: number,
+    @Body('status') status: ProjectStatus,
+  ): Promise<any> {
+    await this.userServiceClient
+      .send('project.update.status.internal', { user, projectId, status })
+      .toPromise();
+
+    return CommonResponse.createResponseMessage({
+      message: '프로젝트 상태 변경 성공',
+      statusCode: 200,
+    });
+  }
 }

@@ -338,4 +338,23 @@ export default class ProjectController {
       data.projectId,
     );
   }
+
+  /**
+   * 프로젝트 상태 변경
+   */
+  @MessagePattern('project.update.status.internal')
+  public async updateProjectStatusInternal(
+    @Payload()
+    data: {
+      user: User;
+      projectId: number;
+      status: ProjectStatus;
+    },
+  ) {
+    return await this.projectService.updateProjectStatusInternal(
+      data.user,
+      data.projectId,
+      data.status,
+    );
+  }
 }
