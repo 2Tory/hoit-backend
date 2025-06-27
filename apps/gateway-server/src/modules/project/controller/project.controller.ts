@@ -8,21 +8,11 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-
-// ** Custom Imports
-import {
-  ListProjectResponseDto, ProjectResponse,
-  ProjectStatus,
-  RequestProjectSaveDto,
-} from 'common-nestjs';
-import { RequestProjectUpdateDto } from 'common-nestjs';
-import { User } from 'common-nestjs';
-import { GetUser } from 'common-nestjs';
-import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Swagger Imports
 import {
@@ -34,14 +24,21 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-// ** Utils Imports
-import { CommonResponse } from 'common-nestjs';
-
 // ** Response Imports
 import {
+  CommonResponse,
   createServerExceptionResponse,
   createUnauthorizedResponse,
+  GetUser,
+  ListProjectResponseDto,
+  ProjectResponse,
+  ProjectSettingUpdateDto,
+  ProjectStatus,
+  RequestProjectSaveDto,
+  RequestProjectUpdateDto,
+  User,
 } from 'common-nestjs';
+import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 @ApiTags('Project')
 @ApiResponse(createServerExceptionResponse())
@@ -274,7 +271,7 @@ export default class ProjectController {
     });
   }
 
-  @ApiOperation({ summary: '프로젝트 세팅 리스트 조회'})
+  @ApiOperation({ summary: '프로젝트 세팅 리스트 조회' })
   @ApiResponse({ type: ProjectResponse, isArray: true })
   @Get('/:projectId/settings')
   public async findProjectSettings(
@@ -293,7 +290,7 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 상태 변경' })
-  @Patch('/:projectId/status')
+  @Put('/:projectId/status')
   public async updateProjectStatus(
     @GetUser() user: User,
     @Param('projectId') projectId: number,
@@ -305,6 +302,24 @@ export default class ProjectController {
 
     return CommonResponse.createResponseMessage({
       message: '프로젝트 상태 변경 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 설정 수정' })
+  @ApiBody({ type: ProjectSettingUpdateDto })
+  @Put('/:projectId/settings')
+  public async updateProjectSetting(
+    @GetUser() user: User,
+    @Param('projectId') projectId: number,
+    @Body() dto: ProjectSettingUpdateDto,
+  ): Promise<any> {
+    await this.userServiceClient
+      .send('project.update.setting.internal', { user, projectId, dto })
+      .toPromise();
+
+    return CommonResponse.createResponseMessage({
+      message: '프로젝트 설정 수정 성공',
       statusCode: 200,
     });
   }

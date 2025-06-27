@@ -43,6 +43,7 @@ export * from './libs/dto/core/profile/profile.url.save.dto';
 export * from './libs/dto/core/profile/profile.url.update.dto';
 
 export * from './libs/dto/core/project/project.save.dto';
+export * from './libs/dto/core/project/project.setting.update.dto';
 export * from './libs/dto/core/project/project.update.dto';
 
 export * from './libs/dto/core/engineer/engineer.save.proposal.dto';
