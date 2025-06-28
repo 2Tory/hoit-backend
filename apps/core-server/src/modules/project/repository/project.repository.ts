@@ -95,4 +95,14 @@ export default class ProjectRepository extends Repository<Project> {
       .andWhere('project.isDeleted = false')
       .getOne();
   }
+
+  /**
+   * 메이커 프로젝트 조회
+   */
+  public async findMakerProjects(userId: number): Promise<Project[]>{
+    return await this.find({
+      select: ['projectId', 'title'],
+      where: {userId: Equal(userId), isDeleted: false}
+    })
+  }
 }

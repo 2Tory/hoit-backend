@@ -9,6 +9,65 @@ import ChatRoom from '../domain/chat-room.entity';
 
 @CustomRepository(ChatRoom)
 export default class ChatRoomRepository extends Repository<ChatRoom> {
+  public async findAllInfo(userId: number): Promise<any[]> {
+    const lastMessageSubQuery = this.createQueryBuilder('sub')
+      .subQuery()
+      .select('cm.chat_message_id')
+      .from('TB_CHAT_MESSAGE', 'cm')
+      .where('cm.chat_room_id = chatRoom.chat_room_id')
+      .orderBy('cm.created_date', 'DESC')
+      .limit(1)
+      .getQuery();
+
+    return await this.createQueryBuilder('chatRoom')
+      .select([
+        'chatRoom.chatRoomId as chatRoomId',
+        'chatRoom.roomType as roomType',
+        'project.projectId as projectId',
+        'project.title as title',
+      ])
+      .innerJoin(
+        'chatRoom.chatRoomMembers',
+        'chatRoomMember',
+        'chatRoomMember.userId = :userId And chatRoomMember.isDeleted = false',
+        { userId },
+      )
+      .addSelect((sub) => {
+        return sub
+          .select('cm.chatMessageId')
+          .from('TB_CHAT_MESSAGE', 'cm')
+          .where('cm.chat_room_id = chatRoom.chat_room_id')
+          .orderBy('cm.created_date', 'DESC')
+          .limit(1);
+      }, 'lastMessageId')
+      .addSelect((sub) => {
+        return sub
+          .select('cm.message')
+          .from('TB_CHAT_MESSAGE', 'cm')
+          .where('cm.chat_room_id = chatRoom.chat_room_id')
+          .orderBy('cm.created_date', 'DESC')
+          .limit(1);
+      }, 'lastMessage')
+      .addSelect((subQuery) => {
+        return subQuery
+          .select('cm.created_date')
+          .from('TB_CHAT_MESSAGE', 'cm')
+          .where('cm.chat_room_id = chatRoom.chat_room_id')
+          .orderBy('cm.created_date', 'DESC')
+          .limit(1);
+      }, 'lastMessageCreatedDate')
+      .addSelect(
+        `CASE WHEN chatRoomMember.lastReadMessage < (${lastMessageSubQuery}) THEN 1 ELSE 0 END`,
+        'unRead',
+      )
+      .innerJoin('chatRoom.projectId', 'project')
+      .where('chatRoom.isDeleted = false')
+      .orderBy('lastMessageCreatedDate', 'DESC')
+      .withDeleted()
+      .getRawMany();
+  }
+
+
   public async findOneGroupByProjectId(projectId: number): Promise<ChatRoom> {
     return await this.findOne({
       where: { projectId: Equal(projectId), roomType: ChatRoomType.GROUP },

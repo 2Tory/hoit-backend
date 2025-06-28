@@ -27,7 +27,9 @@ export default class ChatController {
    * 채팅방 리스트 조회
    */
   @MessagePattern('chat.find.all')
-  public async findAll(user: User) {}
+  public async findAll(user: User){
+    return await this.chatService.findAllChatRoom(user)
+  }
 
   /**
    * 유저 채팅방 생성

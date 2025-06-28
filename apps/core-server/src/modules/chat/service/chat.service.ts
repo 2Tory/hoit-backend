@@ -52,6 +52,37 @@ export default class ChatService {
   private responseMapper = new ChatResponseMapper();
 
   /**
+   * 채팅방 리스트 조회
+   * @param user 로그인 user
+   */
+  public async findAllChatRoom(user: User) {
+    const userId = +user.userId
+    const makerProject = await this.projectService.findMakerProject(userId);
+    
+    const chatRooms = await this.chatRoomRepository.findAllInfo(userId);
+
+    
+    let unMakeProjectGroupChat = []
+    for (const chatRoom of chatRooms) {
+      if(chatRoom.roomType === ChatRoomType.INDIVIDUAL) {
+        const otherUserId = await this.chatRoomMemberRepository.findOneOtherUser(userId, chatRoom.chatRoomId)
+        chatRoom.otherUserId = otherUserId?.userId.userId ?? -1
+        chatRoom.otherUserName = otherUserId?.userId.name ?? '알 수 없음';
+
+        if(makerProject.includes(chatRoom.projectId))chatRoom.otherUserType = 'Engineer'
+        else chatRoom.otherUserType = 'Maker'
+      } else {
+        if(!makerProject.includes(chatRoom.projectId))
+          unMakeProjectGroupChat.push({projectId: chatRoom.projectId, title: chatRoom.title})
+      }
+    }
+    console.log(unMakeProjectGroupChat)
+    
+  
+    return {chatRooms, unMakeProjectGroupChat}
+  }
+
+  /**
    * 프로젝트 개인 채팅방 생성
    * @param user 로그인 user
    * @param dto 개인 채팅방 정보 RequestChatSaveUserDto

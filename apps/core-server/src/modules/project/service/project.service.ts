@@ -655,6 +655,13 @@ export default class ProjectService {
   }
 
   /**
+   * 메이커의 프로젝트 조회
+   */
+  public async findMakerProject(userId: number): Promise<Project[]> {
+    return await this.projectRepository.findMakerProjects(userId);
+  }
+
+  /**
    * 메이커의 프로젝트 전체 삭제
    * @param userId 메이커 userId
    * @returns 메이커의 projectId 배열

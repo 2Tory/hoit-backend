@@ -1,5 +1,5 @@
 // ** Typeorm Imports
-import { Equal, In, Repository } from 'typeorm';
+import { Equal, In, Not, Repository } from 'typeorm';
 
 // ** Custom Module Imports
 import { CustomRepository } from 'common-nestjs';
@@ -55,5 +55,12 @@ export default class ChatRoomMemberRepository extends Repository<ChatRoomMember>
       { userId: In(userIds), chatRoom: { chatRoomId }, isDeleted: false },
       { lastReadMessage: { chatMessageId } },
     );
+  }
+
+  public async findOneOtherUser(userId: number, chatRoomId: number): Promise<ChatRoomMember> {
+    return await this.findOne({
+      where: {chatRoom: Equal(chatRoomId), userId: Not(userId), isDeleted: false},
+      relations: ['userId'],
+    })
   }
 }
