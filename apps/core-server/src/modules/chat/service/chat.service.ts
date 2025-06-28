@@ -1,6 +1,7 @@
 import {
   ChatGroupDto,
   ChatIndividualDto,
+  ChatRoomMessagesDto,
   NotFoundException,
   RequestChatSaveUserDto,
   RequestChatSendMessageDto,
@@ -27,7 +28,6 @@ import { NotFoundError } from 'rxjs';
 import { ChatMapper } from '../mapper/chat.mapper';
 import { ChatResponseMapper } from '../mapper/chat.response.mapper';
 import EngineerService from '../../engineer/service/engineer.service';
-import { Equal } from 'typeorm';
 import ChatMessage from '../domain/chat-message.entity';
 
 // ** Utils Imports
@@ -176,22 +176,45 @@ export default class ChatService {
   }
 
   /**
+   * 채팅방 메세지 조회
+   * @param user 로그인 user
+   * @param chatRoomId 채팅방 Id
+   * @returns 채팅방 메세지 리스트
+   */
+  public async findAllChatMessage(
+    user: User,
+    chatRoomId: number,
+  ): Promise<ChatRoomMessagesDto> {
+    await this.validateMyChatParticipation(+user.userId, chatRoomId);
+    const chatMessages =
+      await this.chatMessageRepository.findAllByUserIdAndChatRoomId(chatRoomId);
+    return this.responseMapper.toChatMessageResponseDto(chatMessages);
+  }
+
+  /**
    * 채팅 메세지 전송
    * @param user 로그인 user
    * @param dto RequestChatSendMessageDto 메세지정보
    */
   @Transactional()
-  public async saveChatMessage(user: User, dto: RequestChatSendMessageDto): Promise<ChatMessage> {
-    try{
+  public async saveChatMessage(
+    user: User,
+    dto: RequestChatSendMessageDto,
+    userIds: number[]
+  ): Promise<ChatMessage> {
+    try {
       // 채팅방 참여 여부 확인
-      await this.validateMyChatParticipation(+user.userId, dto.chatRoomId)
-      const data = this.mapper.toChatMessageEntity(+user.userId, dto)
+      await this.validateMyChatParticipation(+user.userId, dto.chatRoomId);
+      const data = this.mapper.toChatMessageEntity(+user.userId, dto);
       const chatMessage = await this.chatMessageRepository.save(data);
+      await this.chatRoomMemberRepository.updateLastReadMessageIdInChat(userIds, dto.chatRoomId, chatMessage.chatMessageId);
       return chatMessage;
     } catch (error) {
-      this.logger.error(error.stack)
-      if (error instanceof ForbiddenException) throw error
-      throw new InternalServerErrorException('채팅 전송 중 오류가 발생했습니다.')
+      this.logger.error(error.stack);
+      if (error instanceof ForbiddenException) throw error;
+      throw new InternalServerErrorException(
+        '채팅 전송 중 오류가 발생했습니다.',
+      );
     }
   }
 
@@ -305,6 +328,28 @@ export default class ChatService {
       this.logger.error(error.stack);
       throw new InternalServerErrorException(
         '유저 참여 채팅 정보 삭제 시 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
+   * 채팅방 입장
+   */
+  @Transactional()
+  public async joinChatRoom(user: User, chatRoomId: number): Promise<void> {
+    await this.validateMyChatParticipation(+user.userId, chatRoomId);
+    try {
+      const lastChatMessage =
+        await this.chatMessageRepository.findOneLastMessage(chatRoomId);
+      await this.chatRoomMemberRepository.updateLastReadMessageId(
+        +user.userId,
+        chatRoomId,
+        lastChatMessage.chatMessageId,
+      );
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '채팅방 입장 중 오류가 발생했습니다.',
       );
     }
   }

@@ -2,6 +2,7 @@ import { BaseTimeEntity } from "common-nestjs";
 import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Relation } from "typeorm";
 import User from "../../user/domain/user.entity";
 import ChatRoom from "./chat-room.entity";
+import ChatMessage from "./chat-message.entity";
 
 @Entity({ name: 'TB_CHAT_ROOM_MEMBER' })
 export default class ChatRoomMember extends BaseTimeEntity {
@@ -9,7 +10,7 @@ export default class ChatRoomMember extends BaseTimeEntity {
     super();
     Object.assign(this, partial);
   }
-  
+
   @PrimaryGeneratedColumn({
     type: 'int',
     name: 'chat_room_member_id',
@@ -42,4 +43,11 @@ export default class ChatRoomMember extends BaseTimeEntity {
   })
   @JoinColumn({ name: 'user_id' })
   userId: Relation<User>;
+
+  @ManyToOne(() => ChatMessage, (chatMessage) => chatMessage.chatMessageId, {
+    onDelete: 'SET NULL',
+    nullable: true,
+  })
+  @JoinColumn({ name: 'last_read_message_id' })
+  lastReadMessage: Relation<ChatMessage>;
 }

@@ -1,5 +1,5 @@
 // ** Typeorm Imports
-import { Equal, Repository } from 'typeorm';
+import { Equal, In, Repository } from 'typeorm';
 
 // ** Custom Module Imports
 import { CustomRepository } from 'common-nestjs';
@@ -40,6 +40,20 @@ export default class ChatRoomMemberRepository extends Repository<ChatRoomMember>
     await this.update(
       { userId: Equal(userId), isDeleted: false },
       { isDeleted: true, deletedDate: new Date() },
+    );
+  }
+
+  public async updateLastReadMessageId(userId: number, chatRoomId: number, chatMessageId: number): Promise<void> {
+    await this.update(
+      { userId: {userId}, chatRoom: { chatRoomId }, isDeleted: false },
+      { lastReadMessage: { chatMessageId } },
+    );
+  }
+
+  public async updateLastReadMessageIdInChat(userIds: number[], chatRoomId: number, chatMessageId: number): Promise<void> {
+    await this.update(
+      { userId: In(userIds), chatRoom: { chatRoomId }, isDeleted: false },
+      { lastReadMessage: { chatMessageId } },
     );
   }
 }

@@ -41,14 +41,21 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @ConnectedSocket() client: Socket,
   ) {
     const { roomId } = data;
-    client.join(roomId);
-    this.logger.log(`클라이언트 ${client.id}가 방 ${roomId}에 참여함`);
-    
-    await this.gatewayServiceClient
-      .send('chat.room.join', {
-        roomId, user: client.data.user,
-      })
-      .toPromise()
+    try {
+      await this.gatewayServiceClient
+        .send('chat.room.join', {
+          roomId,
+          user: client.data.user,
+        })
+        .toPromise();
+
+      client.join(roomId);
+      client.emit('joinRoomResponse', {success: true, roomId})
+      this.logger.log(`클라이언트 ${client.id}가 방 ${roomId}에 참여함`);
+    } catch (error) {
+      this.logger.error(`채팅방 참여 실패: ${error.message}`)
+      client.emit('joinRoomResponse', { success: false, error: error });
+    }
   }
 
   @SubscribeMessage('leaveRoom')
@@ -70,21 +77,27 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const dto = new RequestChatSendMessageDto({ chatRoomId: Number(roomId), message: message });
     try{
       // 메세지 저장 요청
+      const socketsInRoom = this.server.sockets.adapter.rooms.get(roomId)
+      const userIds = [...socketsInRoom].map((socketId) =>
+        this.server.sockets.sockets.get(socketId)?.data?.user?.userId,
+        )
+        .filter((userId): userId is number => !!userId);
+      
       const save = await this.gatewayServiceClient
-        .send('chat.message.save', {user: client.data.user, dto})
-        .toPromise()
+        .send('chat.message.save', { user: client.data.user, dto, userIds })
+        .toPromise();
         
-        this.server.to(roomId).emit('message', {
-          id: client.id, message, timestamp: new Date().toISOString(),
-        });
+      this.server.to(roomId).emit('message', {
+        id: client.id, message, timestamp: new Date().toISOString(),
+      });
 
-        client.emit('sendMessageResponse', { success: true, data: save });
+      client.emit('sendMessageResponse', { success: true, data: save });
         
-        this.logger.log(`메시지 전송됨: 방 ${roomId}, 클라이언트 ${client.id}`);
-      } catch (error) {
-        client.emit('sendMessageResponse', { success: false, error: error });
-        this.logger.error(`메세지 전송 실패: ${error.message}`)
-      }
+      this.logger.log(`메시지 전송됨: 방 ${roomId}, 클라이언트 ${client.id}`);
+    } catch (error) {
+      client.emit('sendMessageResponse', { success: false, error: error });
+      this.logger.error(`메세지 전송 실패: ${error.message}`)
+    }
   }
 }
 

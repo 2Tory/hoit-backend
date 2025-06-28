@@ -5,11 +5,13 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   Relation,
 } from 'typeorm';
 import User from '../../user/domain/user.entity';
 import ChatRoom from './chat-room.entity';
+import ChatRoomMember from './chat-room.member.entity';
 
 @Entity({ name: 'TB_CHAT_MESSAGE' })
 export default class ChatMessage extends BaseTimeEntity {
@@ -59,4 +61,7 @@ export default class ChatMessage extends BaseTimeEntity {
   })
   @JoinColumn({ name: 'user_id' })
   userId: Relation<User>;
+
+  // @OneToMany(() => ChatRoomMember, (chatRoomMember) => chatRoomMember.lastReadMessage)
+  // lastReadMessage: ChatRoomMember;
 }

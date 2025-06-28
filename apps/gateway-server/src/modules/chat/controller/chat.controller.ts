@@ -95,9 +95,8 @@ export default class ChatController {
     });
   }
 
-
   @ApiOperation({ summary: '채팅방 정보 조회' })
-  @Get('/info/:chatRoomId')
+  @Get('/:chatRoomId')
   public async findChatInfo(
     @GetUser() user: User,
     @Param('chatRoomId') chatRoomId: number,
@@ -130,6 +129,25 @@ export default class ChatController {
       statusCode: 200,
     });
   }
+
+  @ApiOperation({ summary: '채팅방 메세지 조회' })
+  @Get('/message/:chatRoomId')
+  public async findAllChatMessage(
+    @GetUser() user: User,
+    @Param('chatRoomId') chatRoomId: number
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('chat.message.find.all', {user, chatRoomId})
+      .toPromise();
+    
+    return CommonResponse.createResponse({
+      data,
+      message: '채팅방 메세지 조회 성공',
+      statusCode: 200,
+    })
+  }
+
+
 
   @ApiOperation({ summary: '읽지 않은 채팅 조회' })
   @Get('/unread')
@@ -188,7 +206,11 @@ export default class ChatController {
     @Param('targetUserId') targetUserId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('chat.room.member.kick.soft.delete', { user, chatRoomId, targetUserId })
+      .send('chat.room.member.kick.soft.delete', {
+        user,
+        chatRoomId,
+        targetUserId,
+      })
       .toPromise();
 
     return CommonResponse.createResponse({

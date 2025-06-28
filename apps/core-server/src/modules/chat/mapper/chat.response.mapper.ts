@@ -1,10 +1,21 @@
 // ** Dto, Enum, Entity Imports
-import { ChatMemberDto, ChatGroupDto, ChatIndividualDto, ChatInfoResponseDto} from 'common-nestjs';
+import { ChatMemberDto, ChatGroupDto, ChatIndividualDto, ChatInfoResponseDto, ChatMessageDto, ChatRoomMessagesDto} from 'common-nestjs';
 import ChatRoom from "../domain/chat-room.entity";
 import { plainToInstance } from "class-transformer";
 import ChatRoomMember from "../domain/chat-room.member.entity";
+import ChatMessage from '../domain/chat-message.entity';
+import { Equal } from 'typeorm';
 
 
+interface RawChatMessage {
+  chatMessageId: number;
+  message: string;
+  createdDate: Date;
+  userId: number;
+  name: string;
+  chatRoomId: number;
+  unReadCount: string;
+}
 
 export class ChatResponseMapper {
 
@@ -31,6 +42,13 @@ export class ChatResponseMapper {
     });
     const data = { chatRoomId: chat.chatRoomId, chatRoomType: chat.roomType, projectId: chat.projectId.projectId, title:chat.projectId.title, chatMembers: members };
     return plainToInstance(ChatGroupDto, data, {excludeExtraneousValues: true})
+  }
+
+  public toChatMessageResponseDto(data: RawChatMessage[]) {
+    const chatMessages = data.map(message => {
+      return plainToInstance(ChatMessageDto, {...message, userId: message.userId, name: message.name}, {excludeExtraneousValues: true})
+    })
+    return plainToInstance(ChatRoomMessagesDto, { chatRoomId: data[0].chatRoomId, chatMessages}, {excludeExtraneousValues: true});
   }
 
 

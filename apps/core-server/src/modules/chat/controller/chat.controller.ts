@@ -7,7 +7,7 @@ import { MessagePattern } from '@nestjs/microservices';
 import ChatService from '../service/chat.service';
 
 // ** Custom Imports
-import { ChatGroupDto, ChatIndividualDto, User } from 'common-nestjs';
+import { ChatGroupDto, ChatIndividualDto, ChatRoomMessagesDto, User } from 'common-nestjs';
 import { RequestChatSaveGroupDto } from 'common-nestjs';
 import { RequestChatSaveUserDto } from 'common-nestjs';
 import { RequestChatSendMessageDto } from 'common-nestjs';
@@ -72,6 +72,23 @@ export default class ChatController {
   }
 
   /**
+   * 채팅방 권한 확인
+   */
+  @MessagePattern('chat.room.join')
+  public async joinChatRoom(@Payload() data: {user:User, chatRoomId: number}): Promise<void> {
+    await this.chatService.joinChatRoom(data.user, data.chatRoomId);
+  }
+
+  /**
+   * 채팅방 메세지 조회
+   */
+  @MessagePattern('chat.message.find.all')
+  public async findAllChatMessage(@Payload() data: {user: User, chatRoomId: number}): Promise<ChatRoomMessagesDto>{
+    return await this.chatService.findAllChatMessage(data.user, data.chatRoomId)
+  }
+
+
+  /**
    * 채팅 전송
    */
   @MessagePattern('chat.message.save')
@@ -80,9 +97,10 @@ export default class ChatController {
     data: {
       user: User;
       dto: RequestChatSendMessageDto;
+      userIds: number[]
     },
   ): Promise<ChatMessage> {
-    return await this.chatService.saveChatMessage(data.user, data.dto);
+    return await this.chatService.saveChatMessage(data.user, data.dto, data.userIds);
   }
 
   /**
