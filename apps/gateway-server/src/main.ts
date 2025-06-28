@@ -16,6 +16,7 @@ import { LoggerService } from 'common-nestjs';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { initializeTransactionalContext } from 'typeorm-transactional';
 import { MsExceptionFilter } from './global/filter/MsExceptionFilter';
+import { Transport } from '@nestjs/microservices';
 
 async function bootstrap() {
   // ** TypeORM Transactional Context
@@ -26,6 +27,15 @@ async function bootstrap() {
     bufferLogs: true,
     snapshot: true,
   });
+
+  const microservice = app.connectMicroservice({
+    transport: Transport.TCP,
+    options: {
+      host: 'localhost',
+      port: 8000
+    }
+  })
+  await app.startAllMicroservices();
 
   const server = app.getHttpServer();
   server.keepAliveTimeout = 65 * 1000;

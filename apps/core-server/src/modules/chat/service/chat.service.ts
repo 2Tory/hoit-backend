@@ -175,6 +175,11 @@ export default class ChatService {
     return this.responseMapper.toChatInfoResponseDto(chat);
   }
 
+  /**
+   * 채팅 메세지 전송
+   * @param user 로그인 user
+   * @param dto RequestChatSendMessageDto 메세지정보
+   */
   @Transactional()
   public async saveChatMessage(user: User, dto: RequestChatSendMessageDto): Promise<ChatMessage> {
     try{
@@ -350,9 +355,7 @@ export default class ChatService {
       chatRoomId,
     );
     if (!exist)
-      throw new ForbiddenException(
-        '해당 채팅방에 접근할 수 있는 권한이 없습니다.',
-      );
+      throw new ForbiddenException('해당 채팅방에 접근할 수 있는 권한이 없습니다.',);
   }
 
   /**

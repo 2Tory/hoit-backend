@@ -1,4 +1,5 @@
-import { Logger } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
+import { Inject, Logger, UseGuards } from '@nestjs/common';
 import {
   WebSocketGateway,
   WebSocketServer,
@@ -8,14 +9,21 @@ import {
   OnGatewayConnection,
   OnGatewayDisconnect,
 } from '@nestjs/websockets';
+import { RequestChatSendMessageDto } from 'common-nestjs';
 import { Server, Socket } from 'socket.io';
+import { WsJwtGuard } from '../passport/ws-jwt.guard';
 
+@UseGuards(WsJwtGuard)
 @WebSocketGateway(8680, {
   cors: {
     origin: '*',
   },
 })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
+  constructor(
+    @Inject('GATEWAY_SERVICE') private readonly gatewayServiceClient: ClientProxy,
+  ) {}
+
   @WebSocketServer() server: Server;
   private logger = new Logger(ChatGateway.name);
 
@@ -28,13 +36,19 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('joinRoom')
-  handleJoinRoom(
+  async handleJoinRoom(
     @MessageBody() data: { roomId: string },
     @ConnectedSocket() client: Socket,
   ) {
     const { roomId } = data;
     client.join(roomId);
     this.logger.log(`클라이언트 ${client.id}가 방 ${roomId}에 참여함`);
+    
+    await this.gatewayServiceClient
+      .send('chat.room.join', {
+        roomId, user: client.data.user,
+      })
+      .toPromise()
   }
 
   @SubscribeMessage('leaveRoom')
@@ -48,16 +62,29 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('sendMessage')
-  handleSendMessage(
+  async handleSendMessage(
     @MessageBody() data: { roomId: string; message: string },
     @ConnectedSocket() client: Socket,
   ) {
     const { roomId, message } = data;
-    this.server.to(roomId).emit('message', {
-      id: client.id,
-      message,
-      timestamp: new Date().toISOString(),
-    });
-    this.logger.log(`메시지 전송됨: 방 ${roomId}, 클라이언트 ${client.id}`);
+    const dto = new RequestChatSendMessageDto({ chatRoomId: Number(roomId), message: message });
+    try{
+      // 메세지 저장 요청
+      const save = await this.gatewayServiceClient
+        .send('chat.message.save', {user: client.data.user, dto})
+        .toPromise()
+        
+        this.server.to(roomId).emit('message', {
+          id: client.id, message, timestamp: new Date().toISOString(),
+        });
+
+        client.emit('sendMessageResponse', { success: true, data: save });
+        
+        this.logger.log(`메시지 전송됨: 방 ${roomId}, 클라이언트 ${client.id}`);
+      } catch (error) {
+        client.emit('sendMessageResponse', { success: false, error: error });
+        this.logger.error(`메세지 전송 실패: ${error.message}`)
+      }
   }
 }
+

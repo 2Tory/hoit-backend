@@ -10,7 +10,7 @@
     "build": "turbo build",
     "build:stg": "turbo build:stg",
     "build:prod": "turbo build:prod",
-    "clear:port": "kill-port 8080 8180 8280 8380 8480 8580 8680",
+    "clear:port": "kill-port 8000 8180 8280 8380 8480 8580 8680",
     "dev": "pnpm clear:port && turbo run dev --parallel --no-cache",
     "start:stg": "turbo start:stg",
     "start:prod": "turbo start:prod",
