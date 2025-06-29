@@ -14,6 +14,7 @@ import User from '../../user/domain/user.entity';
 import {
   ProfileDto,
   ProfileSearchKeywordDto,
+  RequestPagingDto,
   RequestProfileImageDto,
   RequestProfileSaveDto,
   RequestProfileUpdateDto,
@@ -78,7 +79,15 @@ export default class ProfileController {
    * Engineer 프로필 정보 전체 조회
    */
   @MessagePattern('profile.find.all')
-  public async findAll(user: User) {}
+  public async findAll(
+    @Payload()
+    data: {
+      user: User;
+      paging: RequestPagingDto;
+    },
+  ) {
+    return await this.profileService.findAll(data.user, data.paging);
+  }
 
   /**
    * Engineer 프로필 정보 단일 조회
@@ -128,7 +137,7 @@ export default class ProfileController {
       user: User;
       keyword: string;
     },
-  ): Promise<ProfileDto[]>{
+  ): Promise<ProfileDto[]> {
     return await this.profileService.findSearchProfile(data.user, data.keyword);
   }
 
@@ -136,8 +145,10 @@ export default class ProfileController {
    * 프로필 최근 검색어 조회
    */
   @MessagePattern('profile.find.all.search')
-  public async findSearchKeyword(user: User): Promise<ProfileSearchKeywordDto[]>{
-    return await this.profileService.findSearchKeyword(user)
+  public async findSearchKeyword(
+    user: User,
+  ): Promise<ProfileSearchKeywordDto[]> {
+    return await this.profileService.findSearchKeyword(user);
   }
 
   /**
@@ -151,7 +162,10 @@ export default class ProfileController {
       keywordId: number;
     },
   ) {
-    await this.profileService.softDeleteSearchKeyword(data.user, data.keywordId)
+    await this.profileService.softDeleteSearchKeyword(
+      data.user,
+      data.keywordId,
+    );
   }
 
   /**
@@ -165,6 +179,9 @@ export default class ProfileController {
       keyword: string;
     },
   ): Promise<String[]> {
-    return await this.profileService.findSimilarKeyword(data.user, data.keyword);
+    return await this.profileService.findSimilarKeyword(
+      data.user,
+      data.keyword,
+    );
   }
 }

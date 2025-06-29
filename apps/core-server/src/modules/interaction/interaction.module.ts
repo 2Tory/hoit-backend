@@ -31,7 +31,7 @@ import ProfileModule from '../profile/profile.module';
       ShareRepository,
     ]),
   ],
-  exports: [InteractionService],
+  exports: [InteractionService, TypeOrmExModule],
   controllers: [InteractionController],
   providers: [InteractionService],
 })

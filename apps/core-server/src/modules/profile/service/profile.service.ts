@@ -5,8 +5,10 @@ import {
   NotFoundException,
   ProfileSearchKeywordDto,
   ProjectStatus,
+  RequestPagingDto,
   RequestProfileImageDto,
   RequestProfileUpdateDto,
+  TargetType,
 } from 'common-nestjs';
 // ** Nest Imports
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
@@ -22,6 +24,7 @@ import InterestedRepository from '../repository/interested.repository';
 import ProfileStackRepository from '../repository/profile-stack.repository';
 import ProfilePositionRepository from '../repository/profile-position.repository';
 import ProfileUrlRepository from '../repository/profile-url.repository';
+import LikeRepository from '../../interaction/repository/like.repository';
 import UserService from '../../user/service/user.service';
 import User from '../../user/domain/user.entity';
 import { ProfileMapper } from '../mapper/profile.mapper';
@@ -53,6 +56,7 @@ export default class ProfileService {
     private readonly profileStackRepository: ProfileStackRepository,
     private readonly profileUrlRepository: ProfileUrlRepository,
     private readonly profileSearchKeywordRepository: ProfileSearchKeywordRepository,
+    private readonly likeRepository: LikeRepository,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     @Inject(forwardRef(() => StackService))
@@ -501,6 +505,59 @@ export default class ProfileService {
   }
 
   /**
+   * 모든 프로필 조회
+   * @description 공개된 모든 프로필을 조회합니다.
+   */
+  public async findAll(
+    user: User,
+    paging: RequestPagingDto,
+  ): Promise<{ data: Profile[]; total: number }> {
+    const [profiles, total] = await this.profileRepository.findAndCount({
+      where: {
+        isDeleted: false,
+        isProfile: true,
+      },
+      relations: [
+        'profileStacks',
+        'awards',
+        'certificates',
+        'profileUrls',
+        'profilePositions',
+        'careers',
+        'activityHistories',
+        'interested',
+      ],
+      order: { createdDate: 'DESC' },
+      skip: paging.offset,
+      take: paging.pageSize,
+    });
+
+    // 좋아요 개수 가져오기
+    const likeCounts = await Promise.all(
+      profiles.map(async (p) => ({
+        profileId: p.profileId,
+        count: await this.likeRepository.count({
+          where: {
+            targetType: TargetType.PROFILE,
+            targetId: p.profileId,
+            isDeleted: false,
+          },
+        }),
+      })),
+    );
+
+    const enrichedProfiles = profiles.map((p) => {
+      const like = likeCounts.find((lc) => lc.profileId === p.profileId);
+      return Object.assign(p, { likeCount: like?.count ?? 0 });
+    });
+
+    return {
+      data: enrichedProfiles,
+      total,
+    };
+  }
+
+  /**
    * 프로필 조회
    * @description: 유저 프로필 정보를 조회합니다.
    */
@@ -634,7 +691,9 @@ export default class ProfileService {
    * @description 회원탈퇴시 최근 검색어 전체 삭제
    */
   public async softDeleteWithUpdateByUserId(userId: number): Promise<void> {
-    await this.profileSearchKeywordRepository.softDeleteWithUpdateByUserId(userId);
+    await this.profileSearchKeywordRepository.softDeleteWithUpdateByUserId(
+      userId,
+    );
   }
 
   /**

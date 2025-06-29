@@ -22,6 +22,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ProfileResponseDto,
   ProfilesResponseDto,
+  RequestPagingDto,
   RequestPortfolioUpdateDto,
   RequestProfileImageDto,
 } from 'common-nestjs';
@@ -133,10 +134,25 @@ export default class ProfileController {
   }
 
   @ApiOperation({ summary: 'Engineer 프로필 정보 전체 조회' })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    description: '페이지 번호',
+  })
+  @ApiQuery({
+    name: 'pageSize',
+    required: false,
+    type: Number,
+    description: '페이지당 항목 수',
+  })
   @Get('/')
-  public async findAll(@GetUser() user: User): Promise<any> {
+  public async findAll(
+    @GetUser() user: User,
+    @Query() paging: RequestPagingDto,
+  ): Promise<any> {
     const data = await this.userServiceClient
-      .send('profile.find.all', user)
+      .send('profile.find.all', { user, paging })
       .toPromise();
 
     return CommonResponse.createResponse({
@@ -224,7 +240,7 @@ export default class ProfileController {
 
   @ApiOperation({ summary: '프로필 검색' })
   @ApiQuery({ name: 'keyword', required: true, type: String })
-  @ApiResponse({type: ProfilesResponseDto})
+  @ApiResponse({ type: ProfilesResponseDto })
   @Get('/search/keyword')
   public async searchProfileByKeyword(
     @GetUser() user: User,
