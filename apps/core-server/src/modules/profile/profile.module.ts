@@ -31,6 +31,7 @@ import StackModule from '../stack/stack.module';
 import ProfileSearchKeyword from './domain/profile.search.entity';
 import profileSearchKeywordRepository from './repository/profile.search.repository';
 import ProjectModule from '../project/project.module';
+import InteractionModule from '../interaction/interaction.module';
 
 @Module({
   imports: [
@@ -60,6 +61,7 @@ import ProjectModule from '../project/project.module';
     ]),
     forwardRef(() => UserModule),
     forwardRef(() => ProjectModule),
+    forwardRef(() => InteractionModule),
     StackModule,
   ],
   exports: [ProfileService, TypeOrmExModule],
