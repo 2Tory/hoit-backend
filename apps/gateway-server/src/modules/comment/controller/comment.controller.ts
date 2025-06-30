@@ -1,23 +1,38 @@
 // ** Nest Imports
-import { Controller, Inject } from '@nestjs/common';
+import { Body, Controller, Inject, Post, UseGuards } from '@nestjs/common';
 
 // ** Module Imports
 
 // ** Swagger Imports
-import { ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Utils Imports
 
 // ** Response Imports
 import {
+  CommentCreateDto,
+  CommentGetDto,
+  CommentGetOneResponseDto,
+  CommonResponse,
   createServerExceptionResponse,
   createUnauthorizedResponse,
+  GetUser,
+  User,
 } from 'common-nestjs';
+import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Dto Imports
 
 @ApiTags('Comment')
+@ApiBearerAuth('access-token')
+@UseGuards(JwtAccessGuard)
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
 @Controller({ path: '/comment', version: '1' })
@@ -25,4 +40,40 @@ export default class CommentController {
   constructor(
     @Inject('TASK_SERVICE') private readonly taskServiceClient: ClientProxy,
   ) {}
+
+  @Post('/create')
+  @ApiOperation({ summary: '댓글 생성' })
+  @ApiBody({ type: CommentCreateDto })
+  @ApiResponse({ type: CommentGetOneResponseDto })
+  public async create(
+    @GetUser() user: User,
+    @Body() dto: CommentCreateDto,
+  ): Promise<any> {
+    const result = await this.taskServiceClient
+      .send('comment.create', { user, dto })
+      .toPromise();
+    return CommonResponse.createResponse<CommentGetOneResponseDto>({
+      data: result,
+      message: '댓글 생성 성공',
+      statusCode: 200,
+    });
+  }
+
+  @Post('/list')
+  @ApiOperation({ summary: '댓글 목록 조회' })
+  @ApiBody({ type: CommentGetDto })
+  @ApiResponse({ type: CommentGetOneResponseDto })
+  public async getList(
+    @GetUser() user: User,
+    @Body() dto: CommentGetDto,
+  ): Promise<any> {
+    const result = await this.taskServiceClient
+      .send('comment.get.list', { user, dto })
+      .toPromise();
+    return CommonResponse.createResponse<CommentGetOneResponseDto>({
+      data: result,
+      message: '댓글 목록 조회 성공',
+      statusCode: 200,
+    });
+  }
 }

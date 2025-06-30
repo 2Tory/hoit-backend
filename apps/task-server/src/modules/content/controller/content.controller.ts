@@ -32,7 +32,6 @@ export default class ContentController {
   public async create(
     @Payload() data: { user: User; dto: TaskCreateDto },
   ): Promise<TaskDto> {
-    console.log(data.user);
     return this.contentService.createTask(data.user, data.dto);
   }
 
