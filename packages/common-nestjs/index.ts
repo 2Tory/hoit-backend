@@ -89,6 +89,7 @@ export * from './libs/dto/internal/request/project.member.list.internal.request.
 export * from './libs/dto/internal/request/project.member.update.request.dto';
 export * from './libs/dto/internal/request/project.member.create.request.dto';
 export * from './libs/dto/internal/request/project.part.list.internal.request.dto';
+export * from './libs/dto/internal/request/project.part.create.internal.dto';
 
 export * from './libs/dto/internal/response/project.internal.response.dto';
 export * from './libs/dto/internal/response/project.member.role.internal.response.dto';

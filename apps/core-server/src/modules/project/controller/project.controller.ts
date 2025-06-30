@@ -393,4 +393,23 @@ export default class ProjectController {
       data.partId,
     );
   }
+
+  /**
+   * 프로젝트 작업 파트 생성
+   */
+  @MessagePattern('project.create.part.internal')
+  public async createProjectPartInternal(
+    @Payload()
+    data: {
+      user: User;
+      projectId: number;
+      part: string;
+    },
+  ) {
+    return await this.projectService.createProjectPartInternal(
+      data.user,
+      data.projectId,
+      data.part,
+    );
+  }
 }

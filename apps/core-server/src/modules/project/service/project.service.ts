@@ -15,7 +15,7 @@ import {
   ProjectMemberRoleInternalRequestDto,
   ProjectMemberRoleInternalResponseDto,
   ProjectMemberSpot,
-  ProjectMemberUpdateRequestDto,
+  ProjectMemberUpdateRequestDto, ProjectPartCreateRequestDto,
   ProjectPartListInternalRequestDto,
   ProjectPartListInternalResponseDto,
   ProjectResponseDto,
@@ -1144,6 +1144,29 @@ export default class ProjectService {
 
     part.isDeleted = true;
     part.deletedDate = new Date();
+
+    await this.projectPartRepository.save(part);
+  }
+
+  /**
+   * 프로젝트 작업 파트 생성
+   */
+  public async createProjectPartInternal(
+    user: User,
+    projectId: number,
+    partName: string,
+  ): Promise<void> {
+    const project = await this.projectRepository.findOne({
+      where: { projectId: projectId, isDeleted: false },
+      relations: ['userId'],
+    });
+
+    if (!project) throw new NotFoundException('존재하지 않는 프로젝트입니다.');
+
+    const part = this.projectPartRepository.create({
+      part: partName,
+      projectId: project,
+    });
 
     await this.projectPartRepository.save(part);
   }
