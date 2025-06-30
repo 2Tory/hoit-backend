@@ -319,4 +319,20 @@ export default class ProjectController {
       statusCode: 200,
     });
   }
+
+  @ApiOperation({ summary: '프로젝트 작업 파트 삭제' })
+  @Delete('/parts/:partId')
+  public async deleteProjectPart(
+    @GetUser() user: User,
+    @Param('partId') partId: number,
+  ): Promise<any> {
+    await this.userServiceClient
+      .send('project.soft.delete.part.internal', { user, partId })
+      .toPromise();
+
+    return CommonResponse.createResponseMessage({
+      message: '프로젝트 작업 파트 삭제 성공',
+      statusCode: 200,
+    });
+  }
 }

@@ -376,4 +376,21 @@ export default class ProjectController {
       data.dto,
     );
   }
+
+  /**
+   * 프로젝트 작업 파트 삭제
+   */
+  @MessagePattern('project.soft.delete.part.internal')
+  public async softDeleteProjectPartInternal(
+    @Payload()
+    data: {
+      user: User;
+      partId: number;
+    },
+  ) {
+    return await this.projectService.deleteProjectPartInternal(
+      data.user,
+      data.partId,
+    );
+  }
 }

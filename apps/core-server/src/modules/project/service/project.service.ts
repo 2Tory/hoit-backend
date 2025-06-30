@@ -1123,4 +1123,28 @@ export default class ProjectService {
 
     await this.projectRepository.save(project);
   }
+
+  /**
+   * 프로젝트 작업 파트 삭제
+   */
+  public async deleteProjectPartInternal(
+    user: User,
+    partId: number,
+  ): Promise<void> {
+    const part = await this.projectPartRepository.findOne({
+      where: { partId, isDeleted: false },
+      relations: ['projectId', 'projectId.userId'],
+    });
+
+    if (part.projectMembers.length > 0) {
+      throw new ForbiddenException('“해당 직책에 해당하는 유저가 있어 파트 삭제가 불가능합니다.”');
+    }
+
+    if (!part) throw new NotFoundException('존재하지 않는 프로젝트 파트입니다.');
+
+    part.isDeleted = true;
+    part.deletedDate = new Date();
+
+    await this.projectPartRepository.save(part);
+  }
 }
