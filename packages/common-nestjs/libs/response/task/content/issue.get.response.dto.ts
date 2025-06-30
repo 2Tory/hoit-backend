@@ -1,0 +1,128 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { ResponseDto } from '../../../types';
+import { ContentStatusEnum } from '../../../enum/content/content.status.enum';
+import { ContentPriorityEnum } from '../../../enum/content/content.priority.enum';
+import { ContentLevelEnum } from '../../../enum/content/content.level.enum';
+import { HistoryStatusEnum } from '../../../enum/history/history.status.enum';
+
+export class IssueHistoryDto {
+  @ApiProperty({
+    description: '생성자 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  createrUid: string;
+
+  @ApiProperty({
+    description: '생성자 이름',
+    example: '홍길동',
+  })
+  createrName: string;
+
+  @ApiProperty({
+    description: '행동 타입',
+    example: HistoryStatusEnum.CREATE,
+  })
+  status: HistoryStatusEnum;
+
+  @ApiProperty({
+    description: '순서',
+    example: 1,
+  })
+  order: number;
+
+  @ApiProperty({
+    description: '변경 내용',
+    example: '업무 상태 변경',
+  })
+  detail: string;
+
+  @ApiProperty({
+    description: '생성 시간',
+    example: '2025-01-01 12:00:00',
+  })
+  createdDate: Date;
+}
+
+export class IssueMentionListDto {
+  @ApiProperty({
+    description: '멘션 유저 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  mentionUserUid: string;
+
+  @ApiProperty({
+    description: '멘션 유저 이름',
+    example: '홍길동',
+  })
+  mentionUserName: string;
+}
+
+export class IssueDto {
+  @ApiProperty({
+    description: '이슈 id',
+    example: 1,
+  })
+  issueId: number;
+
+  @ApiProperty({
+    description: '이슈 발생 업무 id',
+    example: 1,
+  })
+  ticketId: number;
+
+  @ApiProperty({
+    description: '이슈 발생 업무 제목',
+    example: '이슈 발생 업무 제목',
+  })
+  ticketTitle: string;
+
+  @ApiProperty({
+    description: '이슈 제목',
+    example: '이슈 제목',
+  })
+  title: string;
+
+  @ApiProperty({
+    description: '이슈 내용',
+    example: '이슈 내용',
+  })
+  detail: string | null;
+
+  @ApiProperty({
+    description: '이슈 상태',
+    example: ContentStatusEnum.WAIT,
+  })
+  status: ContentStatusEnum | null;
+
+  @ApiProperty({
+    description: '이슈 중요도',
+    example: ContentPriorityEnum.LOW,
+  })
+  priority: ContentPriorityEnum | null;
+
+  @ApiProperty({
+    description: '이슈 난이도',
+    example: ContentLevelEnum.HARD,
+  })
+  level: ContentLevelEnum | null;
+
+  @ApiProperty({
+    description: '이슈 멘션 유저 목록',
+    type: [IssueMentionListDto],
+  })
+  mentionUserList: IssueMentionListDto[];
+
+  @ApiProperty({
+    description: '이슈 기록',
+    type: [IssueHistoryDto],
+  })
+  issueHistory: IssueHistoryDto[];
+}
+
+export class IssueGetOneResponseDto extends ResponseDto {
+  @ApiProperty({
+    type: IssueDto,
+    description: '이슈 정보',
+  })
+  data: IssueDto;
+}

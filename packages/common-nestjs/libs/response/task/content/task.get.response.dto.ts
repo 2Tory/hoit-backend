@@ -87,10 +87,10 @@ export class TaskHistoryDto {
     description: '생성 시간',
     example: '2025-01-01 12:00:00',
   })
-  createdAt: Date;
+  createdDate: Date;
 }
 
-export class ContentDto {
+export class TaskDto {
   @ApiProperty({
     description: '업무 id',
     example: 1,
@@ -164,10 +164,10 @@ export class ContentDto {
   taskHistory: TaskHistoryDto[];
 }
 
-export class ContentGetResponseDto extends ResponseDto {
+export class TaskGetOneResponseDto extends ResponseDto {
   @ApiProperty({
-    type: ContentDto,
+    type: TaskDto,
     description: '업무 정보',
   })
-  data: ContentDto;
+  data: TaskDto;
 }

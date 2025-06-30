@@ -6,17 +6,21 @@ import {
   AlarmTypeEnum,
   AuthorityLevelEnum,
   AuthorityTypeEnum,
-  ContentDto,
   ContentLevelEnum,
   ContentPriorityEnum,
   ContentStatusEnum,
   ForbiddenException,
   HistoryStatusEnum,
   InternalServerErrorException,
+  IssueCreateDto,
+  IssueDto,
+  IssueGetOneDto,
   IssueListDto,
+  IssueUpdateDto,
   NotFoundException,
   ProjectMemberRole,
   TaskCreateDto,
+  TaskDto,
   TaskGetOneDto,
   TaskHistoryDto,
   TaskUpdateDto,
@@ -32,6 +36,7 @@ import IssueRepository from '../../issue/repository/issue.repository';
 import AuthorityRepository from '../../authority/repository/authority.repository';
 import WbsRepository from '../../wbs/repository/wbs.repository';
 import AdminAlarmRepository from '../../alarm/repository/admin.alarm.repository';
+import MentionRepository from '../../mention/repository/mention.repository';
 
 // ** Utils Imports
 
@@ -48,12 +53,13 @@ export default class ContentService {
     private readonly historyRepository: HistoryRepository,
     private readonly issueRepository: IssueRepository,
     private readonly authorityRepository: AuthorityRepository,
+    private readonly mentionRepository: MentionRepository,
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
   ) {}
 
   private logger = new Logger(ContentService.name);
 
-  async createTask(user: User, dto: TaskCreateDto): Promise<ContentDto> {
+  async createTask(user: User, dto: TaskCreateDto): Promise<TaskDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
         user,
@@ -206,7 +212,7 @@ export default class ContentService {
     user: User,
     dto: TaskGetOneDto,
     isInternal: boolean = false,
-  ): Promise<ContentDto> {
+  ): Promise<TaskDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
         user,
@@ -293,7 +299,7 @@ export default class ContentService {
           order: history.order,
           delayReason: history.delayReason,
           detail: history.detail,
-          createdAt: history.createdDate,
+          createdDate: history.createdDate,
         });
       }
 
@@ -327,7 +333,7 @@ export default class ContentService {
     }
   }
 
-  async updateTask(user: User, dto: TaskUpdateDto): Promise<ContentDto> {
+  async updateTask(user: User, dto: TaskUpdateDto): Promise<TaskDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
         user,
@@ -485,7 +491,7 @@ export default class ContentService {
             projectUid: dto.projectUid,
             memberUid: createrUid,
             type: AdminAlarmTypeEnum.DONE,
-            detail: `'${ticket.content.workerName}'에게 배정정한 '${ticket.title}'의 작업 상태가 done으로 변경되었습니다.`,
+            detail: `'${ticket.content.workerName}'에게 배정한 '${ticket.title}'의 작업 상태가 done으로 변경되었습니다.`,
           });
         }
         if (dto.status === ContentStatusEnum.REJECT) {
@@ -593,6 +599,498 @@ export default class ContentService {
       }
       throw new InternalServerErrorException(
         '업무 수정 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  async createIssue(user: User, dto: IssueCreateDto): Promise<IssueDto> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    const userInfo = await this.userServiceClient
+      .send('project.find.member.role.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+          memberUid: project.memberUid,
+        },
+      })
+      .toPromise();
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
+    const memberList = await this.userServiceClient
+      .send('project.find.member.list.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+        },
+      })
+      .toPromise();
+
+    const createrUid = project.memberUid;
+    const createrName = userInfo.name;
+
+    try {
+      const ticket = await this.ticketRepository.findOne({
+        where: {
+          projectUid: dto.projectUid,
+          ticketId: dto.ticketId,
+        },
+      });
+
+      if (!ticket) {
+        throw new NotFoundException('티켓을 찾을 수 없습니다.');
+      }
+
+      const issue = await this.issueRepository.save({
+        projectUid: dto.projectUid,
+        ticket: ticket,
+        createrUid: createrUid,
+        createrName: createrName,
+      });
+
+      const content = await this.contentRepository.save({
+        projectUid: dto.projectUid,
+        issue: issue,
+        createrUid: createrUid,
+        createrName: createrName,
+        workerUid: dto.workerUid,
+        workerName: dto.workerName,
+        title: dto.title,
+        detail: dto.detail,
+        priority: ContentPriorityEnum[dto.priority],
+        level: ContentLevelEnum[dto.level],
+        status: ContentStatusEnum.WAIT,
+      });
+
+      await this.historyRepository.save({
+        projectUid: dto.projectUid,
+        createrUid: createrUid,
+        createrName: createrName,
+        status: HistoryStatusEnum.CREATE,
+        detail: `이슈 '${dto.title}'이(가) 생성되었습니다.`,
+        order: 1,
+        content: content,
+      });
+
+      if (dto.workerUid) {
+        await this.alarmRepository.save({
+          projectUid: dto.projectUid,
+          memberUid: dto.workerUid,
+          type: AlarmTypeEnum.WORK,
+          detail: `'${dto.title}' 이슈가 '${dto.workerName}'님에게 할당되었습니다.`,
+        });
+      }
+      if (dto.mentionUserUids) {
+        for (const mentionUserUid of dto.mentionUserUids) {
+          const member = memberList.find(
+            (member) => member.memberUid === mentionUserUid,
+          );
+          if (member) {
+            const mention = await this.mentionRepository.save({
+              projectUid: dto.projectUid,
+              content: content,
+              createrUid: createrUid,
+              createrName: createrName,
+              targetUid: mentionUserUid,
+              targetName: member.name,
+            });
+            if (mention) {
+              await this.alarmRepository.save({
+                projectUid: dto.projectUid,
+                memberUid: mentionUserUid,
+                type: AlarmTypeEnum.ISSUE_MENTION,
+                detail: `'${dto.title}' 이슈에서 '${userInfo.name}'님이 '${member.name}'님을 멘션했습니다.`,
+              });
+            }
+          }
+        }
+      }
+
+      return this.getIssue(user, {
+        projectUid: dto.projectUid,
+        issueId: issue.issueId,
+      });
+    } catch (error) {
+      this.logger.error(error);
+      throw new InternalServerErrorException(
+        '이슈 생성 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  async getIssue(user: User, dto: IssueGetOneDto): Promise<IssueDto> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    const userInfo = await this.userServiceClient
+      .send('project.find.member.role.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+          memberUid: project.memberUid,
+        },
+      })
+      .toPromise();
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
+    try {
+      const issue = await this.issueRepository.findOne({
+        where: {
+          projectUid: dto.projectUid,
+          issueId: dto.issueId,
+        },
+        relations: ['ticket'],
+      });
+
+      if (!issue) {
+        throw new NotFoundException('이슈를 찾을 수 없습니다.');
+      }
+
+      const content = await this.contentRepository.findOne({
+        where: {
+          issue: {
+            issueId: dto.issueId,
+          },
+        },
+      });
+
+      if (!content) {
+        throw new NotFoundException('이슈 내용을 찾을 수 없습니다.');
+      }
+
+      const historyList = await this.historyRepository.find({
+        where: {
+          content: { contentId: content.contentId },
+        },
+        order: {
+          order: 'DESC',
+        },
+      });
+
+      const mentionList = await this.mentionRepository.find({
+        where: {
+          content: { contentId: content.contentId },
+        },
+      });
+
+      return {
+        issueId: issue.issueId,
+        ticketId: issue.ticket.ticketId,
+        ticketTitle: issue.ticket.title,
+        title: content.title,
+        detail: content.detail,
+        priority: content.priority,
+        level: content.level,
+        status: content.status,
+        mentionUserList: mentionList.map((mention) => ({
+          mentionUserUid: mention.targetUid,
+          mentionUserName: mention.targetName,
+        })),
+        issueHistory: historyList.map((history) => ({
+          createrUid: history.createrUid,
+          createrName: history.createrName,
+          status: history.status,
+          order: history.order,
+          detail: history.detail,
+          createdDate: history.createdDate,
+        })),
+      };
+    } catch (error) {
+      console.log(error);
+      throw new InternalServerErrorException(
+        '이슈 조회 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  async updateIssue(user: User, dto: IssueUpdateDto): Promise<IssueDto> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    const userInfo = await this.userServiceClient
+      .send('project.find.member.role.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+          memberUid: project.memberUid,
+        },
+      })
+      .toPromise();
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
+    const memberList = await this.userServiceClient
+      .send('project.find.member.list.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+        },
+      })
+      .toPromise();
+
+    const createrUid = project.memberUid;
+    const createrName = userInfo.name;
+
+    try {
+      const issue = await this.issueRepository.findOne({
+        where: {
+          projectUid: dto.projectUid,
+          issueId: dto.issueId,
+        },
+      });
+
+      if (!issue) {
+        throw new NotFoundException('이슈를 찾을 수 없습니다.');
+      }
+
+      const content = await this.contentRepository.findOne({
+        where: {
+          issue: {
+            issueId: dto.issueId,
+          },
+        },
+      });
+
+      if (!content) {
+        throw new NotFoundException('이슈 내용을 찾을 수 없습니다.');
+      }
+
+      // 수정 기록 생성
+      let fastHistory = await this.historyRepository.findOne({
+        where: { content: { contentId: content.contentId } },
+        order: { order: 'DESC' },
+      });
+      if (!fastHistory) {
+        fastHistory = await this.historyRepository.save({
+          projectUid: dto.projectUid,
+          createrUid: createrUid,
+          createrName: createrName,
+          status: HistoryStatusEnum.CREATE,
+          detail: `이슈 '${content.title}'이(가) 생성되었습니다.`,
+          order: 1,
+          content: content,
+        });
+      }
+      let historyOrder = fastHistory.order;
+
+      // 담당자 수정
+      if (content.workerUid !== dto.workerUid && dto.workerUid) {
+        await this.historyRepository.save({
+          projectUid: dto.projectUid,
+          createrUid: createrUid,
+          createrName: createrName,
+          status: HistoryStatusEnum.CHANGE,
+          detail: `담당자가 '${content.workerName}'에서 '${dto.workerName}'(으)로 수정되었습니다.`,
+          order: ++historyOrder,
+          content: content,
+        });
+        if (content.workerUid) {
+          await this.alarmRepository.save({
+            projectUid: dto.projectUid,
+            memberUid: content.workerUid,
+            type: AlarmTypeEnum.WORK,
+            detail: `[${content.title}] 이슈가 [${dto.workerName}]님에게 할당되었습니다.`,
+          });
+        }
+        content.workerUid = dto.workerUid;
+        content.workerName = dto.workerName;
+      }
+
+      // 이슈 상태 수정
+      if (content.status !== dto.status && dto.status) {
+        await this.historyRepository.save({
+          projectUid: dto.projectUid,
+          createrUid: createrUid,
+          createrName: createrName,
+          status: HistoryStatusEnum.CHANGE,
+          detail: `이슈 상태가 '${content.status}'에서 '${dto.status}'(으)로 수정되었습니다.`,
+          beforeStatus: content.status,
+          afterStatus: dto.status,
+          order: ++historyOrder,
+          content: content,
+        });
+        if (dto.status === ContentStatusEnum.DONE) {
+          await this.adminAlarmRepository.save({
+            projectUid: dto.projectUid,
+            memberUid: createrUid,
+            type: AdminAlarmTypeEnum.DONE,
+            detail: `'${content.workerName}'에게 배정한 '${content.title}'의 작업 상태가 done으로 변경되었습니다.`,
+          });
+        }
+        if (dto.status === ContentStatusEnum.REJECT) {
+          await this.adminAlarmRepository.save({
+            projectUid: dto.projectUid,
+            memberUid: createrUid,
+            type: AdminAlarmTypeEnum.REJECT,
+            detail: `'${content.workerName}'에게 배정한 '${content.title}'의 작업 상태가 reject로 변경되었습니다.`,
+          });
+        }
+        if (
+          content.status === ContentStatusEnum.DONE &&
+          dto.status === ContentStatusEnum.REOPEN &&
+          content.workerUid
+        ) {
+          await this.alarmRepository.save({
+            projectUid: dto.projectUid,
+            memberUid: content.workerUid,
+            type: AlarmTypeEnum.REOPEN,
+            detail: `'${content.title}'의 작업 상태가 reopen으로 변경되었습니다.`,
+          });
+        } else {
+          await this.alarmRepository.save({
+            projectUid: dto.projectUid,
+            memberUid: content.workerUid,
+            type: AlarmTypeEnum.STATUS_CHANGE,
+            detail: `'${content.title}'의 상태가 [${content.status}] -> [${dto.status}]로 변경되었습니다.`,
+          });
+        }
+        content.status = dto.status;
+      }
+
+      // 중요도 수정
+      if (content.priority !== dto.priority && dto.priority) {
+        await this.historyRepository.save({
+          projectUid: dto.projectUid,
+          createrUid: createrUid,
+          createrName: createrName,
+          status: HistoryStatusEnum.CHANGE,
+          detail: `중요도가 '${content.priority}'에서 '${dto.priority}'(으)로 수정되었습니다.`,
+          order: ++historyOrder,
+          content: content,
+        });
+        if (content.workerUid) {
+          await this.alarmRepository.save({
+            projectUid: dto.projectUid,
+            memberUid: content.workerUid,
+            type: AlarmTypeEnum.STATUS_CHANGE,
+            detail: `'${content.title}'의 중요도가 [${content.priority}] -> [${dto.priority}]로 수정되었습니다.`,
+          });
+        }
+        content.priority = dto.priority;
+      }
+
+      if (content.level !== dto.level && dto.level) {
+        if (content.workerUid) {
+          await this.alarmRepository.save({
+            projectUid: dto.projectUid,
+            memberUid: content.workerUid,
+            type: AlarmTypeEnum.STATUS_CHANGE,
+            detail: `'${content.title}'의 난이도가 [${content.level}] -> [${dto.level}]로 수정되었습니다.`,
+          });
+        }
+        content.level = dto.level;
+      }
+
+      // 이슈 제목 수정
+      if (content.title !== dto.title && dto.title) {
+        await this.historyRepository.save({
+          projectUid: dto.projectUid,
+          createrUid: createrUid,
+          createrName: createrName,
+          status: HistoryStatusEnum.CHANGE,
+          detail: `이슈 제목이 '${content.title}'에서 '${dto.title}'(으)로 수정되었습니다.`,
+          order: ++historyOrder,
+          content: content,
+        });
+        content.title = dto.title;
+      }
+
+      // 이슈 멘션 유저 수정
+      const oldMentionList = await this.mentionRepository.find({
+        where: {
+          content: { contentId: content.contentId },
+        },
+      });
+
+      for (const mention of oldMentionList) {
+        if (
+          !dto.mentionUserUids ||
+          !dto.mentionUserUids.includes(mention.targetUid)
+        ) {
+          await this.mentionRepository.delete(mention.mentionId);
+        }
+      }
+
+      if (dto.mentionUserUids) {
+        for (const mentionUserUid of dto.mentionUserUids) {
+          const mention = oldMentionList.find(
+            (mention) => mention.targetUid === mentionUserUid,
+          );
+          if (!mention) {
+            const member = memberList.find(
+              (member) => member.memberUid === mentionUserUid,
+            );
+            if (member) {
+              await this.mentionRepository.save({
+                content: content,
+                createrUid: createrUid,
+                createrName: createrName,
+                targetUid: mentionUserUid,
+                targetName: member?.name,
+              });
+
+              await this.alarmRepository.save({
+                projectUid: dto.projectUid,
+                memberUid: mentionUserUid,
+                type: AlarmTypeEnum.ISSUE_MENTION,
+                detail: `'${content.title}' 이슈에서 '${userInfo.name}'님이 '${member.name}'님을 멘션했습니다.`,
+              });
+            }
+          }
+        }
+      }
+
+      content.detail = dto.detail ?? content.detail;
+
+      await this.contentRepository.save(content);
+
+      return this.getIssue(user, {
+        projectUid: dto.projectUid,
+        issueId: issue.issueId,
+      });
+    } catch (error) {
+      this.logger.error(error);
+      throw new InternalServerErrorException(
+        '이슈 수정 중 오류가 발생했습니다.',
       );
     }
   }

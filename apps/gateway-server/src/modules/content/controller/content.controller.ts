@@ -1,13 +1,24 @@
 // ** Nest Imports
-import { Body, Controller, Inject, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Inject,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   CommonResponse,
-  ContentGetResponseDto,
   createServerExceptionResponse,
   createUnauthorizedResponse,
   GetUser,
+  IssueCreateDto,
+  IssueGetOneDto,
+  IssueGetOneResponseDto,
+  IssueUpdateDto,
   TaskCreateDto,
   TaskGetOneDto,
+  TaskGetOneResponseDto,
   TaskUpdateDto,
   User,
 } from 'common-nestjs';
@@ -36,7 +47,7 @@ import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 @UseGuards(JwtAccessGuard)
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
-@Controller({ path: '/', version: '1' })
+@Controller({ path: '/content', version: '1' })
 export default class ContentController {
   constructor(
     @Inject('TASK_SERVICE') private readonly taskServiceClient: ClientProxy,
@@ -45,35 +56,35 @@ export default class ContentController {
   @Post('/create/task')
   @ApiOperation({ summary: '업무 생성' })
   @ApiBody({ type: TaskCreateDto })
-  @ApiResponse({ type: ContentGetResponseDto })
+  @ApiResponse({ type: TaskGetOneResponseDto })
   public async createTask(
     @GetUser() user: User,
     @Body() dto: TaskCreateDto,
   ): Promise<any> {
     const result = await this.taskServiceClient
-      .send('content.create', { user, dto })
+      .send('content.create.task', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse<ContentGetResponseDto>({
+    return CommonResponse.createResponse<TaskGetOneResponseDto>({
       data: result,
       message: '업무 생성 성공',
       statusCode: 200,
     });
   }
 
-  @Post('/update/task')
+  @Patch('/update/task')
   @ApiOperation({ summary: '업무 수정' })
   @ApiBody({ type: TaskUpdateDto })
-  @ApiResponse({ type: ContentGetResponseDto })
+  @ApiResponse({ type: TaskGetOneResponseDto })
   public async updateTask(
     @GetUser() user: User,
     @Body() dto: TaskUpdateDto,
   ): Promise<any> {
     const result = await this.taskServiceClient
-      .send('content.update', { user, dto })
+      .send('content.update.task', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse<ContentGetResponseDto>({
+    return CommonResponse.createResponse<TaskGetOneResponseDto>({
       data: result,
       message: '업무 수정 성공',
       statusCode: 200,
@@ -83,18 +94,75 @@ export default class ContentController {
   @Post('/get/task')
   @ApiOperation({ summary: '업무 조회' })
   @ApiBody({ type: TaskGetOneDto })
-  @ApiResponse({ type: ContentGetResponseDto })
+  @ApiResponse({ type: TaskGetOneResponseDto })
   public async getTask(
     @GetUser() user: User,
     @Body() dto: TaskGetOneDto,
   ): Promise<any> {
     const result = await this.taskServiceClient
-      .send('content.get.one', { user, dto })
+      .send('content.get.one.task', { user, dto })
       .toPromise();
 
-    return CommonResponse.createResponse<ContentGetResponseDto>({
+    return CommonResponse.createResponse<TaskGetOneResponseDto>({
       data: result,
       message: '업무 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @Post('/create/issue')
+  @ApiOperation({ summary: '이슈 생성' })
+  @ApiBody({ type: IssueCreateDto })
+  @ApiResponse({ type: IssueGetOneResponseDto })
+  public async createIssue(
+    @GetUser() user: User,
+    @Body() dto: IssueCreateDto,
+  ): Promise<any> {
+    const result = await this.taskServiceClient
+      .send('content.create.issue', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse<IssueGetOneResponseDto>({
+      data: result,
+      message: '이슈 생성 성공',
+      statusCode: 200,
+    });
+  }
+
+  @Post('/get/issue')
+  @ApiOperation({ summary: '이슈 조회' })
+  @ApiBody({ type: IssueGetOneDto })
+  @ApiResponse({ type: IssueGetOneResponseDto })
+  public async getIssue(
+    @GetUser() user: User,
+    @Body() dto: IssueGetOneDto,
+  ): Promise<any> {
+    const result = await this.taskServiceClient
+      .send('content.get.one.issue', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse<IssueGetOneResponseDto>({
+      data: result,
+      message: '이슈 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @Patch('/update/issue')
+  @ApiOperation({ summary: '이슈 수정' })
+  @ApiBody({ type: IssueUpdateDto })
+  @ApiResponse({ type: IssueGetOneResponseDto })
+  public async updateIssue(
+    @GetUser() user: User,
+    @Body() dto: IssueUpdateDto,
+  ): Promise<any> {
+    const result = await this.taskServiceClient
+      .send('content.update.issue', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse<IssueGetOneResponseDto>({
+      data: result,
+      message: '이슈 수정 성공',
       statusCode: 200,
     });
   }
