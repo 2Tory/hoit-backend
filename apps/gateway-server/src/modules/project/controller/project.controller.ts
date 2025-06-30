@@ -30,7 +30,7 @@ import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
   GetUser,
-  ListProjectResponseDto,
+  ListProjectResponseDto, ProjectPartCreateRequestDto,
   ProjectResponse,
   ProjectSettingUpdateDto,
   ProjectStatus,
@@ -332,6 +332,22 @@ export default class ProjectController {
 
     return CommonResponse.createResponseMessage({
       message: '프로젝트 작업 파트 삭제 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 작업 파트 생성' })
+  @Post('/parts')
+  public async createProjectPart(
+    @GetUser() user: User,
+    @Body() dto: ProjectPartCreateRequestDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.create.part.internal', { user, projectId: dto.projectId, partName: dto.part })
+      .toPromise();
+
+    return CommonResponse.createResponseMessage({
+      message: '프로젝트 작업 파트 생성 성공',
       statusCode: 200,
     });
   }
