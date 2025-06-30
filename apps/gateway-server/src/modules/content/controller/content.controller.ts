@@ -17,6 +17,8 @@ import {
   IssueGetOneResponseDto,
   IssueUpdateDto,
   TaskCreateDto,
+  TaskGetListDto,
+  TaskGetListResponseDto,
   TaskGetOneDto,
   TaskGetOneResponseDto,
   TaskUpdateDto,
@@ -163,6 +165,25 @@ export default class ContentController {
     return CommonResponse.createResponse<IssueGetOneResponseDto>({
       data: result,
       message: '이슈 수정 성공',
+      statusCode: 200,
+    });
+  }
+
+  @Post('/list')
+  @ApiOperation({ summary: '업무, 이슈 목록 조회' })
+  @ApiBody({ type: TaskGetListDto })
+  @ApiResponse({ type: TaskGetListResponseDto })
+  public async getList(
+    @GetUser() user: User,
+    @Body() dto: TaskGetListDto,
+  ): Promise<any> {
+    const result = await this.taskServiceClient
+      .send('content.get.list', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse<TaskGetListResponseDto>({
+      data: result,
+      message: '업무, 이슈 목록 조회 성공',
       statusCode: 200,
     });
   }

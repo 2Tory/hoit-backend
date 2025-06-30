@@ -68,6 +68,24 @@ export default class Ticket extends BaseTimeEntity {
   parentId: number;
 
   @Column({
+    type: 'varchar',
+    length: 100,
+    nullable: true,
+    name: 'part',
+    comment: 'part',
+  })
+  part: string;
+
+  @Column({
+    type: 'varchar',
+    length: 100,
+    nullable: true,
+    name: 'division',
+    comment: 'division',
+  })
+  division: string;
+
+  @Column({
     type: 'int',
     nullable: false,
     comment: '정렬 순서(각 depth별)',

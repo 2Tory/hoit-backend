@@ -81,6 +81,7 @@ export * from './libs/dto/task/authority/authority.update.dto';
 export * from './libs/dto/task/content/issue.create.dto';
 export * from './libs/dto/task/content/issue.update.dto';
 export * from './libs/dto/task/content/issue.get.one.dto';
+export * from './libs/dto/task/content/task.get.list.dto';
 
 // ** internal dto
 export * from './libs/dto/internal/request/project.internal.request.dto';
@@ -149,6 +150,7 @@ export * from './libs/response/task/wbs/wbs.get.response.dto';
 
 export * from './libs/response/task/content/task.get.response.dto';
 export * from './libs/response/task/content/issue.get.response.dto';
+export * from './libs/response/task/content/task.get.list.response.dto';
 
 // ** repository
 export * from './libs/repository/typeorm-ex.decorator';

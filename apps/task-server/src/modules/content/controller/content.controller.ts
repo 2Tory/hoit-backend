@@ -11,6 +11,8 @@ import {
   User,
   IssueGetOneDto,
   IssueUpdateDto,
+  TaskGetListDto,
+  ContentListDto,
 } from 'common-nestjs';
 
 // ** Module Imports
@@ -67,5 +69,12 @@ export default class ContentController {
     @Payload() data: { user: User; dto: IssueUpdateDto },
   ): Promise<IssueDto> {
     return this.contentService.updateIssue(data.user, data.dto);
+  }
+
+  @MessagePattern('content.get.list')
+  public async getList(
+    @Payload() data: { user: User; dto: TaskGetListDto },
+  ): Promise<ContentListDto> {
+    return this.contentService.getList(data.user, data.dto);
   }
 }

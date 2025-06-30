@@ -7,6 +7,7 @@ import {
   AuthorityLevelEnum,
   AuthorityTypeEnum,
   ContentLevelEnum,
+  ContentListDto,
   ContentPriorityEnum,
   ContentStatusEnum,
   ForbiddenException,
@@ -21,6 +22,7 @@ import {
   ProjectMemberRole,
   TaskCreateDto,
   TaskDto,
+  TaskGetListDto,
   TaskGetOneDto,
   TaskHistoryDto,
   TaskUpdateDto,
@@ -823,7 +825,7 @@ export default class ContentService {
         })),
       };
     } catch (error) {
-      console.log(error);
+      this.logger.error(error);
       throw new InternalServerErrorException(
         '이슈 조회 중 오류가 발생했습니다.',
       );
@@ -1091,6 +1093,131 @@ export default class ContentService {
       this.logger.error(error);
       throw new InternalServerErrorException(
         '이슈 수정 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  async getList(user: User, dto: TaskGetListDto): Promise<ContentListDto> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    const userInfo = await this.userServiceClient
+      .send('project.find.member.role.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+          memberUid: project.memberUid,
+        },
+      })
+      .toPromise();
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
+    try {
+      const tasks = await this.ticketRepository.find({
+        where: {
+          projectUid: dto.projectUid,
+          isDeleted: false,
+        },
+        order: {
+          createdDate: 'DESC',
+        },
+      });
+
+      const issues = await this.issueRepository.find({
+        where: {
+          projectUid: dto.projectUid,
+          isDeleted: false,
+        },
+        relations: ['ticket'],
+        order: {
+          createdDate: 'DESC',
+        },
+      });
+
+      const contents = await this.contentRepository.find({
+        where: {
+          projectUid: dto.projectUid,
+          isDeleted: false,
+        },
+        relations: ['issue', 'ticket'],
+      });
+
+      const taskList = tasks.map((task) => {
+        const content = contents.find(
+          (content) => content.ticket?.ticketId === task.ticketId,
+        );
+
+        if (!content) {
+          return null;
+        }
+
+        return {
+          taskId: task.ticketId,
+          title: task.title,
+          part: task.part,
+          division: task.division,
+          content: content.detail,
+          workerName: content.workerName ?? null,
+          endDate: content.endDate ?? null,
+          level: content.level ?? null,
+          priority: content.priority ?? null,
+          status: content.status,
+          createdDate: content.createdDate,
+        };
+      });
+
+      const issueList = issues.map((issue) => {
+        const task = tasks.find(
+          (task) => task.ticketId === issue.ticket?.ticketId,
+        );
+
+        if (!task) {
+          return null;
+        }
+
+        const content = contents.find(
+          (content) => content.issue?.issueId === issue.issueId,
+        );
+
+        if (!content) {
+          return null;
+        }
+
+        return {
+          issueId: issue.issueId,
+          title: task.title,
+          part: task.part,
+          division: task.division,
+          content: content.detail,
+          workerName: content.workerName ?? null,
+          level: content.level ?? null,
+          priority: content.priority ?? null,
+          status: content.status,
+          createdDate: content.createdDate,
+        };
+      });
+
+      return {
+        taskList: taskList.filter((task) => task !== null),
+        issueList: issueList.filter((issue) => issue !== null),
+      };
+    } catch (error) {
+      this.logger.error(error);
+      throw new InternalServerErrorException(
+        '업무 목록 조회 중 오류가 발생했습니다.',
       );
     }
   }

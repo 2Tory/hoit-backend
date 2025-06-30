@@ -137,7 +137,7 @@ export default class WbsService {
           const depth1Ticket = await this.ticketRepository.save({
             wbs: wbs,
             projectUid: dto.projectUid,
-            title: depth1.name,
+            title: depth1.title,
             createrUid: createrUid,
             createrName: createrName,
             order: depth1Order,
@@ -148,7 +148,7 @@ export default class WbsService {
             const depth2Ticket = await this.ticketRepository.save({
               wbs: wbs,
               projectUid: dto.projectUid,
-              title: depth2.name,
+              title: depth2.title,
               createrUid: createrUid,
               createrName: createrName,
               order: depth2Order,
@@ -159,11 +159,13 @@ export default class WbsService {
               const ticket = await this.ticketRepository.save({
                 wbs: wbs,
                 projectUid: dto.projectUid,
-                title: depth3.name,
+                title: depth3.title,
                 createrUid: createrUid,
                 createrName: createrName,
                 order: depth3Order,
                 parentId: depth2Ticket.ticketId,
+                part: depth1Ticket.title,
+                division: depth2Ticket.title,
               });
 
               const content = await this.contentRepository.save({
@@ -171,7 +173,7 @@ export default class WbsService {
                 projectUid: dto.projectUid,
                 createrUid: createrUid,
                 createrName: createrName,
-                title: depth3.name,
+                title: depth3.title,
               });
 
               await this.historyRepository.save({
@@ -626,6 +628,8 @@ export default class WbsService {
               depth3Ticket.title = depth3.title;
               depth3Ticket.order = depth3Order;
               depth3Ticket.parentId = depth2Ticket.ticketId;
+              depth3Ticket.part = depth1Ticket.title;
+              depth3Ticket.division = depth2Ticket.title;
               await this.ticketRepository.save(depth3Ticket);
             } else {
               depth3Ticket = await this.ticketRepository.save({
