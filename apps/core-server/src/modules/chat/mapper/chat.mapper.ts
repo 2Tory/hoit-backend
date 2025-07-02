@@ -1,6 +1,6 @@
 // ** Dto, Enum, Entity Imports
 
-import { ChatRoomType, RequestChatSendMessageDto } from "common-nestjs";
+import { ChatRoomType, RequestChatSendMessageDto, RequestProfileBlockDto } from "common-nestjs";
 import ChatRoom from "../domain/chat-room.entity";
 import { plainToInstance } from "class-transformer";
 import ChatRoomMember from "../domain/chat-room.member.entity";
@@ -21,5 +21,9 @@ export class ChatMapper {
 
   public toChatMessageEntity(userId: number, dto: RequestChatSendMessageDto): ChatMessage {
     return plainToInstance(ChatMessage, {userId, message: dto.message,chatRoom: dto.chatRoomId})
+  }
+
+  public toRequestProfileBlockDto(profileId: number): RequestProfileBlockDto {
+    return plainToInstance(RequestProfileBlockDto, {profileId});
   }
 }

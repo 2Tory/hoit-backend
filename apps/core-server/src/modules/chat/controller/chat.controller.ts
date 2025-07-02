@@ -106,12 +106,6 @@ export default class ChatController {
   }
 
   /**
-   * 읽지 않은 채팅 조회
-   */
-  @MessagePattern('chat.unread')
-  public async findAllUnreadMessage(user: User) {}
-
-  /**
    * 채팅방 나가기
    */
   @MessagePattern('chat.room.member.soft.delete')
@@ -126,7 +120,7 @@ export default class ChatController {
   }
 
   /**
-   * 채팅방 나가기
+   * 채팅방 내보내기
    */
   @MessagePattern('chat.room.member.kick.soft.delete')
   public async softDeleteMember(
@@ -142,5 +136,16 @@ export default class ChatController {
       data.chatRoomId,
       data.targetUserId,
     );
+  }
+
+  /**
+   * 대화 상대 차단
+   */
+  @MessagePattern('chat.member.block')
+  public async chatMemberBlock(
+    @Payload()
+    data: {user: User;targetUserId: number}
+  ) {
+    await this.chatService.chatMemberBlock(data.user, data.targetUserId);
   }
 }

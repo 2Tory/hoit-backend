@@ -81,5 +81,4 @@ export default class ProfileRepository extends Repository<Profile> {
         ],
       });
   }
-  
 }

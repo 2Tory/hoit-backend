@@ -118,6 +118,13 @@ export default class InteractionService {
   }
 
   /**
+   * Engineer 프로필 차단 여부 확인
+   */
+  public async findOneBlockProfile(userId: number, profileId: number): Promise<Block> {
+    return await this.blockRepository.findOneExisting(userId, profileId, TargetType.PROFILE);
+  }
+
+  /**
    * Engineer 프로필 차단 등록
    */
   public async saveBlockProfile(user: User, dto: RequestProfileBlockDto) {
@@ -262,19 +269,30 @@ export default class InteractionService {
    * @param projectIds 본인이 메이커인 프로젝트 id
    */
   @Transactional()
-  public async softDeleteMyInteractions(userId: number, profileId: number, projectIds: number[]): Promise<void> {
+  public async softDeleteMyInteractions(
+    userId: number,
+    profileId: number,
+    projectIds: number[],
+  ): Promise<void> {
     try {
       // 본인이 관심을 준 프로필 및 프로젝트 정보 제거
-      await this.likeRepository.softDeleteMyLikesWithUpdate(userId)
-      await this.likeRepository.softDeleteIncomingLikesWithUpdate(profileId, projectIds)
+      await this.likeRepository.softDeleteMyLikesWithUpdate(userId);
+      await this.likeRepository.softDeleteIncomingLikesWithUpdate(
+        profileId,
+        projectIds,
+      );
 
       // 본인이 차단한 프로필 및 프로젝트 정보 제거
-      await this.blockRepository.softDeleteMyBlocksWithUpdate(userId)
-      await this.blockRepository.softDeleteIncomingBlocksWithUpdate(profileId, projectIds)
-
+      await this.blockRepository.softDeleteMyBlocksWithUpdate(userId);
+      await this.blockRepository.softDeleteIncomingBlocksWithUpdate(
+        profileId,
+        projectIds,
+      );
     } catch (error) {
-      this.logger.error(error.stack)
-      throw new InternalServerErrorException('유저의 관심 및 차단 프로필/프로젝트 정보 삭제 시 오류가 발생했습니다.')
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '유저의 관심 및 차단 프로필/프로젝트 정보 삭제 시 오류가 발생했습니다.',
+      );
     }
   }
 

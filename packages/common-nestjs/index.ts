@@ -57,7 +57,6 @@ export * from './libs/dto/core/interaction/profile.report.dto';
 export * from './libs/dto/core/interaction/project.like.dto';
 export * from './libs/dto/core/interaction/project.block.dto';
 export * from './libs/dto/core/interaction/project.report.dto';
-export * from './libs/dto/core/interaction/chat.block.dto';
 
 export * from './libs/dto/core/chat/chat.save.group.dto';
 export * from './libs/dto/core/chat/chat.save.user.dto';

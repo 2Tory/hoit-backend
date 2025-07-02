@@ -16,6 +16,8 @@ import ChatRoomMemberRepository from "./repository/chat-room.member.repository";
 import ChatMessageRepository from "./repository/chat-message.repository";
 import ProjectModule from "../project/project.module";
 import EngineerModule from "../engineer/engineer.module";
+import ProfileModule from "../profile/profile.module";
+import InteractionModule from "../interaction/interaction.module";
 
 @Module({
   imports: [
@@ -23,6 +25,8 @@ import EngineerModule from "../engineer/engineer.module";
     TypeOrmExModule.forCustomRepository([ChatRoomRepository, ChatRoomMemberRepository, ChatMessageRepository]),
     forwardRef(() => ProjectModule),
     forwardRef(() => EngineerModule),
+    forwardRef(() => ProfileModule),
+    forwardRef(() => InteractionModule)
   ],
   exports: [ChatService],
   controllers: [ChatController],

@@ -29,6 +29,8 @@ import { ChatMapper } from '../mapper/chat.mapper';
 import { ChatResponseMapper } from '../mapper/chat.response.mapper';
 import EngineerService from '../../engineer/service/engineer.service';
 import ChatMessage from '../domain/chat-message.entity';
+import InteractionService from '../../interaction/service/interaction.service';
+import ProfileService from '../../profile/service/profile.service';
 
 // ** Utils Imports
 
@@ -44,6 +46,10 @@ export default class ChatService {
     private readonly projectService: ProjectService,
     @Inject(forwardRef(() => EngineerService))
     private readonly engineerService: EngineerService,
+    @Inject(forwardRef(() => InteractionService))
+    private readonly interactionService: InteractionService,
+    @Inject(forwardRef(() => ProfileService))
+    private readonly profileService: ProfileService
   ) {}
 
   private logger = new Logger(ChatService.name);
@@ -75,9 +81,7 @@ export default class ChatService {
         if(!makerProject.includes(chatRoom.projectId))
           unMakeProjectGroupChat.push({projectId: chatRoom.projectId, title: chatRoom.title})
       }
-    }
-    console.log(unMakeProjectGroupChat)
-    
+    }    
   
     return {chatRooms, unMakeProjectGroupChat}
   }
@@ -327,6 +331,29 @@ export default class ChatService {
       throw new InternalServerErrorException(
         '채팅방 멤버 내보내기 중 오류가 발생했습니다.',
       );
+    }
+  }
+
+  /**
+   * 대화상대 차단
+   * @param user 로그인 user
+   * @param targetUserId 대화 상대 차단할 userId
+   */
+  @Transactional()
+  public async chatMemberBlock(user:User, targetUserId: number): Promise<void> {
+    const profileId = (await this.profileService.findOneProfile(targetUserId)).profileId
+    const userId = +user.userId
+    const block = await this.interactionService.findOneBlockProfile(userId, targetUserId)
+    try{
+      if (block) {
+        throw new ConflictException('이미 차단한 사용자입니다.');
+      }
+      const blockDto = this.mapper.toRequestProfileBlockDto(profileId)
+      await this.interactionService.saveBlockProfile(user, blockDto)
+    } catch(error) {
+      this.logger.error(error.stack)
+      if (error instanceof ConflictException) throw error
+      throw new InternalServerErrorException('대화 상대 차단 중 오류가 발생했습니다.')
     }
   }
 

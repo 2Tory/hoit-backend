@@ -697,6 +697,14 @@ export default class ProfileService {
   }
 
   /**
+   * UserId로 프로필 확인
+   * @param userId targetUserId
+   */
+  public async findOneProfile(userId: number): Promise<Profile> {
+    return await this.profileRepository.findOneByUserId(userId)
+  }
+
+  /**
    * 엔지니어 프로필 검색 - 검색어 저장 및 수정
    * @param userId 유저 ID
    * @param projectId 프로젝트 ID

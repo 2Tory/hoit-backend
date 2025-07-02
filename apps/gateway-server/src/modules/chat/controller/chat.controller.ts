@@ -15,7 +15,7 @@ import {
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
-import { RequestChatBlockDto, RequestChatSaveGroupDto } from 'common-nestjs';
+import { RequestChatSaveGroupDto } from 'common-nestjs';
 import { RequestChatSaveUserDto } from 'common-nestjs';
 import { RequestChatSendMessageDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
@@ -134,49 +134,32 @@ export default class ChatController {
   @Get('/message/:chatRoomId')
   public async findAllChatMessage(
     @GetUser() user: User,
-    @Param('chatRoomId') chatRoomId: number
+    @Param('chatRoomId') chatRoomId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('chat.message.find.all', {user, chatRoomId})
+      .send('chat.message.find.all', { user, chatRoomId })
       .toPromise();
-    
+
     return CommonResponse.createResponse({
       data,
       message: '채팅방 메세지 조회 성공',
-      statusCode: 200,
-    })
-  }
-
-
-
-  @ApiOperation({ summary: '읽지 않은 채팅 조회' })
-  @Get('/unread')
-  public async findAllUnReadMessage(@GetUser() user: User): Promise<any> {
-    const data = await this.userServiceClient
-      .send('chat.unread', user)
-      .toPromise();
-
-    return CommonResponse.createResponse({
-      data,
-      message: '읽지 않은 채팅 조회 성공',
       statusCode: 200,
     });
   }
 
   @ApiOperation({ summary: '대화 상대 차단' })
-  @ApiBody({ type: RequestChatBlockDto })
-  @Post('/block')
+  @Post('/block/:targetUserId')
   public async block(
     @GetUser() user: User,
-    @Body() dto: RequestChatBlockDto,
+    @Param('targetUserId') targetUserId: number,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('block.save.chat', { user, dto })
+      .send('chat.member.block', { user, targetUserId })
       .toPromise();
 
     return CommonResponse.createResponse({
       data,
-      message: '읽지 않은 채팅 조회 성공',
+      message: '대화 상대 차단 성공',
       statusCode: 200,
     });
   }
