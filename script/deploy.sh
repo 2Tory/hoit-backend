@@ -4,12 +4,12 @@ if [ $# -eq 0 ]; then
 elif [ $1 = "core" ]; then
     ssh -t mars "rm -rf ~/hoit-backend/apps/core-server"
     rsync -av --exclude='node_modules' ./apps/core-server/ mars:~/hoit-backend/apps/core-server/
-elif [ $1 = "log" ]; then
-    ssh -t mars "rm -rf ~/hoit-backend/apps/log-server"
-    rsync -av --exclude='node_modules' ./apps/log-server/ mars:~/hoit-backend/apps/log-server/
-elif [ $1 = "push" ]; then
-    ssh -t mars "rm -rf ~/hoit-backend/apps/push-server"
-    rsync -av --exclude='node_modules' ./apps/push-server/ mars:~/hoit-backend/apps/push-server/
+# elif [ $1 = "log" ]; then
+#     ssh -t mars "rm -rf ~/hoit-backend/apps/log-server"
+#     rsync -av --exclude='node_modules' ./apps/log-server/ mars:~/hoit-backend/apps/log-server/
+# elif [ $1 = "push" ]; then
+#     ssh -t mars "rm -rf ~/hoit-backend/apps/push-server"
+#     rsync -av --exclude='node_modules' ./apps/push-server/ mars:~/hoit-backend/apps/push-server/
 elif [ $1 = "task" ]; then
     ssh -t mars "rm -rf ~/hoit-backend/apps/task-server"
     rsync -av --exclude='node_modules' ./apps/task-server/ mars:~/hoit-backend/apps/task-server/
