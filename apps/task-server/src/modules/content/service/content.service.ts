@@ -6,10 +6,12 @@ import {
   AlarmTypeEnum,
   AuthorityLevelEnum,
   AuthorityTypeEnum,
+  BadRequestException,
   ContentLevelEnum,
   ContentListDto,
   ContentPriorityEnum,
   ContentStatusEnum,
+  ContentUpdateStatusDto,
   ForbiddenException,
   HistoryStatusEnum,
   InternalServerErrorException,
@@ -1218,6 +1220,179 @@ export default class ContentService {
       this.logger.error(error);
       throw new InternalServerErrorException(
         '업무 목록 조회 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
+   * 콘텐츠 상태 수정
+   * @param user 사용자
+   * @param dto 콘텐츠 상태 수정 요청 DTO
+   * @returns 콘텐츠 상태 수정 성공 여부
+   */
+  async updateStatus(
+    user: User,
+    dto: ContentUpdateStatusDto,
+  ): Promise<boolean> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    const userInfo = await this.userServiceClient
+      .send('project.find.member.role.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+          memberUid: project.memberUid,
+        },
+      })
+      .toPromise();
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
+    const createrUid = project.memberUid;
+    const createrName = userInfo.name;
+
+    const authority = await this.authorityRepository.findOne({
+      where: {
+        projectUid: dto.projectUid,
+        type: AuthorityTypeEnum.TASK_CREATE,
+      },
+    });
+
+    if (
+      !(
+        userInfo.role === ProjectMemberRole.CREATER ||
+        userInfo.role === ProjectMemberRole.LEADER ||
+        authority.level === AuthorityLevelEnum.ALLOW
+      )
+    ) {
+      throw new ForbiddenException('권한이 없습니다.');
+    }
+
+    const isOwnAllow =
+      authority.level === AuthorityLevelEnum.OWN_ALLOW || false;
+
+    try {
+      let content;
+      if (dto.taskId) {
+        const content = await this.contentRepository.findOne({
+          where: {
+            ticket: {
+              ticketId: dto.taskId,
+            },
+            projectUid: dto.projectUid,
+            isDeleted: false,
+          },
+        });
+      } else if (dto.issueId) {
+        const content = await this.contentRepository.findOne({
+          where: {
+            issue: {
+              issueId: dto.issueId,
+            },
+            projectUid: dto.projectUid,
+            isDeleted: false,
+          },
+        });
+      }
+
+      if (!content) {
+        throw new NotFoundException('콘텐츠를 찾을 수 없습니다.');
+      }
+
+      if (content.status === dto.status) {
+        throw new BadRequestException('이미 해당 상태입니다.');
+      }
+
+      if (isOwnAllow) {
+        if (userInfo.uid !== content.workerUid) {
+          throw new ForbiddenException('권한이 없습니다.');
+        }
+      }
+
+      content.status = dto.status;
+
+      await this.contentRepository.save(content);
+
+      // 수정 기록 생성
+      let fastHistory = await this.historyRepository.findOne({
+        where: { content: { contentId: content.contentId } },
+        order: { order: 'DESC' },
+      });
+      if (!fastHistory) {
+        fastHistory = await this.historyRepository.save({
+          projectUid: dto.projectUid,
+          createrUid: createrUid,
+          createrName: createrName,
+          status: HistoryStatusEnum.CREATE,
+          detail: `이슈 '${content.title}'이(가) 생성되었습니다.`,
+          order: 1,
+          content: content,
+        });
+      }
+      let historyOrder = fastHistory.order;
+
+      if (content.issue) {
+        await this.historyRepository.save({
+          projectUid: dto.projectUid,
+          createrUid: createrUid,
+          createrName: createrName,
+          status: HistoryStatusEnum.CHANGE,
+          detail: `이슈 상태가 '${content.status}'에서 '${dto.status}'(으)로 수정되었습니다.`,
+          order: ++historyOrder,
+          content: content,
+        });
+      } else if (content.ticket) {
+        await this.historyRepository.save({
+          projectUid: dto.projectUid,
+          createrUid: createrUid,
+          createrName: createrName,
+          status: HistoryStatusEnum.CHANGE,
+          detail: `업무 상태가 '${content.status}'에서 '${dto.status}'(으)로 수정되었습니다.`,
+          beforeStatus: content.status,
+          afterStatus: dto.status,
+          order: ++historyOrder,
+          content: content,
+        });
+      }
+
+      if (
+        content.status === ContentStatusEnum.DONE &&
+        dto.status === ContentStatusEnum.REOPEN &&
+        content.workerUid
+      ) {
+        await this.alarmRepository.save({
+          projectUid: dto.projectUid,
+          memberUid: content.workerUid,
+          type: AlarmTypeEnum.REOPEN,
+          detail: `'${content.title}'의 작업 상태가 reopen으로 변경되었습니다.`,
+        });
+      } else if (content.workerUid) {
+        await this.alarmRepository.save({
+          projectUid: dto.projectUid,
+          memberUid: content.workerUid,
+          type: AlarmTypeEnum.STATUS_CHANGE,
+          detail: `'${content.title}'의 상태가 [${content.status}] -> [${dto.status}]로 변경되었습니다.`,
+        });
+      }
+
+      return true;
+    } catch (error) {
+      this.logger.error(error);
+      throw new InternalServerErrorException(
+        '콘텐츠 상태 수정 중 오류가 발생했습니다.',
       );
     }
   }

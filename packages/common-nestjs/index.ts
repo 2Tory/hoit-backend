@@ -83,6 +83,7 @@ export * from './libs/dto/task/content/issue.get.one.dto';
 export * from './libs/dto/task/content/task.get.list.dto';
 export * from './libs/dto/task/comment/comment.create.dto';
 export * from './libs/dto/task/comment/comment.get.dto';
+export * from './libs/dto/task/content/content.update.status.dto';
 
 // ** internal dto
 export * from './libs/dto/internal/request/project.internal.request.dto';

@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import {
   CommonResponse,
+  ContentUpdateStatusDto,
   createServerExceptionResponse,
   createUnauthorizedResponse,
   GetUser,
@@ -16,6 +17,7 @@ import {
   IssueGetOneDto,
   IssueGetOneResponseDto,
   IssueUpdateDto,
+  ResponseDto,
   TaskCreateDto,
   TaskGetListDto,
   TaskGetListResponseDto,
@@ -184,6 +186,40 @@ export default class ContentController {
     return CommonResponse.createResponse<TaskGetListResponseDto>({
       data: result,
       message: '업무, 이슈 목록 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @Patch('/update/status')
+  @ApiOperation({ summary: '콘텐츠 상태 수정' })
+  @ApiBody({ type: ContentUpdateStatusDto })
+  @ApiResponse({
+    status: 200,
+    description: '콘텐츠 상태 수정 성공',
+    schema: {
+      type: 'object',
+      properties: {
+        statusCode: {
+          type: 'number',
+          example: 200,
+        },
+        message: {
+          type: 'string',
+          example: '콘텐츠 상태 수정 성공',
+        },
+      },
+    },
+  })
+  public async updateStatus(
+    @GetUser() user: User,
+    @Body() dto: ContentUpdateStatusDto,
+  ): Promise<any> {
+    const result = await this.taskServiceClient
+      .send('content.update.status', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponseMessage<ResponseDto>({
+      message: '콘텐츠 상태 수정 성공',
       statusCode: 200,
     });
   }

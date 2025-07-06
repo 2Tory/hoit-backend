@@ -13,6 +13,7 @@ import {
   IssueUpdateDto,
   TaskGetListDto,
   ContentListDto,
+  ContentUpdateStatusDto,
 } from 'common-nestjs';
 
 // ** Module Imports
@@ -56,6 +57,11 @@ export default class ContentController {
     return this.contentService.createIssue(data.user, data.dto);
   }
 
+  /**
+   * 이슈 조회
+   * @param data 이슈 조회 요청 DTO
+   * @returns 이슈 정보
+   */
   @MessagePattern('content.get.one.issue')
   public async getOneIssue(
     @Payload() data: { user: User; dto: IssueGetOneDto },
@@ -75,5 +81,17 @@ export default class ContentController {
     @Payload() data: { user: User; dto: TaskGetListDto },
   ): Promise<ContentListDto> {
     return this.contentService.getList(data.user, data.dto);
+  }
+
+  /**
+   * 콘텐츠 상태 수정
+   * @param data 콘텐츠 상태 수정 요청 DTO
+   * @returns 콘텐츠 상태 수정 성공 여부
+   */
+  @MessagePattern('content.update.status')
+  public async updateStatus(
+    @Payload() data: { user: User; dto: ContentUpdateStatusDto },
+  ): Promise<boolean> {
+    return this.contentService.updateStatus(data.user, data.dto);
   }
 }
