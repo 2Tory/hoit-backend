@@ -21,6 +21,11 @@ import {
 export default class CommentController {
   constructor(private readonly commentService: CommentService) {}
 
+  /**
+   * 댓글 생성
+   * @param data 댓글 생성 요청 DTO
+   * @returns 댓글 생성 성공 여부
+   */
   @MessagePattern('comment.create')
   public async create(
     @Payload() data: { user: User; dto: CommentCreateDto },
@@ -28,6 +33,11 @@ export default class CommentController {
     return this.commentService.createComment(data.user, data.dto);
   }
 
+  /**
+   * 댓글 목록 조회
+   * @param data 댓글 목록 조회 요청 DTO
+   * @returns 댓글 목록
+   */
   @MessagePattern('comment.get.list')
   public async getList(
     @Payload() data: { user: User; dto: CommentGetDto },

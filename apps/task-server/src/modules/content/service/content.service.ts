@@ -63,6 +63,12 @@ export default class ContentService {
 
   private logger = new Logger(ContentService.name);
 
+  /**
+   * 업무 생성
+   * @param user 사용자
+   * @param dto 업무 생성 요청 DTO
+   * @returns 업무 생성 성공 여부
+   */
   async createTask(user: User, dto: TaskCreateDto): Promise<TaskDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
@@ -212,6 +218,13 @@ export default class ContentService {
     }
   }
 
+  /**
+   * 업무 조회
+   * @param user 사용자
+   * @param dto 업무 조회 요청 DTO
+   * @param isInternal 내부 호출 여부
+   * @returns 업무 정보
+   */
   async getTask(
     user: User,
     dto: TaskGetOneDto,
@@ -337,6 +350,12 @@ export default class ContentService {
     }
   }
 
+  /**
+   * 업무 수정
+   * @param user 사용자
+   * @param dto 업무 수정 요청 DTO
+   * @returns 업무 수정 성공 여부
+   */
   async updateTask(user: User, dto: TaskUpdateDto): Promise<TaskDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
@@ -607,6 +626,12 @@ export default class ContentService {
     }
   }
 
+  /**
+   * 이슈 생성
+   * @param user 사용자
+   * @param dto 이슈 생성 요청 DTO
+   * @returns 이슈 생성 성공 여부
+   */
   async createIssue(user: User, dto: IssueCreateDto): Promise<IssueDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
@@ -736,6 +761,12 @@ export default class ContentService {
     }
   }
 
+  /**
+   * 이슈 조회
+   * @param user 사용자
+   * @param dto 이슈 조회 요청 DTO
+   * @returns 이슈 정보
+   */
   async getIssue(user: User, dto: IssueGetOneDto): Promise<IssueDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
@@ -834,6 +865,12 @@ export default class ContentService {
     }
   }
 
+  /**
+   * 이슈 수정
+   * @param user 사용자
+   * @param dto 이슈 수정 요청 DTO
+   * @returns 이슈 수정 성공 여부
+   */
   async updateIssue(user: User, dto: IssueUpdateDto): Promise<IssueDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
@@ -1099,6 +1136,12 @@ export default class ContentService {
     }
   }
 
+  /**
+   * 콘텐츠 목록 조회
+   * @param user 사용자
+   * @param dto 콘텐츠 목록 조회 요청 DTO
+   * @returns 콘텐츠 목록
+   */
   async getList(user: User, dto: TaskGetListDto): Promise<ContentListDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {

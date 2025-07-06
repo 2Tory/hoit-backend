@@ -76,6 +76,9 @@ export default class WbsController {
 
   /**
    * WBS 생성
+   * @param user 사용자
+   * @param dto WBS 생성 요청 DTO
+   * @returns WBS 생성 성공 여부
    */
   @ApiOperation({ summary: 'WBS 생성' })
   @ApiBody({ type: RequestWbsCreateDto })
@@ -98,6 +101,9 @@ export default class WbsController {
 
   /**
    * WBS 이름 수정
+   * @param user 사용자
+   * @param dto WBS 이름 수정 요청 DTO
+   * @returns WBS 이름 수정 성공 여부
    */
   @ApiOperation({ summary: 'WBS 이름 수정' })
   @ApiBody({ type: WbsChangeNameDto })
@@ -120,6 +126,10 @@ export default class WbsController {
 
   /**
    * WBS 조회
+   * @param user 사용자
+   * @param wbsId WBS ID
+   * @param projectUid 프로젝트 UID
+   * @returns WBS 정보
    */
   @ApiOperation({ summary: 'WBS 조회' })
   @ApiParam({ name: 'wbsId', description: 'WBS ID' })
@@ -141,6 +151,12 @@ export default class WbsController {
     });
   }
 
+  /**
+   * WBS 수정
+   * @param user 사용자
+   * @param dto WBS 수정 요청 DTO
+   * @returns WBS 수정 성공 여부
+   */
   @ApiOperation({ summary: 'WBS 수정' })
   @ApiBody({ type: RequestWbsUpdateDto })
   @ApiResponse({ type: WbsGetResponseDto })

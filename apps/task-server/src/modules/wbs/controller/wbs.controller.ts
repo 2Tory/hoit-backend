@@ -27,12 +27,19 @@ export default class WbsController {
 
   /**
    * WBS 전체 리스트 조회
+   * @param user 사용자
+   * @returns WBS 목록
    */
   @MessagePattern('wbs.find.all')
   public async findAll(@Payload() user: User): Promise<WbsDto[]> {
     return await this.Service.findAll();
   }
 
+  /**
+   * WBS 생성
+   * @param data WBS 생성 요청 DTO
+   * @returns WBS 생성 성공 여부
+   */
   @MessagePattern('wbs.create')
   async createWbs(
     @Payload()
@@ -44,6 +51,11 @@ export default class WbsController {
     return await this.Service.createWbs(data.user, data.dto);
   }
 
+  /**
+   * WBS 이름 변경
+   * @param data WBS 이름 변경 요청 DTO
+   * @returns WBS 이름 변경 성공 여부
+   */
   @MessagePattern('wbs.change.name')
   async changeWbsName(
     @Payload()
@@ -55,6 +67,11 @@ export default class WbsController {
     return await this.Service.changeWbsTitle(data.user, data.dto);
   }
 
+  /**
+   * WBS 조회
+   * @param data WBS 조회 요청 DTO
+   * @returns WBS 정보
+   */
   @MessagePattern('wbs.get')
   async getWbs(
     @Payload()
@@ -66,6 +83,11 @@ export default class WbsController {
     return await this.Service.getWbs(data.user, data.dto);
   }
 
+  /**
+   * WBS 수정
+   * @param data WBS 수정 요청 DTO
+   * @returns WBS 수정 성공 여부
+   */
   @MessagePattern('wbs.update')
   async updateWbs(
     @Payload()

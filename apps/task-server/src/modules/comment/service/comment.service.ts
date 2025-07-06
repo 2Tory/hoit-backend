@@ -38,6 +38,12 @@ export default class CommentService {
 
   private logger = new Logger(CommentService.name);
 
+  /**
+   * 댓글 생성
+   * @param user 사용자
+   * @param dto 댓글 생성 요청 DTO
+   * @returns 댓글 생성 성공 여부
+   */
   async createComment(
     user: User,
     dto: CommentCreateDto,
@@ -162,6 +168,12 @@ export default class CommentService {
     }
   }
 
+  /**
+   * 댓글 목록 조회
+   * @param user 사용자
+   * @param dto 댓글 목록 조회 요청 DTO
+   * @returns 댓글 목록
+   */
   async getCommentList(user: User, dto: CommentGetDto): Promise<CommentDto[]> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {

@@ -69,6 +69,9 @@ export default class WbsService {
 
   /**
    * WBS 생성
+   * @param user 사용자
+   * @param dto WBS 생성 요청 DTO
+   * @returns WBS 생성 성공 여부
    */
   async createWbs(user: User, dto: RequestWbsCreateDto): Promise<WbsCreateDto> {
     try {
@@ -213,6 +216,9 @@ export default class WbsService {
 
   /**
    * WBS 제목 변경
+   * @param user 사용자
+   * @param dto WBS 제목 변경 요청 DTO
+   * @returns WBS 제목 변경 성공 여부
    */
   async changeWbsTitle(
     user: User,
@@ -283,6 +289,10 @@ export default class WbsService {
 
   /**
    * WBS 조회
+   * @param user 사용자
+   * @param dto WBS 조회 요청 DTO
+   * @param isInternal 내부 호출 여부
+   * @returns WBS 정보
    */
   async getWbs(
     user: User,
@@ -406,6 +416,12 @@ export default class WbsService {
     }
   }
 
+  /**
+   * WBS 수정
+   * @param user 사용자
+   * @param dto WBS 수정 요청 DTO
+   * @returns WBS 수정 성공 여부
+   */
   async updateWbs(user: User, dto: RequestWbsUpdateDto): Promise<WbsGetDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {

@@ -57,6 +57,12 @@ export default class ContentController {
     @Inject('TASK_SERVICE') private readonly taskServiceClient: ClientProxy,
   ) {}
 
+  /**
+   * 업무 생성
+   * @param user 사용자
+   * @param dto 업무 생성 요청 DTO
+   * @returns 업무 생성 성공 여부
+   */
   @Post('/create/task')
   @ApiOperation({ summary: '업무 생성' })
   @ApiBody({ type: TaskCreateDto })
@@ -76,6 +82,12 @@ export default class ContentController {
     });
   }
 
+  /**
+   * 업무 수정
+   * @param user 사용자
+   * @param dto 업무 수정 요청 DTO
+   * @returns 업무 수정 성공 여부
+   */
   @Patch('/update/task')
   @ApiOperation({ summary: '업무 수정' })
   @ApiBody({ type: TaskUpdateDto })
@@ -95,6 +107,12 @@ export default class ContentController {
     });
   }
 
+  /**
+   * 업무 조회
+   * @param user 사용자
+   * @param dto 업무 조회 요청 DTO
+   * @returns 업무 정보
+   */
   @Post('/get/task')
   @ApiOperation({ summary: '업무 조회' })
   @ApiBody({ type: TaskGetOneDto })
@@ -114,6 +132,12 @@ export default class ContentController {
     });
   }
 
+  /**
+   * 이슈 생성
+   * @param user 사용자
+   * @param dto 이슈 생성 요청 DTO
+   * @returns 이슈 생성 성공 여부
+   */
   @Post('/create/issue')
   @ApiOperation({ summary: '이슈 생성' })
   @ApiBody({ type: IssueCreateDto })
@@ -133,6 +157,12 @@ export default class ContentController {
     });
   }
 
+  /**
+   * 이슈 조회
+   * @param user 사용자
+   * @param dto 이슈 조회 요청 DTO
+   * @returns 이슈 정보
+   */
   @Post('/get/issue')
   @ApiOperation({ summary: '이슈 조회' })
   @ApiBody({ type: IssueGetOneDto })
@@ -152,6 +182,12 @@ export default class ContentController {
     });
   }
 
+  /**
+   * 이슈 수정
+   * @param user 사용자
+   * @param dto 이슈 수정 요청 DTO
+   * @returns 이슈 수정 성공 여부
+   */
   @Patch('/update/issue')
   @ApiOperation({ summary: '이슈 수정' })
   @ApiBody({ type: IssueUpdateDto })
@@ -171,6 +207,12 @@ export default class ContentController {
     });
   }
 
+  /**
+   * 업무, 이슈 목록 조회
+   * @param user 사용자
+   * @param dto 업무, 이슈 목록 조회 요청 DTO
+   * @returns 업무, 이슈 목록
+   */
   @Post('/list')
   @ApiOperation({ summary: '업무, 이슈 목록 조회' })
   @ApiBody({ type: TaskGetListDto })
@@ -190,6 +232,12 @@ export default class ContentController {
     });
   }
 
+  /**
+   * 콘텐츠 상태 수정
+   * @param user 사용자
+   * @param dto 콘텐츠 상태 수정 요청 DTO
+   * @returns 콘텐츠 상태 수정 성공 여부
+   */
   @Patch('/update/status')
   @ApiOperation({ summary: '콘텐츠 상태 수정' })
   @ApiBody({ type: ContentUpdateStatusDto })

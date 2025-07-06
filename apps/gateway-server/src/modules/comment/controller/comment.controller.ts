@@ -41,6 +41,12 @@ export default class CommentController {
     @Inject('TASK_SERVICE') private readonly taskServiceClient: ClientProxy,
   ) {}
 
+  /**
+   * 댓글 생성
+   * @param user 사용자
+   * @param dto 댓글 생성 요청 DTO
+   * @returns 댓글 생성 성공 여부
+   */
   @Post('/create')
   @ApiOperation({ summary: '댓글 생성' })
   @ApiBody({ type: CommentCreateDto })
@@ -59,6 +65,12 @@ export default class CommentController {
     });
   }
 
+  /**
+   * 댓글 목록 조회
+   * @param user 사용자
+   * @param dto 댓글 목록 조회 요청 DTO
+   * @returns 댓글 목록
+   */
   @Post('/list')
   @ApiOperation({ summary: '댓글 목록 조회' })
   @ApiBody({ type: CommentGetDto })
