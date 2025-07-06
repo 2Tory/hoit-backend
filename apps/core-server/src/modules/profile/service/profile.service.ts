@@ -577,14 +577,16 @@ export default class ProfileService {
         'careers',
         'activityHistories',
         'interested',
+        'userId'
       ],
     });
-
     if (!profile) {
       throw new NotFoundException(
         '해당 프로필이 존재하지 않거나 공개되지 않았습니다.',
       );
     }
+    const { userId, name, birth  } = profile.userId;
+    profile.userId = { userId, name, birth } as any;
 
     return profile;
   }
