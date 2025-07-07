@@ -571,6 +571,7 @@ export default class ProfileService {
       },
       relations: [
         'profileStacks',
+        'profileStacks.stack',
         'awards',
         'certificates',
         'profileUrls',
