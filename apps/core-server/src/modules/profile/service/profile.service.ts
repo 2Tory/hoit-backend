@@ -519,6 +519,7 @@ export default class ProfileService {
       },
       relations: [
         'profileStacks',
+        'profileStacks.stack',
         'awards',
         'certificates',
         'profileUrls',
@@ -577,7 +578,7 @@ export default class ProfileService {
         'careers',
         'activityHistories',
         'interested',
-        'userId'
+        'userId',
       ],
     });
     if (!profile) {
@@ -585,7 +586,7 @@ export default class ProfileService {
         '해당 프로필이 존재하지 않거나 공개되지 않았습니다.',
       );
     }
-    const { userId, name, birth  } = profile.userId;
+    const { userId, name, birth } = profile.userId;
     profile.userId = { userId, name, birth } as any;
 
     return profile;
@@ -703,7 +704,7 @@ export default class ProfileService {
    * @param userId targetUserId
    */
   public async findOneProfile(userId: number): Promise<Profile> {
-    return await this.profileRepository.findOneByUserId(userId)
+    return await this.profileRepository.findOneByUserId(userId);
   }
 
   /**
