@@ -203,8 +203,8 @@ export default class ProjectService {
   /**
    * 내가 생성한 프로젝트 조회
    */
-  public async findAllMeProject(userId: number, status: ProjectStatus) {
-    const where: any = { userId, isDeleted: false };
+  public async findAllMeProject(user: User, status: ProjectStatus) {
+    const where: any = { userId: +user.userId, isDeleted: false };
     if (status != null) {
       where.status = status;
     }
@@ -266,6 +266,7 @@ export default class ProjectService {
         projectId: project.projectId,
         title: project.title,
         detail: project.detail,
+        tag: project.projectTags,
         startDate: project.startDate,
         endDate: project.endDate,
         totalPersonnel: project.parts.reduce(
@@ -622,9 +623,6 @@ export default class ProjectService {
     return Array.from(result);
   }
 
-  /**
-   * 내 프로젝트인지 확인
-   */
   public async findMyProjectId(
     userId: number,
     projectId: number,
