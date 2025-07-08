@@ -204,10 +204,8 @@ export default class ProjectService {
    * 내가 생성한 프로젝트 조회
    */
   public async findAllMeProject(user: User, status: ProjectStatus) {
-    const where: any = { userId: +user.userId, isDeleted: false };
-    if (status != null) {
-      where.status = status;
-    }
+    const where: any = {userId: +user.userId, isDeleted: false,};
+    if (status != null) { where.status = status }
     const projects = await this.projectRepository.find({
       where,
       order: {
@@ -266,7 +264,6 @@ export default class ProjectService {
         projectId: project.projectId,
         title: project.title,
         detail: project.detail,
-        tag: project.projectTags,
         startDate: project.startDate,
         endDate: project.endDate,
         totalPersonnel: project.parts.reduce(
@@ -276,8 +273,7 @@ export default class ProjectService {
         parts,
         progressRate: project.parts.reduce(
           (total, part) =>
-            total +
-            part.engineerSupports.filter(
+            total + part.engineerSupports.filter(
               (es) => es.support === SupportRole.CONFIRM,
             ).length,
           0,
@@ -623,16 +619,10 @@ export default class ProjectService {
     return Array.from(result);
   }
 
-  public async findMyProjectId(
-    userId: number,
-    projectId: number,
-  ): Promise<void> {
-    const exist = await this.projectRepository.findMyProjectId(
-      userId,
-      projectId,
-    );
+  public async findMyProjectId(userId: number, projectId: number): Promise<void> {
+    const exist = await this.projectRepository.findMyProjectId(userId, projectId)
 
-    if (!exist) {
+    if(!exist) {
       throw new ForbiddenException('해당 프로젝트를 조회할 권한이 없습니다.');
     }
   }
