@@ -7,7 +7,8 @@ import {
   ProjectMemberListInternalRequestDto,
   ProjectMemberRoleInternalRequestDto,
   ProjectMemberUpdateRequestDto,
-  ProjectPartListInternalRequestDto, ProjectSettingUpdateDto,
+  ProjectPartListInternalRequestDto,
+  ProjectSettingUpdateDto,
   ProjectStatus,
   RequestProjectSaveDto,
   RequestProjectUpdateDto,
@@ -367,7 +368,7 @@ export default class ProjectController {
     data: {
       user: User;
       projectId: number;
-      dto: ProjectSettingUpdateDto
+      dto: ProjectSettingUpdateDto;
     },
   ) {
     return await this.projectService.updateProjectSettingInternal(
