@@ -125,7 +125,7 @@ export default class ProjectService {
         userId: { userId: +user.userId },
         projectId: savedProject,
         spot: ProjectMemberSpot.MAKER,
-        role: ProjectMemberRole.CREATER,
+        role: ProjectMemberRole.LEADER,
       });
       await this.projectMemberRepository.save(createrMember);
 
