@@ -297,12 +297,21 @@ export default class ProjectService {
       relations: ['projectId'],
     });
 
-    const projectMap = new Map<number, { project: Project; status: string }>();
+    const projectMap = new Map<
+      number,
+      {
+        project: Project;
+        status: string;
+        engineerProposalId?: number;
+        engineerSupportId?: number;
+      }
+    >();
 
     supports.forEach((support) => {
       projectMap.set(support.projectId.projectId, {
         project: support.projectId,
         status: support.status,
+        engineerSupportId: support.engineerSupportId,
       });
     });
 
@@ -310,11 +319,12 @@ export default class ProjectService {
       projectMap.set(proposal.projectId.projectId, {
         project: proposal.projectId,
         status: proposal.proposalStatus,
+        engineerProposalId: proposal.engineerProposalId,
       });
     });
 
     const results = Array.from(projectMap.values()).map(
-      ({ project, status }) => {
+      ({ project, status, engineerSupportId, engineerProposalId }) => {
         const dDay = this.calculateDday(project.recruitmentPeriod);
         const recruitmentStatus = dDay === '마감' ? '모집완료' : dDay;
 
@@ -325,6 +335,8 @@ export default class ProjectService {
           progressPeriod: project.progressPeriod,
           createDate: project.createdDate,
           recruitmentStatus,
+          engineerSupportId,
+          engineerProposalId,
           currentStatus: status,
           isDeleted: project.isDeleted,
         };
