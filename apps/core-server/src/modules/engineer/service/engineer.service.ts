@@ -218,6 +218,7 @@ export default class EngineerService {
 
       if (existing) {
         parts.push({
+          engineerProposalId: existing.engineerProposalId,
           partId,
           part: partName,
           status: existing.proposalStatus,
@@ -235,6 +236,7 @@ export default class EngineerService {
 
       await this.engineerProposalRepository.save(proposal);
       parts.push({
+        engineerProposalId: proposal.engineerProposalId,
         partId,
         part: partName,
         status: ProposalStatus.PROPOSED,
