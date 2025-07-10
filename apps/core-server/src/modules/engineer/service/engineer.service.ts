@@ -343,6 +343,7 @@ export default class EngineerService {
 
       if (existing) {
         parts.push({
+          engineerSupportId: existing.engineerSupportId,
           partId,
           part: partName,
           status: existing.status,
@@ -360,6 +361,7 @@ export default class EngineerService {
 
       await this.engineerSupportRepository.save(support);
       parts.push({
+        engineerSupportId: support.engineerSupportId,
         partId,
         part: partName,
         status: SupportStatus.REQUEST,
