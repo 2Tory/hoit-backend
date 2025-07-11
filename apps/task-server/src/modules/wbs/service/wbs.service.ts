@@ -79,7 +79,7 @@ export default class WbsService {
         .send('project.find.one.internal', {
           user,
           dto: {
-            projectUid: dto.projectUid,
+            projectUid: dto?.projectUid,
           },
         })
         .toPromise();
@@ -92,8 +92,8 @@ export default class WbsService {
         .send('project.find.member.role.internal', {
           user,
           dto: {
-            projectUid: dto.projectUid,
-            memberUid: project.memberUid,
+            projectUid: dto?.projectUid,
+            memberUid: project?.memberUid,
           },
         })
         .toPromise();
@@ -102,20 +102,20 @@ export default class WbsService {
         throw new NotFoundException('멤버를 찾을 수 없습니다.');
       }
 
-      const createrUid = project.memberUid;
-      const createrName = userInfo.name;
+      const createrUid = project?.memberUid;
+      const createrName = userInfo?.name;
 
       if (
         !(
-          userInfo.role === ProjectMemberRole.CREATER ||
-          userInfo.role === ProjectMemberRole.LEADER
+          userInfo?.role === ProjectMemberRole.CREATER ||
+          userInfo?.role === ProjectMemberRole.LEADER
         )
       ) {
         throw new ForbiddenException('권한이 없습니다.');
       }
 
       const wbs = await this.wbsRepository.save({
-        projectUid: dto.projectUid,
+        projectUid: dto?.projectUid,
         createrUid: createrUid,
         createrName: createrName,
         title: '기본 WBS',
@@ -123,9 +123,9 @@ export default class WbsService {
       });
 
       // 템플릿 사용 유무 확인
-      if (dto.templateId) {
+      if (dto?.templateId) {
         const template = await this.templateRepository.findOne({
-          where: { templateId: dto.templateId },
+          where: { templateId: dto?.templateId },
         });
         if (!template) {
           throw new NotFoundException('템플릿을 찾을 수 없습니다.');
@@ -139,7 +139,7 @@ export default class WbsService {
         for (const depth1 of templateDescription) {
           const depth1Ticket = await this.ticketRepository.save({
             wbs: wbs,
-            projectUid: dto.projectUid,
+            projectUid: dto?.projectUid,
             title: depth1.title,
             createrUid: createrUid,
             createrName: createrName,
@@ -150,7 +150,7 @@ export default class WbsService {
           for (const depth2 of depth1) {
             const depth2Ticket = await this.ticketRepository.save({
               wbs: wbs,
-              projectUid: dto.projectUid,
+              projectUid: dto?.projectUid,
               title: depth2.title,
               createrUid: createrUid,
               createrName: createrName,
@@ -161,7 +161,7 @@ export default class WbsService {
             for (const depth3 of depth2) {
               const ticket = await this.ticketRepository.save({
                 wbs: wbs,
-                projectUid: dto.projectUid,
+                projectUid: dto?.projectUid,
                 title: depth3.title,
                 createrUid: createrUid,
                 createrName: createrName,
@@ -173,14 +173,14 @@ export default class WbsService {
 
               const content = await this.contentRepository.save({
                 ticket: ticket,
-                projectUid: dto.projectUid,
+                projectUid: dto?.projectUid,
                 createrUid: createrUid,
                 createrName: createrName,
                 title: depth3.title,
               });
 
               await this.historyRepository.save({
-                projectUid: dto.projectUid,
+                projectUid: dto?.projectUid,
                 createrUid: createrUid,
                 createrName: createrName,
                 status: HistoryStatusEnum.CREATE,
@@ -228,7 +228,7 @@ export default class WbsService {
       .send('project.find.one.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
@@ -242,7 +242,7 @@ export default class WbsService {
         user,
         dto: {
           projectUid: dto.projectUid,
-          memberUid: project.memberUid,
+          memberUid: project?.memberUid,
         },
       })
       .toPromise();
@@ -252,13 +252,13 @@ export default class WbsService {
     }
 
     // userInfo.uid가 없을 경우 project.memberUid 사용
-    const createrUid = project.memberUid;
-    const createrName = userInfo.name;
+    const createrUid = project?.memberUid;
+    const createrName = userInfo?.name;
 
     if (
       !(
-        userInfo.role === ProjectMemberRole.CREATER ||
-        userInfo.role === ProjectMemberRole.LEADER
+        userInfo?.role === ProjectMemberRole.CREATER ||
+        userInfo?.role === ProjectMemberRole.LEADER
       )
     ) {
       throw new ForbiddenException('권한이 없습니다.');
@@ -267,12 +267,12 @@ export default class WbsService {
     // wbs 제목 변경
     try {
       const wbs = await this.wbsRepository.findOne({
-        where: { wbsId: dto.wbsId },
+        where: { wbsId: dto?.wbsId },
       });
       if (!wbs) {
         throw new NotFoundException('WBS를 찾을 수 없습니다.');
       }
-      wbs.title = dto.title;
+      wbs.title = dto?.title;
       await this.wbsRepository.save(wbs);
       return {
         projectUid: wbs.projectUid,
@@ -304,7 +304,7 @@ export default class WbsService {
         .send('project.find.one.internal', {
           user,
           dto: {
-            projectUid: dto.projectUid,
+            projectUid: dto?.projectUid,
           },
         })
         .toPromise();
@@ -317,7 +317,7 @@ export default class WbsService {
     // wbs 조회
     try {
       const wbs = await this.wbsRepository.findOne({
-        where: { wbsId: dto.wbsId },
+        where: { wbsId: dto?.wbsId },
       });
       if (!wbs) {
         throw new NotFoundException('WBS를 찾을 수 없습니다.');
@@ -427,7 +427,7 @@ export default class WbsService {
       .send('project.find.one.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
@@ -440,8 +440,8 @@ export default class WbsService {
       .send('project.find.member.role.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
-          memberUid: project.memberUid,
+          projectUid: dto?.projectUid,
+          memberUid: project?.memberUid,
         },
       })
       .toPromise();
@@ -451,13 +451,13 @@ export default class WbsService {
     }
 
     // userInfo.uid가 없을 경우 project.memberUid 사용
-    const createrUid = project.memberUid;
-    const createrName = userInfo.name;
+    const createrUid = project?.memberUid;
+    const createrName = userInfo?.name;
 
     if (
       !(
-        userInfo.role === ProjectMemberRole.CREATER ||
-        userInfo.role === ProjectMemberRole.LEADER
+        userInfo?.role === ProjectMemberRole.CREATER ||
+        userInfo?.role === ProjectMemberRole.LEADER
       )
     ) {
       throw new ForbiddenException('권한이 없습니다.');
@@ -465,7 +465,7 @@ export default class WbsService {
 
     try {
       const wbs = await this.wbsRepository.findOne({
-        where: { wbsId: dto.wbsId },
+        where: { wbsId: dto?.wbsId },
       });
       if (!wbs) {
         throw new NotFoundException('WBS를 찾을 수 없습니다.');
@@ -475,7 +475,7 @@ export default class WbsService {
       let depth2Order = 1;
       let depth3Order = 1;
 
-      for (const depth1 of dto.wbs) {
+      for (const depth1 of dto?.wbs) {
         let depth1Ticket;
 
         if (depth1.ticketId) {
@@ -492,7 +492,7 @@ export default class WbsService {
         } else {
           depth1Ticket = await this.ticketRepository.save({
             wbs: wbs,
-            projectUid: dto.projectUid,
+            projectUid: dto?.projectUid,
             title: depth1.title,
             createrUid: createrUid,
             createrName: createrName,
@@ -517,7 +517,7 @@ export default class WbsService {
           } else {
             depth2Ticket = await this.ticketRepository.save({
               wbs: wbs,
-              projectUid: dto.projectUid,
+              projectUid: dto?.projectUid,
               title: depth2.title,
               createrUid: createrUid,
               createrName: createrName,
@@ -545,7 +545,7 @@ export default class WbsService {
                 });
                 if (!fastHistory) {
                   fastHistory = await this.historyRepository.save({
-                    projectUid: dto.projectUid,
+                    projectUid: dto?.projectUid,
                     createrUid: createrUid,
                     createrName: createrName,
                     status: HistoryStatusEnum.CREATE,
@@ -557,7 +557,7 @@ export default class WbsService {
                 let historyOrder = fastHistory.order;
                 if (content.title !== depth3.title) {
                   await this.historyRepository.save({
-                    projectUid: dto.projectUid,
+                    projectUid: dto?.projectUid,
                     createrUid: createrUid,
                     createrName: createrName,
                     status: HistoryStatusEnum.CHANGE,
@@ -569,7 +569,7 @@ export default class WbsService {
                 }
                 if (content.startDate !== depth3.startDate) {
                   await this.historyRepository.save({
-                    projectUid: dto.projectUid,
+                    projectUid: dto?.projectUid,
                     createrUid: createrUid,
                     createrName: createrName,
                     status: HistoryStatusEnum.CHANGE,
@@ -581,7 +581,7 @@ export default class WbsService {
                 }
                 if (content.endDate !== depth3.endDate) {
                   await this.historyRepository.save({
-                    projectUid: dto.projectUid,
+                    projectUid: dto?.projectUid,
                     createrUid: createrUid,
                     createrName: createrName,
                     status: HistoryStatusEnum.CHANGE,
@@ -593,7 +593,7 @@ export default class WbsService {
                 }
                 if (content.workerUid !== depth3.workerUid) {
                   await this.historyRepository.save({
-                    projectUid: dto.projectUid,
+                    projectUid: dto?.projectUid,
                     createrUid: createrUid,
                     createrName: createrName,
                     status: HistoryStatusEnum.CHANGE,
@@ -606,7 +606,7 @@ export default class WbsService {
                 }
                 if (content.status !== ContentStatusEnum[depth3.status]) {
                   await this.historyRepository.save({
-                    projectUid: dto.projectUid,
+                    projectUid: dto?.projectUid,
                     createrUid: createrUid,
                     createrName: createrName,
                     status: HistoryStatusEnum.CHANGE,
@@ -621,7 +621,7 @@ export default class WbsService {
               } else {
                 const content = await this.contentRepository.save({
                   ticket: depth3Ticket,
-                  projectUid: dto.projectUid,
+                  projectUid: dto?.projectUid,
                   createrUid: createrUid,
                   createrName: createrName,
                   title: depth3.title,
@@ -632,7 +632,7 @@ export default class WbsService {
                   status: ContentStatusEnum[depth3.status],
                 });
                 await this.historyRepository.save({
-                  projectUid: dto.projectUid,
+                  projectUid: dto?.projectUid,
                   createrUid: createrUid,
                   createrName: createrName,
                   status: HistoryStatusEnum.CREATE,
@@ -650,7 +650,7 @@ export default class WbsService {
             } else {
               depth3Ticket = await this.ticketRepository.save({
                 wbs: wbs,
-                projectUid: dto.projectUid,
+                projectUid: dto?.projectUid,
                 title: depth3.title,
                 createrUid: createrUid,
                 createrName: createrName,
@@ -660,7 +660,7 @@ export default class WbsService {
 
               const content = await this.contentRepository.save({
                 ticket: depth3Ticket,
-                projectUid: dto.projectUid,
+                projectUid: dto?.projectUid,
                 createrUid: createrUid,
                 createrName: createrName,
                 title: depth3.title,
@@ -671,7 +671,7 @@ export default class WbsService {
                 status: ContentStatusEnum[depth3.status],
               });
               await this.historyRepository.save({
-                projectUid: dto.projectUid,
+                projectUid: dto?.projectUid,
                 createrUid: createrUid,
                 createrName: createrName,
                 status: HistoryStatusEnum.CREATE,
@@ -692,8 +692,8 @@ export default class WbsService {
       const wbsData = await this.getWbs(
         user,
         {
-          projectUid: dto.projectUid,
-          wbsId: dto.wbsId,
+          projectUid: dto?.projectUid,
+          wbsId: dto?.wbsId,
         },
         true,
       );

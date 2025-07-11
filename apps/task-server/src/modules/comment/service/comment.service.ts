@@ -52,7 +52,7 @@ export default class CommentService {
       .send('project.find.one.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
@@ -65,8 +65,8 @@ export default class CommentService {
       .send('project.find.member.role.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
-          memberUid: project.memberUid,
+          projectUid: dto?.projectUid,
+          memberUid: project?.memberUid,
         },
       })
       .toPromise();
@@ -79,41 +79,41 @@ export default class CommentService {
       .send('project.find.member.list.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
 
-    const createrUid = project.memberUid;
-    const createrName = userInfo.name;
+    const createrUid = project?.memberUid;
+    const createrName = userInfo?.name;
 
     try {
       let content;
 
-      if (!dto.ticketId && !dto.issueId) {
+      if (!dto?.ticketId && !dto?.issueId) {
         throw new BadRequestException('업무 또는 이슈 id를 입력해야 합니다.');
       }
 
-      if (dto.ticketId && dto.issueId) {
+      if (dto?.ticketId && dto?.issueId) {
         throw new BadRequestException(
           '업무 댓글과 이슈 댓글은 동시에 생성할 수 없습니다.',
         );
       }
 
-      if (dto.ticketId) {
+      if (dto?.ticketId) {
         content = await this.contentRepository.findOne({
           where: {
-            ticket: { ticketId: dto.ticketId },
+            ticket: { ticketId: dto?.ticketId },
           },
         });
 
         if (!content) {
           throw new NotFoundException('업무를 찾을 수 없습니다.');
         }
-      } else if (dto.issueId) {
+      } else if (dto?.issueId) {
         content = await this.contentRepository.findOne({
           where: {
-            issue: { issueId: dto.issueId },
+            issue: { issueId: dto?.issueId },
           },
         });
 
@@ -125,19 +125,19 @@ export default class CommentService {
       const comment = await this.commentRepository.save({
         createrUid,
         createrName,
-        detail: dto.detail,
+        detail: dto?.detail,
         content,
       });
 
       // 멘션 처리
-      if (dto.mentionUserUids) {
-        for (const mentionUserUid of dto.mentionUserUids) {
+      if (dto?.mentionUserUids) {
+        for (const mentionUserUid of dto?.mentionUserUids) {
           const member = memberList.find(
             (member) => member.memberUid === mentionUserUid,
           );
           if (member) {
             await this.mentionRepository.save({
-              projectUid: dto.projectUid,
+              projectUid: dto?.projectUid,
               comment: comment,
               createrUid: createrUid,
               createrName: createrName,
@@ -146,7 +146,7 @@ export default class CommentService {
             });
 
             await this.alarmRepository.save({
-              projectUid: dto.projectUid,
+              projectUid: dto?.projectUid,
               memberUid: mentionUserUid,
               type: AlarmTypeEnum.COMMENT_MENTION,
               detail: `댓글에서 '${userInfo.name}'님이 '${member.name}'님을 멘션했습니다.`,
@@ -156,9 +156,9 @@ export default class CommentService {
       }
 
       return this.getCommentList(user, {
-        projectUid: dto.projectUid,
-        ticketId: dto.ticketId || null,
-        issueId: dto.issueId || null,
+        projectUid: dto?.projectUid,
+        ticketId: dto?.ticketId || null,
+        issueId: dto?.issueId || null,
       });
     } catch (error) {
       this.logger.error(error);
@@ -179,7 +179,7 @@ export default class CommentService {
       .send('project.find.one.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
@@ -192,8 +192,8 @@ export default class CommentService {
       .send('project.find.member.role.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
-          memberUid: project.memberUid,
+          projectUid: dto?.projectUid,
+          memberUid: project?.memberUid,
         },
       })
       .toPromise();
@@ -205,30 +205,30 @@ export default class CommentService {
     try {
       let content;
 
-      if (!dto.ticketId && !dto.issueId) {
+      if (!dto?.ticketId && !dto?.issueId) {
         throw new BadRequestException('업무 또는 이슈 id를 입력해야 합니다.');
       }
 
-      if (dto.ticketId && dto.issueId) {
+      if (dto?.ticketId && dto?.issueId) {
         throw new BadRequestException(
           '업무 댓글과 이슈 댓글은 동시에 생성할 수 없습니다.',
         );
       }
 
-      if (dto.ticketId) {
+      if (dto?.ticketId) {
         content = await this.contentRepository.findOne({
           where: {
-            ticket: { ticketId: dto.ticketId },
+            ticket: { ticketId: dto?.ticketId },
           },
         });
 
         if (!content) {
           throw new NotFoundException('업무를 찾을 수 없습니다.');
         }
-      } else if (dto.issueId) {
+      } else if (dto?.issueId) {
         content = await this.contentRepository.findOne({
           where: {
-            issue: { issueId: dto.issueId },
+            issue: { issueId: dto?.issueId },
           },
         });
 
@@ -239,7 +239,7 @@ export default class CommentService {
 
       const commentList = await this.commentRepository.find({
         where: {
-          content: { contentId: content.contentId },
+          content: { contentId: content?.contentId },
         },
         relations: ['mentions'],
         order: {
@@ -248,14 +248,14 @@ export default class CommentService {
       });
 
       return commentList.map((comment) => ({
-        commentId: comment.commentId,
-        createrUid: comment.createrUid,
-        createrName: comment.createrName,
-        detail: comment.detail,
-        createdDate: comment.createdDate,
-        mentionUserList: comment.mentions.map((mention) => ({
-          mentionUserUid: mention.targetUid,
-          mentionUserName: mention.targetName,
+        commentId: comment?.commentId,
+        createrUid: comment?.createrUid,
+        createrName: comment?.createrName,
+        detail: comment?.detail,
+        createdDate: comment?.createdDate,
+        mentionUserList: comment?.mentions.map((mention) => ({
+          mentionUserUid: mention?.targetUid,
+          mentionUserName: mention?.targetName,
         })),
       }));
     } catch (error) {

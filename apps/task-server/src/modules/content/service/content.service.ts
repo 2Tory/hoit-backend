@@ -87,8 +87,8 @@ export default class ContentService {
       .send('project.find.member.role.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
-          memberUid: project.memberUid,
+          projectUid: dto?.projectUid,
+          memberUid: project?.memberUid,
         },
       })
       .toPromise();
@@ -106,22 +106,22 @@ export default class ContentService {
 
     if (
       !(
-        userInfo.role === ProjectMemberRole.CREATER ||
-        userInfo.role === ProjectMemberRole.LEADER ||
-        authority.level === AuthorityLevelEnum.ALLOW
+        userInfo?.role === ProjectMemberRole.CREATER ||
+        userInfo?.role === ProjectMemberRole.LEADER ||
+        authority?.level === AuthorityLevelEnum.ALLOW
       )
     ) {
       throw new ForbiddenException('권한이 없습니다.');
     }
 
-    const createrUid = project.memberUid;
-    const createrName = userInfo.name;
+    const createrUid = project?.memberUid;
+    const createrName = userInfo?.name;
 
     try {
       const wbs = await this.wbsRepository.findOne({
         where: {
-          projectUid: dto.projectUid,
-          wbsId: dto.wbsId,
+          projectUid: dto?.projectUid,
+          wbsId: dto?.wbsId,
           isDeleted: false,
         },
       });
@@ -136,7 +136,7 @@ export default class ContentService {
             wbsId: dto.wbsId,
           },
           projectUid: dto.projectUid,
-          ticketId: dto.divisionId,
+          ticketId: dto?.divisionId,
           isDeleted: false,
         },
       });
@@ -148,10 +148,10 @@ export default class ContentService {
       const order = await this.ticketRepository.findOne({
         where: {
           wbs: {
-            wbsId: dto.wbsId,
+            wbsId: dto?.wbsId,
           },
-          projectUid: dto.projectUid,
-          parentId: dto.divisionId,
+          projectUid: dto?.projectUid,
+          parentId: dto?.divisionId,
           isDeleted: false,
         },
         order: {
@@ -161,8 +161,8 @@ export default class ContentService {
 
       const ticket = await this.ticketRepository.save({
         wbs: wbs,
-        projectUid: dto.projectUid,
-        title: dto.title,
+        projectUid: dto?.projectUid,
+        title: dto?.title,
         createrUid: createrUid,
         createrName: createrName,
         order: order.order + 1,
@@ -171,44 +171,44 @@ export default class ContentService {
 
       const content = await this.contentRepository.save({
         ticket: ticket,
-        projectUid: dto.projectUid,
+        projectUid: dto?.projectUid,
         createrUid: createrUid,
         createrName: createrName,
-        workerUid: dto.workerUid,
-        workerName: dto.workerName,
-        title: dto.title,
-        detail: dto.detail,
-        startDate: dto.startDate,
-        endDate: dto.endDate,
-        priority: ContentPriorityEnum[dto.priority],
-        level: ContentLevelEnum[dto.level],
+        workerUid: dto?.workerUid,
+        workerName: dto?.workerName,
+        title: dto?.title,
+        detail: dto?.detail,
+        startDate: dto?.startDate,
+        endDate: dto?.endDate,
+        priority: ContentPriorityEnum[dto?.priority],
+        level: ContentLevelEnum[dto?.level],
         status: ContentStatusEnum.WAIT,
       });
 
       await this.historyRepository.save({
-        projectUid: dto.projectUid,
+        projectUid: dto?.projectUid,
         createrUid: createrUid,
         createrName: createrName,
         status: HistoryStatusEnum.CREATE,
-        detail: `업무 '${dto.title}'이(가) 생성되었습니다.`,
+        detail: `업무 '${dto?.title}'이(가) 생성되었습니다.`,
         order: 1,
         content: content,
       });
 
-      if (dto.workerUid) {
+      if (dto?.workerUid) {
         await this.alarmRepository.save({
-          projectUid: dto.projectUid,
-          memberUid: dto.workerUid,
+          projectUid: dto?.projectUid,
+          memberUid: dto?.workerUid,
           type: AlarmTypeEnum.WORK,
-          detail: `업무 '${dto.title}'이(가) 할당되었습니다.`,
+          detail: `업무 '${dto?.title}'이(가) 할당되었습니다.`,
         });
       }
 
       return this.getTask(
         user,
         {
-          projectUid: dto.projectUid,
-          ticketId: ticket.ticketId,
+          projectUid: dto?.projectUid,
+          ticketId: ticket?.ticketId,
         },
         true,
       );
@@ -234,7 +234,7 @@ export default class ContentService {
       .send('project.find.one.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
@@ -247,8 +247,8 @@ export default class ContentService {
       .send('project.find.member.role.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
-          memberUid: project.memberUid,
+          projectUid: dto?.projectUid,
+          memberUid: project?.memberUid,
         },
       })
       .toPromise();
@@ -260,9 +260,9 @@ export default class ContentService {
     try {
       const content = await this.contentRepository.findOne({
         where: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           ticket: {
-            ticketId: dto.ticketId,
+            ticketId: dto?.ticketId,
           },
         },
         relations: ['ticket'],
@@ -284,21 +284,21 @@ export default class ContentService {
 
       const division = await this.ticketRepository.findOne({
         where: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           ticketId: content.ticket.parentId,
         },
       });
 
       const part = await this.ticketRepository.findOne({
         where: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           ticketId: division.parentId,
         },
       });
       const issueList: IssueListDto[] = [];
       const issues = await this.issueRepository.find({
         where: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           ticket: {
             ticketId: content.ticket.ticketId,
           },
@@ -361,7 +361,7 @@ export default class ContentService {
       .send('project.find.one.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
@@ -374,8 +374,8 @@ export default class ContentService {
       .send('project.find.member.role.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
-          memberUid: project.memberUid,
+          projectUid: dto?.projectUid,
+          memberUid: project?.memberUid,
         },
       })
       .toPromise();
@@ -386,32 +386,32 @@ export default class ContentService {
 
     const authority = await this.authorityRepository.findOne({
       where: {
-        projectUid: dto.projectUid,
+        projectUid: dto?.projectUid,
         type: AuthorityTypeEnum.TASK_CREATE,
       },
     });
 
     if (
       !(
-        userInfo.role === ProjectMemberRole.CREATER ||
-        userInfo.role === ProjectMemberRole.LEADER ||
-        authority.level === AuthorityLevelEnum.ALLOW
+        userInfo?.role === ProjectMemberRole.CREATER ||
+        userInfo?.role === ProjectMemberRole.LEADER ||
+        authority?.level === AuthorityLevelEnum.ALLOW
       )
     ) {
       throw new ForbiddenException('권한이 없습니다.');
     }
 
-    const createrUid = project.memberUid;
-    const createrName = userInfo.name;
+    const createrUid = project?.memberUid;
+    const createrName = userInfo?.name;
 
     const isOwnAllow =
-      authority.level === AuthorityLevelEnum.OWN_ALLOW || false;
+      authority?.level === AuthorityLevelEnum.OWN_ALLOW || false;
 
     try {
       const ticket = await this.ticketRepository.findOne({
         where: {
-          projectUid: dto.projectUid,
-          ticketId: +dto.ticketId,
+          projectUid: dto?.projectUid,
+          ticketId: +dto?.ticketId,
           isDeleted: false,
         },
         relations: ['content'],
@@ -422,185 +422,185 @@ export default class ContentService {
       }
 
       if (isOwnAllow) {
-        if (userInfo.uid !== ticket.content.workerUid) {
+        if (userInfo?.uid !== ticket?.content?.workerUid) {
           throw new ForbiddenException('권한이 없습니다.');
         }
       }
 
       // 수정 기록 생성
       let fastHistory = await this.historyRepository.findOne({
-        where: { content: { contentId: ticket.content.contentId } },
+        where: { content: { contentId: ticket?.content?.contentId } },
         order: { order: 'DESC' },
       });
       if (!fastHistory) {
         fastHistory = await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CREATE,
-          detail: `업무 '${ticket.title}'이(가) 생성되었습니다.`,
+          detail: `업무 '${ticket?.title}'이(가) 생성되었습니다.`,
           order: 1,
-          content: ticket.content,
+          content: ticket?.content,
         });
       }
       let historyOrder = fastHistory.order;
 
       // 시작일 수정
-      if (ticket.content.startDate !== dto.startDate && dto.startDate) {
+      if (ticket?.content?.startDate !== dto?.startDate && dto?.startDate) {
         await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `시작일이 '${ticket.content.startDate}'에서 '${dto.startDate}'(으)로 수정되었습니다.`,
+          detail: `시작일이 '${ticket?.content?.startDate}'에서 '${dto?.startDate}'(으)로 수정되었습니다.`,
           order: ++historyOrder,
-          content: ticket.content,
+          content: ticket?.content,
         });
-        ticket.content.startDate = dto.startDate;
+        ticket.content.startDate = dto?.startDate;
       }
 
       // 종료일 수정
-      if (ticket.content.endDate !== dto.endDate && dto.endDate) {
+      if (ticket?.content?.endDate !== dto?.endDate && dto?.endDate) {
         await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `종료일이 '${ticket.content.endDate}'에서 '${dto.endDate}'(으)로 수정되었습니다.`,
+          detail: `종료일이 '${ticket?.content?.endDate}'에서 '${dto?.endDate}'(으)로 수정되었습니다.`,
           order: ++historyOrder,
-          content: ticket.content,
+          content: ticket?.content,
         });
-        ticket.content.endDate = dto.endDate;
+        ticket.content.endDate = dto?.endDate;
       }
 
       // 담당자 수정
-      if (ticket.content.workerUid !== dto.workerUid && dto.workerUid) {
+      if (ticket?.content?.workerUid !== dto?.workerUid && dto?.workerUid) {
         await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `담당자가 '${ticket.content.workerName}'에서 '${dto.workerName}'(으)로 수정되었습니다.`,
+          detail: `담당자가 '${ticket?.content?.workerName}'에서 '${dto?.workerName}'(으)로 수정되었습니다.`,
           order: ++historyOrder,
-          content: ticket.content,
+          content: ticket?.content,
         });
         if (ticket.content.workerUid) {
           await this.alarmRepository.save({
-            projectUid: dto.projectUid,
-            memberUid: ticket.content.workerUid,
+            projectUid: dto?.projectUid,
+            memberUid: ticket?.content?.workerUid,
             type: AlarmTypeEnum.WORK,
-            detail: `[${ticket.title}] 업무가 [${dto.workerName}]님에게 할당되었습니다.`,
+            detail: `[${ticket?.title}] 업무가 [${dto?.workerName}]님에게 할당되었습니다.`,
           });
         }
-        ticket.content.workerUid = dto.workerUid;
-        ticket.content.workerName = dto.workerName;
+        ticket.content.workerUid = dto?.workerUid;
+        ticket.content.workerName = dto?.workerName;
       }
 
       // 업무 상태 수정
-      if (ticket.content.status !== dto.status && dto.status) {
+      if (ticket?.content?.status !== dto?.status && dto?.status) {
         await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `업무 상태가 '${ticket.content.status}'에서 '${dto.status}'(으)로 수정되었습니다.`,
-          beforeStatus: ticket.content.status,
-          afterStatus: dto.status,
+          detail: `업무 상태가 '${ticket?.content?.status}'에서 '${dto?.status}'(으)로 수정되었습니다.`,
+          beforeStatus: ticket?.content?.status,
+          afterStatus: dto?.status,
           order: ++historyOrder,
-          content: ticket.content,
+          content: ticket?.content,
         });
-        if (dto.status === ContentStatusEnum.DONE) {
+        if (dto?.status === ContentStatusEnum.DONE) {
           await this.adminAlarmRepository.save({
-            projectUid: dto.projectUid,
+            projectUid: dto?.projectUid,
             memberUid: createrUid,
             type: AdminAlarmTypeEnum.DONE,
-            detail: `'${ticket.content.workerName}'에게 배정한 '${ticket.title}'의 작업 상태가 done으로 변경되었습니다.`,
+            detail: `'${ticket?.content?.workerName}'에게 배정한 '${ticket?.title}'의 작업 상태가 done으로 변경되었습니다.`,
           });
         }
-        if (dto.status === ContentStatusEnum.REJECT) {
+        if (dto?.status === ContentStatusEnum.REJECT) {
           await this.adminAlarmRepository.save({
-            projectUid: dto.projectUid,
+            projectUid: dto?.projectUid,
             memberUid: createrUid,
             type: AdminAlarmTypeEnum.REJECT,
-            detail: `'${ticket.content.workerName}'에게 배정한 '${ticket.title}'의 작업 상태가 reject로 변경되었습니다.`,
+            detail: `'${ticket?.content?.workerName}'에게 배정한 '${ticket?.title}'의 작업 상태가 reject로 변경되었습니다.`,
           });
         }
         if (
-          ticket.content.status === ContentStatusEnum.DONE &&
-          dto.status === ContentStatusEnum.REOPEN &&
-          ticket.content.workerUid
+          ticket?.content?.status === ContentStatusEnum.DONE &&
+          dto?.status === ContentStatusEnum.REOPEN &&
+          ticket?.content?.workerUid
         ) {
           await this.alarmRepository.save({
-            projectUid: dto.projectUid,
-            memberUid: ticket.content.workerUid,
+            projectUid: dto?.projectUid,
+            memberUid: ticket?.content?.workerUid,
             type: AlarmTypeEnum.REOPEN,
-            detail: `'${ticket.title}'의 작업 상태가 reopen으로 변경되었습니다.`,
+            detail: `'${ticket?.title}'의 작업 상태가 reopen으로 변경되었습니다.`,
           });
         } else {
           await this.alarmRepository.save({
-            projectUid: dto.projectUid,
-            memberUid: ticket.content.workerUid,
+            projectUid: dto?.projectUid,
+            memberUid: ticket?.content?.workerUid,
             type: AlarmTypeEnum.STATUS_CHANGE,
-            detail: `'${ticket.title}'의 상태가 [${ticket.content.status}] -> [${dto.status}]로 변경되었습니다.`,
+            detail: `'${ticket?.title}'의 상태가 [${ticket?.content?.status}] -> [${dto?.status}]로 변경되었습니다.`,
           });
         }
-        ticket.content.status = dto.status;
+        ticket.content.status = dto?.status;
       }
 
       // 중요도 수정
-      if (ticket.content.priority !== dto.priority && dto.priority) {
+      if (ticket?.content?.priority !== dto?.priority && dto?.priority) {
         await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `중요도가 '${ticket.content.priority}'에서 '${dto.priority}'(으)로 수정되었습니다.`,
+          detail: `중요도가 '${ticket?.content?.priority}'에서 '${dto?.priority}'(으)로 수정되었습니다.`,
           order: ++historyOrder,
-          content: ticket.content,
+          content: ticket?.content,
         });
         if (ticket.content.workerUid) {
           await this.alarmRepository.save({
-            projectUid: dto.projectUid,
-            memberUid: ticket.content.workerUid,
+            projectUid: dto?.projectUid,
+            memberUid: ticket?.content?.workerUid,
             type: AlarmTypeEnum.STATUS_CHANGE,
-            detail: `'${ticket.title}'의 중요도가 [${ticket.content.priority}] -> [${dto.priority}]로 수정되었습니다.`,
+            detail: `'${ticket?.title}'의 중요도가 [${ticket?.content?.priority}] -> [${dto?.priority}]로 수정되었습니다.`,
           });
         }
-        ticket.content.priority = dto.priority;
+        ticket.content.priority = dto?.priority;
       }
 
-      if (ticket.content.level !== dto.level && dto.level) {
-        if (ticket.content.workerUid) {
+      if (ticket?.content?.level !== dto?.level && dto?.level) {
+        if (ticket?.content?.workerUid) {
           await this.alarmRepository.save({
-            projectUid: dto.projectUid,
-            memberUid: ticket.content.workerUid,
+            projectUid: dto?.projectUid,
+            memberUid: ticket?.content?.workerUid,
             type: AlarmTypeEnum.STATUS_CHANGE,
-            detail: `'${ticket.title}'의 난이도가 [${ticket.content.level}] -> [${dto.level}]로 수정되었습니다.`,
+            detail: `'${ticket?.title}'의 난이도가 [${ticket?.content?.level}] -> [${dto?.level}]로 수정되었습니다.`,
           });
         }
-        ticket.content.level = dto.level;
+        ticket.content.level = dto?.level;
       }
 
       // 업무명 수정
       if (ticket.content.title !== dto.title && dto.title) {
         await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `업무명이 '${ticket.content.title}'에서 '${dto.title}'(으)로 수정되었습니다.`,
+          detail: `업무명이 '${ticket?.content?.title}'에서 '${dto?.title}'(으)로 수정되었습니다.`,
           order: ++historyOrder,
-          content: ticket.content,
+          content: ticket?.content,
         });
-        ticket.content.title = dto.title;
-        ticket.title = dto.title;
+        ticket.content.title = dto?.title;
+        ticket.title = dto?.title;
       }
 
       // 선택적 필드 업데이트
       ticket.content.delayReason =
-        dto.delayReason ?? ticket.content.delayReason;
-      ticket.content.detail = dto.detail ?? ticket.content.detail;
-      ticket.parentId = dto.divisionId ?? ticket.parentId;
+        dto?.delayReason ?? ticket?.content?.delayReason;
+      ticket.content.detail = dto?.detail ?? ticket?.content?.detail;
+      ticket.parentId = dto?.divisionId ?? ticket?.parentId;
 
       // 변경사항 저장
       await this.ticketRepository.save(ticket);
@@ -610,8 +610,8 @@ export default class ContentService {
       return this.getTask(
         user,
         {
-          projectUid: dto.projectUid,
-          ticketId: dto.ticketId,
+          projectUid: dto?.projectUid,
+          ticketId: dto?.ticketId,
         },
         true,
       );
@@ -637,7 +637,7 @@ export default class ContentService {
       .send('project.find.one.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
@@ -650,8 +650,8 @@ export default class ContentService {
       .send('project.find.member.role.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
-          memberUid: project.memberUid,
+          projectUid: dto?.projectUid,
+          memberUid: project?.memberUid,
         },
       })
       .toPromise();
@@ -664,19 +664,19 @@ export default class ContentService {
       .send('project.find.member.list.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
 
-    const createrUid = project.memberUid;
-    const createrName = userInfo.name;
+    const createrUid = project?.memberUid;
+    const createrName = userInfo?.name;
 
     try {
       const ticket = await this.ticketRepository.findOne({
         where: {
-          projectUid: dto.projectUid,
-          ticketId: dto.ticketId,
+          projectUid: dto?.projectUid,
+          ticketId: dto?.ticketId,
         },
       });
 
@@ -685,52 +685,52 @@ export default class ContentService {
       }
 
       const issue = await this.issueRepository.save({
-        projectUid: dto.projectUid,
+        projectUid: dto?.projectUid,
         ticket: ticket,
         createrUid: createrUid,
         createrName: createrName,
       });
 
       const content = await this.contentRepository.save({
-        projectUid: dto.projectUid,
+        projectUid: dto?.projectUid,
         issue: issue,
         createrUid: createrUid,
         createrName: createrName,
-        workerUid: dto.workerUid,
-        workerName: dto.workerName,
-        title: dto.title,
-        detail: dto.detail,
-        priority: ContentPriorityEnum[dto.priority],
-        level: ContentLevelEnum[dto.level],
+        workerUid: dto?.workerUid,
+        workerName: dto?.workerName,
+        title: dto?.title,
+        detail: dto?.detail,
+        priority: ContentPriorityEnum[dto?.priority],
+        level: ContentLevelEnum[dto?.level],
         status: ContentStatusEnum.WAIT,
       });
 
       await this.historyRepository.save({
-        projectUid: dto.projectUid,
+        projectUid: dto?.projectUid,
         createrUid: createrUid,
         createrName: createrName,
         status: HistoryStatusEnum.CREATE,
-        detail: `이슈 '${dto.title}'이(가) 생성되었습니다.`,
+        detail: `이슈 '${dto?.title}'이(가) 생성되었습니다.`,
         order: 1,
         content: content,
       });
 
-      if (dto.workerUid) {
+      if (dto?.workerUid) {
         await this.alarmRepository.save({
-          projectUid: dto.projectUid,
-          memberUid: dto.workerUid,
+          projectUid: dto?.projectUid,
+          memberUid: dto?.workerUid,
           type: AlarmTypeEnum.WORK,
-          detail: `'${dto.title}' 이슈가 '${dto.workerName}'님에게 할당되었습니다.`,
+          detail: `'${dto?.title}' 이슈가 '${dto?.workerName}'님에게 할당되었습니다.`,
         });
       }
-      if (dto.mentionUserUids) {
-        for (const mentionUserUid of dto.mentionUserUids) {
+      if (dto?.mentionUserUids) {
+        for (const mentionUserUid of dto?.mentionUserUids) {
           const member = memberList.find(
             (member) => member.memberUid === mentionUserUid,
           );
           if (member) {
             const mention = await this.mentionRepository.save({
-              projectUid: dto.projectUid,
+              projectUid: dto?.projectUid,
               content: content,
               createrUid: createrUid,
               createrName: createrName,
@@ -739,10 +739,10 @@ export default class ContentService {
             });
             if (mention) {
               await this.alarmRepository.save({
-                projectUid: dto.projectUid,
+                projectUid: dto?.projectUid,
                 memberUid: mentionUserUid,
                 type: AlarmTypeEnum.ISSUE_MENTION,
-                detail: `'${dto.title}' 이슈에서 '${userInfo.name}'님이 '${member.name}'님을 멘션했습니다.`,
+                detail: `'${dto?.title}' 이슈에서 '${userInfo?.name}'님이 '${member?.name}'님을 멘션했습니다.`,
               });
             }
           }
@@ -750,8 +750,8 @@ export default class ContentService {
       }
 
       return this.getIssue(user, {
-        projectUid: dto.projectUid,
-        issueId: issue.issueId,
+        projectUid: dto?.projectUid,
+        issueId: issue?.issueId,
       });
     } catch (error) {
       this.logger.error(error);
@@ -772,7 +772,7 @@ export default class ContentService {
       .send('project.find.one.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
@@ -785,8 +785,8 @@ export default class ContentService {
       .send('project.find.member.role.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
-          memberUid: project.memberUid,
+          projectUid: dto?.projectUid,
+          memberUid: project?.memberUid,
         },
       })
       .toPromise();
@@ -798,8 +798,8 @@ export default class ContentService {
     try {
       const issue = await this.issueRepository.findOne({
         where: {
-          projectUid: dto.projectUid,
-          issueId: dto.issueId,
+          projectUid: dto?.projectUid,
+          issueId: dto?.issueId,
         },
         relations: ['ticket'],
       });
@@ -811,7 +811,7 @@ export default class ContentService {
       const content = await this.contentRepository.findOne({
         where: {
           issue: {
-            issueId: dto.issueId,
+            issueId: dto?.issueId,
           },
         },
       });
@@ -876,7 +876,7 @@ export default class ContentService {
       .send('project.find.one.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
@@ -889,8 +889,8 @@ export default class ContentService {
       .send('project.find.member.role.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
-          memberUid: project.memberUid,
+          projectUid: dto?.projectUid,
+          memberUid: project?.memberUid,
         },
       })
       .toPromise();
@@ -903,19 +903,19 @@ export default class ContentService {
       .send('project.find.member.list.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
 
-    const createrUid = project.memberUid;
-    const createrName = userInfo.name;
+    const createrUid = project?.memberUid;
+    const createrName = userInfo?.name;
 
     try {
       const issue = await this.issueRepository.findOne({
         where: {
           projectUid: dto.projectUid,
-          issueId: dto.issueId,
+          issueId: dto?.issueId,
         },
       });
 
@@ -926,7 +926,7 @@ export default class ContentService {
       const content = await this.contentRepository.findOne({
         where: {
           issue: {
-            issueId: dto.issueId,
+            issueId: dto?.issueId,
           },
         },
       });
@@ -942,11 +942,11 @@ export default class ContentService {
       });
       if (!fastHistory) {
         fastHistory = await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CREATE,
-          detail: `이슈 '${content.title}'이(가) 생성되었습니다.`,
+          detail: `이슈 '${content?.title}'이(가) 생성되었습니다.`,
           order: 1,
           content: content,
         });
@@ -956,123 +956,123 @@ export default class ContentService {
       // 담당자 수정
       if (content.workerUid !== dto.workerUid && dto.workerUid) {
         await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `담당자가 '${content.workerName}'에서 '${dto.workerName}'(으)로 수정되었습니다.`,
+          detail: `담당자가 '${content?.workerName}'에서 '${dto?.workerName}'(으)로 수정되었습니다.`,
           order: ++historyOrder,
           content: content,
         });
         if (content.workerUid) {
           await this.alarmRepository.save({
-            projectUid: dto.projectUid,
-            memberUid: content.workerUid,
+            projectUid: dto?.projectUid,
+            memberUid: content?.workerUid,
             type: AlarmTypeEnum.WORK,
-            detail: `[${content.title}] 이슈가 [${dto.workerName}]님에게 할당되었습니다.`,
+            detail: `[${content?.title}] 이슈가 [${dto?.workerName}]님에게 할당되었습니다.`,
           });
         }
-        content.workerUid = dto.workerUid;
-        content.workerName = dto.workerName;
+        content.workerUid = dto?.workerUid;
+        content.workerName = dto?.workerName;
       }
 
       // 이슈 상태 수정
-      if (content.status !== dto.status && dto.status) {
+      if (content?.status !== dto?.status && dto?.status) {
         await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `이슈 상태가 '${content.status}'에서 '${dto.status}'(으)로 수정되었습니다.`,
-          beforeStatus: content.status,
-          afterStatus: dto.status,
+          detail: `이슈 상태가 '${content?.status}'에서 '${dto?.status}'(으)로 수정되었습니다.`,
+          beforeStatus: content?.status,
+          afterStatus: dto?.status,
           order: ++historyOrder,
           content: content,
         });
-        if (dto.status === ContentStatusEnum.DONE) {
+        if (dto?.status === ContentStatusEnum.DONE) {
           await this.adminAlarmRepository.save({
-            projectUid: dto.projectUid,
+            projectUid: dto?.projectUid,
             memberUid: createrUid,
             type: AdminAlarmTypeEnum.DONE,
-            detail: `'${content.workerName}'에게 배정한 '${content.title}'의 작업 상태가 done으로 변경되었습니다.`,
+            detail: `'${content?.workerName}'에게 배정한 '${content?.title}'의 작업 상태가 done으로 변경되었습니다.`,
           });
         }
-        if (dto.status === ContentStatusEnum.REJECT) {
+        if (dto?.status === ContentStatusEnum.REJECT) {
           await this.adminAlarmRepository.save({
-            projectUid: dto.projectUid,
+            projectUid: dto?.projectUid,
             memberUid: createrUid,
             type: AdminAlarmTypeEnum.REJECT,
-            detail: `'${content.workerName}'에게 배정한 '${content.title}'의 작업 상태가 reject로 변경되었습니다.`,
+            detail: `'${content?.workerName}'에게 배정한 '${content?.title}'의 작업 상태가 reject로 변경되었습니다.`,
           });
         }
         if (
-          content.status === ContentStatusEnum.DONE &&
-          dto.status === ContentStatusEnum.REOPEN &&
-          content.workerUid
+          content?.status === ContentStatusEnum.DONE &&
+          dto?.status === ContentStatusEnum.REOPEN &&
+          content?.workerUid
         ) {
           await this.alarmRepository.save({
-            projectUid: dto.projectUid,
-            memberUid: content.workerUid,
+            projectUid: dto?.projectUid,
+            memberUid: content?.workerUid,
             type: AlarmTypeEnum.REOPEN,
-            detail: `'${content.title}'의 작업 상태가 reopen으로 변경되었습니다.`,
+            detail: `'${content?.title}'의 작업 상태가 reopen으로 변경되었습니다.`,
           });
         } else {
           await this.alarmRepository.save({
-            projectUid: dto.projectUid,
-            memberUid: content.workerUid,
+            projectUid: dto?.projectUid,
+            memberUid: content?.workerUid,
             type: AlarmTypeEnum.STATUS_CHANGE,
-            detail: `'${content.title}'의 상태가 [${content.status}] -> [${dto.status}]로 변경되었습니다.`,
+            detail: `'${content?.title}'의 상태가 [${content?.status}] -> [${dto?.status}]로 변경되었습니다.`,
           });
         }
-        content.status = dto.status;
+        content.status = dto?.status;
       }
 
       // 중요도 수정
       if (content.priority !== dto.priority && dto.priority) {
         await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `중요도가 '${content.priority}'에서 '${dto.priority}'(으)로 수정되었습니다.`,
+          detail: `중요도가 '${content?.priority}'에서 '${dto?.priority}'(으)로 수정되었습니다.`,
           order: ++historyOrder,
           content: content,
         });
         if (content.workerUid) {
           await this.alarmRepository.save({
-            projectUid: dto.projectUid,
-            memberUid: content.workerUid,
+            projectUid: dto?.projectUid,
+            memberUid: content?.workerUid,
             type: AlarmTypeEnum.STATUS_CHANGE,
-            detail: `'${content.title}'의 중요도가 [${content.priority}] -> [${dto.priority}]로 수정되었습니다.`,
+            detail: `'${content?.title}'의 중요도가 [${content?.priority}] -> [${dto?.priority}]로 수정되었습니다.`,
           });
         }
-        content.priority = dto.priority;
+        content.priority = dto?.priority;
       }
 
       if (content.level !== dto.level && dto.level) {
         if (content.workerUid) {
           await this.alarmRepository.save({
-            projectUid: dto.projectUid,
-            memberUid: content.workerUid,
+            projectUid: dto?.projectUid,
+            memberUid: content?.workerUid,
             type: AlarmTypeEnum.STATUS_CHANGE,
-            detail: `'${content.title}'의 난이도가 [${content.level}] -> [${dto.level}]로 수정되었습니다.`,
+            detail: `'${content?.title}'의 난이도가 [${content?.level}] -> [${dto?.level}]로 수정되었습니다.`,
           });
         }
-        content.level = dto.level;
+        content.level = dto?.level;
       }
 
       // 이슈 제목 수정
       if (content.title !== dto.title && dto.title) {
         await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `이슈 제목이 '${content.title}'에서 '${dto.title}'(으)로 수정되었습니다.`,
+          detail: `이슈 제목이 '${content?.title}'에서 '${dto?.title}'(으)로 수정되었습니다.`,
           order: ++historyOrder,
           content: content,
         });
-        content.title = dto.title;
+        content.title = dto?.title;
       }
 
       // 이슈 멘션 유저 수정
@@ -1084,15 +1084,15 @@ export default class ContentService {
 
       for (const mention of oldMentionList) {
         if (
-          !dto.mentionUserUids ||
-          !dto.mentionUserUids.includes(mention.targetUid)
+          !dto?.mentionUserUids ||
+          !dto?.mentionUserUids.includes(mention.targetUid)
         ) {
           await this.mentionRepository.delete(mention.mentionId);
         }
       }
 
-      if (dto.mentionUserUids) {
-        for (const mentionUserUid of dto.mentionUserUids) {
+      if (dto?.mentionUserUids) {
+        for (const mentionUserUid of dto?.mentionUserUids) {
           const mention = oldMentionList.find(
             (mention) => mention.targetUid === mentionUserUid,
           );
@@ -1110,23 +1110,23 @@ export default class ContentService {
               });
 
               await this.alarmRepository.save({
-                projectUid: dto.projectUid,
+                projectUid: dto?.projectUid,
                 memberUid: mentionUserUid,
                 type: AlarmTypeEnum.ISSUE_MENTION,
-                detail: `'${content.title}' 이슈에서 '${userInfo.name}'님이 '${member.name}'님을 멘션했습니다.`,
+                detail: `'${content?.title}' 이슈에서 '${userInfo?.name}'님이 '${member?.name}'님을 멘션했습니다.`,
               });
             }
           }
         }
       }
 
-      content.detail = dto.detail ?? content.detail;
+      content.detail = dto?.detail ?? content?.detail;
 
       await this.contentRepository.save(content);
 
       return this.getIssue(user, {
-        projectUid: dto.projectUid,
-        issueId: issue.issueId,
+        projectUid: dto?.projectUid,
+        issueId: issue?.issueId,
       });
     } catch (error) {
       this.logger.error(error);
@@ -1147,7 +1147,7 @@ export default class ContentService {
       .send('project.find.one.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
@@ -1160,8 +1160,8 @@ export default class ContentService {
       .send('project.find.member.role.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
-          memberUid: project.memberUid,
+          projectUid: dto?.projectUid,
+          memberUid: project?.memberUid,
         },
       })
       .toPromise();
@@ -1173,7 +1173,7 @@ export default class ContentService {
     try {
       const tasks = await this.ticketRepository.find({
         where: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           isDeleted: false,
         },
         order: {
@@ -1183,7 +1183,7 @@ export default class ContentService {
 
       const issues = await this.issueRepository.find({
         where: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           isDeleted: false,
         },
         relations: ['ticket'],
@@ -1194,7 +1194,7 @@ export default class ContentService {
 
       const contents = await this.contentRepository.find({
         where: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           isDeleted: false,
         },
         relations: ['issue', 'ticket'],
@@ -1202,7 +1202,7 @@ export default class ContentService {
 
       const taskList = tasks.map((task) => {
         const content = contents.find(
-          (content) => content.ticket?.ticketId === task.ticketId,
+          (content) => content?.ticket?.ticketId === task?.ticketId,
         );
 
         if (!content) {
@@ -1226,7 +1226,7 @@ export default class ContentService {
 
       const issueList = issues.map((issue) => {
         const task = tasks.find(
-          (task) => task.ticketId === issue.ticket?.ticketId,
+          (task) => task?.ticketId === issue?.ticket?.ticketId,
         );
 
         if (!task) {
@@ -1234,7 +1234,7 @@ export default class ContentService {
         }
 
         const content = contents.find(
-          (content) => content.issue?.issueId === issue.issueId,
+          (content) => content?.issue?.issueId === issue?.issueId,
         );
 
         if (!content) {
@@ -1242,16 +1242,16 @@ export default class ContentService {
         }
 
         return {
-          issueId: issue.issueId,
-          title: task.title,
-          part: task.part,
-          division: task.division,
+          issueId: issue?.issueId,
+          title: task?.title,
+          part: task?.part,
+          division: task?.division,
           content: content.detail,
-          workerName: content.workerName ?? null,
-          level: content.level ?? null,
-          priority: content.priority ?? null,
-          status: content.status,
-          createdDate: content.createdDate,
+          workerName: content?.workerName ?? null,
+          level: content?.level ?? null,
+          priority: content?.priority ?? null,
+          status: content?.status,
+          createdDate: content?.createdDate,
         };
       });
 
@@ -1281,7 +1281,7 @@ export default class ContentService {
       .send('project.find.one.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
         },
       })
       .toPromise();
@@ -1294,8 +1294,8 @@ export default class ContentService {
       .send('project.find.member.role.internal', {
         user,
         dto: {
-          projectUid: dto.projectUid,
-          memberUid: project.memberUid,
+          projectUid: dto?.projectUid,
+          memberUid: project?.memberUid,
         },
       })
       .toPromise();
@@ -1304,48 +1304,48 @@ export default class ContentService {
       throw new NotFoundException('멤버를 찾을 수 없습니다.');
     }
 
-    const createrUid = project.memberUid;
-    const createrName = userInfo.name;
+    const createrUid = project?.memberUid;
+    const createrName = userInfo?.name;
 
     const authority = await this.authorityRepository.findOne({
       where: {
-        projectUid: dto.projectUid,
+        projectUid: dto?.projectUid,
         type: AuthorityTypeEnum.TASK_CREATE,
       },
     });
 
     if (
       !(
-        userInfo.role === ProjectMemberRole.CREATER ||
-        userInfo.role === ProjectMemberRole.LEADER ||
-        authority.level === AuthorityLevelEnum.ALLOW
+        userInfo?.role === ProjectMemberRole.CREATER ||
+        userInfo?.role === ProjectMemberRole.LEADER ||
+        authority?.level === AuthorityLevelEnum.ALLOW
       )
     ) {
       throw new ForbiddenException('권한이 없습니다.');
     }
 
     const isOwnAllow =
-      authority.level === AuthorityLevelEnum.OWN_ALLOW || false;
+      authority?.level === AuthorityLevelEnum.OWN_ALLOW || false;
 
     try {
       let content;
-      if (dto.taskId) {
+      if (dto?.taskId) {
         const content = await this.contentRepository.findOne({
           where: {
             ticket: {
-              ticketId: dto.taskId,
+              ticketId: dto?.taskId,
             },
-            projectUid: dto.projectUid,
+            projectUid: dto?.projectUid,
             isDeleted: false,
           },
         });
-      } else if (dto.issueId) {
+      } else if (dto?.issueId) {
         const content = await this.contentRepository.findOne({
           where: {
             issue: {
-              issueId: dto.issueId,
+              issueId: dto?.issueId,
             },
-            projectUid: dto.projectUid,
+            projectUid: dto?.projectUid,
             isDeleted: false,
           },
         });
@@ -1355,17 +1355,17 @@ export default class ContentService {
         throw new NotFoundException('콘텐츠를 찾을 수 없습니다.');
       }
 
-      if (content.status === dto.status) {
+      if (content?.status === dto?.status) {
         throw new BadRequestException('이미 해당 상태입니다.');
       }
 
       if (isOwnAllow) {
-        if (userInfo.uid !== content.workerUid) {
+        if (userInfo?.uid !== content?.workerUid) {
           throw new ForbiddenException('권한이 없습니다.');
         }
       }
 
-      content.status = dto.status;
+      content.status = dto?.status;
 
       await this.contentRepository.save(content);
 
@@ -1376,11 +1376,11 @@ export default class ContentService {
       });
       if (!fastHistory) {
         fastHistory = await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CREATE,
-          detail: `이슈 '${content.title}'이(가) 생성되었습니다.`,
+          detail: `이슈 '${content?.title}'이(가) 생성되었습니다.`,
           order: 1,
           content: content,
         });
@@ -1389,45 +1389,45 @@ export default class ContentService {
 
       if (content.issue) {
         await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `이슈 상태가 '${content.status}'에서 '${dto.status}'(으)로 수정되었습니다.`,
+          detail: `이슈 상태가 '${content?.status}'에서 '${dto?.status}'(으)로 수정되었습니다.`,
           order: ++historyOrder,
           content: content,
         });
       } else if (content.ticket) {
         await this.historyRepository.save({
-          projectUid: dto.projectUid,
+          projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `업무 상태가 '${content.status}'에서 '${dto.status}'(으)로 수정되었습니다.`,
-          beforeStatus: content.status,
-          afterStatus: dto.status,
+          detail: `업무 상태가 '${content?.status}'에서 '${dto?.status}'(으)로 수정되었습니다.`,
+          beforeStatus: content?.status,
+          afterStatus: dto?.status,
           order: ++historyOrder,
           content: content,
         });
       }
 
       if (
-        content.status === ContentStatusEnum.DONE &&
-        dto.status === ContentStatusEnum.REOPEN &&
-        content.workerUid
+        content?.status === ContentStatusEnum.DONE &&
+        dto?.status === ContentStatusEnum.REOPEN &&
+        content?.workerUid
       ) {
         await this.alarmRepository.save({
-          projectUid: dto.projectUid,
-          memberUid: content.workerUid,
+          projectUid: dto?.projectUid,
+          memberUid: content?.workerUid,
           type: AlarmTypeEnum.REOPEN,
-          detail: `'${content.title}'의 작업 상태가 reopen으로 변경되었습니다.`,
+          detail: `'${content?.title}'의 작업 상태가 reopen으로 변경되었습니다.`,
         });
-      } else if (content.workerUid) {
+      } else if (content?.workerUid) {
         await this.alarmRepository.save({
-          projectUid: dto.projectUid,
-          memberUid: content.workerUid,
+          projectUid: dto?.projectUid,
+          memberUid: content?.workerUid,
           type: AlarmTypeEnum.STATUS_CHANGE,
-          detail: `'${content.title}'의 상태가 [${content.status}] -> [${dto.status}]로 변경되었습니다.`,
+          detail: `'${content?.title}'의 상태가 [${content?.status}] -> [${dto?.status}]로 변경되었습니다.`,
         });
       }
 

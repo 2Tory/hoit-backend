@@ -23,7 +23,7 @@ import {
 
 // ** Dto Imports
 
-@ApiTags('Alarm')
+@ApiTags('Authority')
 @ApiBearerAuth('access-token')
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
