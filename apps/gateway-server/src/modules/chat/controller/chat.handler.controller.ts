@@ -1,39 +1,18 @@
 // ** Nest Imports
+import { Controller, Inject } from '@nestjs/common';
 import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Inject,
-  Param,
-  Patch,
-  Post,
-  UploadedFile,
-  UseGuards,
-  UseInterceptors,
-} from '@nestjs/common';
-import { ClientProxy, MessagePattern, Payload, RpcException } from '@nestjs/microservices';
+  ClientProxy,
+  MessagePattern,
+  Payload,
+  RpcException,
+} from '@nestjs/microservices';
 
 // ** Custom Imports
-import { ForbiddenException, RequestChatBlockDto, RequestChatSaveGroupDto } from 'common-nestjs';
-import { RequestChatSaveUserDto } from 'common-nestjs';
 import { RequestChatSendMessageDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
-import { GetUser } from 'common-nestjs';
-
-// ** Swagger Imports
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
 import { CommonResponse } from 'common-nestjs';
-
-// ** Response Imports
-import {
-  createServerExceptionResponse,
-  createUnauthorizedResponse,
-} from 'common-nestjs';
-import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
-
 
 @Controller()
 export default class ChatHandlerController {
@@ -60,7 +39,12 @@ export default class ChatHandlerController {
 
   @MessagePattern('chat.message.save')
   public async sendMessage(
-    @Payload() data: { user: User; dto: RequestChatSendMessageDto; userIds: number[] },
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestChatSendMessageDto;
+      userIds: number[];
+    },
   ): Promise<any> {
     const { user, dto, userIds } = data;
     try {

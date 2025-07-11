@@ -9,7 +9,6 @@ import {
   BlockProjectDto,
   LikeProfileDto,
   LikeProjectDto,
-  RequestChatBlockDto,
   RequestProfileBlockDto,
   RequestProfileReportDto,
   RequestProjectBlockDto,
@@ -121,11 +120,4 @@ export default class InteractionController {
     return await this.interactionService.saveReportProject(data.user, data.dto);
   }
 
-  /**
-   *  채팅방 차단 등록/취소
-   */
-  @MessagePattern('block.save.chat')
-  public async saveBlockChat(
-    @Payload() data: { user: User; dto: RequestChatBlockDto },
-  ) {}
 }
