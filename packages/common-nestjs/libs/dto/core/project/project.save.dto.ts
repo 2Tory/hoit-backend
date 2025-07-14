@@ -4,6 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 // ** Pipe Imports
 import {
   ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsDateString,
   IsEnum,
@@ -11,14 +12,17 @@ import {
   IsNumber,
   IsString,
   MaxLength,
+  ValidateNested,
 } from 'class-validator';
 import { ProjectForm } from '../../../enum/project/project.form.enum';
 import { ProjectPeriod } from '../../../enum/project/project.period.enum';
 import { ProjectEducation } from '../../../enum/project/project.education.enum';
 import { ProjectPersonalHistory } from '../../../enum/project/project.personal.enum';
+import { RequestProjectStackSaveDto } from './project.stack.save.dto';
+import { Type } from 'class-transformer';
 
 export class RequestProjectSaveDto {
-  @ApiProperty({ description: '프로젝트 제목', example: '' })
+  @ApiProperty({ description: '프로젝트 제목', example: '프로젝트 제목' })
   @IsString()
   @IsNotEmpty()
   @MaxLength(30)
@@ -30,10 +34,15 @@ export class RequestProjectSaveDto {
   @MaxLength(500)
   detail: string;
 
-  @ApiProperty({ description: '기술 스택 ID 목록', example: [1, 2, 3] })
+  @ApiProperty({
+    description: '기술 스택 목록',
+    type: [RequestProjectStackSaveDto],
+  })
   @IsArray()
-  @IsNumber({}, { each: true })
-  stack: number[];
+  @ValidateNested({ each: true })
+  @ArrayMinSize(1, { message: '스택은 최소 1개 이상이어야 합니다.' })
+  @Type(() => RequestProjectStackSaveDto)
+  stack: RequestProjectStackSaveDto[];
 
   @ApiProperty({ description: '모집 형태', enum: ProjectForm })
   @IsEnum(ProjectForm)

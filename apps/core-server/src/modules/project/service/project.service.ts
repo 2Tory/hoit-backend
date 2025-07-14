@@ -43,6 +43,7 @@ import ProjectTagRepository from '../repository/project-tag.repository';
 // ** Custom Module Imports
 import ProjectRepository from '../repository/project.repository';
 import projectSearchKeywordRepository from '../repository/project.search.repository';
+import StackService from '../../stack/service/stack.service';
 
 @Injectable()
 export default class ProjectService {
@@ -56,6 +57,7 @@ export default class ProjectService {
     private readonly engineerSupportRepository: EngineerSupportRepository,
     private readonly engineerProposalRepository: EngineerProposalRepository,
     private readonly projectSearchKeywordRepository: projectSearchKeywordRepository,
+    private readonly stackService: StackService,
   ) {}
 
   private logger = new Logger(ProjectService.name);
@@ -90,10 +92,14 @@ export default class ProjectService {
 
       const savedProject = await this.projectRepository.save(project);
 
-      const stacks = dto.stack.map((stackId) =>
+      const stack = await Promise.all(
+        dto.stack.map((s) => this.stackService.findOrSaveStack(s)),
+      );
+
+      const stacks = stack.map((stack) =>
         this.projectStackRepository.create({
           projectId: savedProject,
-          stackId: { stackId },
+          stackId: stack,
         }),
       );
       await this.projectStackRepository.save(stacks);
