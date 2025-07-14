@@ -17,6 +17,7 @@ import { ILike } from 'typeorm';
 import StackRepository from '../repository/stack.repository';
 import { Transactional } from 'typeorm-transactional';
 import Stack from '../domain/stack.entity';
+import { RequestProjectStackSaveDto } from 'common-nestjs/libs/dto/core/project/project.stack.save.dto';
 
 @Injectable()
 export default class StackService {
@@ -62,7 +63,10 @@ export default class StackService {
    */
   @Transactional()
   public async findOrSaveStack(
-    dto: RequestProfileStackSaveDto | RequestPortfolioStackSaveDto,
+    dto:
+      | RequestProfileStackSaveDto
+      | RequestPortfolioStackSaveDto
+      | RequestProjectStackSaveDto,
   ): Promise<Stack> {
     const { stackId, stack } = dto;
     try {
