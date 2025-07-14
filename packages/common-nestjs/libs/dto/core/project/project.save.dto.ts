@@ -75,13 +75,13 @@ export class RequestProjectSaveDto {
   @IsString({ each: true })
   competency: string[];
 
-  @ApiProperty({ description: '희망 팀원 학력', enum: ProjectEducation })
-  @IsEnum(ProjectEducation)
-  education: ProjectEducation;
-
-  @ApiProperty({ description: '희망 팀원 경력', enum: ProjectPersonalHistory })
+  @ApiProperty({ description: '희망 팀원 학력', enum: ProjectPersonalHistory })
   @IsEnum(ProjectPersonalHistory)
-  personalHistory: ProjectPersonalHistory;
+  education: ProjectPersonalHistory;
+
+  @ApiProperty({ description: '희망 팀원 경력', enum: ProjectEducation })
+  @IsEnum(ProjectEducation)
+  personalHistory: ProjectEducation;
 
   @ApiProperty({
     description: '희망 활동 장소',
