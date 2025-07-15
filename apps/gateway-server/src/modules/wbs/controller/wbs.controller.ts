@@ -8,7 +8,7 @@ import {
   Post,
   UseGuards,
   Param,
-  Headers,
+  Headers, Query,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
@@ -21,7 +21,7 @@ import {
   ApiOperation,
   ApiResponse,
   ApiTags,
-  ApiParam,
+  ApiParam, ApiQuery,
 } from '@nestjs/swagger';
 
 // ** Utils Imports
@@ -131,14 +131,15 @@ export default class WbsController {
    * @param projectUid 프로젝트 UID
    * @returns WBS 정보
    */
+  @Get('/:wbsId')
   @ApiOperation({ summary: 'WBS 조회' })
   @ApiParam({ name: 'wbsId', description: 'WBS ID' })
+  @ApiQuery({ name: 'projectUid', description: '프로젝트 UID', required: true })
   @ApiResponse({ type: WbsGetResponseDto })
-  @Get('/:wbsId')
   public async get(
     @GetUser() user: User,
     @Param('wbsId') wbsId: number,
-    @Headers('projectUid') projectUid: string,
+    @Query('projectUid') projectUid: string,
   ): Promise<any> {
     const data = await this.taskServiceClient
       .send('wbs.get', { user, dto: { projectUid, wbsId } })

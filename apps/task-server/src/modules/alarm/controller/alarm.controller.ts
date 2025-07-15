@@ -1,9 +1,10 @@
 // ** Nest Imports
 import { Controller } from '@nestjs/common';
-import { MessagePattern } from '@nestjs/microservices';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
 import AlarmService from '../service/alarm.service';
+import { User } from 'common-nestjs';
 
 // ** Swagger Imports
 
@@ -17,16 +18,21 @@ export default class AlarmController {
 
   /**
    * 알림 목록 조회
-   * @param projectUid 프로젝트 UID
-   * @param memberUid 멤버 UID
+   * @param data - 프로젝트 UID와 멤버 UID를 포함하는 객체
    * @returns 알림 목록
    */
   @MessagePattern('alarm.find.all')
   public async getAlarmList(
-    projectUid: string,
-    memberUid: string,
+    @Payload()
+    data: {
+      projectUid: string;
+      user: User;
+    },
   ): Promise<any[]> {
-    return await this.alarmService.getAlarmList(projectUid, memberUid);
+    return await this.alarmService.getAlarmList(
+      data.projectUid,
+      data.user.userId,
+    );
   }
 
   /**
@@ -55,6 +61,6 @@ export default class AlarmController {
     memberUid: string,
   ): Promise<void> {
     const alarms = await this.alarmService.getAlarmList(projectUid, memberUid);
-      await this.alarmService.readAllAlarm(projectUid, memberUid);
+    await this.alarmService.readAllAlarm(projectUid, memberUid);
   }
 }
