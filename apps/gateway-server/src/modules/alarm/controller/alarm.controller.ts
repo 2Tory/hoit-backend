@@ -6,11 +6,11 @@ import {
   Param,
   ParseIntPipe,
   Put,
+  Query, UseGuards,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Module Imports
-
 // ** Swagger Imports
 import {
   ApiBearerAuth,
@@ -20,7 +20,6 @@ import {
 } from '@nestjs/swagger';
 
 // ** Utils Imports
-
 // ** Response Imports
 import {
   AlarmResponseDto,
@@ -28,13 +27,14 @@ import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
   GetUser,
-  ResponseDto,
   User,
 } from 'common-nestjs';
+import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Dto Imports
 
 @ApiTags('Alarm')
+@UseGuards(JwtAccessGuard)
 @ApiBearerAuth('access-token')
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
@@ -51,9 +51,12 @@ export default class AlarmController {
   @ApiOperation({ summary: '알림 전체 리스트 조회' })
   @ApiResponse({ type: AlarmResponseDto, isArray: true })
   @Get('/')
-  public async findAll(@GetUser() user: User): Promise<any> {
+  public async findAll(
+    @GetUser() user: User,
+    @Query('projectUid') projectUid: string,
+  ): Promise<any> {
     const data = await this.taskServiceClient
-      .send('alarm.find.all', user)
+      .send('alarm.find.all', { projectUid, user })
       .toPromise();
 
     return CommonResponse.createResponse<AlarmResponseDto>({
@@ -92,9 +95,7 @@ export default class AlarmController {
   @ApiResponse({ type: CommonResponse })
   @Put('/read')
   public async readAllAlarms(@GetUser() user: User): Promise<any> {
-    await this.taskServiceClient
-      .send('alarm.read.all', user)
-      .toPromise();
+    await this.taskServiceClient.send('alarm.read.all', user).toPromise();
 
     return CommonResponse.createResponseMessage({
       message: '알림 전체 읽음 처리 성공',
