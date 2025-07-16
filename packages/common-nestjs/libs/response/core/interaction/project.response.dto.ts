@@ -43,6 +43,9 @@ export class ListProjectDto {
   @ApiProperty({ example: 1, description: '프로젝트 ID' })
   projectId: number;
 
+  @ApiProperty({ example: 'c1cafadc-6b77-46a8-b3c0-c48d4a41cd02', description: '프로젝트 UID' })
+  projectUid: string;
+
   @ApiProperty({ example: '프로젝트 제목', description: '프로젝트 제목' })
   title: string;
 
