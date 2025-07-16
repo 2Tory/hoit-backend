@@ -270,6 +270,7 @@ export default class ProjectService {
 
       return {
         projectId: project.projectId,
+        projectUid: project.projectUid,
         title: project.title,
         detail: project.detail,
         tag: project.projectTags,
