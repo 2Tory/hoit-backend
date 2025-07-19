@@ -6,7 +6,7 @@ import { IsNotEmpty, IsString, Matches } from 'class-validator';
 
 export class RequestUserLoginDto {
   @ApiProperty({
-    example: 'admin@gmail.com',
+    example: 'mars@naver.com',
     description: '사용자 이메일',
   })
   @IsString()
@@ -14,7 +14,7 @@ export class RequestUserLoginDto {
   email: string;
 
   @ApiProperty({
-    example: '!qwer1234',
+    example: 'mars1234!@',
     description: '비밀번호 (8~20자, 영문/숫자/특수문자 포함)',
   })
   @IsString()
