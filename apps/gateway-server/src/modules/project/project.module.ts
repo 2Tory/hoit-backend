@@ -7,6 +7,7 @@ import { PassportModule } from '@nestjs/passport';
 // ** Custom Module Imports
 import ProjectController from './controller/project.controller';
 import { ClientProxyModule } from '../proxy/proxy.module';
+import ProjectMemberController from './controller/project.member.controller';
 
 @Module({
   imports: [
@@ -23,7 +24,7 @@ import { ClientProxyModule } from '../proxy/proxy.module';
     }),
   ],
   exports: [],
-  controllers: [ProjectController],
+  controllers: [ProjectController, ProjectMemberController],
   providers: [],
 })
 export default class ProjectModule {}

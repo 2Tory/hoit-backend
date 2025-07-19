@@ -35,11 +35,21 @@ import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 @ApiResponse(createUnauthorizedResponse())
 @UseGuards(JwtAccessGuard)
 @ApiBearerAuth('access-token')
-@Controller({ path: '/project', version: '1' })
-export default class ProjectController {
+@Controller({ path: '/project-member', version: '1' })
+export default class ProjectMemberController {
   constructor(
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
   ) {}
+
+  @ApiOperation({ summary: '내 프로젝트 정보 조회'})
+  @Get('/')
+  public async getMyProjectList(
+    @GetUser() user: User,
+  ): Promise<ProjectMemberListInternalResponseDto[]> {
+    return await this.userServiceClient
+      .send({ cmd: 'project.find.my.project.list.internal' }, { user })
+      .toPromise();
+  }
 
   @ApiOperation({ summary: '프로젝트 멤버 리스트 조회' })
   @ApiQuery({ name: 'projectId', required: true, type: String })

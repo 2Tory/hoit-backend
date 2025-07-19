@@ -219,6 +219,16 @@ export default class ProjectController {
   }
 
   /**
+   * 내 프로젝트 정보 조회
+   */
+  @MessagePattern('project.find.my.project.list.internal')
+  public async findMyProjectListInternal(
+    @Payload() user: User,
+  ) {
+    return await this.projectService.findMyProjectListInternal(user);
+  }
+
+  /**
    * 프로젝트 멤버 리스트 조회
    */
   @MessagePattern('project.find.member.list.internal')

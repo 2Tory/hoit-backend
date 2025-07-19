@@ -16,7 +16,6 @@ import {
   ProjectMemberRoleInternalResponseDto,
   ProjectMemberSpot,
   ProjectMemberUpdateRequestDto,
-  ProjectPartCreateRequestDto,
   ProjectPartListInternalRequestDto,
   ProjectPartListInternalResponseDto,
   ProjectResponseDto,
@@ -32,6 +31,8 @@ import { Equal } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
 import EngineerProposalRepository from '../../engineer/repository/engineer-proposal.repository';
 import EngineerSupportRepository from '../../engineer/repository/engineer-support.repository';
+import StackService from '../../stack/service/stack.service';
+import UserRepository from '../../user/repository/user.repository';
 import ProjectMember from '../domain/project-member.entity';
 import Project from '../domain/project.entity';
 import CompetencyRepository from '../repository/competency.repository';
@@ -43,11 +44,11 @@ import ProjectTagRepository from '../repository/project-tag.repository';
 // ** Custom Module Imports
 import ProjectRepository from '../repository/project.repository';
 import projectSearchKeywordRepository from '../repository/project.search.repository';
-import StackService from '../../stack/service/stack.service';
 
 @Injectable()
 export default class ProjectService {
   constructor(
+    private readonly userRepository: UserRepository,
     private readonly projectRepository: ProjectRepository,
     private readonly projectMemberRepository: ProjectMemberRepository,
     private readonly projectStackRepository: ProjectStackRepository,
@@ -825,6 +826,45 @@ export default class ProjectService {
       this.logger.error(error.stack);
       throw new InternalServerErrorException(
         '프로젝트 정보 조회 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
+   * 내 프로젝트 정보 조회
+   */
+  public async findMyProjectListInternal(user: User) {
+    try {
+      const findUser = await this.userRepository.findOne({
+        where: { userId: user.userId as any, isDeleted: false },
+      });
+
+      const projectMember = await this.projectMemberRepository.find({
+        where: { userId: findUser, isDeleted: false },
+        relations: ['projectId', 'partId'],
+      });
+
+      if (projectMember.length === 0)
+        throw new NotFoundException('내 프로젝트가 없습니다.');
+
+      return projectMember.map((member) => {
+        return {
+          projectUid: member?.projectId?.projectUid,
+          memberUid: member?.projectMemberUid,
+          title: member?.projectId?.title,
+          detail: member?.projectId?.detail,
+          startDate: member?.projectId?.startDate,
+          endDate: member?.projectId?.endDate,
+          status: member?.projectId?.status,
+          part: member?.partId?.part,
+          role: member?.role,
+          spot: member?.spot,
+        };
+      });
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '내 프로젝트 리스트 조회 중 오류가 발생했습니다.',
       );
     }
   }
