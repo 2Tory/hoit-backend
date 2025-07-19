@@ -203,6 +203,7 @@ export default class ProjectService {
       education: project.education,
       personalHistory: project.personalHistory,
       location: project.location,
+      modifiedDate: project.modifiedDate,
     };
   }
 
