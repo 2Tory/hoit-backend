@@ -1,0 +1,112 @@
+module.exports = {
+  apps: [
+    // Core Server
+    {
+      name: 'hoit-core-staging',
+      script: 'dist/main.js',
+      cwd: './apps/core-server',
+      instances: 1,
+      autorestart: true,
+      wait_ready: true,
+      listen_timeout: 5000,
+      kill_timeout: 5000,
+      watch: false,
+      merge_logs: true,
+      output: '~/.pm2/logs/hoit-core-staging-out.log',
+      error: '~/.pm2/logs/hoit-core-staging-error.log',
+      env: {
+        NODE_ENV: 'staging',
+      },
+    },
+    // Gateway Server
+    {
+      name: 'hoit-gateway-staging',
+      script: 'dist/main.js',
+      cwd: './apps/gateway-server',
+      instances: 1,
+      autorestart: true,
+      wait_ready: true,
+      listen_timeout: 5000,
+      kill_timeout: 5000,
+      watch: false,
+      merge_logs: true,
+      output: '~/.pm2/logs/hoit-gateway-staging-out.log',
+      error: '~/.pm2/logs/hoit-gateway-staging-error.log',
+      env: {
+        NODE_ENV: 'staging',
+      },
+    },
+    // Task Server
+    {
+      name: 'hoit-task-staging',
+      script: 'dist/main.js',
+      cwd: './apps/task-server',
+      instances: 1,
+      autorestart: true,
+      wait_ready: true,
+      listen_timeout: 5000,
+      kill_timeout: 5000,
+      watch: false,
+      merge_logs: true,
+      output: '~/.pm2/logs/hoit-task-staging-out.log',
+      error: '~/.pm2/logs/hoit-task-staging-error.log',
+      env: {
+        NODE_ENV: 'staging',
+      },
+    },
+    // Log Server
+    {
+      name: 'hoit-log-staging',
+      script: 'dist/main.js',
+      cwd: './apps/log-server',
+      instances: 1,
+      autorestart: true,
+      wait_ready: true,
+      listen_timeout: 5000,
+      kill_timeout: 5000,
+      watch: false,
+      merge_logs: true,
+      output: '~/.pm2/logs/hoit-log-staging-out.log',
+      error: '~/.pm2/logs/hoit-log-staging-error.log',
+      env: {
+        NODE_ENV: 'staging',
+      },
+    },
+    // Push Server
+    {
+      name: 'hoit-push-staging',
+      script: 'dist/main.js',
+      cwd: './apps/push-server',
+      instances: 1,
+      autorestart: true,
+      wait_ready: true,
+      listen_timeout: 5000,
+      kill_timeout: 5000,
+      watch: false,
+      merge_logs: true,
+      output: '~/.pm2/logs/hoit-push-staging-out.log',
+      error: '~/.pm2/logs/hoit-push-staging-error.log',
+      env: {
+        NODE_ENV: 'staging',
+      },
+    },
+    // Chat Server
+    {
+      name: 'hoit-chat-staging',
+      script: 'dist/main.js',
+      cwd: './apps/chat-server',
+      instances: 1,
+      autorestart: true,
+      wait_ready: true,
+      listen_timeout: 5000,
+      kill_timeout: 5000,
+      watch: false,
+      merge_logs: true,
+      output: '~/.pm2/logs/hoit-chat-staging-out.log',
+      error: '~/.pm2/logs/hoit-chat-staging-error.log',
+      env: {
+        NODE_ENV: 'staging',
+      },
+    },
+  ],
+};
