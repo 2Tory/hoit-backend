@@ -24,11 +24,13 @@ import EngineerModule from '../engineer/engineer.module';
 import ProjectSearchKeyword from './domain/project.search.entity';
 import projectSearchKeywordRepository from './repository/project.search.repository';
 import StackModule from '../stack/stack.module';
+import UserModule from '../user/user.module';
 
 @Module({
   imports: [
     forwardRef(() => EngineerModule),
     forwardRef(() => StackModule),
+    forwardRef(() => UserModule),
     TypeOrmModule.forFeature([
       Project,
       Competency,

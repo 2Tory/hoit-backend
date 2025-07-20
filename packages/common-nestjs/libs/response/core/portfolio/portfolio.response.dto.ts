@@ -1,4 +1,3 @@
-import { PortfolioUrlResponseDto } from './../../../../../../apps/core-server/node_modules/common-nestjs/libs/response/core/portfolio/portfolio.url.response.dto';
 // ** Swagger Imports
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -21,6 +20,7 @@ import { PortfolioPositionResponseDto } from './portfolio.position.response.dto'
 import { PortfolioImageResponseDto } from './portfolio.image.response.dto';
 import { PortfolioStackResponseDto } from './portfolio.stack.response.dto';
 import { ResponseDto } from '../../../types';
+import { PortfolioUrlResponseDto } from './portfolio.url.response.dto';
 
 export class PortfolioBasicResponseDto {
   @ApiProperty({ example: 1, description: '포트폴리오 ID' })

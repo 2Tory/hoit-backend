@@ -30,6 +30,7 @@ import {
   RequestIsPortfolioDto,
   PortfolioResponseDto,
   PortfolioListResponseDto,
+  User,
 } from 'common-nestjs';
 
 // ** Guard Imports
@@ -43,7 +44,7 @@ import {
 } from 'common-nestjs';
 
 // ** Entity Imports
-import User from '../../../../../core-server/src/modules/user/domain/user.entity';
+// import User from '../../../../../core-server/src/modules/user/domain/user.entity';
 
 // ** Response Imports
 import {
