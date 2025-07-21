@@ -6,8 +6,8 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 import CommentService from '../service/comment.service';
 import {
   CommentCreateDto,
-  CommentDto,
   CommentGetDto,
+  CommentDataDto,
   User,
 } from 'common-nestjs';
 
@@ -29,7 +29,7 @@ export default class CommentController {
   @MessagePattern('comment.create')
   public async create(
     @Payload() data: { user: User; dto: CommentCreateDto },
-  ): Promise<CommentDto[]> {
+  ): Promise<CommentDataDto> {
     return this.commentService.createComment(data.user, data.dto);
   }
 
@@ -41,7 +41,7 @@ export default class CommentController {
   @MessagePattern('comment.get.list')
   public async getList(
     @Payload() data: { user: User; dto: CommentGetDto },
-  ): Promise<CommentDto[]> {
+  ): Promise<CommentDataDto> {
     return this.commentService.getCommentList(data.user, data.dto);
   }
 }
