@@ -835,14 +835,7 @@ export default class ProjectService {
    */
   public async findMyProjectListInternal(user: User) {
     try {
-      const findUser = await this.userRepository.findOne({
-        where: { userId: user.userId as any, isDeleted: false },
-      });
-
-      const projectMember = await this.projectMemberRepository.find({
-        where: { userId: findUser, isDeleted: false },
-        relations: ['projectId', 'partId'],
-      });
+      const projectMember = await this.projectMemberRepository.findAllProjectMemberByUserId(user.userId as any);
 
       if (projectMember.length === 0)
         throw new NotFoundException('내 프로젝트가 없습니다.');
@@ -853,12 +846,6 @@ export default class ProjectService {
           memberUid: member?.projectMemberUid,
           title: member?.projectId?.title,
           detail: member?.projectId?.detail,
-          startDate: member?.projectId?.startDate,
-          endDate: member?.projectId?.endDate,
-          status: member?.projectId?.status,
-          part: member?.partId?.part,
-          role: member?.role,
-          spot: member?.spot,
         };
       });
     } catch (error) {

@@ -22,4 +22,13 @@ export default class ProjectMemberRepository extends Repository<ProjectMember> {
       { isDeleted: true, deletedDate: new Date() },
     );
   }
+
+  public async findAllProjectMemberByUserId(
+    userId: number,
+  ): Promise<ProjectMember[]> {
+    return await this.find({
+      where: { userId: Equal(userId), isDeleted: false },
+      relations: ['userId', 'partId'],
+    });
+  }
 }

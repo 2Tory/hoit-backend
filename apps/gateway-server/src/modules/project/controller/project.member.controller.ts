@@ -47,7 +47,7 @@ export default class ProjectMemberController {
     @GetUser() user: User,
   ): Promise<ProjectMemberListInternalResponseDto[]> {
     return await this.userServiceClient
-      .send({ cmd: 'project.find.my.project.list.internal' }, { user })
+      .send('project.find.my.project.list.internal', { user })
       .toPromise();
   }
 
@@ -60,7 +60,7 @@ export default class ProjectMemberController {
     @Param('projectId') projectId: string,
   ): Promise<ProjectMemberListInternalResponseDto[]> {
     return await this.userServiceClient
-      .send({ cmd: 'project.find.member.list.internal' }, { user, projectId })
+      .send('project.find.member.list.internal', { user, projectId })
       .toPromise();
   }
 
@@ -72,7 +72,7 @@ export default class ProjectMemberController {
     @Body() dto: ProjectMemberUpdateRequestDto,
   ): Promise<void> {
     return await this.userServiceClient
-      .send({ cmd: 'project.update.member.internal' }, { user, dto })
+      .send('project.update.member.internal', { user, dto })
       .toPromise();
   }
 
@@ -83,7 +83,7 @@ export default class ProjectMemberController {
     @Param('memberId') memberId: string,
   ): Promise<void> {
     return await this.userServiceClient
-      .send({ cmd: 'project.soft.delete.member.internal' }, { user, memberId })
+      .send('project.soft.delete.member.internal', { user, memberId })
       .toPromise();
   }
 
@@ -94,7 +94,7 @@ export default class ProjectMemberController {
     @Body() dto: ProjectMemberUpdateRequestDto,
   ): Promise<void> {
     return await this.userServiceClient
-      .send({ cmd: 'project.add.member.internal' }, { user, dto })
+      .send('project.add.member.internal', { user, dto })
       .toPromise();
   }
 }
