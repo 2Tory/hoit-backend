@@ -7,6 +7,7 @@ import AlarmRepository from '../repository/alarm.repository';
 // ** Utils Imports
 
 // ** Dto Imports
+import { NotFoundException } from 'common-nestjs';
 
 @Injectable()
 export default class AlarmService {
@@ -32,22 +33,17 @@ export default class AlarmService {
 
   /**
    * 알림 읽음 처리
-   * @param projectUid 프로젝트 UID
-   * @param memberUid 멤버 UID
    * @param alarmId 알림 ID
    */
   public async readAlarm(
-    projectUid: string,
-    memberUid: string,
     alarmId: number,
   ): Promise<void> {
     const alarm = await this.alarmRepository.findOne({
-      where: { alarmId, projectUid, memberUid },
+      where: { alarmId },
     });
 
     if (!alarm) {
-      this.logger.warn(`알람을 찾을 수 없습니다: ${alarmId}`);
-      return;
+      throw new NotFoundException('알림을 찾을 수 없습니다.');
     }
 
     alarm.isChecked = true;

@@ -37,30 +37,28 @@ export default class AlarmController {
 
   /**
    * 알림 읽음 처리
-   * @param projectUid 프로젝트 UID
-   * @param memberUid 멤버 UID
-   * @param alarmId 알림 ID
+   * @param data - 사용자 정보와 알림 ID를 포함하는 객체
    */
   @MessagePattern('alarm.read')
-  public async readAlarm(
-    projectUid: string,
-    memberUid: string,
-    alarmId: number,
+  public async readAlarm(@Payload()
+    data: {
+    user: User;
+    alarmId: number;
+    },
   ): Promise<void> {
-    await this.alarmService.readAlarm(projectUid, memberUid, alarmId);
+    await this.alarmService.readAlarm(data.alarmId);
   }
 
   /**
    * 알림 전체 읽음 처리
-   * @param projectUid 프로젝트 UID
-   * @param memberUid 멤버 UID
+   * @param data - 프로젝트 UID와 사용자 정보를 포함하는 객체
    */
   @MessagePattern('alarm.read.all')
-  public async readAllAlarms(
-    projectUid: string,
-    memberUid: string,
-  ): Promise<void> {
-    const alarms = await this.alarmService.getAlarmList(projectUid, memberUid);
-    await this.alarmService.readAllAlarm(projectUid, memberUid);
+  public async readAllAlarms(@Payload()
+    data: {
+    projectUid: string;
+    user: User;
+  },): Promise<void> {
+    await this.alarmService.readAllAlarm(data.projectUid, data.user.userId);
   }
 }
