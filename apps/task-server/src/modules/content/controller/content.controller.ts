@@ -5,8 +5,6 @@ import {
   IssueCreateDto,
   TaskCreateDto,
   TaskGetOneDto,
-  TaskDto,
-  IssueDto,
   TaskUpdateDto,
   User,
   IssueGetOneDto,
@@ -14,6 +12,8 @@ import {
   TaskGetListDto,
   ContentListDto,
   ContentUpdateStatusDto,
+  TaskDataDto,
+  IssueDataDto,
 } from 'common-nestjs';
 
 // ** Module Imports
@@ -37,7 +37,7 @@ export default class ContentController {
   @MessagePattern('content.create.task')
   public async create(
     @Payload() data: { user: User; dto: TaskCreateDto },
-  ): Promise<TaskDto> {
+  ): Promise<TaskDataDto> {
     return this.contentService.createTask(data.user, data.dto);
   }
 
@@ -49,7 +49,7 @@ export default class ContentController {
   @MessagePattern('content.update.task')
   public async update(
     @Payload() data: { user: User; dto: TaskUpdateDto },
-  ): Promise<TaskDto> {
+  ): Promise<TaskDataDto> {
     return this.contentService.updateTask(data.user, data.dto);
   }
 
@@ -61,7 +61,7 @@ export default class ContentController {
   @MessagePattern('content.get.one.task')
   public async getOne(
     @Payload() data: { user: User; dto: TaskGetOneDto },
-  ): Promise<TaskDto> {
+  ): Promise<TaskDataDto> {
     return this.contentService.getTask(data.user, data.dto);
   }
 
@@ -73,7 +73,7 @@ export default class ContentController {
   @MessagePattern('content.create.issue')
   public async createIssue(
     @Payload() data: { user: User; dto: IssueCreateDto },
-  ): Promise<IssueDto> {
+  ): Promise<IssueDataDto> {
     return this.contentService.createIssue(data.user, data.dto);
   }
 
@@ -85,7 +85,7 @@ export default class ContentController {
   @MessagePattern('content.get.one.issue')
   public async getOneIssue(
     @Payload() data: { user: User; dto: IssueGetOneDto },
-  ): Promise<IssueDto> {
+  ): Promise<IssueDataDto> {
     return this.contentService.getIssue(data.user, data.dto);
   }
 
@@ -97,7 +97,7 @@ export default class ContentController {
   @MessagePattern('content.update.issue')
   public async updateIssue(
     @Payload() data: { user: User; dto: IssueUpdateDto },
-  ): Promise<IssueDto> {
+  ): Promise<IssueDataDto> {
     return this.contentService.updateIssue(data.user, data.dto);
   }
 

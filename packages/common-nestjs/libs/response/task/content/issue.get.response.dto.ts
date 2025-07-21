@@ -119,7 +119,27 @@ export class IssueDto {
   issueHistory: IssueHistoryDto[];
 }
 
+export class IssueDataDto {
+  @ApiProperty({
+    description: '프로젝트 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  projectUid: string;
+
+  @ApiProperty({
+    type: IssueDto,
+    description: '이슈 정보',
+  })
+  data: IssueDto;
+}
+
 export class IssueGetOneResponseDto extends ResponseDto {
+  @ApiProperty({
+    description: '프로젝트 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  projectUid: string;
+
   @ApiProperty({
     type: IssueDto,
     description: '이슈 정보',

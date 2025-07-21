@@ -5,14 +5,15 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 // ** Module Imports
 import WbsService from '../service/wbs.service';
 import {
-  GetUser,
   RequestWbsChangeNameDto,
   RequestWbsCreateDto,
   RequestWbsUpdateDto,
   User,
   WbsDto,
-  WbsGetDto,
   WbsGetRequestDto,
+  WbsGetDataDto,
+  WbsCreateDataDto,
+  WbsChangeNameDto,
 } from 'common-nestjs';
 
 // ** Swagger Imports
@@ -47,7 +48,7 @@ export default class WbsController {
       user: User;
       dto: RequestWbsCreateDto;
     },
-  ) {
+  ): Promise<WbsCreateDataDto> {
     return await this.Service.createWbs(data.user, data.dto);
   }
 
@@ -63,7 +64,7 @@ export default class WbsController {
       user: User;
       dto: RequestWbsChangeNameDto;
     },
-  ) {
+  ): Promise<WbsChangeNameDto> {
     return await this.Service.changeWbsTitle(data.user, data.dto);
   }
 
@@ -79,7 +80,7 @@ export default class WbsController {
       user: User;
       dto: WbsGetRequestDto;
     },
-  ): Promise<WbsGetDto> {
+  ): Promise<WbsGetDataDto> {
     return await this.Service.getWbs(data.user, data.dto);
   }
 
@@ -95,7 +96,7 @@ export default class WbsController {
       user: User;
       dto: RequestWbsUpdateDto;
     },
-  ): Promise<WbsGetDto> {
+  ): Promise<WbsGetDataDto> {
     return await this.Service.updateWbs(data.user, data.dto);
   }
 }

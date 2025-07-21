@@ -16,12 +16,6 @@ export class WbsCreateDto {
 
   @ApiProperty({
     example: '67c528b9-dc3d-44ae-bfa5-a5d4804f2ab9',
-    description: '프로젝트 UID',
-  })
-  projectUid: string;
-
-  @ApiProperty({
-    example: '67c528b9-dc3d-44ae-bfa5-a5d4804f2ab9',
     description: '생성자 UID',
   })
   createrUid: string;
@@ -39,7 +33,27 @@ export class WbsCreateDto {
   createdDate: Date;
 }
 
+export class WbsCreateDataDto {
+  @ApiProperty({
+    description: '프로젝트 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  projectUid: string;
+
+  @ApiProperty({
+    type: WbsCreateDto,
+    description: 'WBS 생성 응답 데이터',
+  })
+  data: WbsCreateDto;
+}
+
 export class WbsCreateResponseDto extends ResponseDto {
+  @ApiProperty({
+    description: '프로젝트 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  projectUid: string;
+
   @ApiProperty({
     type: WbsCreateDto,
     description: 'WBS 생성 응답 데이터',

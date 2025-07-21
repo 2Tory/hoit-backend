@@ -53,7 +53,27 @@ export class CommentDto {
   mentionUserList: CommentMentionListDto[];
 }
 
+export class CommentDataDto {
+  @ApiProperty({
+    description: '프로젝트 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  projectUid: string;
+
+  @ApiProperty({
+    description: '댓글 정보',
+    type: [CommentDto],
+  })
+  commentList: CommentDto[] | null;
+}
+
 export class CommentGetOneResponseDto extends ResponseDto {
+  @ApiProperty({
+    description: '프로젝트 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  projectUid: string;
+
   @ApiProperty({
     description: '댓글 정보',
     type: [CommentDto],
