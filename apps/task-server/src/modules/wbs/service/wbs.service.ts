@@ -24,12 +24,11 @@ import {
   RequestWbsUpdateDto,
   User,
   WbsChangeNameDto,
-  WbsCreateDto,
-  WbsGetDto,
   WbsGetRequestDto,
   ContentStatusEnum,
+  WbsGetDataDto,
+  WbsCreateDataDto,
 } from 'common-nestjs';
-import Wbs from '../domain/wbs.entity';
 @Injectable()
 export default class WbsService {
   constructor(
@@ -73,7 +72,10 @@ export default class WbsService {
    * @param dto WBS 생성 요청 DTO
    * @returns WBS 생성 성공 여부
    */
-  async createWbs(user: User, dto: RequestWbsCreateDto): Promise<WbsCreateDto> {
+  async createWbs(
+    user: User,
+    dto: RequestWbsCreateDto,
+  ): Promise<WbsCreateDataDto> {
     try {
       const project = await this.userServiceClient
         .send('project.find.one.internal', {
@@ -199,12 +201,14 @@ export default class WbsService {
       }
 
       return {
-        wbsId: wbs.wbsId,
-        title: wbs.title,
         projectUid: wbs.projectUid,
-        createrUid: wbs.createrUid,
-        createrName: wbs.createrName,
-        createdDate: wbs.createdDate,
+        data: {
+          wbsId: wbs.wbsId,
+          title: wbs.title,
+          createrUid: wbs.createrUid,
+          createrName: wbs.createrName,
+          createdDate: wbs.createdDate,
+        },
       };
     } catch (error) {
       this.logger.error(error);
@@ -298,7 +302,7 @@ export default class WbsService {
     user: User,
     dto: WbsGetRequestDto,
     isInternal: boolean = false,
-  ): Promise<WbsGetDto> {
+  ): Promise<WbsGetDataDto> {
     if (!isInternal) {
       const project = await this.userServiceClient
         .send('project.find.one.internal', {
@@ -404,9 +408,12 @@ export default class WbsService {
       );
 
       return {
-        wbsId: wbs.wbsId,
-        title: wbs.title,
-        wbs: wbsData,
+        projectUid: dto?.projectUid,
+        data: {
+          wbsId: wbs.wbsId,
+          title: wbs.title,
+          wbs: wbsData,
+        },
       };
     } catch (error) {
       this.logger.error(error);
@@ -422,7 +429,10 @@ export default class WbsService {
    * @param dto WBS 수정 요청 DTO
    * @returns WBS 수정 성공 여부
    */
-  async updateWbs(user: User, dto: RequestWbsUpdateDto): Promise<WbsGetDto> {
+  async updateWbs(
+    user: User,
+    dto: RequestWbsUpdateDto,
+  ): Promise<WbsGetDataDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
         user,

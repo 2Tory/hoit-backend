@@ -16,19 +16,19 @@ import {
   HistoryStatusEnum,
   InternalServerErrorException,
   IssueCreateDto,
-  IssueDto,
   IssueGetOneDto,
   IssueListDto,
   IssueUpdateDto,
   NotFoundException,
   ProjectMemberRole,
   TaskCreateDto,
-  TaskDto,
   TaskGetListDto,
   TaskGetOneDto,
   TaskHistoryDto,
   TaskUpdateDto,
   User,
+  IssueDataDto,
+  TaskDataDto,
 } from 'common-nestjs';
 
 // ** Custom Module Imports
@@ -69,7 +69,7 @@ export default class ContentService {
    * @param dto 업무 생성 요청 DTO
    * @returns 업무 생성 성공 여부
    */
-  async createTask(user: User, dto: TaskCreateDto): Promise<TaskDto> {
+  async createTask(user: User, dto: TaskCreateDto): Promise<TaskDataDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
         user,
@@ -229,7 +229,7 @@ export default class ContentService {
     user: User,
     dto: TaskGetOneDto,
     isInternal: boolean = false,
-  ): Promise<TaskDto> {
+  ): Promise<TaskDataDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
         user,
@@ -331,18 +331,21 @@ export default class ContentService {
       }
 
       return {
-        ticketId: content.ticket.ticketId,
-        title: content.title,
-        part: part.title,
-        division: division.title,
-        detail: content.detail,
-        startDate: content.startDate,
-        endDate: content.endDate,
-        status: ContentStatusEnum[content.status],
-        priority: ContentPriorityEnum[content.priority],
-        level: ContentLevelEnum[content.level],
-        issueList: issueList,
-        taskHistory: taskHistory,
+        projectUid: dto?.projectUid,
+        data: {
+          ticketId: content.ticket.ticketId,
+          title: content.title,
+          part: part.title,
+          division: division.title,
+          detail: content.detail,
+          startDate: content.startDate,
+          endDate: content.endDate,
+          status: ContentStatusEnum[content.status],
+          priority: ContentPriorityEnum[content.priority],
+          level: ContentLevelEnum[content.level],
+          issueList: issueList,
+          taskHistory: taskHistory,
+        },
       };
     } catch (error) {
       this.logger.error(error);
@@ -356,7 +359,7 @@ export default class ContentService {
    * @param dto 업무 수정 요청 DTO
    * @returns 업무 수정 성공 여부
    */
-  async updateTask(user: User, dto: TaskUpdateDto): Promise<TaskDto> {
+  async updateTask(user: User, dto: TaskUpdateDto): Promise<TaskDataDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
         user,
@@ -632,7 +635,7 @@ export default class ContentService {
    * @param dto 이슈 생성 요청 DTO
    * @returns 이슈 생성 성공 여부
    */
-  async createIssue(user: User, dto: IssueCreateDto): Promise<IssueDto> {
+  async createIssue(user: User, dto: IssueCreateDto): Promise<IssueDataDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
         user,
@@ -767,7 +770,7 @@ export default class ContentService {
    * @param dto 이슈 조회 요청 DTO
    * @returns 이슈 정보
    */
-  async getIssue(user: User, dto: IssueGetOneDto): Promise<IssueDto> {
+  async getIssue(user: User, dto: IssueGetOneDto): Promise<IssueDataDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
         user,
@@ -836,26 +839,29 @@ export default class ContentService {
       });
 
       return {
-        issueId: issue.issueId,
-        ticketId: issue.ticket.ticketId,
-        ticketTitle: issue.ticket.title,
-        title: content.title,
-        detail: content.detail,
-        priority: content.priority,
-        level: content.level,
-        status: content.status,
-        mentionUserList: mentionList.map((mention) => ({
-          mentionUserUid: mention.targetUid,
-          mentionUserName: mention.targetName,
-        })),
-        issueHistory: historyList.map((history) => ({
-          createrUid: history.createrUid,
-          createrName: history.createrName,
-          status: history.status,
-          order: history.order,
-          detail: history.detail,
-          createdDate: history.createdDate,
-        })),
+        projectUid: dto?.projectUid,
+        data: {
+          issueId: issue.issueId,
+          ticketId: issue.ticket.ticketId,
+          ticketTitle: issue.ticket.title,
+          title: content.title,
+          detail: content.detail,
+          priority: content.priority,
+          level: content.level,
+          status: content.status,
+          mentionUserList: mentionList.map((mention) => ({
+            mentionUserUid: mention.targetUid,
+            mentionUserName: mention.targetName,
+          })),
+          issueHistory: historyList.map((history) => ({
+            createrUid: history.createrUid,
+            createrName: history.createrName,
+            status: history.status,
+            order: history.order,
+            detail: history.detail,
+            createdDate: history.createdDate,
+          })),
+        },
       };
     } catch (error) {
       this.logger.error(error);
@@ -871,7 +877,7 @@ export default class ContentService {
    * @param dto 이슈 수정 요청 DTO
    * @returns 이슈 수정 성공 여부
    */
-  async updateIssue(user: User, dto: IssueUpdateDto): Promise<IssueDto> {
+  async updateIssue(user: User, dto: IssueUpdateDto): Promise<IssueDataDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
         user,
@@ -1256,6 +1262,7 @@ export default class ContentService {
       });
 
       return {
+        projectUid: dto?.projectUid,
         taskList: taskList.filter((task) => task !== null),
         issueList: issueList.filter((issue) => issue !== null),
       };

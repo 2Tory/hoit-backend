@@ -131,7 +131,27 @@ export class WbsGetDto {
   wbs: Wbs1DepthDto[];
 }
 
+export class WbsGetDataDto {
+  @ApiProperty({
+    description: '프로젝트 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  projectUid: string;
+
+  @ApiProperty({
+    type: WbsGetDto,
+    description: 'WBS 조회 응답 데이터',
+  })
+  data: WbsGetDto;
+}
+
 export class WbsGetResponseDto extends ResponseDto {
+  @ApiProperty({
+    description: '프로젝트 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  projectUid: string;
+
   @ApiProperty({
     type: WbsGetDto,
     description: 'WBS 조회 응답 데이터',

@@ -136,6 +136,12 @@ export class IssueListDataDto {
 
 export class ContentListDto {
   @ApiProperty({
+    description: '프로젝트 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  projectUid: string;
+
+  @ApiProperty({
     description: '업무 목록',
     type: [TaskListDto],
   })
@@ -149,6 +155,12 @@ export class ContentListDto {
 }
 
 export class TaskGetListResponseDto extends ResponseDto {
+  @ApiProperty({
+    description: '프로젝트 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  projectUid: string;
+
   @ApiProperty({
     description: '업무 목록',
     type: [TaskListDto],

@@ -12,12 +12,12 @@ import AlarmRepository from '../../alarm/repository/alarm.repository';
 import {
   BadRequestException,
   CommentCreateDto,
-  CommentDto,
   InternalServerErrorException,
   NotFoundException,
   User,
   AlarmTypeEnum,
   CommentGetDto,
+  CommentDataDto,
 } from 'common-nestjs';
 
 // ** Utils Imports
@@ -47,7 +47,7 @@ export default class CommentService {
   async createComment(
     user: User,
     dto: CommentCreateDto,
-  ): Promise<CommentDto[]> {
+  ): Promise<CommentDataDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
         user,
@@ -174,7 +174,10 @@ export default class CommentService {
    * @param dto 댓글 목록 조회 요청 DTO
    * @returns 댓글 목록
    */
-  async getCommentList(user: User, dto: CommentGetDto): Promise<CommentDto[]> {
+  async getCommentList(
+    user: User,
+    dto: CommentGetDto,
+  ): Promise<CommentDataDto> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
         user,
@@ -247,17 +250,20 @@ export default class CommentService {
         },
       });
 
-      return commentList.map((comment) => ({
-        commentId: comment?.commentId,
-        createrUid: comment?.createrUid,
-        createrName: comment?.createrName,
-        detail: comment?.detail,
-        createdDate: comment?.createdDate,
-        mentionUserList: comment?.mentions.map((mention) => ({
-          mentionUserUid: mention?.targetUid,
-          mentionUserName: mention?.targetName,
+      return {
+        projectUid: dto?.projectUid,
+        commentList: commentList.map((comment) => ({
+          commentId: comment?.commentId,
+          createrUid: comment?.createrUid,
+          createrName: comment?.createrName,
+          detail: comment?.detail,
+          createdDate: comment?.createdDate,
+          mentionUserList: comment?.mentions.map((mention) => ({
+            mentionUserUid: mention?.targetUid,
+            mentionUserName: mention?.targetName,
+          })),
         })),
-      }));
+      };
     } catch (error) {
       this.logger.error(error);
       throw new InternalServerErrorException(
