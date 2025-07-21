@@ -59,7 +59,8 @@ export default class ProjectService {
     private readonly engineerProposalRepository: EngineerProposalRepository,
     private readonly projectSearchKeywordRepository: projectSearchKeywordRepository,
     private readonly stackService: StackService,
-  ) {}
+  ) {
+  }
 
   private logger = new Logger(ProjectService.name);
 
@@ -834,26 +835,22 @@ export default class ProjectService {
    * 내 프로젝트 정보 조회
    */
   public async findMyProjectListInternal(user: User) {
-    try {
-      const projectMember = await this.projectMemberRepository.findAllProjectMemberByUserId(user.userId as any);
-
-      if (projectMember.length === 0)
-        throw new NotFoundException('내 프로젝트가 없습니다.');
-
-      return projectMember.map((member) => {
-        return {
-          projectUid: member?.projectId?.projectUid,
-          memberUid: member?.projectMemberUid,
-          title: member?.projectId?.title,
-          detail: member?.projectId?.detail,
-        };
-      });
-    } catch (error) {
-      this.logger.error(error.stack);
-      throw new InternalServerErrorException(
-        '내 프로젝트 리스트 조회 중 오류가 발생했습니다.',
+    const projectMember =
+      await this.projectMemberRepository.findAllProjectMemberByUserId(
+        user.userId as any,
       );
-    }
+
+    if (projectMember.length === 0)
+      throw new NotFoundException('내 프로젝트가 없습니다.');
+
+    return projectMember.map((member) => {
+      return {
+        projectUid: member?.projectId?.projectUid,
+        memberUid: member?.projectMemberUid,
+        title: member?.projectId?.title,
+        detail: member?.projectId?.detail,
+      };
+    });
   }
 
   /**
