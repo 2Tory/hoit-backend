@@ -5,6 +5,7 @@ import {
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
+  Relation,
 } from 'typeorm';
 import { BaseTimeEntity, GenderType } from 'common-nestjs';
 import Project from '../../project/domain/project.entity';
@@ -142,59 +143,59 @@ export default class User extends BaseTimeEntity {
   isDeleted: boolean;
 
   @OneToOne(() => AccountLocal, (accountLocal) => accountLocal.userId)
-  accountLocal?: AccountLocal;
+  accountLocal?: Relation<AccountLocal>;
 
   @OneToOne(() => AccountGoogle, (accountGoogle) => accountGoogle.userId)
-  accountGoogle?: AccountGoogle;
+  accountGoogle?: Relation<AccountGoogle>;
 
   @OneToMany(() => Project, (project) => project.userId)
-  projectId: Project[];
+  projectId: Relation<Project>[];
 
   @OneToMany(() => Portfolio, (portfolio) => portfolio.userId)
-  portfolioId: Portfolio[];
+  portfolioId: Relation<Portfolio>[];
 
   @OneToMany(() => ProjectMember, (projectMember) => projectMember.userId)
-  projectMembers: ProjectMember[];
+  projectMembers: Relation<ProjectMember>[];
 
   @OneToOne(() => Profile, (profile) => profile.userId)
-  profileId: Profile;
+  profileId: Relation<Profile>;
 
   @OneToMany(() => EngineerSupport, (engineerSupport) => engineerSupport.userId)
-  engineerSupports: EngineerSupport[];
+  engineerSupports: Relation<EngineerSupport>[];
 
   @OneToMany(
     () => EngineerProposal,
     (engineerProposal) => engineerProposal.userId,
   )
-  engineerProposals: EngineerProposal[];
+  engineerProposals: Relation<EngineerProposal>[];
 
   @OneToMany(() => ChatRoomMember, (chatRoomMember) => chatRoomMember.userId)
-  chatRoomMembers: ChatRoomMember[];
+  chatRoomMembers: Relation<ChatRoomMember>[];
 
   @OneToMany(() => ChatMessage, (chatMessage) => chatMessage.userId)
-  chatMessages: ChatMessage[];
+  chatMessages: Relation<ChatMessage>[];
 
   @OneToMany(() => Notification, (notification) => notification.userId)
-  notifications: Notification[];
+  notifications: Relation<Notification>[];
 
   @OneToOne(() => Setting, (setting) => setting.userId)
-  setting: Setting;
+  setting: Relation<Setting>;
 
   @OneToMany(() => Like, (like) => like.userId)
-  likes: Like[];
+  likes: Relation<Like>[];
 
   @OneToMany(() => Share, (share) => share.userId)
-  shares: Share[];
+  shares: Relation<Share>[];
 
   @OneToMany(() => Report, (report) => report.userId)
-  reports: Report[];
+  reports: Relation<Report>[];
 
   @OneToMany(() => Block, (block) => block.userId)
-  blocks: Block[];
+  blocks: Relation<Block>[];
 
   @OneToMany(
     () => ProjectSearchKeyword,
     (projectSearchKeyword) => projectSearchKeyword.userId,
   )
-  keywords: ProjectSearchKeyword[];
+  keywords: Relation<ProjectSearchKeyword>[];
 }

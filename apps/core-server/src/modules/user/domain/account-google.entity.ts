@@ -6,6 +6,7 @@ import {
   JoinColumn,
   OneToOne,
   PrimaryGeneratedColumn,
+  Relation,
 } from 'typeorm';
 import User from './user.entity';
 
@@ -40,5 +41,5 @@ export default class AccountGoogle extends BaseTimeEntity {
     nullable: false,
   })
   @JoinColumn({ name: 'user_id' })
-  userId: User;
+  userId: Relation<User>;
 }

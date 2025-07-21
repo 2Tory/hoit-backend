@@ -1,4 +1,4 @@
-import { CareerResponseDto } from 'common-nestjs/libs/response/core/profile/career.response.dto';
+import { CareerResponseDto } from 'common-nestjs';
 // ** Dto, Enum, Entity Imports
 import {
   ProfilePositionResponseDto,
@@ -111,35 +111,43 @@ export class ProfileResponseMapper {
   public toProfilesDto(entities: Profile[]): ProfileDto[] {
     return entities.map((entity) => {
       const entityData = { ...entity, ...entity.userId };
-  
+
       const dto = plainToInstance(ProfileDto, entityData, {
         excludeExtraneousValues: true,
       });
-  
+
       dto.positions =
         entity.profilePositions?.map((p) =>
           this.toProfilePositionResponseDto(p),
         ) ?? [];
-      dto.careers = entity.careers?.map((c) => this.toCareerResponseDto(c)) ?? [];
+      dto.careers =
+        entity.careers?.map((c) => this.toCareerResponseDto(c)) ?? [];
       dto.stacks =
-        entity.profileStacks?.map((s) => this.toProfileStackResponseDto(s)) ?? [];
+        entity.profileStacks?.map((s) => this.toProfileStackResponseDto(s)) ??
+        [];
       dto.awards = entity.awards?.map((a) => this.toAwardsResponseDto(a)) ?? [];
       dto.certificates =
-        entity.certificates?.map((c) => this.toCertificatesResponseDto(c)) ?? [];
+        entity.certificates?.map((c) => this.toCertificatesResponseDto(c)) ??
+        [];
       dto.activityHistories =
-        entity.activityHistories?.map((a) => this.toActivityResponseDto(a)) ?? [];
+        entity.activityHistories?.map((a) => this.toActivityResponseDto(a)) ??
+        [];
       dto.interested =
         entity.interested?.map((i) => this.toInterestedResponseDto(i)) ?? [];
       dto.urls =
         entity.profileUrls?.map((u) => this.toProfileUrlResponseDto(u)) ?? [];
-  
+
       return dto;
     });
   }
 
-  public toProfileKeywordDto(entities: ProfileSearchKeyword[]): ProfileSearchKeywordDto[] {
+  public toProfileKeywordDto(
+    entities: ProfileSearchKeyword[],
+  ): ProfileSearchKeywordDto[] {
     return (entities as ProfileSearchKeyword[]).map((k) => {
-      return plainToInstance(ProfileSearchKeywordDto, k, {excludeExtraneousValues: true})
-    })
+      return plainToInstance(ProfileSearchKeywordDto, k, {
+        excludeExtraneousValues: true,
+      });
+    });
   }
 }

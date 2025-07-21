@@ -10,6 +10,7 @@ import {
   JoinColumn,
   OneToOne,
   PrimaryGeneratedColumn,
+  Relation,
   Unique,
 } from 'typeorm';
 import User from './user.entity';
@@ -63,7 +64,7 @@ export default class AccountLocal extends BaseTimeEntity {
     nullable: false,
   })
   @JoinColumn({ name: 'user_id' })
-  userId: User;
+  userId: Relation<User>;
 
   /**
    * 비밀번호 검증
