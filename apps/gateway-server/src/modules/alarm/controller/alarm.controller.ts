@@ -6,7 +6,8 @@ import {
   Param,
   ParseIntPipe,
   Put,
-  Query, UseGuards,
+  Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
@@ -72,7 +73,7 @@ export default class AlarmController {
    */
   @ApiOperation({ summary: '알림 읽음 처리' })
   @ApiResponse({ type: CommonResponse })
-  @Put('/{alarmId}/read')
+  @Put('/:alarmId/read')
   public async readAlarm(
     @GetUser() user: User,
     @Param('alarmId', ParseIntPipe) alarmId: number,
@@ -94,8 +95,13 @@ export default class AlarmController {
   @ApiOperation({ summary: '알림 전체 읽음 처리' })
   @ApiResponse({ type: CommonResponse })
   @Put('/read')
-  public async readAllAlarms(@GetUser() user: User): Promise<any> {
-    await this.taskServiceClient.send('alarm.read.all', user).toPromise();
+  public async readAllAlarms(
+    @GetUser() user: User,
+    @Query('projectUid') projectUid: string,
+  ): Promise<any> {
+    await this.taskServiceClient
+      .send('alarm.read.all', { projectUid, user })
+      .toPromise();
 
     return CommonResponse.createResponseMessage({
       message: '알림 전체 읽음 처리 성공',
