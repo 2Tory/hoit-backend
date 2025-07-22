@@ -1,12 +1,6 @@
 // ** Nest Imports
-import {
-  ForbiddenException,
-  forwardRef,
-  Inject,
-  Injectable,
-  Logger,
-} from '@nestjs/common';
-import { DataSource, EntityManager, Equal } from 'typeorm';
+import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
+import { Equal } from 'typeorm';
 
 // ** Custom Module Imports
 import PortfolioImageRepository from '../repository/portfolio-image.repository';
@@ -33,20 +27,27 @@ import { Transactional } from 'typeorm-transactional';
 import UserService from '../../user/service/user.service';
 import PortfolioResponseMapper from '../mapper/portfolio.response.mapper';
 import StackService from '../../stack/service/stack.service';
+import { ModuleRef } from '@nestjs/core';
 
 @Injectable()
 export default class PortfolioService {
+  private userService: UserService;
   constructor(
     private readonly portfolioImageRepository: PortfolioImageRepository,
     private readonly portfolioPositionRepository: PortfolioPositionRepository,
     private readonly portfolioStackRepository: PortfolioStackRepository,
     private readonly portfolioUrlRepository: PortfolioUrlRepository,
     private readonly portfolioRepository: PortfolioRepository,
-    @Inject(forwardRef(() => UserService))
-    private readonly userService: UserService,
     @Inject(forwardRef(() => StackService))
     private readonly stackService: StackService,
+    private readonly moduleRef: ModuleRef,
   ) {}
+
+  onModuleInit() {
+    this.userService = this.moduleRef.get(UserService, {
+      strict: false,
+    });
+  }
 
   private logger = new Logger(PortfolioService.name);
 
@@ -350,8 +351,8 @@ export default class PortfolioService {
       const portfolios = await this.portfolioRepository.find({
         where: { userId: Equal(userId), isDeleted: false },
         select: ['portfolioId'],
-      })
-      const portfolioIds = portfolios.map((p) => p.portfolioId)
+      });
+      const portfolioIds = portfolios.map((p) => p.portfolioId);
       // 포트폴리오 삭제
       await this.softDeleteAttribute(portfolioIds);
       await this.portfolioRepository.softDeleteWithUpdate(portfolioIds);
