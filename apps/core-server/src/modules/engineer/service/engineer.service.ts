@@ -185,7 +185,7 @@ export default class EngineerService {
   }
 
   /**
-   * 프로젝트 참여 제안 요청
+   * 프로젝트 참여 제안
    */
   public async saveProposal(user: User, dto: RequestSaveProposalDto) {
     const engineer = await this.userRepository.findOne({
