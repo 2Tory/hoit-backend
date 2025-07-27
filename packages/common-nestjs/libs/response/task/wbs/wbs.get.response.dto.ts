@@ -2,33 +2,6 @@ import { ResponseDto } from '../../../types';
 import { ApiProperty } from '@nestjs/swagger';
 import { ContentStatusEnum } from '../../../enum/content/content.status.enum';
 
-export class WbsDepthDto {
-  @ApiProperty({
-    example: 1,
-    description: '티켓 Id',
-  })
-  ticketId: number;
-
-  @ApiProperty({
-    example: '티켓 제목',
-    description: '티켓 제목',
-  })
-  title: string;
-
-  @ApiProperty({
-    example: 1,
-    description: '티켓 정렬 순서',
-  })
-  order: number;
-
-  @ApiProperty({
-    example: 1,
-    description: '티켓 부모 Id',
-    nullable: true,
-  })
-  parentId: number | null;
-}
-
 export class TicketDto {
   @ApiProperty({
     example: 1,
@@ -55,10 +28,16 @@ export class TicketDto {
   order: number;
 
   @ApiProperty({
-    example: 1,
-    description: '티켓 부모 Id',
+    example: 'part',
+    description: 'part',
   })
-  parentId: number;
+  part: string;
+
+  @ApiProperty({
+    example: 'division',
+    description: 'division',
+  })
+  division: string;
 
   @ApiProperty({
     example: '2025-01-01',
@@ -95,23 +74,13 @@ export class TicketDto {
   status: ContentStatusEnum;
 }
 
-export class Wbs2DepthDto extends WbsDepthDto {
-  @ApiProperty({
-    type: [TicketDto],
-    description: '하위 티켓',
-  })
-  children: TicketDto[];
-}
-
-export class Wbs1DepthDto extends WbsDepthDto {
-  @ApiProperty({
-    type: [Wbs2DepthDto],
-    description: '하위 티켓',
-  })
-  children: Wbs2DepthDto[];
-}
-
 export class WbsGetDto {
+  @ApiProperty({
+    description: '프로젝트 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  projectUid: string;
+
   @ApiProperty({
     example: 1,
     description: 'WBS Id',
@@ -125,33 +94,13 @@ export class WbsGetDto {
   title: string;
 
   @ApiProperty({
-    type: [Wbs1DepthDto],
+    type: [TicketDto],
     description: 'WBS 구조',
   })
-  wbs: Wbs1DepthDto[];
-}
-
-export class WbsGetDataDto {
-  @ApiProperty({
-    description: '프로젝트 uid',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  projectUid: string;
-
-  @ApiProperty({
-    type: WbsGetDto,
-    description: 'WBS 조회 응답 데이터',
-  })
-  data: WbsGetDto;
+  wbs: TicketDto[];
 }
 
 export class WbsGetResponseDto extends ResponseDto {
-  @ApiProperty({
-    description: '프로젝트 uid',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  projectUid: string;
-
   @ApiProperty({
     type: WbsGetDto,
     description: 'WBS 조회 응답 데이터',

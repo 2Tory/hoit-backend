@@ -3,6 +3,12 @@ import { ResponseDto } from '../../../types';
 
 export class WbsCreateDto {
   @ApiProperty({
+    description: '프로젝트 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  projectUid: string;
+
+  @ApiProperty({
     example: 1,
     description: 'WBS Id',
   })
@@ -32,28 +38,7 @@ export class WbsCreateDto {
   })
   createdDate: Date;
 }
-
-export class WbsCreateDataDto {
-  @ApiProperty({
-    description: '프로젝트 uid',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  projectUid: string;
-
-  @ApiProperty({
-    type: WbsCreateDto,
-    description: 'WBS 생성 응답 데이터',
-  })
-  data: WbsCreateDto;
-}
-
 export class WbsCreateResponseDto extends ResponseDto {
-  @ApiProperty({
-    description: '프로젝트 uid',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-  })
-  projectUid: string;
-
   @ApiProperty({
     type: WbsCreateDto,
     description: 'WBS 생성 응답 데이터',

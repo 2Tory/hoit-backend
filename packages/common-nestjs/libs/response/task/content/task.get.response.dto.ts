@@ -6,6 +6,28 @@ import { ResponseDto } from '../../../types';
 import { HistoryStatusEnum } from '../../../enum/history/history.status.enum';
 import { ContentDelayEnum } from '../../../enum/content/content.delay.enum';
 
+export class DivisionListDto {
+  @ApiProperty({
+    description: 'Division',
+    example: 'Division',
+  })
+  division: string;
+}
+
+export class PartListDto {
+  @ApiProperty({
+    description: 'Part',
+    example: 'Part',
+  })
+  part: string;
+
+  @ApiProperty({
+    description: 'Division 목록',
+    type: [DivisionListDto],
+  })
+  divisionList: DivisionListDto[];
+}
+
 export class MentionListDto {
   @ApiProperty({
     description: '멘션 id',
@@ -162,6 +184,12 @@ export class TaskDto {
     type: [TaskHistoryDto],
   })
   taskHistory: TaskHistoryDto[];
+
+  @ApiProperty({
+    description: 'Part 목록',
+    type: [PartListDto],
+  })
+  partList: PartListDto[];
 }
 
 export class TaskDataDto {

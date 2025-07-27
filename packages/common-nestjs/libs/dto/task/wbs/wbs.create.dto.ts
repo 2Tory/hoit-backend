@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
-import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class RequestWbsCreateDto {
   @ApiProperty({
@@ -14,7 +14,7 @@ export class RequestWbsCreateDto {
   projectUid: string;
 
   @ApiProperty({ example: '1', description: '템플릿 id' })
-  @IsNotEmpty()
+  @IsOptional()
   @IsNumber()
-  templateId: number;
+  templateId: number | null;
 }

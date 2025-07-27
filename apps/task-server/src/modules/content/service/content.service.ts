@@ -151,7 +151,6 @@ export default class ContentService {
             wbsId: dto?.wbsId,
           },
           projectUid: dto?.projectUid,
-          parentId: dto?.divisionId,
           isDeleted: false,
         },
         order: {
@@ -224,8 +223,7 @@ export default class ContentService {
    * @param dto 업무 조회 요청 DTO
    * @param isInternal 내부 호출 여부
    * @returns 업무 정보
-   */
-  async getTask(
+   */ async getTask(
     user: User,
     dto: TaskGetOneDto,
     isInternal: boolean = false,
@@ -265,12 +263,48 @@ export default class ContentService {
             ticketId: dto?.ticketId,
           },
         },
-        relations: ['ticket'],
+        relations: ['ticket', 'ticket.wbs'], // wbs 관계 추가
       });
 
       if (!content) {
         throw new NotFoundException('업무를 찾을 수 없습니다.');
       }
+
+      const part = await this.ticketRepository
+        .createQueryBuilder('ticket')
+        .select('ticket.part', 'part')
+        .where('ticket.wbs_id = :wbsId', {
+          wbsId: content.ticket.wbs.wbsId,
+        })
+        .andWhere('ticket.is_deleted = false')
+        .groupBy('ticket.part')
+        .getRawMany();
+
+      const partList = await Promise.all(
+        part.map(async (part) => {
+          const division = await this.ticketRepository
+            .createQueryBuilder('ticket')
+            .select('ticket.division', 'division')
+            .where('ticket.wbs_id = :wbsId', {
+              wbsId: content.ticket.wbs.wbsId,
+            })
+            .andWhere('ticket.part = :part', {
+              part: part.part,
+            })
+            .andWhere('ticket.is_deleted = false')
+            .groupBy('ticket.division')
+            .getRawMany();
+
+          const divisionList = division.map((division) => ({
+            division: division.division,
+          }));
+
+          return {
+            part: part.part,
+            divisionList: divisionList,
+          };
+        }),
+      );
 
       const historys = await this.historyRepository.find({
         where: {
@@ -282,19 +316,6 @@ export default class ContentService {
         },
       });
 
-      const division = await this.ticketRepository.findOne({
-        where: {
-          projectUid: dto?.projectUid,
-          ticketId: content.ticket.parentId,
-        },
-      });
-
-      const part = await this.ticketRepository.findOne({
-        where: {
-          projectUid: dto?.projectUid,
-          ticketId: division.parentId,
-        },
-      });
       const issueList: IssueListDto[] = [];
       const issues = await this.issueRepository.find({
         where: {
@@ -335,8 +356,8 @@ export default class ContentService {
         data: {
           ticketId: content.ticket.ticketId,
           title: content.title,
-          part: part.title,
-          division: division.title,
+          part: content.ticket.part,
+          division: content.ticket.division,
           detail: content.detail,
           startDate: content.startDate,
           endDate: content.endDate,
@@ -345,6 +366,7 @@ export default class ContentService {
           level: ContentLevelEnum[content.level],
           issueList: issueList,
           taskHistory: taskHistory,
+          partList: partList,
         },
       };
     } catch (error) {
@@ -603,7 +625,8 @@ export default class ContentService {
       ticket.content.delayReason =
         dto?.delayReason ?? ticket?.content?.delayReason;
       ticket.content.detail = dto?.detail ?? ticket?.content?.detail;
-      ticket.parentId = dto?.divisionId ?? ticket?.parentId;
+      ticket.part = dto?.part ?? ticket?.part;
+      ticket.division = dto?.division ?? ticket?.division;
 
       // 변경사항 저장
       await this.ticketRepository.save(ticket);

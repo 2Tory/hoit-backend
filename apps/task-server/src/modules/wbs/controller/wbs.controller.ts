@@ -11,9 +11,9 @@ import {
   User,
   WbsDto,
   WbsGetRequestDto,
-  WbsGetDataDto,
-  WbsCreateDataDto,
   WbsChangeNameDto,
+  WbsCreateDto,
+  WbsGetDto,
 } from 'common-nestjs';
 
 // ** Swagger Imports
@@ -48,7 +48,7 @@ export default class WbsController {
       user: User;
       dto: RequestWbsCreateDto;
     },
-  ): Promise<WbsCreateDataDto> {
+  ): Promise<WbsCreateDto> {
     return await this.Service.createWbs(data.user, data.dto);
   }
 
@@ -80,7 +80,7 @@ export default class WbsController {
       user: User;
       dto: WbsGetRequestDto;
     },
-  ): Promise<WbsGetDataDto> {
+  ): Promise<WbsGetDto> {
     return await this.Service.getWbs(data.user, data.dto);
   }
 
@@ -96,7 +96,7 @@ export default class WbsController {
       user: User;
       dto: RequestWbsUpdateDto;
     },
-  ): Promise<WbsGetDataDto> {
+  ): Promise<WbsGetDto> {
     return await this.Service.updateWbs(data.user, data.dto);
   }
 }

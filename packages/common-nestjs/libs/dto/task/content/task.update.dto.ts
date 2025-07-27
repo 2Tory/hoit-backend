@@ -21,20 +21,20 @@ export class TaskUpdateDto {
   projectUid: string;
 
   @ApiProperty({
-    description: 'part ticket id',
+    description: 'part',
     example: 1,
   })
   @IsNotEmpty()
-  @IsNumber()
-  partId: number;
+  @IsString()
+  part: string;
 
   @ApiProperty({
-    description: 'division ticket id',
+    description: 'division',
     example: 1,
   })
   @IsNotEmpty()
-  @IsNumber()
-  divisionId: number;
+  @IsString()
+  division: string;
 
   @ApiProperty({
     description: '티켓 id',
