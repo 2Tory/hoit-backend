@@ -135,7 +135,7 @@ export default class WbsService {
 
         let order = 1;
 
-        for (const data of templateDescription) {
+        for (const data of templateDescription.wbs) {
           const ticket = await this.ticketRepository.save({
             wbs: wbs,
             projectUid: dto?.projectUid,
