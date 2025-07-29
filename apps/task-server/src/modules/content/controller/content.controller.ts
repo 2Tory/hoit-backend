@@ -14,6 +14,8 @@ import {
   ContentUpdateStatusDto,
   TaskDataDto,
   IssueDataDto,
+  GetTaskCreateDataDto,
+  TaskGetCreateDataDto,
 } from 'common-nestjs';
 
 // ** Module Imports
@@ -28,6 +30,18 @@ import ContentService from '../service/content.service';
 @Controller({ path: '/', version: '1' })
 export default class ContentController {
   constructor(private readonly contentService: ContentService) {}
+
+  /**
+   * 업무 생성 데이터 조회
+   * @param data 업무 생성 데이터 조회 요청 DTO
+   * @returns 업무 생성 데이터
+   */
+  @MessagePattern('content.get.create.data')
+  public async getCreateData(
+    @Payload() data: { user: User; dto: GetTaskCreateDataDto },
+  ): Promise<TaskGetCreateDataDto> {
+    return this.contentService.getCreateData(data.user, data.dto);
+  }
 
   /**
    * 업무 생성

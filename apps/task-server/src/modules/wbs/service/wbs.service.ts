@@ -293,7 +293,7 @@ export default class WbsService {
         throw new NotFoundException('WBS를 찾을 수 없습니다.');
       }
 
-      // 모든 티켓 조회하여 parentId 값 확인
+      // 모든 티켓 조회
       const ticketList = await this.ticketRepository.find({
         where: { wbs: { wbsId: wbs.wbsId }, isDeleted: false },
         order: { order: 'ASC' },
@@ -461,7 +461,11 @@ export default class WbsService {
                   createrUid: createrUid,
                   createrName: createrName,
                   status: HistoryStatusEnum.CHANGE,
-                  detail: `시작일이 '${content.startDate}'에서 '${ticket.startDate}'(으)로 수정되었습니다.`,
+                  detail: `시작일이 '${dayjs(content.startDate).format(
+                    'YYYY-MM-DD',
+                  )}'에서 '${dayjs(ticket.startDate).format(
+                    'YYYY-MM-DD',
+                  )}'(으)로 수정되었습니다.`,
                   order: ++historyOrder,
                   content: content,
                 });
@@ -478,7 +482,11 @@ export default class WbsService {
                   createrUid: createrUid,
                   createrName: createrName,
                   status: HistoryStatusEnum.CHANGE,
-                  detail: `종료일이 '${content.endDate}'에서 '${ticket.endDate}'(으)로 수정되었습니다.`,
+                  detail: `종료일이 '${dayjs(content.endDate).format(
+                    'YYYY-MM-DD',
+                  )}'에서 '${dayjs(ticket.endDate).format(
+                    'YYYY-MM-DD',
+                  )}'(으)로 수정되었습니다.`,
                   order: ++historyOrder,
                   content: content,
                 });

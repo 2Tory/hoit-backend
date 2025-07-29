@@ -27,12 +27,20 @@ export class TaskCreateDto {
   wbsId: number;
 
   @ApiProperty({
-    description: '분야 id',
-    example: 1,
+    description: 'part',
+    example: '기획',
   })
   @IsNotEmpty()
-  @IsNumber()
-  divisionId: number;
+  @IsString()
+  part: string;
+
+  @ApiProperty({
+    description: 'division',
+    example: '개발',
+  })
+  @IsNotEmpty()
+  @IsString()
+  division: string;
 
   @ApiProperty({
     description: '제목',

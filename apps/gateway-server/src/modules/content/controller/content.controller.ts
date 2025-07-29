@@ -19,6 +19,8 @@ import {
   IssueUpdateDto,
   ResponseDto,
   TaskCreateDto,
+  GetTaskCreateDataDto,
+  TaskGetCreateDataResponseDto,
   TaskGetListDto,
   TaskGetListResponseDto,
   TaskGetOneDto,
@@ -56,6 +58,31 @@ export default class ContentController {
   constructor(
     @Inject('TASK_SERVICE') private readonly taskServiceClient: ClientProxy,
   ) {}
+
+  /**
+   * 업무 생성 데이터 조회
+   * @param user 사용자
+   * @param dto 업무 생성 데이터 조회 요청 DTO
+   * @returns 업무 생성 데이터
+   */
+  @Post('/create/task/data')
+  @ApiOperation({ summary: '업무 생성 데이터 조회' })
+  @ApiBody({ type: GetTaskCreateDataDto })
+  @ApiResponse({ type: TaskGetCreateDataResponseDto })
+  public async getCreateData(
+    @GetUser() user: User,
+    @Body() dto: GetTaskCreateDataDto,
+  ): Promise<any> {
+    const result = await this.taskServiceClient
+      .send('content.get.create.data', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse<TaskGetCreateDataResponseDto>({
+      data: result,
+      message: '업무 생성 데이터 조회 성공',
+      statusCode: 200,
+    });
+  }
 
   /**
    * 업무 생성

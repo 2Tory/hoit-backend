@@ -29,6 +29,8 @@ import {
   User,
   IssueDataDto,
   TaskDataDto,
+  TaskGetCreateDataDto,
+  GetTaskCreateDataDto,
 } from 'common-nestjs';
 
 // ** Custom Module Imports
@@ -43,6 +45,7 @@ import AdminAlarmRepository from '../../alarm/repository/admin.alarm.repository'
 import MentionRepository from '../../mention/repository/mention.repository';
 
 // ** Utils Imports
+import dayjs from 'dayjs';
 
 // ** Dto Imports
 
@@ -62,6 +65,102 @@ export default class ContentService {
   ) {}
 
   private logger = new Logger(ContentService.name);
+
+  /**
+   * 업무 생성 데이터 조회
+   */
+  async getCreateData(
+    user: User,
+    dto: GetTaskCreateDataDto,
+  ): Promise<TaskGetCreateDataDto> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: dto.projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    const userInfo = await this.userServiceClient
+      .send('project.find.member.role.internal', {
+        user,
+        dto: {
+          projectUid: dto?.projectUid,
+          memberUid: project?.memberUid,
+        },
+      })
+      .toPromise();
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
+    try {
+      const wbsList = await this.wbsRepository.find({
+        where: {
+          projectUid: dto.projectUid,
+          isDeleted: false,
+        },
+      });
+
+      const wbsListDto = [];
+      for (const wbs of wbsList) {
+        const partListDto = [];
+        const partList = await this.ticketRepository
+          .createQueryBuilder('ticket')
+          .select('ticket.part', 'part')
+          .where('ticket.wbs_id = :wbsId', {
+            wbsId: wbs.wbsId,
+          })
+          .andWhere('ticket.is_deleted = false')
+          .groupBy('ticket.part')
+          .getRawMany();
+
+        for (const part of partList) {
+          const division = await this.ticketRepository
+            .createQueryBuilder('ticket')
+            .select('ticket.division', 'division')
+            .where('ticket.wbs_id = :wbsId', {
+              wbsId: wbs.wbsId,
+            })
+            .andWhere('ticket.part = :part', {
+              part: part.part,
+            })
+            .andWhere('ticket.is_deleted = false')
+            .groupBy('ticket.division')
+            .getRawMany();
+
+          const divisionList = division.map((division) => ({
+            division: division.division,
+          }));
+
+          partListDto.push({
+            part: part.part,
+            divisionList: divisionList,
+          });
+        }
+        wbsListDto.push({
+          wbsId: wbs.wbsId,
+          partList: partListDto,
+        });
+      }
+
+      return {
+        projectUid: dto.projectUid,
+        wbsList: wbsListDto,
+      };
+    } catch (error) {
+      this.logger.error(error);
+      throw new InternalServerErrorException(
+        '업무 생성 데이터 조회 중 오류가 발생했습니다.',
+      );
+    }
+  }
 
   /**
    * 업무 생성
@@ -130,21 +229,6 @@ export default class ContentService {
         throw new NotFoundException('WBS를 찾을 수 없습니다.');
       }
 
-      const parentTicket = await this.ticketRepository.findOne({
-        where: {
-          wbs: {
-            wbsId: dto.wbsId,
-          },
-          projectUid: dto.projectUid,
-          ticketId: dto?.divisionId,
-          isDeleted: false,
-        },
-      });
-
-      if (!parentTicket) {
-        throw new NotFoundException('Division을 찾을 수 없습니다.');
-      }
-
       const order = await this.ticketRepository.findOne({
         where: {
           wbs: {
@@ -165,7 +249,8 @@ export default class ContentService {
         createrUid: createrUid,
         createrName: createrName,
         order: order.order + 1,
-        parentId: parentTicket.ticketId,
+        part: dto?.part,
+        division: dto?.division,
       });
 
       const content = await this.contentRepository.save({
@@ -471,13 +556,21 @@ export default class ContentService {
       let historyOrder = fastHistory.order;
 
       // 시작일 수정
-      if (ticket?.content?.startDate !== dto?.startDate && dto?.startDate) {
+      if (
+        dto?.startDate &&
+        dayjs(ticket.content.startDate).format('YYYY-MM-DD') !==
+          dayjs(dto?.startDate).format('YYYY-MM-DD')
+      ) {
         await this.historyRepository.save({
           projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `시작일이 '${ticket?.content?.startDate}'에서 '${dto?.startDate}'(으)로 수정되었습니다.`,
+          detail: `시작일이 '${dayjs(ticket.content.startDate).format(
+            'YYYY-MM-DD',
+          )}'에서 '${dayjs(dto?.startDate).format(
+            'YYYY-MM-DD',
+          )}'(으)로 수정되었습니다.`,
           order: ++historyOrder,
           content: ticket?.content,
         });
@@ -485,13 +578,21 @@ export default class ContentService {
       }
 
       // 종료일 수정
-      if (ticket?.content?.endDate !== dto?.endDate && dto?.endDate) {
+      if (
+        dto?.endDate &&
+        dayjs(ticket.content.endDate).format('YYYY-MM-DD') !==
+          dayjs(dto?.endDate).format('YYYY-MM-DD')
+      ) {
         await this.historyRepository.save({
           projectUid: dto?.projectUid,
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
-          detail: `종료일이 '${ticket?.content?.endDate}'에서 '${dto?.endDate}'(으)로 수정되었습니다.`,
+          detail: `종료일이 '${dayjs(ticket.content.endDate).format(
+            'YYYY-MM-DD',
+          )}'에서 '${dayjs(dto?.endDate).format(
+            'YYYY-MM-DD',
+          )}'(으)로 수정되었습니다.`,
           order: ++historyOrder,
           content: ticket?.content,
         });

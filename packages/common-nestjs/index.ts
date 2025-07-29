@@ -84,6 +84,7 @@ export * from './libs/dto/task/content/task.get.list.dto';
 export * from './libs/dto/task/comment/comment.create.dto';
 export * from './libs/dto/task/comment/comment.get.dto';
 export * from './libs/dto/task/content/content.update.status.dto';
+export * from './libs/dto/task/content/task.get.create.data.dto';
 
 // ** internal dto
 export * from './libs/dto/internal/request/project.internal.request.dto';
@@ -154,6 +155,7 @@ export * from './libs/response/task/wbs/wbs.get.response.dto';
 export * from './libs/response/task/content/task.get.response.dto';
 export * from './libs/response/task/content/issue.get.response.dto';
 export * from './libs/response/task/content/task.get.list.response.dto';
+export * from './libs/response/task/content/task.get.create.data.response.dto';
 
 export * from './libs/response/task/comment/comment.get.response.dto';
 
