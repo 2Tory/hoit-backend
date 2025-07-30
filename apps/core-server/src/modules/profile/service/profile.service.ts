@@ -42,11 +42,9 @@ import ProfileSearchKeywordRepository from '../repository/profile.search.reposit
 import ProfileSearchKeyword from '../domain/profile.search.entity';
 import { ProfileResponseMapper } from '../mapper/profile.response.mapper';
 import ProjectService from '../../project/service/project.service';
-import { ModuleRef } from '@nestjs/core';
 
 @Injectable()
 export default class ProfileService {
-  private userService: UserService;
   constructor(
     private readonly profileRepository: ProfileRepository,
     private readonly activityHistoryRepository: ActivityHistoryRepository,
@@ -61,15 +59,10 @@ export default class ProfileService {
     private readonly likeRepository: LikeRepository,
     @Inject(forwardRef(() => StackService))
     private readonly stackService: StackService,
-    @Inject(forwardRef(() => ProjectService))
-    private readonly moduleRef: ModuleRef,
+    @Inject(forwardRef(() => UserService))
+    private readonly userService: UserService
   ) {}
 
-  onModuleInit() {
-    this.userService = this.moduleRef.get(UserService, {
-      strict: false,
-    });
-  }
 
   private logger = new Logger(ProfileService.name);
 

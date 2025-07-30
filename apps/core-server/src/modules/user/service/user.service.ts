@@ -43,12 +43,9 @@ import InteractionService from '../../interaction/service/interaction.service';
 import EngineerService from '../../engineer/service/engineer.service';
 import ChatService from '../../chat/service/chat.service';
 import { UserResponseMapper } from '../mapper/user.response.mapper';
-import { ModuleRef } from '@nestjs/core';
 
 @Injectable()
 export default class UserService {
-  private profileService: ProfileService;
-  private portfolioService: PortfolioService;
   constructor(
     private readonly userRepository: UserRepository,
     private readonly accountLocalRepository: AccountLocalRepository,
@@ -65,18 +62,12 @@ export default class UserService {
     private readonly systemService: SystemService,
     @Inject(forwardRef(() => ChatService))
     private readonly chatService: ChatService,
-    private readonly moduleRef: ModuleRef,
+    @Inject(forwardRef(() => ProfileService))
+    private readonly profileService: ProfileService,
+    @Inject(forwardRef(() => PortfolioService))
+    private readonly portfolioService: PortfolioService,
   ) {
     this.redisClient = this.redisService.getClient();
-  }
-
-  onModuleInit() {
-    this.profileService = this.moduleRef.get(ProfileService, {
-      strict: false,
-    });
-    this.portfolioService = this.moduleRef.get(PortfolioService, {
-      strict: false,
-    });
   }
 
   private logger = new Logger(UserService.name);
