@@ -61,7 +61,6 @@ export default class ProfileService {
     private readonly likeRepository: LikeRepository,
     @Inject(forwardRef(() => StackService))
     private readonly stackService: StackService,
-    @Inject(forwardRef(() => ProjectService))
     private readonly moduleRef: ModuleRef,
   ) {}
 
