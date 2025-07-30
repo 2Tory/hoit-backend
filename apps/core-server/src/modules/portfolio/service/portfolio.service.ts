@@ -27,9 +27,11 @@ import { Transactional } from 'typeorm-transactional';
 import UserService from '../../user/service/user.service';
 import PortfolioResponseMapper from '../mapper/portfolio.response.mapper';
 import StackService from '../../stack/service/stack.service';
+import { ModuleRef } from '@nestjs/core';
 
 @Injectable()
 export default class PortfolioService {
+  private userService: UserService;
   constructor(
     private readonly portfolioImageRepository: PortfolioImageRepository,
     private readonly portfolioPositionRepository: PortfolioPositionRepository,
@@ -38,10 +40,14 @@ export default class PortfolioService {
     private readonly portfolioRepository: PortfolioRepository,
     @Inject(forwardRef(() => StackService))
     private readonly stackService: StackService,
-    @Inject(forwardRef(() => UserService))
-    private readonly userService: UserService
+    private readonly moduleRef: ModuleRef,
   ) {}
 
+  onModuleInit() {
+    this.userService = this.moduleRef.get(UserService, {
+      strict: false,
+    });
+  }
 
   private logger = new Logger(PortfolioService.name);
 
@@ -394,7 +400,6 @@ export default class PortfolioService {
         'portfolioStacks.stack',
         'portfolioImages',
         'portfolioUrls',
-        // 'userId'
       ],
       order: {
         displayOrder: 'ASC',

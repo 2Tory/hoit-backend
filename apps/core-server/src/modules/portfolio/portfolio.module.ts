@@ -24,23 +24,23 @@ import StackModule from "../stack/stack.module";
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      Portfolio,
-      PortfolioImage,
-      PortfolioPosition,
-      PortfolioStack,
-      PortfolioUrl,
+        Portfolio,
+        PortfolioImage,
+        PortfolioPosition,
+        PortfolioStack,
+        PortfolioUrl,
     ]),
     TypeOrmExModule.forCustomRepository([
-      PortfolioRepository,
-      PortfolioImageRepository,
-      PortfolioPositionRepository,
-      PortfolioStackRepository,
-      PortfolioUrlRepository,
+        PortfolioRepository,
+        PortfolioImageRepository,
+        PortfolioPositionRepository,
+        PortfolioStackRepository,
+        PortfolioUrlRepository
     ]),
     forwardRef(() => UserModule),
     StackModule,
   ],
-  exports: [PortfolioService, TypeOrmExModule],
+  exports: [PortfolioService],
   controllers: [PortfolioController],
   providers: [PortfolioService],
 })
