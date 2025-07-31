@@ -44,6 +44,7 @@ import {
   RequestUserLoginDto,
   createServerExceptionResponse,
   createUnauthorizedResponse,
+  AuthResponse,
 } from 'common-nestjs';
 
 @ApiTags('Auth')
@@ -59,6 +60,9 @@ export default class AuthController {
 
   @ApiOperation({ summary: '회원가입' })
   @ApiBody({ type: RequestUserSaveDto })
+  @ApiResponse(AuthResponse.save[200])
+  @ApiResponse(AuthResponse.save[409])
+  @ApiResponse(AuthResponse.save[500])
   @Post('/')
   public async save(@Body() dto: RequestUserSaveDto): Promise<any> {
     const data = await this.userServiceClient
@@ -74,7 +78,10 @@ export default class AuthController {
 
   @ApiOperation({ summary: '로그인' })
   @ApiBody({ type: RequestUserLoginDto })
-  @ApiResponse({ type: LoginResponseDto })
+  @ApiResponse(AuthResponse.login[200])
+  @ApiResponse(AuthResponse.login[404])
+  @ApiResponse(AuthResponse.login[401])
+  @ApiResponse(AuthResponse.login[500])
   @Post('/login')
   public async login(@Body() dto: RequestUserLoginDto): Promise<any> {
     const user = await this.userServiceClient
@@ -134,6 +141,50 @@ export default class AuthController {
     });
   }
 
+  @ApiOperation({ summary: '이메일 인증번호 발송' })
+  @ApiBody({ type: RequestSendVerificationCodeDto })
+  @ApiResponse(AuthResponse.sendVerificationCode[200])
+  @ApiResponse(AuthResponse.sendVerificationCode[400])
+  @ApiResponse(AuthResponse.sendVerificationCode[500])
+  @Post('/send/verificationCode')
+  public async sendVerificationCode(
+    @Body() dto: RequestSendVerificationCodeDto,
+  ): Promise<any> {
+    const verification = await this.userServiceClient
+      .send('user.send.verification.code', dto)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data: {
+        email: verification.email,
+      },
+      message: '인증번호 발송 완료',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '이메일 인증번호 검증' })
+  @ApiBody({ type: RequestVerifyCodeDto })
+  @ApiResponse(AuthResponse.verifyCode[200])
+  @ApiResponse(AuthResponse.verifyCode[400])
+  @ApiResponse(AuthResponse.verifyCode[401])
+  @ApiResponse(AuthResponse.verifyCode[500])
+  @Post('/verifyCode')
+  public async verifyCode(@Body() dto: RequestVerifyCodeDto): Promise<any> {
+    const verification = await this.userServiceClient
+      .send('user.verify.code', dto)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data: {
+        email: verification.email,
+        code: verification.code,
+      },
+      message: '인증번호 확인 성공',
+      statusCode: 200,
+    });
+  }
+
   @ApiOperation({ summary: '로그아웃' })
   @Post('/logout')
   public async logout(@GetUser() user: User): Promise<any> {
@@ -150,6 +201,9 @@ export default class AuthController {
 
   @ApiOperation({ summary: '비밀번호 변경' })
   @ApiBody({ type: RequestUserPasswordDto })
+  @ApiResponse(AuthResponse.updatePassword[200])
+  @ApiResponse(AuthResponse.updatePassword[404])
+  @ApiResponse(AuthResponse.updatePassword[500])
   @ApiBearerAuth('access-token')
   @UseGuards(JwtAccessGuard)
   @Patch('/')
@@ -187,45 +241,6 @@ export default class AuthController {
     return CommonResponse.createResponse({
       data,
       message: '비밀번호 확인 성공',
-      statusCode: 200,
-    });
-  }
-
-  @ApiOperation({ summary: '이메일 인증번호 발송' })
-  @ApiBody({ type: RequestSendVerificationCodeDto })
-  @Post('/send/verificationCode')
-  public async sendVerificationCode(
-    @Body() dto: RequestSendVerificationCodeDto,
-  ): Promise<any> {
-    const verification = await this.userServiceClient
-      .send('user.send.verification.code', dto)
-      .toPromise();
-
-    return CommonResponse.createResponse({
-      data: {
-        email: verification.email,
-      },
-      message: '인증번호 발송 완료',
-      statusCode: 200,
-    });
-  }
-
-  @ApiOperation({ summary: '이메일 인증번호 검증' })
-  @ApiBody({ type: RequestVerifyCodeDto })
-  @Post('/verifyCode')
-  public async verifyCode(
-    @Body() dto: RequestSendVerificationCodeDto,
-  ): Promise<any> {
-    const verification = await this.userServiceClient
-      .send('user.verify.code', dto)
-      .toPromise();
-
-    return CommonResponse.createResponse({
-      data: {
-        email: verification.email,
-        code: verification.code,
-      },
-      message: '인증번호 확인 성공',
       statusCode: 200,
     });
   }
