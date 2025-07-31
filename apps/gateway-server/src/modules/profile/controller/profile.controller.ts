@@ -20,6 +20,9 @@ import { FileInterceptor } from '@nestjs/platform-express';
 
 // ** Custom Imports
 import {
+  EngineerProfileResponse,
+  EngineerProfileResponseDto,
+  ProfileResponse,
   ProfileResponseDto,
   ProfilesResponseDto,
   RequestPagingDto,
@@ -67,6 +70,9 @@ export default class ProfileController {
   @ApiOperation({ summary: '프로필 이미지 저장' })
   @UseInterceptors(FileInterceptor('profileImage'))
   @ApiBody({ type: RequestProfileImageDto })
+  @ApiResponse(ProfileResponse.updateProfileImage[200])
+  @ApiResponse(ProfileResponse.updateProfileImage[404])
+  @ApiResponse(ProfileResponse.updateProfileImage[500])
   @Patch('/image')
   public async updateProfileImage(
     @GetUser() user: User,
@@ -146,6 +152,7 @@ export default class ProfileController {
     type: Number,
     description: '페이지당 항목 수',
   })
+  @ApiResponse({ type: ProfilesResponseDto, isArray: true })
   @Get('/')
   public async findAll(
     @GetUser() user: User,
@@ -163,6 +170,7 @@ export default class ProfileController {
   }
 
   @ApiOperation({ summary: 'Engineer 프로필 정보 단일 조회' })
+  @ApiResponse({ type: EngineerProfileResponseDto })
   @Get('/:profileId')
   public async findOne(
     @GetUser() user: User,

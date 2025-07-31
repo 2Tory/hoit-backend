@@ -120,8 +120,15 @@ export default class InteractionService {
   /**
    * Engineer 프로필 차단 여부 확인
    */
-  public async findOneBlockProfile(userId: number, profileId: number): Promise<Block> {
-    return await this.blockRepository.findOneExisting(userId, profileId, TargetType.PROFILE);
+  public async findOneBlockProfile(
+    userId: number,
+    profileId: number,
+  ): Promise<Block> {
+    return await this.blockRepository.findOneExisting(
+      userId,
+      profileId,
+      TargetType.PROFILE,
+    );
   }
 
   /**
@@ -376,7 +383,7 @@ export default class InteractionService {
 
     await this.reportRepository.save(newReport);
 
-    return { reported: true, profileId: dto.projectId };
+    return { reported: true, projectId: dto.projectId };
   }
 
   /** 프로필 / 포트폴리오 관심 취소

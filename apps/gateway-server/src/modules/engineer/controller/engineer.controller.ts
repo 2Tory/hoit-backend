@@ -13,6 +13,7 @@ import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
 import {
+  EngineerResponse,
   RequestSaveProposalDto,
   RequestUpdateProposalDto,
 } from 'common-nestjs';
@@ -73,6 +74,9 @@ export default class EngineerController {
   }
 
   @ApiOperation({ summary: '프로젝트 참여 제안 요청' })
+  @ApiResponse(EngineerResponse.proposal[200])
+  @ApiResponse(EngineerResponse.proposal[404])
+  @ApiResponse(EngineerResponse.proposal[500])
   @ApiBody({ type: RequestSaveProposalDto })
   @Post('/proposal')
   public async saveProposal(
@@ -91,6 +95,11 @@ export default class EngineerController {
   }
 
   @ApiOperation({ summary: '프로젝트 참여 제안 상태 변경' })
+  @ApiResponse(EngineerResponse.updateProposal[200])
+  @ApiResponse(EngineerResponse.updateProposal[400])
+  @ApiResponse(EngineerResponse.updateProposal[403])
+  @ApiResponse(EngineerResponse.updateProposal[404])
+  @ApiResponse(EngineerResponse.updateProposal[500])
   @ApiBody({ type: RequestUpdateProposalDto })
   @Patch('/proposal')
   public async updateProposal(
@@ -109,6 +118,8 @@ export default class EngineerController {
   }
 
   @ApiOperation({ summary: '프로젝트 참여 지원 요청' })
+  @ApiResponse(EngineerResponse.support[200])
+  @ApiResponse(EngineerResponse.support[500])
   @ApiBody({ type: RequestSaveSupportDto })
   @Post('/support')
   public async saveSupport(
@@ -128,6 +139,11 @@ export default class EngineerController {
 
   @ApiOperation({ summary: '프로젝트 참여 지원 상태 변경' })
   @ApiBody({ type: RequestUpdateSupportDto })
+  @ApiResponse(EngineerResponse.updateSupport[200])
+  @ApiResponse(EngineerResponse.updateSupport[400])
+  @ApiResponse(EngineerResponse.updateSupport[403])
+  @ApiResponse(EngineerResponse.updateSupport[404])
+  @ApiResponse(EngineerResponse.updateSupport[500])
   @Patch('/support')
   public async updateSupport(
     @GetUser() user: User,
