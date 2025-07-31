@@ -17,6 +17,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 // ** Custom Imports
 import {
   BlockProjectResponseDto,
+  InteractionResponse,
   LikeProfileResponseDto,
   LikeProjectResponseDto,
   RequestProfileLikeDto,
@@ -61,6 +62,11 @@ export default class InteractionController {
   ) {}
 
   @ApiOperation({ summary: 'Engineer 프로필 관심 등록 및 취소' })
+  @ApiResponse(InteractionResponse.likeProfile[200])
+  @ApiResponse(InteractionResponse.likeProfile[201])
+  @ApiResponse(InteractionResponse.likeProfile[404])
+  @ApiResponse(InteractionResponse.likeProfile[409])
+  @ApiResponse(InteractionResponse.likeProfile[500])
   @Post('/like/profile')
   public async saveLikeProfile(
     @GetUser() user: User,
@@ -97,6 +103,11 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: 'Engineer 프로필 차단 등록' })
+  @ApiResponse(InteractionResponse.blockProfile[200])
+  @ApiResponse(InteractionResponse.blockProfile[201])
+  @ApiResponse(InteractionResponse.blockProfile[404])
+  @ApiResponse(InteractionResponse.blockProfile[409])
+  @ApiResponse(InteractionResponse.blockProfile[500])
   @Post('/block/profile')
   public async saveBlockProfile(
     @GetUser() user: User,
@@ -132,6 +143,9 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: 'Engineer 프로필 신고 등록' })
+  @ApiResponse(InteractionResponse.reportProfile[200])
+  @ApiResponse(InteractionResponse.reportProfile[404])
+  @ApiResponse(InteractionResponse.reportProfile[500])
   @Post('/report/profile')
   public async saveReportProfile(
     @GetUser() user: User,
@@ -149,6 +163,11 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: '프로젝트 관심 등록 및 취소' })
+  @ApiResponse(InteractionResponse.likeProject[200])
+  @ApiResponse(InteractionResponse.likeProject[201])
+  @ApiResponse(InteractionResponse.likeProject[404])
+  @ApiResponse(InteractionResponse.likeProject[409])
+  @ApiResponse(InteractionResponse.likeProject[500])
   @Post('/like/project')
   public async saveLikeProject(
     @GetUser() user: User,
@@ -185,6 +204,11 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: '프로젝트 차단 등록' })
+  @ApiResponse(InteractionResponse.blockProject[200])
+  @ApiResponse(InteractionResponse.blockProject[201])
+  @ApiResponse(InteractionResponse.blockProject[404])
+  @ApiResponse(InteractionResponse.blockProject[409])
+  @ApiResponse(InteractionResponse.blockProject[500])
   @Post('/block/project')
   public async saveBlockProject(
     @GetUser() user: User,
@@ -221,6 +245,9 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: '프로젝트 신고 등록' })
+  @ApiResponse(InteractionResponse.reportProject[200])
+  @ApiResponse(InteractionResponse.reportProject[404])
+  @ApiResponse(InteractionResponse.reportProject[500])
   @Post('/report/project')
   public async saveReportProject(
     @GetUser() user: User,
