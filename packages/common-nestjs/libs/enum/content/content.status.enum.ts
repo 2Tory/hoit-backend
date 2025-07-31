@@ -1,5 +1,5 @@
 export enum ContentStatusEnum {
-  WAIT = 'Ready',
+  WAIT = 'Wait',
   REJECT = 'Reject',
   IN_PROGRESS = 'In Progress',
   DONE = 'Done',

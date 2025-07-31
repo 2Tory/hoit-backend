@@ -5,6 +5,56 @@ import { ContentPriorityEnum } from '../../../enum/content/content.priority.enum
 import { ContentLevelEnum } from '../../../enum/content/content.level.enum';
 import { HistoryStatusEnum } from '../../../enum/history/history.status.enum';
 
+export class IssueMemberListDto {
+  @ApiProperty({
+    description: '멤버 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  memberUid: string;
+
+  @ApiProperty({
+    description: '멤버 이름',
+    example: '홍길동',
+  })
+  name: string;
+
+  @ApiProperty({
+    description: '멤버 프로필 이미지',
+    example: 'https://example.com/profile.jpg',
+  })
+  profileImage: string;
+
+  @ApiProperty({
+    description: '멤버 파트 id',
+    example: 1,
+  })
+  partId: number;
+
+  @ApiProperty({
+    description: '멤버 파트',
+    example: '파트',
+  })
+  part: string;
+
+  @ApiProperty({
+    description: '멤버 역할',
+    example: '팀장',
+  })
+  role: string;
+
+  @ApiProperty({
+    description: '멤버 스포트',
+    example: '스포트',
+  })
+  spot: string;
+
+  @ApiProperty({
+    description: '멤버 색상 코드',
+    example: '#000000',
+  })
+  colorCode: string;
+}
+
 export class IssueHistoryDto {
   @ApiProperty({
     description: '생성자 uid',
@@ -105,6 +155,12 @@ export class IssueDto {
     example: ContentLevelEnum.HARD,
   })
   level: ContentLevelEnum | null;
+
+  @ApiProperty({
+    description: '이슈 멤버 목록',
+    type: [IssueMemberListDto],
+  })
+  memberList: IssueMemberListDto[];
 
   @ApiProperty({
     description: '이슈 멘션 유저 목록',

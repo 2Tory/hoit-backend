@@ -340,6 +340,15 @@ export default class ContentService {
       throw new NotFoundException('멤버를 찾을 수 없습니다.');
     }
 
+    const memberList = await this.userServiceClient
+      .send('project.find.member.list.internal', {
+        user,
+        dto: {
+          projectUid: dto?.projectUid,
+        },
+      })
+      .toPromise();
+
     try {
       const content = await this.contentRepository.findOne({
         where: {
@@ -418,7 +427,7 @@ export default class ContentService {
         taskHistory.push({
           createrUid: history.createrUid,
           createrName: history.createrName,
-          status: HistoryStatusEnum[history.status],
+          status: history.status,
           order: history.order,
           delayReason: history.delayReason,
           detail: history.detail,
@@ -432,7 +441,7 @@ export default class ContentService {
           title: issue.content.title,
           workerUid: issue.content.workerUid,
           workerName: issue.content.workerName,
-          status: ContentStatusEnum[issue.content.status],
+          status: issue.content.status,
         });
       }
 
@@ -446,9 +455,10 @@ export default class ContentService {
           detail: content.detail,
           startDate: content.startDate,
           endDate: content.endDate,
-          status: ContentStatusEnum[content.status],
-          priority: ContentPriorityEnum[content.priority],
-          level: ContentLevelEnum[content.level],
+          status: content.status,
+          priority: content.priority,
+          memberList: memberList,
+          level: content.level,
           issueList: issueList,
           taskHistory: taskHistory,
           partList: partList,
@@ -922,6 +932,15 @@ export default class ContentService {
       throw new NotFoundException('멤버를 찾을 수 없습니다.');
     }
 
+    const memberList = await this.userServiceClient
+      .send('project.find.member.list.internal', {
+        user,
+        dto: {
+          projectUid: dto?.projectUid,
+        },
+      })
+      .toPromise();
+
     try {
       const issue = await this.issueRepository.findOne({
         where: {
@@ -973,6 +992,7 @@ export default class ContentService {
           priority: content.priority,
           level: content.level,
           status: content.status,
+          memberList,
           mentionUserList: mentionList.map((mention) => ({
             mentionUserUid: mention.targetUid,
             mentionUserName: mention.targetName,
