@@ -457,6 +457,8 @@ export default class ContentService {
           endDate: content.endDate,
           status: content.status,
           priority: content.priority,
+          workerUid: content.workerUid,
+          workerName: content.workerName,
           memberList: memberList,
           level: content.level,
           issueList: issueList,
@@ -992,6 +994,8 @@ export default class ContentService {
           priority: content.priority,
           level: content.level,
           status: content.status,
+          workerUid: content.workerUid,
+          workerName: content.workerName,
           memberList,
           mentionUserList: mentionList.map((mention) => ({
             mentionUserUid: mention.targetUid,

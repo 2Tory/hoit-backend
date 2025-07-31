@@ -157,6 +157,18 @@ export class IssueDto {
   level: ContentLevelEnum | null;
 
   @ApiProperty({
+    description: '이슈 담당자 uid',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+  })
+  workerUid: string | null;
+
+  @ApiProperty({
+    description: '이슈 담당자 이름',
+    example: '홍길동',
+  })
+  workerName: string | null;
+
+  @ApiProperty({
     description: '이슈 멤버 목록',
     type: [IssueMemberListDto],
   })
