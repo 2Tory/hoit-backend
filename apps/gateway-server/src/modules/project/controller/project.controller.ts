@@ -27,15 +27,26 @@ import {
 // ** Response Imports
 import {
   CommonResponse,
+  createErrorResponse,
   createServerExceptionResponse,
   createUnauthorizedResponse,
   GetUser,
-  ListProjectResponseDto, ProjectPartCreateRequestDto,
+  ListProjectResponseDto,
+  MyProjectListResponse,
+  ParticipatingProjectListResponse,
+  ProjectDetailResponse,
+  ProjectDetailResponseDto,
+  ProjectPartCreateRequestDto,
   ProjectResponse,
+  ProjectResponseDto,
+  ProjectResponses,
+  ProjectSearchKeywordListResponsDto,
+  ProjectSearchResponseDto,
   ProjectSettingUpdateDto,
   ProjectStatus,
   RequestProjectSaveDto,
   RequestProjectUpdateDto,
+  SimilarKeywordListResponseDto,
   User,
 } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
@@ -53,6 +64,8 @@ export default class ProjectController {
 
   @ApiOperation({ summary: '프로젝트 저장' })
   @ApiBody({ type: RequestProjectSaveDto })
+  @ApiResponse(ProjectResponses.save[200])
+  @ApiResponse(ProjectResponses.save[500])
   @Post('/')
   public async save(
     @GetUser() user: User,
@@ -89,6 +102,10 @@ export default class ProjectController {
 
   @ApiOperation({ summary: '프로젝트 수정' })
   @ApiBody({ type: RequestProjectUpdateDto })
+  @ApiResponse(ProjectResponses.update[200])
+  @ApiResponse(ProjectResponses.update[403])
+  @ApiResponse(ProjectResponses.update[404])
+  @ApiResponse(ProjectResponses.update[500])
   @Patch('/')
   public async update(
     @GetUser() user: User,
@@ -106,6 +123,10 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 삭제' })
+  @ApiResponse(ProjectResponses.delete[200])
+  @ApiResponse(ProjectResponses.delete[403])
+  @ApiResponse(ProjectResponses.delete[404])
+  @ApiResponse(ProjectResponses.delete[500])
   @Delete('/:projectId')
   public async softDelete(
     @GetUser() user: User,
@@ -123,6 +144,7 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '내가 생성한 프로젝트 리스트 전체 조회' })
+  @ApiResponse({ type: MyProjectListResponse, isArray: true })
   @Get('/me')
   public async findAllMe(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -152,6 +174,7 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 단일 조회' })
+  @ApiResponse({ type: ProjectDetailResponse })
   @Get('/:projectId')
   public async findOne(
     @GetUser() user: User,
@@ -188,6 +211,7 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '참여중인 프로젝트 리스트 조회' })
+  @ApiResponse({ type: ParticipatingProjectListResponse, isArray: true })
   @Get('/my/participating')
   public async findAllParticipating(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -202,6 +226,7 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 검색' })
+  @ApiResponse({ type: ProjectSearchResponseDto, isArray: true })
   @ApiQuery({ name: 'keyword', required: false, type: String })
   @Get('/search/keyword')
   public async searchProjectByKeyword(
@@ -220,6 +245,7 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 최근 검색어 조회' })
+  @ApiResponse({ type: ProjectSearchKeywordListResponsDto, isArray: true })
   @Get('/search/list')
   public async findSearchKeyword(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -234,6 +260,9 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 최근 검색어 삭제' })
+  @ApiResponse(ProjectResponses.deleteSearchKeyword[200])
+  @ApiResponse(ProjectResponses.deleteSearchKeyword[404])
+  @ApiResponse(ProjectResponses.deleteSearchKeyword[500])
   @Delete('/search/:keywordId')
   public async softDeleteSearchKeyword(
     @GetUser() user: User,
@@ -251,6 +280,7 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 검색어 유사 단어 조회' })
+  @ApiResponse({ type: SimilarKeywordListResponseDto })
   @Get('/search/similarKeyword')
   public async findSimilarKeywords(
     @GetUser() user: User,
@@ -343,7 +373,11 @@ export default class ProjectController {
     @Body() dto: ProjectPartCreateRequestDto,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.create.part.internal', { user, projectId: dto.projectId, partName: dto.part })
+      .send('project.create.part.internal', {
+        user,
+        projectId: dto.projectId,
+        partName: dto.part,
+      })
       .toPromise();
 
     return CommonResponse.createResponseMessage({
