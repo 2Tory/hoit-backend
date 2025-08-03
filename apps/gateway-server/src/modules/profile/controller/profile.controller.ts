@@ -20,8 +20,6 @@ import { FileInterceptor } from '@nestjs/platform-express';
 
 // ** Custom Imports
 import {
-  EngineerProfileResponse,
-  EngineerProfileResponseDto,
   ProfileResponse,
   ProfileResponseDto,
   ProfilesResponseDto,
@@ -170,7 +168,7 @@ export default class ProfileController {
   }
 
   @ApiOperation({ summary: 'Engineer 프로필 정보 단일 조회' })
-  @ApiResponse({ type: EngineerProfileResponseDto })
+  @ApiResponse({ type: ProfileResponseDto })
   @Get('/:profileId')
   public async findOne(
     @GetUser() user: User,
