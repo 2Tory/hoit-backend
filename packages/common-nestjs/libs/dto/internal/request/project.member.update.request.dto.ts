@@ -3,13 +3,6 @@ import { ProjectMemberRole } from '../../../enum/project/project.role.enum';
 
 export class ProjectMemberUpdateRequestDto {
   @ApiProperty({
-    example: 'project-uid-12345',
-    description: '프로젝트 UID',
-    required: true,
-  })
-  projectUid: string;
-
-  @ApiProperty({
     example: '1234',
     description: '프로젝트 멤버 ID',
     required: true,

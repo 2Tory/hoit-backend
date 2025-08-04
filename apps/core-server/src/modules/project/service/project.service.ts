@@ -59,8 +59,7 @@ export default class ProjectService {
     private readonly engineerProposalRepository: EngineerProposalRepository,
     private readonly projectSearchKeywordRepository: projectSearchKeywordRepository,
     private readonly stackService: StackService,
-  ) {
-  }
+  ) {}
 
   private logger = new Logger(ProjectService.name);
 
@@ -965,29 +964,35 @@ export default class ProjectService {
     user: User,
     dto: ProjectMemberCreateRequestDto,
   ): Promise<void> {
-    try {
-      const project = await this.projectRepository.findOne({
-        where: { projectUid: dto.projectUid, isDeleted: false },
-        relations: ['parts'],
-      });
+    const project = await this.projectRepository.findOne({
+      where: { projectUid: dto.projectUid, isDeleted: false },
+      relations: ['parts'],
+    });
 
-      if (!project)
-        throw new NotFoundException('존재하지 않는 프로젝트입니다.');
+    const member = await this.userRepository.findOneByEmail(dto.email);
 
-      const creatorMember = this.projectMemberRepository.create({
-        projectMemberUid: randomUUID(),
-        userId: { userId: +user.userId },
-        projectId: project,
-        spot: ProjectMemberSpot.MAKER,
-        role: ProjectMemberRole.CREATER,
-      });
-      await this.projectMemberRepository.save(creatorMember);
-    } catch (error) {
-      this.logger.error(error.stack);
-      throw new InternalServerErrorException(
-        '프로젝트 멤버 추가 중 오류가 발생했습니다.',
-      );
+    if (!project) throw new NotFoundException('존재하지 않는 프로젝트입니다.');
+
+    if (!member) throw new NotFoundException('존재하지 않는 사용자입니다.');
+
+    if (
+      await this.projectMemberRepository.existsByUserIdAndProjectUid(
+        member.userId,
+        project.projectId,
+      )
+    ) {
+      throw new ForbiddenException('이미 프로젝트에 참여중입니다.');
     }
+
+    const creatorMember = this.projectMemberRepository.create({
+      projectMemberUid: randomUUID(),
+      userId: { userId: +user.userId },
+      projectId: project,
+      spot: ProjectMemberSpot.MAKER,
+      role: ProjectMemberRole.CREATER,
+    });
+
+    await this.projectMemberRepository.save(creatorMember);
   }
 
   /**

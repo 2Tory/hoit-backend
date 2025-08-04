@@ -1,8 +1,7 @@
 // ** Typeorm Imports
-import { Repository } from 'typeorm';
-
 // ** Custom Module Imports
 import { CustomRepository } from 'common-nestjs';
+import { Repository } from 'typeorm';
 
 // ** Dto Imports
 import User from '../domain/user.entity';
@@ -23,4 +22,10 @@ export default class UserRepository extends Repository<User> {
     });
   }
 
+  public async findOneByEmail(email: string): Promise<User | null> {
+    return await this.findOne({
+      where: { accountLocal: { email }, isDeleted: false },
+      relations: ['accountLocal', 'accountGoogle'],
+    });
+  }
 }
