@@ -36,7 +36,7 @@ import AccountGoogle from '../domain/account-google.entity';
 import User from '../domain/user.entity';
 import { Transactional } from 'typeorm-transactional';
 import { Equal } from 'typeorm';
-import ProfileService from '../../profile/service/profile.service';
+// import ProfileService from '../../profile/service/profile.service';
 // import PortfolioService from '../../portfolio/service/portfolio.service';
 import ProjectService from '../../project/service/project.service';
 import InteractionService from '../../interaction/service/interaction.service';
