@@ -291,6 +291,7 @@ export default class ProjectService {
             ).length,
           0,
         ),
+        status: project.status,
       };
     });
   }
