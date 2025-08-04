@@ -95,7 +95,7 @@ export default class ProjectController {
    * 프로젝트 리스트 전체 조회
    */
   @MessagePattern('project.find.all')
-  public async findAll() {
+  public async findAll(@Payload() user: User) {
     return await this.projectService.findAllProjects();
   }
 

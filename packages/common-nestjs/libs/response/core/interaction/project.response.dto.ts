@@ -2,14 +2,13 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Dto, Enum, Entity Imports
-
 // ** Pipe Imports
 import { Expose } from 'class-transformer';
+import { ProjectStatus } from '../../../enum/project/project.status.enum';
 import { ResponseDto } from '../../../types';
 import { BaseProjectDto } from './base.project.dto';
 
-
-export class LikeProjectDto extends BaseProjectDto{
+export class LikeProjectDto extends BaseProjectDto {
   @ApiProperty({
     example: '2025-06-29T15:00:00.000Z',
     description: '모집마감일',
@@ -19,7 +18,6 @@ export class LikeProjectDto extends BaseProjectDto{
 }
 
 export class BlockProjectDto extends BaseProjectDto {}
-
 
 // ** GET : /api/vi/interaction/like/project
 export class LikeProjectResponseDto extends ResponseDto {
@@ -43,7 +41,10 @@ export class ListProjectDto {
   @ApiProperty({ example: 1, description: '프로젝트 ID' })
   projectId: number;
 
-  @ApiProperty({ example: 'c1cafadc-6b77-46a8-b3c0-c48d4a41cd02', description: '프로젝트 UID' })
+  @ApiProperty({
+    example: 'c1cafadc-6b77-46a8-b3c0-c48d4a41cd02',
+    description: '프로젝트 UID',
+  })
   projectUid: string;
 
   @ApiProperty({ example: '프로젝트 제목', description: '프로젝트 제목' })
@@ -66,6 +67,12 @@ export class ListProjectDto {
 
   @ApiProperty({ example: '진행률', description: '50' })
   progressRate: number;
+
+  @ApiProperty({
+    example: 'RECRUIT',
+    description: '프로젝트 상태 [RECRUIT, PROGRESS, TEMP, END]',
+  })
+  status: ProjectStatus;
 }
 
 export class ListProjectResponseDto extends ResponseDto {
