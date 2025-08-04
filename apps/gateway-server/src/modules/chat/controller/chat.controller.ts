@@ -15,11 +15,14 @@ import {
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
-import { RequestChatSaveGroupDto } from 'common-nestjs';
-import { RequestChatSaveUserDto } from 'common-nestjs';
-import { RequestChatSendMessageDto } from 'common-nestjs';
-import { User } from 'common-nestjs';
-import { GetUser } from 'common-nestjs';
+import {
+  RequestChatSaveGroupDto,
+  RequestChatSaveUserDto,
+  RequestChatSendMessageDto,
+  RequestSaveChatGroupMemberDto,
+} from 'common-nestjs';
+import { User, GetUser } from 'common-nestjs';
+import { ChatResponse } from 'common-nestjs';
 
 // ** Swagger Imports
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
@@ -46,6 +49,7 @@ export default class ChatController {
   ) {}
 
   @ApiOperation({ summary: '채팅방 리스트 조회' })
+  @ApiResponse(ChatResponse.findChatRoomList[200])
   @Get('/')
   public async findAll(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -60,6 +64,8 @@ export default class ChatController {
   }
 
   @ApiOperation({ summary: '유저 채팅방 생성' })
+  @ApiResponse(ChatResponse.saveChatRoomUser[200])
+  @ApiResponse(ChatResponse.saveChatRoomUser[400])
   @ApiBody({ type: RequestChatSaveUserDto })
   @Post('/user')
   public async saveUserRoom(
@@ -78,6 +84,8 @@ export default class ChatController {
   }
 
   @ApiOperation({ summary: '단체 채팅방 생성' })
+  @ApiResponse(ChatResponse.saveChatRoomGroup[200])
+  @ApiResponse(ChatResponse.saveChatRoomGroup[403])
   @ApiBody({ type: RequestChatSaveGroupDto })
   @Post('/group')
   public async saveGroupRoom(
@@ -96,6 +104,7 @@ export default class ChatController {
   }
 
   @ApiOperation({ summary: '채팅방 정보 조회' })
+  @ApiResponse(ChatResponse.findChatRoomInfo[200])
   @Get('/:chatRoomId')
   public async findChatInfo(
     @GetUser() user: User,
@@ -108,6 +117,26 @@ export default class ChatController {
     return CommonResponse.createResponse({
       data,
       message: '채팅방 정보 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '채팅방 그룹 멤버 초대' })
+  @ApiBody({ type: RequestSaveChatGroupMemberDto })
+  @ApiResponse(ChatResponse.saveChatRoomMember[200])
+  @ApiResponse(ChatResponse.saveChatRoomMember[404])
+  @Post('/group/update')
+  public async updateChatRoomGroupMember(
+    @GetUser() user: User,
+    @Body() dto: RequestSaveChatGroupMemberDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('chat.member.save', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '채팅방 그룹 멤버 초대 성공',
       statusCode: 200,
     });
   }
@@ -131,6 +160,8 @@ export default class ChatController {
   }
 
   @ApiOperation({ summary: '채팅방 메세지 조회' })
+  @ApiResponse(ChatResponse.findChatMessage[200])
+  @ApiResponse(ChatResponse.findChatMessage[403])
   @Get('/message/:chatRoomId')
   public async findAllChatMessage(
     @GetUser() user: User,
@@ -148,6 +179,8 @@ export default class ChatController {
   }
 
   @ApiOperation({ summary: '대화 상대 차단' })
+  @ApiResponse(ChatResponse.saveChatMemberBlock[200])
+  @ApiResponse(ChatResponse.saveChatMemberBlock[409])
   @Post('/block/:targetUserId')
   public async block(
     @GetUser() user: User,
@@ -165,6 +198,8 @@ export default class ChatController {
   }
 
   @ApiOperation({ summary: '채팅방 나가기' })
+  @ApiResponse(ChatResponse.softDeleteChatRoomMember[200])
+  @ApiResponse(ChatResponse.softDeleteChatRoomMember[403])
   @Delete('/:chatRoomId')
   public async softDelete(
     @GetUser() user: User,
@@ -182,6 +217,9 @@ export default class ChatController {
   }
 
   @ApiOperation({ summary: '채팅방 멤버 내보내기' })
+  @ApiResponse(ChatResponse.softDeleteChatRoomMemberKick[200])
+  @ApiResponse(ChatResponse.softDeleteChatRoomMemberKick[400])
+  @ApiResponse(ChatResponse.softDeleteChatRoomMemberKick[403])
   @Delete('/:chatRoomId/:targetUserId')
   public async softDeleteMember(
     @GetUser() user: User,

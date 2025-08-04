@@ -5,6 +5,7 @@ import { plainToInstance } from "class-transformer";
 import ChatRoomMember from "../domain/chat-room.member.entity";
 import ChatMessage from '../domain/chat-message.entity';
 import { Equal } from 'typeorm';
+import ProjectMember from '../../project/domain/project-member.entity';
 
 
 interface RawChatMessage {
@@ -33,14 +34,23 @@ export class ChatResponseMapper {
     return plainToInstance(ChatIndividualDto, data, { excludeExtraneousValues: true });
   }
 
-  public toChatInfoResponseDto(chat:ChatRoom): ChatGroupDto {
+  public toChatInfoResponseDto(chat:ChatRoom, notInvitedMembers?: ProjectMember[]): ChatGroupDto {
     const members = chat.chatRoomMembers.map((mem) => {
       const data = {userId: mem.userId.userId, name: mem.userId.name}
       return plainToInstance(ChatMemberDto, data, {
         excludeExtraneousValues: true,
       });
     });
-    const data = { chatRoomId: chat.chatRoomId, chatRoomType: chat.roomType, projectId: chat.projectId.projectId, title:chat.projectId.title, chatMembers: members };
+    let data: any = { chatRoomId: chat.chatRoomId, chatRoomType: chat.roomType, projectId: chat.projectId.projectId, title:chat.projectId.title, chatMembers: members };
+    if (notInvitedMembers && notInvitedMembers.length > 0) {
+      const notInvited = notInvitedMembers.map((mem) => {
+        const data = { userId: mem.userId.userId, name: mem.userId.name };
+        return plainToInstance(ChatMemberDto, data, {
+          excludeExtraneousValues: true,
+        });
+      });
+      data.notInvitedChatMembers = notInvited;
+    }
     return plainToInstance(ChatGroupDto, data, {excludeExtraneousValues: true})
   }
 

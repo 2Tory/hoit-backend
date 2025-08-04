@@ -93,11 +93,6 @@ export default class UserController {
     return await this.userService.updatePassword(data.user, data.dto);
   }
 
-  /**
-   * 로그아웃
-   */
-  @MessagePattern('user.logout')
-  public async logout(user: User) {}
 
   /**
    * 개인정보 수정

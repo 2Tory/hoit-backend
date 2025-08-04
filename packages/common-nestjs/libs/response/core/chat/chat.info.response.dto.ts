@@ -53,6 +53,14 @@ export class ChatGroupDto extends ChatInfoDto {
   })
   @Expose()
   chatMembers: ChatMemberDto[];
+
+  @ApiProperty({
+    description: '초대되지 않은 멤버',
+    type: ChatMemberDto,
+    isArray: true,
+  })
+  @Expose()
+  notInvitedChatMembers: ChatMemberDto[];
 }
 
 // ** POST : /api/v1/chat/user

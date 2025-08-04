@@ -12,6 +12,7 @@ import Portfolio from '../domain/portfolio.entity';
 import User from '../../user/domain/user.entity';
 import {
   BadRequestException,
+  ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
   PortfolioListDto,
@@ -31,7 +32,6 @@ import { ModuleRef } from '@nestjs/core';
 
 @Injectable()
 export default class PortfolioService {
-  private userService: UserService;
   constructor(
     private readonly portfolioImageRepository: PortfolioImageRepository,
     private readonly portfolioPositionRepository: PortfolioPositionRepository,
@@ -40,14 +40,9 @@ export default class PortfolioService {
     private readonly portfolioRepository: PortfolioRepository,
     @Inject(forwardRef(() => StackService))
     private readonly stackService: StackService,
-    private readonly moduleRef: ModuleRef,
+    @Inject(forwardRef(() => UserService))
+    private readonly userService: UserService,
   ) {}
-
-  onModuleInit() {
-    this.userService = this.moduleRef.get(UserService, {
-      strict: false,
-    });
-  }
 
   private logger = new Logger(PortfolioService.name);
 
@@ -417,10 +412,13 @@ export default class PortfolioService {
     const portfolio = await this.portfolioRepository.findOneByPortfolioId(
       portfolioId,
     );
-
     if (!portfolio)
       throw new NotFoundException('존재하지 않는 포트폴리오입니다.');
-
+    if (user.userId !== +portfolio.userId.userId){
+      const isPortfolio = await this.userService.findOneIsPortfolio(+portfolio.userId.userId)
+      if(!isPortfolio.isPortfolio)
+        throw new ForbiddenException('해당 포트폴리오 조회 권한이 없습니다.')
+    }
     return portfolio;
   }
 

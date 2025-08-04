@@ -2,16 +2,13 @@
 import {
   Body,
   Controller,
-  DefaultValuePipe,
   Delete,
   Get,
   Inject,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
-  UploadedFile,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
@@ -24,7 +21,6 @@ import {
   ProfileResponseDto,
   ProfilesResponseDto,
   RequestPagingDto,
-  RequestPortfolioUpdateDto,
   RequestProfileImageDto,
 } from 'common-nestjs';
 import { RequestProfileSaveDto } from 'common-nestjs';
@@ -36,7 +32,6 @@ import { GetUser } from 'common-nestjs';
 import {
   ApiBearerAuth,
   ApiBody,
-  ApiConsumes,
   ApiOperation,
   ApiQuery,
   ApiResponse,
@@ -52,7 +47,6 @@ import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
 } from 'common-nestjs';
-import { plainToInstance } from 'class-transformer';
 
 @ApiTags('Profile')
 @ApiBearerAuth('access-token')
@@ -70,7 +64,6 @@ export default class ProfileController {
   @ApiBody({ type: RequestProfileImageDto })
   @ApiResponse(ProfileResponse.updateProfileImage[200])
   @ApiResponse(ProfileResponse.updateProfileImage[404])
-  @ApiResponse(ProfileResponse.updateProfileImage[500])
   @Patch('/image')
   public async updateProfileImage(
     @GetUser() user: User,
@@ -88,6 +81,10 @@ export default class ProfileController {
   }
 
   @ApiOperation({ summary: '프로필 저장' })
+  @ApiResponse(ProfileResponse.saveProfile[200])
+  @ApiResponse(ProfileResponse.saveProfile[400])
+  @ApiResponse(ProfileResponse.saveProfile[404])
+  @ApiResponse(ProfileResponse.saveProfile[409])
   @ApiBody({ type: RequestProfileSaveDto })
   @Post('/')
   public async save(
@@ -107,6 +104,9 @@ export default class ProfileController {
 
   @ApiOperation({ summary: '프로필 수정' })
   @ApiBody({ type: RequestProfileUpdateDto })
+  @ApiResponse(ProfileResponse.updateProfile[200])
+  @ApiResponse(ProfileResponse.updateProfile[400])
+  @ApiResponse(ProfileResponse.updateProfile[404])
   @Patch('/')
   public async update(
     @GetUser() user: User,
@@ -124,6 +124,8 @@ export default class ProfileController {
   }
 
   @ApiOperation({ summary: '내 프로필 공개여부 수정' })
+  @ApiResponse(ProfileResponse.updateIsProfile[200])
+  @ApiResponse(ProfileResponse.updateIsProfile[404])
   @Patch('/isProfile')
   public async updateIsProfile(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -247,6 +249,7 @@ export default class ProfileController {
   @ApiOperation({ summary: '프로필 검색' })
   @ApiQuery({ name: 'keyword', required: true, type: String })
   @ApiResponse({ type: ProfilesResponseDto })
+  @ApiResponse(ProfileResponse.saveProfile[200])
   @Get('/search/keyword')
   public async searchProfileByKeyword(
     @GetUser() user: User,
@@ -264,6 +267,7 @@ export default class ProfileController {
   }
 
   @ApiOperation({ summary: '프로필 최근 검색어 조회' })
+  @ApiResponse(ProfileResponse.findRecentSearchKeywordList[200])
   @Get('/search/list')
   public async findSearchKeyword(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -278,6 +282,8 @@ export default class ProfileController {
   }
 
   @ApiOperation({ summary: '프로필 최근 검색어 삭제' })
+  @ApiResponse(ProfileResponse.softDeleteSearchKeywordList[200])
+  @ApiResponse(ProfileResponse.softDeleteSearchKeywordList[404])
   @Delete('/search/:keywordId')
   public async softDeleteSearchKeyword(
     @GetUser() user: User,
@@ -295,6 +301,7 @@ export default class ProfileController {
   }
 
   @ApiOperation({ summary: '프로필 검색어 유사 단어 조회' })
+  @ApiResponse(ProfileResponse.findSimilarSearchKeywordList[200])
   @Get('/search/similarKeyword')
   public async findSimilarKeywords(
     @GetUser() user: User,

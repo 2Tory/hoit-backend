@@ -6,8 +6,6 @@ import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 import BlockRepository from '../repository/block.repository';
 import LikeRepository from '../repository/like.repository';
 import ReportRepository from '../repository/report.repository';
-import ShareRepository from '../repository/share.repository';
-import ProjectRepository from '../../project/repository/project.repository';
 import ProfileRepository from '../../profile/repository/profile.repository';
 
 // ** Utils Imports
@@ -36,7 +34,7 @@ import { Transactional } from 'typeorm-transactional';
 import { InteractionMapper } from '../mapper/interaction.mapper';
 import Like from '../domain/like.entity';
 import Block from '../domain/block.entity';
-import ProfileService from '../../profile/service/profile.service';
+import ProfileHelperService from '../../profile/service/profile.helper.service';
 
 @Injectable()
 export default class InteractionService {
@@ -44,13 +42,11 @@ export default class InteractionService {
     private readonly blockRepository: BlockRepository,
     private readonly likeRepository: LikeRepository,
     private readonly reportRepository: ReportRepository,
-    private readonly shareRepository: ShareRepository,
-    private readonly projectRepository: ProjectRepository,
     private readonly profileRepository: ProfileRepository,
     @Inject(forwardRef(() => ProjectService))
     private readonly projectService: ProjectService,
-    @Inject(forwardRef(() => ProfileService))
-    private readonly profileService: ProfileService,
+    @Inject(forwardRef(() => ProfileHelperService))
+    private readonly profileHelperService: ProfileHelperService,
   ) {}
 
   private logger = new Logger(InteractionService.name);
@@ -66,7 +62,7 @@ export default class InteractionService {
     const { profileId } = dto;
     const userId = +user.userId as any;
     try {
-      await this.profileService.findOneByProfileId(profileId);
+      await this.profileHelperService.findOneByProfileId(profileId);
 
       await this.checkBlocked(userId, profileId, TargetType.PROFILE);
 
@@ -113,7 +109,7 @@ export default class InteractionService {
       TargetType.PROFILE,
     );
     const targetIds = likes.map((like) => like.targetId);
-    const profiles = await this.profileService.findByIds(targetIds);
+    const profiles = await this.profileHelperService.findByIds(targetIds);
     return this.responseMapper.toLikeProfileDto(profiles);
   }
 
@@ -138,7 +134,7 @@ export default class InteractionService {
     const { profileId } = dto;
     const userId = +user.userId as any;
     try {
-      await this.profileService.findOneByProfileId(profileId);
+      await this.profileHelperService.findOneByProfileId(profileId);
       await this.checkLiked(userId, profileId, TargetType.PROJECT);
       const existing = await this.blockRepository.findOneExisting(
         userId,
@@ -180,7 +176,7 @@ export default class InteractionService {
       TargetType.PROFILE,
     );
     const targetIds = blocks.map((block) => block.targetId);
-    const profiles = await this.profileService.findByIds(targetIds);
+    const profiles = await this.profileHelperService.findByIds(targetIds);
     return this.responseMapper.toBlockProfileDto(profiles);
   }
 
@@ -270,40 +266,6 @@ export default class InteractionService {
   }
 
   /**
-   * 회원 탈퇴 시 본인의 좋아요/차단 정보 삭제
-   * @param userId 회원 id
-   * @param profileId 본인 프로필 id
-   * @param projectIds 본인이 메이커인 프로젝트 id
-   */
-  @Transactional()
-  public async softDeleteMyInteractions(
-    userId: number,
-    profileId: number,
-    projectIds: number[],
-  ): Promise<void> {
-    try {
-      // 본인이 관심을 준 프로필 및 프로젝트 정보 제거
-      await this.likeRepository.softDeleteMyLikesWithUpdate(userId);
-      await this.likeRepository.softDeleteIncomingLikesWithUpdate(
-        profileId,
-        projectIds,
-      );
-
-      // 본인이 차단한 프로필 및 프로젝트 정보 제거
-      await this.blockRepository.softDeleteMyBlocksWithUpdate(userId);
-      await this.blockRepository.softDeleteIncomingBlocksWithUpdate(
-        profileId,
-        projectIds,
-      );
-    } catch (error) {
-      this.logger.error(error.stack);
-      throw new InternalServerErrorException(
-        '유저의 관심 및 차단 프로필/프로젝트 정보 삭제 시 오류가 발생했습니다.',
-      );
-    }
-  }
-
-  /**
    * 프로젝트 차단 등록
    */
   @Transactional()
@@ -384,6 +346,40 @@ export default class InteractionService {
     await this.reportRepository.save(newReport);
 
     return { reported: true, projectId: dto.projectId };
+  }
+
+  /**
+   * 회원 탈퇴 시 본인의 좋아요/차단 정보 삭제
+   * @param userId 회원 id
+   * @param profileId 본인 프로필 id
+   * @param projectIds 본인이 메이커인 프로젝트 id
+   */
+  @Transactional()
+  public async softDeleteMyInteractions(
+    userId: number,
+    profileId: number,
+    projectIds: number[],
+  ): Promise<void> {
+    try {
+      // 본인이 관심을 준 프로필 및 프로젝트 정보 제거
+      await this.likeRepository.softDeleteMyLikesWithUpdate(userId);
+      await this.likeRepository.softDeleteIncomingLikesWithUpdate(
+        profileId,
+        projectIds,
+      );
+
+      // 본인이 차단한 프로필 및 프로젝트 정보 제거
+      await this.blockRepository.softDeleteMyBlocksWithUpdate(userId);
+      await this.blockRepository.softDeleteIncomingBlocksWithUpdate(
+        profileId,
+        projectIds,
+      );
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '유저의 관심 및 차단 프로필/프로젝트 정보 삭제 시 오류가 발생했습니다.',
+      );
+    }
   }
 
   /** 프로필 / 포트폴리오 관심 취소

@@ -36,19 +36,16 @@ import AccountGoogle from '../domain/account-google.entity';
 import User from '../domain/user.entity';
 import { Transactional } from 'typeorm-transactional';
 import { Equal } from 'typeorm';
-// import ProfileService from '../../profile/service/profile.service';
-// import PortfolioService from '../../portfolio/service/portfolio.service';
 import ProjectService from '../../project/service/project.service';
-import InteractionService from '../../interaction/service/interaction.service';
 import EngineerService from '../../engineer/service/engineer.service';
 import ChatService from '../../chat/service/chat.service';
 import { UserResponseMapper } from '../mapper/user.response.mapper';
-import { ModuleRef } from '@nestjs/core';
+import ProfileHelperService from '../../profile/service/profile.helper.service';
+import PortfolioHelperService from '../../portfolio/service/portfolio.helper.service';
+import InteractionService from '../../interaction/service/interaction.service';
 
 @Injectable()
 export default class UserService {
-  // private profileService: ProfileService;
-  // private portfolioService: PortfolioService;
   constructor(
     private readonly userRepository: UserRepository,
     private readonly accountLocalRepository: AccountLocalRepository,
@@ -65,19 +62,13 @@ export default class UserService {
     private readonly systemService: SystemService,
     @Inject(forwardRef(() => ChatService))
     private readonly chatService: ChatService,
-    private readonly moduleRef: ModuleRef,
+    @Inject(forwardRef(() => ProfileHelperService))
+    private profileHelperService: ProfileHelperService,
+    @Inject(forwardRef(() => PortfolioHelperService))
+    private portfolioHelperService: PortfolioHelperService,
   ) {
     this.redisClient = this.redisService.getClient();
   }
-
-  // onModuleInit() {
-  //   this.profileService = this.moduleRef.get(ProfileService, {
-  //     strict: false,
-  //   });
-  //   this.portfolioService = this.moduleRef.get(PortfolioService, {
-  //     strict: false,
-  //   });
-  // }
 
   private logger = new Logger(UserService.name);
   private readonly redisClient;
@@ -182,7 +173,7 @@ export default class UserService {
     dto: RequestUserValidatePasswordDto,
   ): Promise<void> {
     const local = await this.accountLocalRepository.findOne({
-      where: { userId: user, isDeleted: false },
+      where: { userId: Equal(user.userId), isDeleted: false },
     });
     if (!local) throw new NotFoundException('계정 정보가 없습니다.');
     await local.validationPassword(dto.password);
@@ -273,20 +264,24 @@ export default class UserService {
       // 채팅정보 제거
       await this.chatService.softDeletedMyChat(user.userId);
       // 포트포리오 제거
-      // await this.portfolioService.softDeleteAll(user.userId);
+      await this.portfolioHelperService.softDeleteAll(user.userId);
       // 프로필 제거
-      // const profileId = await this.profileService.softDelete(user.userId);
+      const profileId = await this.profileHelperService.softDelete(
+        user.userId,
+      );
       // 관심, 차단 제거
-      // if (profileId !== -1) {
-      //   await this.interactionService.softDeleteMyInteractions(
-      //     user.userId,
-      //     profileId,
-      //     projectIds,
-      //   );
-      // }
+      if (profileId !== -1) {
+        await this.interactionService.softDeleteMyInteractions(
+          user.userId,
+          profileId,
+          projectIds,
+        );
+      }
 
       // 최근검색어 삭제
-      // await this.profileService.softDeleteWithUpdateByUserId(user.userId);
+      await this.profileHelperService.softDeleteWithUpdateByUserId(
+        user.userId,
+      );
       await this.projectService.softDeleteWithUpdateByUserId(user.userId);
 
       // 로그인 정보 제거

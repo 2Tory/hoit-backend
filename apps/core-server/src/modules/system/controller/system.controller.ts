@@ -13,7 +13,6 @@ import {
 } from 'common-nestjs';
 import { RequestSystemUpdateAlarmDto } from 'common-nestjs';
 import { RequestSystemUpdateLanguageDto } from 'common-nestjs';
-import Setting from '../domain/system.setting.entity';
 import User from '../../user/domain/user.entity';
 import { SystemResponseMapper } from '../mapper/system.response.mapper';
 
