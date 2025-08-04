@@ -73,9 +73,7 @@ export default class ProfileController {
    * 내 프로필 공개여부 수정
    */
   @MessagePattern('profile.update.is.profile')
-  public async updateIsProfile(user: User): Promise<void> {
-    return await this.profileService.updateIsProfile(user)
-  }
+  public async updateIsProfile(user: User) {}
 
   /**
    * Engineer 프로필 정보 전체 조회

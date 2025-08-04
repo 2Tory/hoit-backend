@@ -22,6 +22,20 @@ export default class profileSearchKeywordRepository extends Repository<ProfileSe
     });
   }
 
+  public async findAllSearchKeyword(userId: number): Promise<ProfileSearchKeyword[]> {
+    return this.createQueryBuilder('profileSearchKeyword')
+    .select([
+      'profileSearchKeyword.keywordId as keywordId',
+      'profileSearchKeyword.keyword as keyword', 
+      'profileSearchKeyword.createdDate as createdDate',
+    ])
+    .where('profileSearchKeyword.userId = :userId', { userId })
+    .andWhere('profileSearchKeyword.isDeleted = false')
+    .orderBy('createdDate', 'DESC')
+    .limit(10)
+    .getRawMany();
+  }
+
   public async findSimilarKeyword(keyword: string): Promise<ProfileSearchKeyword[]>{	
     return await this.createQueryBuilder('profileSearchKeyword')	
       .select('distinct profileSearchKeyword.keyword')	

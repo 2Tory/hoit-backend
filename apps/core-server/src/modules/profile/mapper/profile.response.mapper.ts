@@ -141,7 +141,9 @@ export class ProfileResponseMapper {
     });
   }
 
-  public toProfileKeywordDto(  entities: ProfileSearchKeyword[]): ProfileSearchKeywordDto[] {
+  public toProfileKeywordDto(
+    entities: ProfileSearchKeyword[],
+  ): ProfileSearchKeywordDto[] {
     return (entities as ProfileSearchKeyword[]).map((k) => {
       return plainToInstance(ProfileSearchKeywordDto, k, {
         excludeExtraneousValues: true,

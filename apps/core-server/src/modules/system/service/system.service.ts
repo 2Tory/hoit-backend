@@ -105,7 +105,7 @@ export default class SystemService {
   public async findOneAlarm(user: User): Promise<Setting> {
     const setting = await this.settingRepository.findOneAlarmByUserId(user);
     if (!setting)
-      throw new NotFoundException('사용자의 알림 정보가 존재하지 않습니다.');
+      throw new NotFoundException('사용자의 언어 정보가 존재하지 않습니다.');
 
     return setting;
   }

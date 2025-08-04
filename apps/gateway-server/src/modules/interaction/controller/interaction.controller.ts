@@ -89,8 +89,6 @@ export default class InteractionController {
 
   @ApiOperation({ summary: 'Engineer 관심 프로필 리스트 조회' })
   @ApiResponse({ type: LikeProfileResponseDto })
-  @ApiResponse(InteractionResponse.findLikeProfileList[200])
-  @ApiResponse(InteractionResponse.findLikeProfileList[500])
   @Get('/like/profile')
   public async findAllLikeProfile(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -131,8 +129,6 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: 'Engineer 차단 프로필 리스트 조회' })
-  @ApiResponse(InteractionResponse.findBlockProfileList[200])
-  @ApiResponse(InteractionResponse.findBlockProfileList[500])
   @Get('/block/profile')
   public async findAllBlockProfile(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -193,8 +189,6 @@ export default class InteractionController {
   }
 
   @ApiOperation({ summary: ' 관심 프로젝트 리스트 조회' })
-  @ApiResponse(InteractionResponse.findLikeProjectList[200])
-  @ApiResponse(InteractionResponse.findLikeProjectList[500])
   @ApiResponse({ type: LikeProjectResponseDto })
   @Get('/like/project')
   public async findAllLike(@GetUser() user: User): Promise<any> {
@@ -237,8 +231,6 @@ export default class InteractionController {
 
   @ApiOperation({ summary: '프로젝트 차단 리스트 조회' })
   @ApiResponse({ type: BlockProjectResponseDto })
-  @ApiResponse(InteractionResponse.findBlockProjectList[200])
-  @ApiResponse(InteractionResponse.findBlockProjectList[500])
   @Get('/block/project')
   public async findAllBlockProject(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient

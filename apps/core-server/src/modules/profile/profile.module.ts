@@ -32,7 +32,6 @@ import ProfileSearchKeyword from './domain/profile.search.entity';
 import profileSearchKeywordRepository from './repository/profile.search.repository';
 import ProjectModule from '../project/project.module';
 import InteractionModule from '../interaction/interaction.module';
-import ProfileCommandService from './service/profile.helper.service';
 
 @Module({
   imports: [
@@ -65,8 +64,8 @@ import ProfileCommandService from './service/profile.helper.service';
     forwardRef(() => InteractionModule),
     StackModule,
   ],
-  exports: [ProfileService, ProfileCommandService, TypeOrmExModule],
+  exports: [ProfileService, TypeOrmExModule],
   controllers: [ProfileController],
-  providers: [ProfileService, ProfileCommandService],
+  providers: [ProfileService],
 })
 export default class ProfileModule {}

@@ -4,6 +4,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
   ProfileSearchKeywordDto,
+  ProjectStatus,
   RequestPagingDto,
   RequestProfileImageDto,
   RequestProfileUpdateDto,
@@ -36,14 +37,16 @@ import { RequestProfileSaveDto } from 'common-nestjs';
 import Profile from '../domain/profile.entity';
 import { Transactional } from 'typeorm-transactional';
 import StackService from '../../stack/service/stack.service';
+import Stack from '../../stack/domain/stack.entity';
 import ProfileSearchKeywordRepository from '../repository/profile.search.repository';
 import ProfileSearchKeyword from '../domain/profile.search.entity';
 import { ProfileResponseMapper } from '../mapper/profile.response.mapper';
-
+import ProjectService from '../../project/service/project.service';
+import { ModuleRef } from '@nestjs/core';
 
 @Injectable()
 export default class ProfileService {
-  static default: any;
+  private userService: UserService;
   constructor(
     private readonly profileRepository: ProfileRepository,
     private readonly activityHistoryRepository: ActivityHistoryRepository,
@@ -58,9 +61,14 @@ export default class ProfileService {
     private readonly likeRepository: LikeRepository,
     @Inject(forwardRef(() => StackService))
     private readonly stackService: StackService,
-    @Inject(forwardRef(() => UserService))
-    private readonly userService: UserService,
+    private readonly moduleRef: ModuleRef,
   ) {}
+
+  onModuleInit() {
+    this.userService = this.moduleRef.get(UserService, {
+      strict: false,
+    });
+  }
 
   private logger = new Logger(ProfileService.name);
 
@@ -468,31 +476,6 @@ export default class ProfileService {
   }
 
   /**
-   * 프로필 공개여부 수정
-   * @description: 유저 프로필 공개여부 수정합니다
-   */
-  @Transactional()
-  public async updateIsProfile(user: User): Promise<void> {
-    try {
-      const profile = await this.profileRepository.findOne({
-        where: { userId: Equal(user.userId), deletedDate: null },
-      });
-
-      if (!profile) throw new NotFoundException('프로필이 없습니다.');
-
-      await this.profileRepository.update(profile.profileId, {
-        isProfile: !profile.isProfile,
-      });
-    } catch (error) {
-      this.logger.error(error.stack);
-      if (error instanceof NotFoundException) throw error;
-      throw new InternalServerErrorException(
-        `프로필 공개여부 수정 중 문제가 발생했습니다`,
-      );
-    }
-  }
-
-  /**
    * 유저의 프로필을 제거합니다.
    * @param userId 유저 id
    * @returns profileId 프로필 아이디
@@ -654,11 +637,10 @@ export default class ProfileService {
   public async findSearchKeyword(
     user: User,
   ): Promise<ProfileSearchKeywordDto[]> {
-    const keywordList = await this.profileSearchKeywordRepository.find({
-      where: { userId: Equal(user.userId), isDeleted: false },
-      order: { createdDate: 'DESC' },
-      take: 10,
-    });
+    const keywordList =
+      await this.profileSearchKeywordRepository.findAllSearchKeyword(
+        user.userId,
+      );
     return this.responseMapper.toProfileKeywordDto(keywordList);
   }
 
@@ -713,6 +695,23 @@ export default class ProfileService {
     }
   }
 
+  /**
+   * 최근 검색어 전체 삭제
+   * @description 회원탈퇴시 최근 검색어 전체 삭제
+   */
+  public async softDeleteWithUpdateByUserId(userId: number): Promise<void> {
+    await this.profileSearchKeywordRepository.softDeleteWithUpdateByUserId(
+      userId,
+    );
+  }
+
+  /**
+   * UserId로 프로필 확인
+   * @param userId targetUserId
+   */
+  public async findOneProfile(userId: number): Promise<Profile> {
+    return await this.profileRepository.findOneByUserId(userId);
+  }
 
   /**
    * 엔지니어 프로필 검색 - 검색어 저장 및 수정

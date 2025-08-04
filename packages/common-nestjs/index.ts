@@ -116,12 +116,10 @@ export * from './libs/response/auth/auth.response.dto';
 export * from './libs/response/auth/auth.response';
 
 export * from './libs/response/core/user/user.response.dto';
-export * from './libs/response/core/user/user.response';
 
 export * from './libs/response/core/chat/chat.info.response.dto';
 export * from './libs/response/core/chat/chat.member.dto';
 export * from './libs/response/core/chat/chat.message.response.dto';
-export * from './libs/response/core/chat/chat.response';
 
 export * from './libs/response/core/profile/profile.response.dto';
 export * from './libs/response/core/profile/activity.response.dto';
@@ -145,7 +143,6 @@ export * from './libs/response/core/portfolio/portfolio.response.dto';
 export * from './libs/response/core/portfolio/portfolio.list.response.dto';
 export * from './libs/response/core/portfolio/portfolio.stack.response.dto';
 export * from './libs/response/core/portfolio/portfolio.url.response.dto';
-export * from './libs/response/core/portfolio/portfolio.response'
 
 export * from './libs/response/core/engineer/engineer.response';
 
@@ -157,7 +154,6 @@ export * from './libs/response/core/system/system.alarm.dto';
 export * from './libs/response/core/system/system.faq.dto';
 export * from './libs/response/core/system/system.language.dto';
 export * from './libs/response/core/system/system.theme.dto';
-export * from './libs/response/core/system/system.response';
 
 export * from './libs/response/task/wbs/wbs.create.response.dto';
 export * from './libs/response/task/wbs/wbs.change.name.response.dto';

@@ -14,7 +14,7 @@ export class MsExceptionFilter implements ExceptionFilter {
     response.status(res?.statusCode || 500).json({
       statusCode: res?.statusCode,
       message: errorMessage,
-      errorCode: exception?.errorCode || res?.statusCode || 500,
+      errorCode: exception?.errorCode || 500,
     });
   }
 }

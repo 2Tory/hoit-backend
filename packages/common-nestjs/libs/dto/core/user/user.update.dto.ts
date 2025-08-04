@@ -3,7 +3,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
 
 // ** Pipe Imports
-import { IsDateString, IsEnum, IsString, Matches } from 'class-validator';
+import { IsDateString, IsEnum, IsString } from 'class-validator';
 import { GenderType } from '../../../enum/user/gender-type.enum';
 
 export class RequestUserSimpleUpdateDto {
@@ -16,13 +16,10 @@ export class RequestUserSimpleUpdateDto {
   name: string;
 
   @ApiProperty({
-    example: '010-1234-5678',
-    description: '전화번호',
+    example: '010-1111-2222',
+    description: '핸드폰번호',
   })
-  @IsString({ message: '전화번호는 문자열 형식이어야 합니다.' })
-  @Matches(/^010-\d{4}-\d{4}$/, {
-    message: '전화번호는 010-xxxx-xxxx 형식이어야 합니다.',
-  })
+  @IsString()
   @Expose()
   phoneNumber: string;
 
@@ -30,10 +27,7 @@ export class RequestUserSimpleUpdateDto {
     example: '2002-01-11',
     description: '생년월일',
   })
-  @IsDateString(
-    {},
-    { message: '생년월일은 날짜 형식(YYYY-MM-DD)으로 작성해주세요.' },
-  )
+  @IsDateString()
   @Expose()
   birth: Date;
 }

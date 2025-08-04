@@ -2,13 +2,21 @@
 import {
   Body,
   Controller,
+  Delete,
+  Get,
   Inject,
+  Patch,
   Post,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import {
   CommonResponse,
+  GetUser,
   RequestGoogleLoginDto,
+  RequestUserValidatePasswordDto,
+  User,
 } from 'common-nestjs';
 
 // ** Custom Imports
@@ -16,6 +24,7 @@ import AuthService from '../service/auth.service';
 
 // ** Swagger Imports
 import {
+  ApiBearerAuth,
   ApiBody,
   ApiOperation,
   ApiResponse,
@@ -23,10 +32,13 @@ import {
 } from '@nestjs/swagger';
 
 // ** Utils Imports
+import JwtAccessGuard from '../passport/auth.jwt-access.guard';
 
 // ** Response Imports
 import {
   RequestVerifyCodeDto,
+  RequestUserPasswordDto,
+  LoginResponseDto,
   RequestSendVerificationCodeDto,
   RequestUserSaveDto,
   RequestUserLoginDto,
@@ -173,4 +185,63 @@ export default class AuthController {
     });
   }
 
+  @ApiOperation({ summary: '로그아웃' })
+  @Post('/logout')
+  public async logout(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('user.logout', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '로그아웃 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '비밀번호 변경' })
+  @ApiBody({ type: RequestUserPasswordDto })
+  @ApiResponse(AuthResponse.updatePassword[200])
+  @ApiResponse(AuthResponse.updatePassword[404])
+  @ApiResponse(AuthResponse.updatePassword[500])
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtAccessGuard)
+  @Patch('/')
+  public async updatePassword(
+    @GetUser() user: User,
+    @Body() dto: RequestUserPasswordDto,
+  ): Promise<any> {
+    const response = await this.userServiceClient
+      .send('user.update.password', {
+        user,
+        dto,
+      })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data: {
+        email: response.email,
+      },
+      message: ' 비밀번호 변경 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '비밀번호 확인' })
+  @ApiBody({ type: RequestUserValidatePasswordDto })
+  @Post('/user/password')
+  public async validatePassword(
+    @GetUser() user: User,
+    @Body() dto: RequestUserValidatePasswordDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('user.validate.password', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '비밀번호 확인 성공',
+      statusCode: 200,
+    });
+  }
 }

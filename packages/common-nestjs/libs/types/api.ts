@@ -17,7 +17,7 @@ export interface PaginationResponse extends Response {
 }
 
 export interface ErrorResponse extends Response {
-  error: 'BAD REQUEST' | 'NOT FOUND' | 'CONFLICT' | 'FORBIDDEN';
+  error: 'BAD REQUEST' | 'NOT FOUND';
 }
 
 export type MessageRespons = Response;

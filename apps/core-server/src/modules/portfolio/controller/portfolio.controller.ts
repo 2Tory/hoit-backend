@@ -21,16 +21,12 @@ import PortfolioResponseMapper from '../mapper/portfolio.response.mapper';
 // ** Utils Imports
 import { plainToInstance } from 'class-transformer';
 import Portfolio from '../domain/portfolio.entity';
-import PortfolioCommandService from '../service/portfolio.helper.service';
 
 // ** Response Imports
 
 @Controller({ path: '/portfolio', version: '1' })
 export default class PortfolioController {
-  constructor(
-    private readonly portfolioService: PortfolioService,
-    private readonly portfolioCommandService: PortfolioCommandService,
-  ) {}
+  constructor(private readonly portfolioService: PortfolioService) {}
 
   private responseMapper = new PortfolioResponseMapper();
 
@@ -75,10 +71,7 @@ export default class PortfolioController {
       portfolioId: number;
     },
   ) {
-    return await this.portfolioCommandService.softDelete(
-      data.user,
-      data.portfolioId,
-    );
+    return await this.portfolioService.softDelete(data.user, data.portfolioId);
   }
 
   /**
