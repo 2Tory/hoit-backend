@@ -3,8 +3,6 @@ import { ApiProperty } from '@nestjs/swagger';
 
 // ** Dto, Enum, Entity Imports
 import { RequestPortfolioImageUpdateDto } from './portfolio.image.update.dto';
-import Portfolio from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio.entity';
-import User from '../../../../../../apps/core-server/src/modules/user/domain/user.entity';
 import { RequestPortfolioUrlUpdateDto } from './portfolio.url.update.dto';
 import { PortfolioBasicDto } from './portfolio.basic.dto';
 

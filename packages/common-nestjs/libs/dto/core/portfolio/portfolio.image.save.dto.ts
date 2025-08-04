@@ -3,8 +3,6 @@ import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
 import { IsOptional, IsString, Length } from 'class-validator';
-import Portfolio from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio.entity';
-import PortfolioImage from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio-image.entity';
 
 export class RequestPortfolioImageSaveDto {
   @ApiProperty({

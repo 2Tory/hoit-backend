@@ -2,8 +2,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** Dto, Entity Imports
-import Portfolio from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio.entity';
-import PortfolioImage from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio-image.entity';
 
 // ** Pipe Imports
 import { IsBoolean, IsNumber, IsOptional } from 'class-validator';

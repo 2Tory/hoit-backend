@@ -2,8 +2,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** enum Imports
-import Portfolio from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio.entity';
-import PortfolioUrl from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio-url.entity';
 
 // ** Pipe Imports
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';

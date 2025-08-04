@@ -1,10 +1,8 @@
 // ** Swagger Imports
-import { ApiConsumes, ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 
 // ** Pipe Imports
 import { IsArray, IsNumber, IsOptional, ValidateNested } from 'class-validator';
-import User from '../../../../../../apps/core-server/src/modules/user/domain/user.entity';
-import Portfolio from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio.entity';
 import { Type } from 'class-transformer';
 
 export class PortfolioDisplayOrderDto {

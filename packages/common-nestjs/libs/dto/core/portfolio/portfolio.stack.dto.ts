@@ -2,10 +2,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 // ** enum Imports
-import { ProfileLevel } from '../../../enum/profile/profile.level.enum'
 
 // ** Pipe Imports
-import { IsBoolean, IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class RequestPortfolioStackSaveDto {
   @ApiProperty({

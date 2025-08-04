@@ -9,10 +9,6 @@ import {
   IsString,
   Length,
 } from 'class-validator';
-import Portfolio from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio.entity';
-import PortfolioImage from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio-image.entity';
-import PortfolioStack from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio-stack.entity';
-import PortfolioPosition from '../../../../../../apps/core-server/src/modules/portfolio/domain/portfolio-position.entity';
 
 export class RequestPortfolioPositionUpdateDto {
   @ApiProperty({
