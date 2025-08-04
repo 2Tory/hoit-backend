@@ -23,7 +23,7 @@ import {
 import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
-  GetUser,
+  GetUser, ProjectMemberCreateRequestDto,
   ProjectMemberListInternalResponseDto,
   ProjectMemberUpdateRequestDto,
   User,
@@ -91,7 +91,7 @@ export default class ProjectMemberController {
   @Post('/')
   public async addProjectMember(
     @GetUser() user: User,
-    @Body() dto: ProjectMemberUpdateRequestDto,
+    @Body() dto: ProjectMemberCreateRequestDto,
   ): Promise<void> {
     return await this.userServiceClient
       .send('project.add.member.internal', { user, dto })

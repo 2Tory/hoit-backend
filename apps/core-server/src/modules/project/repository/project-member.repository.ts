@@ -31,4 +31,14 @@ export default class ProjectMemberRepository extends Repository<ProjectMember> {
       relations: ['userId', 'partId'],
     });
   }
+
+  public async existsByUserIdAndProjectUid(
+    userId: number,
+    projectId: number,
+  ): Promise<boolean> {
+    const count = await this.count({
+      where: { userId: Equal(userId), projectId: Equal(projectId), isDeleted: false },
+    });
+    return count > 0;
+  }
 }
