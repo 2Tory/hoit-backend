@@ -1,5 +1,6 @@
 // ** Swagger Imports
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 
 // ** Pipe Imports
 import {
@@ -14,12 +15,11 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
+import { ProjectEducation } from '../../../enum/project/project.education.enum';
 import { ProjectForm } from '../../../enum/project/project.form.enum';
 import { ProjectPeriod } from '../../../enum/project/project.period.enum';
-import { ProjectEducation } from '../../../enum/project/project.education.enum';
 import { ProjectPersonalHistory } from '../../../enum/project/project.personal.enum';
 import { RequestProjectStackSaveDto } from './project.stack.save.dto';
-import { Type } from 'class-transformer';
 
 export class RequestProjectSaveDto {
   @ApiProperty({ description: '프로젝트 제목', example: '프로젝트 제목' })
@@ -61,6 +61,22 @@ export class RequestProjectSaveDto {
   @ApiProperty({ description: '모집 기간', example: '2025-06-30' })
   @IsDateString()
   recruitmentPeriod: Date;
+
+  @ApiProperty({
+    description: '프로젝트 시작일',
+    example: '2025-01-01',
+    required: false,
+  })
+  @IsDateString()
+  startDate?: Date;
+
+  @ApiProperty({
+    description: '프로젝트 종료일',
+    example: '2025-12-31',
+    required: false,
+  })
+  @IsDateString()
+  endDate?: Date;
 
   @ApiProperty({ description: '프로젝트 진행 기간', enum: ProjectPeriod })
   @IsEnum(ProjectPeriod)
