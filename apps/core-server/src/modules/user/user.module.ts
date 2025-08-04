@@ -17,9 +17,9 @@ import AccountGoogleRepository from './repository/account-google.repository';
 import { MailModule } from '../mail/mail.module';
 import SystemModule from '../system/system.module';
 import InteractionModule from '../interaction/interaction.module';
-// import ProfileModule from '../profile/profile.module';
+import ProfileModule from '../profile/profile.module';
 import ProjectModule from '../project/project.module';
-// import PortfolioModule from '../portfolio/portfolio.module';
+import PortfolioModule from '../portfolio/portfolio.module';
 import EngineerModule from '../engineer/engineer.module';
 import ChatModule from '../chat/chat.module';
 
@@ -34,8 +34,8 @@ import ChatModule from '../chat/chat.module';
     MailModule,
     SystemModule,
     forwardRef(() => InteractionModule),
-    // forwardRef(() => ProfileModule),
-    // forwardRef(() => PortfolioModule),
+    forwardRef(() => ProfileModule),
+    forwardRef(() => PortfolioModule),
     forwardRef(() => ProjectModule),
     forwardRef(() => EngineerModule),
     forwardRef(() => ChatModule),

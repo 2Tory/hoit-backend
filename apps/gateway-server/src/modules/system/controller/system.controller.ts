@@ -12,7 +12,7 @@ import { ClientProxy } from '@nestjs/microservices';
 
 // ** Custom Imports
 import {
-  RequestUserValidatePasswordDto,
+  SystemResponse,
   SystemAlarmResponseDto,
   SystemFaqResponseDto,
   SystemLanguageResponseDto,
@@ -57,6 +57,8 @@ export default class SystemController {
 
   @ApiOperation({ summary: '테마 조회' })
   @ApiResponse({ type: SystemThemeResponseDto })
+  @ApiResponse(SystemResponse.findUserTheme[200])
+  @ApiResponse(SystemResponse.findUserTheme[404])
   @Get('/theme')
   public async findTheme(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -73,6 +75,8 @@ export default class SystemController {
   @ApiOperation({ summary: '테마 수정' })
   @ApiBody({ type: RequestSystemUpdateThemeDto })
   @ApiResponse({ type: SystemThemeResponseDto })
+  @ApiResponse(SystemResponse.findUserTheme[200])
+  @ApiResponse(SystemResponse.findUserTheme[404])
   @Patch('/theme')
   public async updateTheme(
     @GetUser() user: User,
@@ -91,6 +95,8 @@ export default class SystemController {
 
   @ApiOperation({ summary: '푸시알림 조회' })
   @ApiResponse({ type: SystemAlarmResponseDto })
+  @ApiResponse(SystemResponse.findUserAlarm[200])
+  @ApiResponse(SystemResponse.findUserAlarm[404])
   @Get('/alarm')
   public async findAlarm(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -106,6 +112,9 @@ export default class SystemController {
 
   @ApiOperation({ summary: '푸시알림 수정' })
   @ApiBody({ type: RequestSystemUpdateAlarmDto })
+  @ApiResponse(SystemResponse.updateUserAlarm[200])
+  @ApiResponse(SystemResponse.updateUserAlarm[400])
+  @ApiResponse(SystemResponse.updateUserAlarm[404])
   @Patch('/alarm')
   public async updateAlarm(
     @GetUser() user: User,
@@ -124,6 +133,8 @@ export default class SystemController {
 
   @ApiOperation({ summary: '언어 조회' })
   @ApiResponse({ type: SystemLanguageResponseDto })
+  @ApiResponse(SystemResponse.findUserLanguage[200])
+  @ApiResponse(SystemResponse.findUserLanguage[404])
   @Get('/language')
   public async findLanguage(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -140,6 +151,9 @@ export default class SystemController {
   @ApiOperation({ summary: '언어 수정' })
   @ApiBody({ type: RequestSystemUpdateLanguageDto })
   @ApiResponse({ type: SystemLanguageResponseDto })
+  @ApiResponse(SystemResponse.updateUserLanguage[200])
+  @ApiResponse(SystemResponse.updateUserLanguage[400])
+  @ApiResponse(SystemResponse.updateUserLanguage[404])
   @Patch('/language')
   public async updateLanguage(
     @GetUser() user: User,
@@ -157,7 +171,8 @@ export default class SystemController {
   }
 
   @ApiOperation({ summary: 'FAQ 리스트 조회' })
-  @ApiResponse({type: SystemFaqResponseDto})
+  @ApiResponse({ type: SystemFaqResponseDto })
+  @ApiResponse(SystemResponse.findFaqList[200])
   @Get('/faq')
   public async findAllFaq(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient

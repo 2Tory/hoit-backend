@@ -5,6 +5,7 @@ import {
   NotFoundException,
   RequestChatSaveUserDto,
   RequestChatSendMessageDto,
+  RequestSaveChatGroupMemberDto,
 } from 'common-nestjs';
 // ** Nest Imports
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
@@ -30,7 +31,8 @@ import { ChatResponseMapper } from '../mapper/chat.response.mapper';
 import EngineerService from '../../engineer/service/engineer.service';
 import ChatMessage from '../domain/chat-message.entity';
 import InteractionService from '../../interaction/service/interaction.service';
-import ProfileService from '../../profile/service/profile.service';
+import ChatRoomMember from '../domain/chat-room.member.entity';
+import ProfileHelperService from '../../profile/service/profile.helper.service';
 
 // ** Utils Imports
 
@@ -48,8 +50,8 @@ export default class ChatService {
     private readonly engineerService: EngineerService,
     @Inject(forwardRef(() => InteractionService))
     private readonly interactionService: InteractionService,
-    @Inject(forwardRef(() => ProfileService))
-    private readonly profileService: ProfileService
+    @Inject(forwardRef(() => ProfileHelperService))
+    private readonly profileHelperService: ProfileHelperService,
   ) {}
 
   private logger = new Logger(ChatService.name);
@@ -62,28 +64,40 @@ export default class ChatService {
    * @param user 로그인 user
    */
   public async findAllChatRoom(user: User) {
-    const userId = +user.userId
+    const userId = +user.userId;
     const makerProject = await this.projectService.findMakerProject(userId);
-    
+    const makerProjectIds = makerProject.map((project) => project.projectId);
     const chatRooms = await this.chatRoomRepository.findAllInfo(userId);
+    await Promise.all(
+      chatRooms.map(async (chatRoom) => {
+        if (chatRoom.roomType === ChatRoomType.INDIVIDUAL) {
+          const otherUserId =
+            await this.chatRoomMemberRepository.findOneOtherUser(
+              userId,
+              chatRoom.chatRoomId,
+            );
+          chatRoom.otherUserId = otherUserId?.userId.userId ?? -1;
+          chatRoom.otherUserName = otherUserId?.userId.name ?? '알 수 없음';
 
-    
-    let unMakeProjectGroupChat = []
-    for (const chatRoom of chatRooms) {
-      if(chatRoom.roomType === ChatRoomType.INDIVIDUAL) {
-        const otherUserId = await this.chatRoomMemberRepository.findOneOtherUser(userId, chatRoom.chatRoomId)
-        chatRoom.otherUserId = otherUserId?.userId.userId ?? -1
-        chatRoom.otherUserName = otherUserId?.userId.name ?? '알 수 없음';
+          chatRoom.otherUserType = makerProjectIds.includes(chatRoom.projectId)
+            ? 'Engineer'
+            : 'Maker';
+        }
 
-        if(makerProject.includes(chatRoom.projectId))chatRoom.otherUserType = 'Engineer'
-        else chatRoom.otherUserType = 'Maker'
-      } else {
-        if(!makerProject.includes(chatRoom.projectId))
-          unMakeProjectGroupChat.push({projectId: chatRoom.projectId, title: chatRoom.title})
-      }
-    }    
-  
-    return {chatRooms, unMakeProjectGroupChat}
+        return chatRoom;
+      }),
+    );
+
+    const groupChatProjectIds = new Set(
+      chatRooms
+        .filter((chatRoom) => chatRoom.roomType === ChatRoomType.GROUP)
+        .map((chatRoom) => chatRoom.projectId),
+    );
+    const unMakeProjectGroupChat = makerProject.filter(
+      (project) => !groupChatProjectIds.has(project.projectId),
+    );
+
+    return { chatRooms, unMakeProjectGroupChat };
   }
 
   /**
@@ -207,7 +221,42 @@ export default class ChatService {
     chat.chatRoomMembers = chat.chatRoomMembers.filter(
       (member) => !member.isDeleted,
     );
-    return this.responseMapper.toChatInfoResponseDto(chat);
+    const existMembers = chat.chatRoomMembers.map((m) => m.userId.userId);
+    const members = await this.projectService.findProjectMembers(
+      +chat.projectId.projectId,
+    );
+    let noInvitedMembers = [];
+    if (chat.projectId.userId.userId == parseInt(user.userId)) {
+      noInvitedMembers = members.filter(
+        (m) => !existMembers.includes(m.userId.userId),
+      );
+    }
+    return this.responseMapper.toChatInfoResponseDto(chat, noInvitedMembers);
+  }
+
+  /**
+   * 채팅방 멤버 추가
+   * @param userId 초대할 userId
+   * @param chatRoomId 초대할 chatRoomId
+   */
+  @Transactional()
+  public async saveChatMember(
+    user: User,
+    dto: RequestSaveChatGroupMemberDto,
+  ): Promise<ChatRoomMember> {
+    const chatRoomInfo = await this.findChatInfo(user, dto.chatRoomId);
+    const notInvitedChatMembers =
+      chatRoomInfo.notInvitedChatMembers?.map((mem) => mem.userId) ?? [];
+    if (
+      notInvitedChatMembers.length === 0 ||
+      !notInvitedChatMembers.includes(dto.userId)
+    ) {
+      throw new NotFoundException(
+        '해당 유저는 프로젝트에 참여하고 있지 않습니다.',
+      );
+    }
+    const mem = this.mapper.toChatRoomMemberEntity(dto.userId, dto.chatRoomId);
+    return await this.chatRoomMemberRepository.save(mem);
   }
 
   /**
@@ -235,14 +284,18 @@ export default class ChatService {
   public async saveChatMessage(
     user: User,
     dto: RequestChatSendMessageDto,
-    userIds: number[]
+    userIds: number[],
   ): Promise<ChatMessage> {
     try {
       // 채팅방 참여 여부 확인
       await this.validateMyChatParticipation(+user.userId, dto.chatRoomId);
       const data = this.mapper.toChatMessageEntity(+user.userId, dto);
       const chatMessage = await this.chatMessageRepository.save(data);
-      await this.chatRoomMemberRepository.updateLastReadMessageIdInChat(userIds, dto.chatRoomId, chatMessage.chatMessageId);
+      await this.chatRoomMemberRepository.updateLastReadMessageIdInChat(
+        userIds,
+        dto.chatRoomId,
+        chatMessage.chatMessageId,
+      );
       return chatMessage;
     } catch (error) {
       this.logger.error(error.stack);
@@ -340,20 +393,29 @@ export default class ChatService {
    * @param targetUserId 대화 상대 차단할 userId
    */
   @Transactional()
-  public async chatMemberBlock(user:User, targetUserId: number): Promise<void> {
-    const profileId = (await this.profileService.findOneProfile(targetUserId)).profileId
-    const userId = +user.userId
-    const block = await this.interactionService.findOneBlockProfile(userId, targetUserId)
-    try{
+  public async chatMemberBlock(
+    user: User,
+    targetUserId: number,
+  ): Promise<void> {
+    const profileId = (await this.profileHelperService.findOneProfile(targetUserId))
+      .profileId;
+    const userId = +user.userId;
+    const block = await this.interactionService.findOneBlockProfile(
+      userId,
+      targetUserId,
+    );
+    try {
       if (block) {
         throw new ConflictException('이미 차단한 사용자입니다.');
       }
-      const blockDto = this.mapper.toRequestProfileBlockDto(profileId)
-      await this.interactionService.saveBlockProfile(user, blockDto)
-    } catch(error) {
-      this.logger.error(error.stack)
-      if (error instanceof ConflictException) throw error
-      throw new InternalServerErrorException('대화 상대 차단 중 오류가 발생했습니다.')
+      const blockDto = this.mapper.toRequestProfileBlockDto(profileId);
+      await this.interactionService.saveBlockProfile(user, blockDto);
+    } catch (error) {
+      this.logger.error(error.stack);
+      if (error instanceof ConflictException) throw error;
+      throw new InternalServerErrorException(
+        '대화 상대 차단 중 오류가 발생했습니다.',
+      );
     }
   }
 
@@ -458,7 +520,9 @@ export default class ChatService {
       chatRoomId,
     );
     if (!exist)
-      throw new ForbiddenException('해당 채팅방에 접근할 수 있는 권한이 없습니다.',);
+      throw new ForbiddenException(
+        '해당 채팅방에 접근할 수 있는 권한이 없습니다.',
+      );
   }
 
   /**

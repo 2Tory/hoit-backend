@@ -101,20 +101,4 @@ export const AuthResponse = {
     }),
     500: createServerExceptionResponse(),
   },
-
-  updatePassword: {
-    200: createResponse({
-      statusCode: 200,
-      message: '비밀번호 변경 성공',
-      data: {
-        email: 'mars@naver.com',
-      },
-    }),
-    404: createErrorResponse({
-      statusCode: 404,
-      message: '로컬 계정을 찾을 수 없습니다.',
-      error: 'NOT FOUND',
-    }),
-    500: createServerExceptionResponse(),
-  },
 };

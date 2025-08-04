@@ -31,6 +31,7 @@ import {
   PortfolioResponseDto,
   PortfolioListResponseDto,
   User,
+  PortfolioResponse
 } from 'common-nestjs';
 
 // ** Guard Imports
@@ -44,7 +45,6 @@ import {
 } from 'common-nestjs';
 
 // ** Entity Imports
-// import User from '../../../../../core-server/src/modules/user/domain/user.entity';
 
 // ** Response Imports
 import {
@@ -65,6 +65,7 @@ export default class PortfolioController {
 
   @ApiOperation({ summary: '포트폴리오 저장' })
   @ApiBody({ type: RequestPortfolioSaveDto })
+  @ApiResponse(PortfolioResponse.savePortfolio[201])
   @Post('/')
   public async save(
     @GetUser() user: User,
@@ -83,6 +84,9 @@ export default class PortfolioController {
 
   @ApiOperation({ summary: '포트폴리오 수정' })
   @ApiBody({ type: RequestPortfolioUpdateDto })
+  @ApiResponse(PortfolioResponse.updatePortfolio[200])
+  @ApiResponse(PortfolioResponse.updatePortfolio[400])
+  @ApiResponse(PortfolioResponse.updatePortfolio[404])
   @Patch('/')
   public async update(
     @GetUser() user: User,
@@ -100,6 +104,8 @@ export default class PortfolioController {
   }
 
   @ApiOperation({ summary: '포트폴리오 삭제' })
+  @ApiResponse(PortfolioResponse.softDeletePortfolio[200])
+  @ApiResponse(PortfolioResponse.softDeletePortfolio[404])
   @Delete('/:portfolioId')
   public async softDelete(
     @GetUser() user: User,
@@ -118,6 +124,7 @@ export default class PortfolioController {
 
   @ApiOperation({ summary: '포트폴리오 공개여부 수정' })
   @ApiBody({ type: RequestIsPortfolioDto })
+  @ApiResponse(PortfolioResponse.updateIsPortfolio[200])
   @Patch('/isPortfolio')
   public async updateIsProfile(
     @GetUser() user: User,
@@ -134,6 +141,7 @@ export default class PortfolioController {
   }
 
   @ApiOperation({ summary: '내 포트폴리오 리스트 조회' })
+  @ApiResponse(PortfolioResponse.findMyPortfolioList[200])
   @Get('/me')
   public async findAll(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -147,8 +155,11 @@ export default class PortfolioController {
     });
   }
 
-  @ApiOperation({ summary: '내 포트폴리오 상세 정보 조회' })
+  @ApiOperation({ summary: '포트폴리오 상세 정보 조회' })
   @ApiResponse({ type: PortfolioResponseDto })
+  @ApiResponse(PortfolioResponse.findPortfolioDetail[200])
+  @ApiResponse(PortfolioResponse.findPortfolioDetail[403])
+  @ApiResponse(PortfolioResponse.findPortfolioDetail[404])
   @Get('/me/:portfolioId')
   public async findOne(
     @GetUser() user: User,
@@ -167,8 +178,10 @@ export default class PortfolioController {
 
   @ApiOperation({ summary: '포트폴리오 우선순위 수정' })
   @ApiBody({ type: RequestPortfolioDisplayOrderUpdateDto })
+  @ApiResponse(PortfolioResponse.updatePortfolioDisplayOrder[200])
+  @ApiResponse(PortfolioResponse.updatePortfolioDisplayOrder[400])
   @Patch('/displayOrder')
-  public async updateDisplayO(
+  public async updateDisplayOrder(
     @GetUser() user: User,
     @Body() dto: RequestPortfolioDisplayOrderUpdateDto,
   ): Promise<any> {
