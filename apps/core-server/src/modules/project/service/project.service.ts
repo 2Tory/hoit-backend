@@ -80,6 +80,8 @@ export default class ProjectService {
         form: dto.form,
         recruitmentPeriod: dto.recruitmentPeriod,
         progressPeriod: dto.progressPeriod,
+        startDate: dto.startDate,
+        endDate: dto.endDate,
         education: dto.personalHistory,
         personalHistory: dto.education,
         location: dto.location,
