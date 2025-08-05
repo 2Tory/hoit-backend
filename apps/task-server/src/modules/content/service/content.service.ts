@@ -264,8 +264,8 @@ export default class ContentService {
         detail: dto?.detail,
         startDate: dto?.startDate,
         endDate: dto?.endDate,
-        priority: ContentPriorityEnum[dto?.priority],
-        level: ContentLevelEnum[dto?.level],
+        priority: dto?.priority,
+        level: dto?.level,
         status: ContentStatusEnum.WAIT,
       });
 
@@ -839,8 +839,8 @@ export default class ContentService {
         workerName: dto?.workerName,
         title: dto?.title,
         detail: dto?.detail,
-        priority: ContentPriorityEnum[dto?.priority],
-        level: ContentLevelEnum[dto?.level],
+        priority: dto?.priority,
+        level: dto?.level,
         status: ContentStatusEnum.WAIT,
       });
 
