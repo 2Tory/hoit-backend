@@ -15,7 +15,7 @@ export class TicketUpdateDto {
     example: 1,
     description: '티켓 Id',
   })
-  ticketId: number;
+  ticketId: number | null;
 
   @ApiProperty({
     example: '티켓 제목',
