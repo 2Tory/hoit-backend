@@ -4,28 +4,25 @@ import {
   Controller,
   Get,
   Inject,
+  Param,
   Patch,
   Post,
+  Query,
   UseGuards,
-  Param,
-  Headers, Query,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Module Imports
-
 // ** Swagger Imports
 import {
   ApiBearerAuth,
   ApiBody,
   ApiOperation,
+  ApiParam,
+  ApiQuery,
   ApiResponse,
   ApiTags,
-  ApiParam, ApiQuery,
 } from '@nestjs/swagger';
-
-// ** Utils Imports
-import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Response Imports
 import {
@@ -42,6 +39,9 @@ import {
   WbsGetResponseDto,
   WbsResponseDto,
 } from 'common-nestjs';
+
+// ** Utils Imports
+import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Dto Imports
 
@@ -70,6 +70,28 @@ export default class WbsController {
     return CommonResponse.createResponse<WbsResponseDto>({
       data,
       message: 'WBS 전체 리스트 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
+   * 프로젝트 WBS 리스트 조회
+   */
+  @ApiOperation({ summary: '프로젝트 WBS 리스트 조회' })
+  @ApiParam({ name: 'projectUid', description: '프로젝트 UID' })
+  @ApiResponse({ type: WbsResponseDto, isArray: true })
+  @Get('/project/:projectUid')
+  public async findProjectWbsAll(
+    @GetUser() user: User,
+    @Param('projectUid') projectUid: string,
+  ): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('wbs.project.find.all', { user, projectUid })
+      .toPromise();
+
+    return CommonResponse.createResponse<WbsResponseDto>({
+      data,
+      message: '프로젝트 WBS 리스트 조회 성공',
       statusCode: 200,
     });
   }

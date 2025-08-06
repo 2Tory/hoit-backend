@@ -1,20 +1,20 @@
 // ** Nest Imports
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
-
-// ** Module Imports
-import WbsService from '../service/wbs.service';
 import {
   RequestWbsChangeNameDto,
   RequestWbsCreateDto,
   RequestWbsUpdateDto,
   User,
-  WbsDto,
-  WbsGetRequestDto,
   WbsChangeNameDto,
   WbsCreateDto,
+  WbsDto,
   WbsGetDto,
+  WbsGetRequestDto,
 } from 'common-nestjs';
+
+// ** Module Imports
+import WbsService from '../service/wbs.service';
 
 // ** Swagger Imports
 
@@ -34,6 +34,18 @@ export default class WbsController {
   @MessagePattern('wbs.find.all')
   public async findAll(@Payload() user: User): Promise<WbsDto[]> {
     return await this.Service.findAll();
+  }
+
+  /**
+   * 프로젝트 WBS 리스트 조회
+   * @param data 사용자와 프로젝트 UID
+   * @returns WBS 목록
+   */
+  @MessagePattern('wbs.project.find.all')
+  public async findProjectWbsAll(
+    @Payload() data: { user: User; projectUid: string },
+  ): Promise<WbsDto[]> {
+    return await this.Service.findAllByProject(data.projectUid);
   }
 
   /**

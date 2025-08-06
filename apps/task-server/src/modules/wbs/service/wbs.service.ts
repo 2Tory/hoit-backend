@@ -68,6 +68,29 @@ export default class WbsService {
   }
 
   /**
+   * 프로젝트 WBS 리스트 조회
+   */
+  public async findAllByProject(projectUid: string) {
+    const where: any = { projectUid: projectUid, isDeleted: false };
+    const wbs = await this.wbsRepository.find({
+      where,
+      order: {
+        createdDate: 'DESC',
+      },
+    });
+
+    return wbs.map((wbs) => {
+      return {
+        wbsId: wbs.wbsId,
+        title: wbs.title,
+        projectUid: wbs.projectUid,
+        createrUid: wbs.createrUid,
+        createdDate: wbs.createdDate,
+      };
+    });
+  }
+
+  /**
    * WBS 생성
    * @param user 사용자
    * @param dto WBS 생성 요청 DTO
