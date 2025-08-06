@@ -60,13 +60,13 @@ export default class ProjectRepository extends Repository<Project> {
   /**
    * 프로젝트 멤버 리스트 조회
    */
-  public async findProjectMemberList(projectId: number): Promise<Project[]> {
+  public async findProjectMemberList(projectUid: string): Promise<Project[]> {
     return await this.createQueryBuilder('project')
       .leftJoinAndSelect('project.projectMembers', 'projectMember')
       .leftJoinAndSelect('projectMember.userId', 'user')
       .leftJoinAndSelect('projectMember.partId', 'part')
-      .where('project.projectId = :projectId', {
-        projectId: projectId,
+      .where('project.projectUid = :projectUid', {
+        projectUid: projectUid,
       })
       .andWhere('project.isDeleted = false')
       .getMany();

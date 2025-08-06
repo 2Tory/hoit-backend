@@ -236,12 +236,12 @@ export default class ProjectController {
     @Payload()
     data: {
       user: User;
-      projectId: number;
+      dto: ProjectMemberListInternalRequestDto;
     },
   ) {
     return await this.projectService.findProjectMemberListInternal(
       data.user,
-      data.projectId,
+      data.dto,
     );
   }
 

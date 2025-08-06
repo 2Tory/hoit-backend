@@ -4,7 +4,8 @@ import {
   Controller,
   Get,
   Inject,
-  Param, Post,
+  Param,
+  Post,
   Put,
   UseGuards,
 } from '@nestjs/common';
@@ -13,7 +14,7 @@ import { ClientProxy } from '@nestjs/microservices';
 // ** Swagger Imports
 import {
   ApiBearerAuth,
-  ApiOperation, ApiParam,
+  ApiOperation,
   ApiQuery,
   ApiResponse,
   ApiTags,
@@ -23,7 +24,9 @@ import {
 import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
-  GetUser, ProjectMemberCreateRequestDto,
+  GetUser,
+  ProjectMemberCreateRequestDto,
+  ProjectMemberListInternalRequestDto,
   ProjectMemberListInternalResponseDto,
   ProjectMemberUpdateRequestDto,
   User,
@@ -41,7 +44,7 @@ export default class ProjectMemberController {
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
   ) {}
 
-  @ApiOperation({ summary: '내 프로젝트 정보 조회'})
+  @ApiOperation({ summary: '내 프로젝트 정보 조회' })
   @Get('/')
   public async getMyProjectList(
     @GetUser() user: User,
@@ -52,15 +55,14 @@ export default class ProjectMemberController {
   }
 
   @ApiOperation({ summary: '프로젝트 멤버 리스트 조회' })
-  @ApiParam({ name: 'projectId', required: true, type: String })
   @ApiResponse({ type: ProjectMemberListInternalResponseDto, isArray: true })
   @Get('/:projectId/member')
   public async getMemberList(
     @GetUser() user: User,
-    @Param('projectId') projectId: number,
+    dto: ProjectMemberListInternalRequestDto,
   ): Promise<ProjectMemberListInternalResponseDto[]> {
     return await this.userServiceClient
-      .send('project.find.member.list.internal', { user, projectId })
+      .send('project.find.member.list.internal', { user, dto })
       .toPromise();
   }
 
