@@ -674,7 +674,7 @@ export default class ContentService {
             type: AlarmTypeEnum.REOPEN,
             detail: `'${ticket?.title}'의 작업 상태가 reopen으로 변경되었습니다.`,
           });
-        } else {
+        } else if (ticket?.content?.workerUid) {
           await this.alarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: ticket?.content?.workerUid,
@@ -696,7 +696,7 @@ export default class ContentService {
           order: ++historyOrder,
           content: ticket?.content,
         });
-        if (ticket.content.workerUid) {
+        if (ticket?.content?.workerUid) {
           await this.alarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: ticket?.content?.workerUid,
@@ -720,7 +720,7 @@ export default class ContentService {
       }
 
       // 업무명 수정
-      if (ticket.content.title !== dto.title && dto.title) {
+      if (ticket?.content?.title !== dto.title && dto.title) {
         await this.historyRepository.save({
           projectUid: dto?.projectUid,
           createrUid: createrUid,
@@ -1170,7 +1170,7 @@ export default class ContentService {
             type: AlarmTypeEnum.REOPEN,
             detail: `'${content?.title}'의 작업 상태가 reopen으로 변경되었습니다.`,
           });
-        } else {
+        } else if (content?.workerUid) {
           await this.alarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: content?.workerUid,
