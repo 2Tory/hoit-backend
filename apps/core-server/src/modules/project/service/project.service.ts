@@ -860,11 +860,11 @@ export default class ProjectService {
    */
   public async findProjectMemberListInternal(
     user: User,
-    dto: ProjectMemberListInternalRequestDto,
+    projectId: number,
   ): Promise<ProjectMemberListInternalResponseDto[]> {
     try {
       const projectMembers = await this.projectRepository.findProjectMemberList(
-        dto.projectUid,
+        projectId,
       );
 
       if (projectMembers.length === 0)

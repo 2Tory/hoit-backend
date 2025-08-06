@@ -57,7 +57,7 @@ export default class ProjectMemberController {
   @Get('/:projectId/member')
   public async getMemberList(
     @GetUser() user: User,
-    @Param('projectId') projectId: string,
+    @Param('projectId') projectId: number,
   ): Promise<ProjectMemberListInternalResponseDto[]> {
     return await this.userServiceClient
       .send('project.find.member.list.internal', { user, projectId })
