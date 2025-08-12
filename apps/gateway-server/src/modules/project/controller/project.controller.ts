@@ -81,6 +81,8 @@ export default class ProjectController {
 
   @ApiOperation({ summary: 'WBS 프로젝트 저장' })
   @ApiBody({ type: RequestProjectTemporarySaveDto })
+  @ApiResponse(ProjectResponses.save[200])
+  @ApiResponse(ProjectResponses.save[500])
   @Post('/wbs')
   public async saveWbs(
     @GetUser() user: User,
@@ -99,6 +101,8 @@ export default class ProjectController {
 
   @ApiOperation({ summary: 'WBS 프로젝트 임시 저장' })
   @ApiBody({ type: RequestProjectTemporarySaveDto })
+  @ApiResponse(ProjectResponses.save[200])
+  @ApiResponse(ProjectResponses.save[500])
   @Post('/wbs/temporary')
   public async saveTemporary(
     @GetUser() user: User,
