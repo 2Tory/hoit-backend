@@ -27,7 +27,6 @@ import {
 // ** Response Imports
 import {
   CommonResponse,
-  createErrorResponse,
   createServerExceptionResponse,
   createUnauthorizedResponse,
   GetUser,
@@ -35,16 +34,14 @@ import {
   MyProjectListResponse,
   ParticipatingProjectListResponse,
   ProjectDetailResponse,
-  ProjectDetailResponseDto,
   ProjectPartCreateRequestDto,
   ProjectResponse,
-  ProjectResponseDto,
   ProjectResponses,
   ProjectSearchKeywordListResponsDto,
   ProjectSearchResponseDto,
   ProjectSettingUpdateDto,
-  ProjectStatus,
-  RequestProjectSaveDto,
+  ProjectStatus, RequestProjectSaveDto,
+  RequestProjectTemporarySaveDto,
   RequestProjectUpdateDto,
   SimilarKeywordListResponseDto,
   User,
@@ -82,20 +79,38 @@ export default class ProjectController {
     });
   }
 
-  @ApiOperation({ summary: '프로젝트 임시 저장' })
-  @ApiBody({ type: RequestProjectSaveDto })
-  @Post('/temporary')
-  public async saveTemporary(
+  @ApiOperation({ summary: 'WBS 프로젝트 저장' })
+  @ApiBody({ type: RequestProjectTemporarySaveDto })
+  @Post('/wbs')
+  public async saveWbs(
     @GetUser() user: User,
-    @Body() dto: RequestProjectSaveDto,
+    @Body() dto: RequestProjectTemporarySaveDto,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.save.temporary', { user, dto })
+      .send('wbs.project.save', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse({
       data,
-      message: '프로젝트 임시 저장 성공',
+      message: 'WBS 프로젝트 저장 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: 'WBS 프로젝트 임시 저장' })
+  @ApiBody({ type: RequestProjectTemporarySaveDto })
+  @Post('/wbs/temporary')
+  public async saveTemporary(
+    @GetUser() user: User,
+    @Body() dto: RequestProjectTemporarySaveDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('wbs.project.save.temporary', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: 'WBS 프로젝트 임시 저장 성공',
       statusCode: 200,
     });
   }

@@ -20,8 +20,8 @@ import {
   ProjectPartListInternalResponseDto,
   ProjectResponseDto,
   ProjectSettingUpdateDto,
-  ProjectStatus,
-  RequestProjectSaveDto,
+  ProjectStatus, RequestProjectSaveDto,
+  RequestProjectTemporarySaveDto,
   RequestProjectUpdateDto,
   SupportRole,
   User,
@@ -143,6 +143,57 @@ export default class ProjectService {
       this.logger.error('에러메세지', error.stack);
       throw new InternalServerErrorException(
         `프로젝트 저장 중 문제가 발생했습니다`,
+      );
+    }
+  }
+
+  /**
+   * WBS 프로젝트 저장
+   */
+  public async saveWbsProject(
+    user: User,
+    dto: RequestProjectTemporarySaveDto,
+    isTemporary = false,
+  ) {
+    try {
+      const project = this.projectRepository.create({
+        projectUid: randomUUID(),
+        title: dto.title,
+        detail: dto.detail,
+        startDate: dto.startDate,
+        endDate: dto.endDate,
+        status: ProjectStatus.RECRUIT,
+        userId: { userId: +user.userId },
+      });
+
+      if (isTemporary) {
+        project.status = ProjectStatus.TEMP;
+      }
+
+      const savedProject = await this.projectRepository.save(project);
+
+      const parts = dto.part.map((part, i) =>
+        this.projectPartRepository.create({
+          part,
+          projectId: savedProject,
+        }),
+      );
+      await this.projectPartRepository.save(parts);
+
+      const createrMember = this.projectMemberRepository.create({
+        projectMemberUid: randomUUID(),
+        userId: { userId: +user.userId },
+        projectId: savedProject,
+        spot: ProjectMemberSpot.MAKER,
+        role: ProjectMemberRole.LEADER,
+      });
+      await this.projectMemberRepository.save(createrMember);
+
+      return savedProject;
+    } catch (error) {
+      this.logger.error('에러메세지', error.stack);
+      throw new InternalServerErrorException(
+        `WBS 프로젝트 저장 중 문제가 발생했습니다`,
       );
     }
   }
