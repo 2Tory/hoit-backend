@@ -65,7 +65,7 @@ export default class Project extends BaseTimeEntity {
   @Column({
     type: 'enum',
     enum: ProjectForm,
-    nullable: false,
+    nullable: true,
     name: 'form',
     comment: '모집형태(신규, 추가)',
   })
@@ -74,7 +74,7 @@ export default class Project extends BaseTimeEntity {
   @Column({
     type: 'datetime',
     name: 'recruitment_period',
-    nullable: false,
+    nullable: true,
     comment: '모집 기간',
   })
   recruitmentPeriod: Date;
@@ -82,7 +82,7 @@ export default class Project extends BaseTimeEntity {
   @Column({
     type: 'enum',
     enum: ProjectPeriod,
-    nullable: false,
+    nullable: true,
     name: 'progress_period',
     comment: '프로젝트 진행 기간(1개월 미만, 3년 이상, 5년 이상, 10년 이상)',
   })
@@ -91,7 +91,7 @@ export default class Project extends BaseTimeEntity {
   @Column({
     type: 'enum',
     enum: ProjectEducation,
-    nullable: false,
+    nullable: true,
     name: 'education',
     comment: '희망 팀원 학력 (무관, 1년 이상, 3년 이상, 5년 이상, 10년 이상)',
   })
@@ -100,7 +100,7 @@ export default class Project extends BaseTimeEntity {
   @Column({
     type: 'enum',
     enum: ProjectPersonalHistory,
-    nullable: false,
+    nullable: true,
     name: 'personal_history',
     comment: '희망 팀원 경력 (무관, 고졸 이상, 초대졸 이상, 대졸 이상)',
   })
@@ -109,7 +109,7 @@ export default class Project extends BaseTimeEntity {
   @Column({
     type: 'varchar',
     length: 255,
-    nullable: false,
+    nullable: true,
     name: 'location',
     comment: '희망장소',
   })

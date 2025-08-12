@@ -11,6 +11,7 @@ import {
   ProjectSettingUpdateDto,
   ProjectStatus,
   RequestProjectSaveDto,
+  RequestProjectTemporarySaveDto,
   RequestProjectUpdateDto,
   User,
 } from 'common-nestjs';
@@ -37,17 +38,31 @@ export default class ProjectController {
   }
 
   /**
-   * /프로젝트 임시 저장
+   * WBS 프로젝트 저장
    */
-  @MessagePattern('project.save.temporary')
+  @MessagePattern('wbs.project.save')
+  public async saveWbs(
+    @Payload()
+      data: {
+      user: User;
+      dto: RequestProjectTemporarySaveDto;
+    },
+  ) {
+    return await this.projectService.saveWbsProject(data.user, data.dto, false);
+  }
+
+  /**
+   * WBS 프로젝트 임시 저장
+   */
+  @MessagePattern('wbs.project.save.temporary')
   public async saveTemporary(
     @Payload()
     data: {
       user: User;
-      dto: RequestProjectSaveDto;
+      dto: RequestProjectTemporarySaveDto;
     },
   ) {
-    return await this.projectService.saveProject(data.user, data.dto, true);
+    return await this.projectService.saveWbsProject(data.user, data.dto, true);
   }
 
   /**
@@ -222,9 +237,7 @@ export default class ProjectController {
    * 내 프로젝트 정보 조회
    */
   @MessagePattern('project.find.my.project.list.internal')
-  public async findMyProjectListInternal(
-    @Payload() user: User,
-  ) {
+  public async findMyProjectListInternal(@Payload() user: User) {
     return await this.projectService.findMyProjectListInternal(user);
   }
 

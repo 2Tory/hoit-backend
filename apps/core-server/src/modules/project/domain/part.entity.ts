@@ -34,7 +34,7 @@ export default class Part extends BaseTimeEntity {
 
   @Column({
     type: 'int',
-    nullable: false,
+    nullable: true,
     name: 'personnel',
     comment: '인원',
   })

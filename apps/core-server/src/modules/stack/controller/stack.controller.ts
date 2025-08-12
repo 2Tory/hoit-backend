@@ -3,8 +3,6 @@ import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
-import { RequestProjectSaveDto } from 'common-nestjs';
-import { RequestProjectUpdateDto } from 'common-nestjs';
 import { User } from 'common-nestjs';
 import StackService from '../service/stack.service';
 
