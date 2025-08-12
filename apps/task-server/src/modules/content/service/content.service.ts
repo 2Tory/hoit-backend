@@ -156,9 +156,13 @@ export default class ContentService {
       };
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException(
-        '업무 생성 데이터 조회 중 오류가 발생했습니다.',
-      );
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException(
+          '업무 생성 데이터 조회 중 오류가 발생했습니다.',
+        );
+      }
     }
   }
 
@@ -248,7 +252,7 @@ export default class ContentService {
         title: dto?.title,
         createrUid: createrUid,
         createrName: createrName,
-        order: order.order + 1,
+        order: order ? order.order + 1 : 1,
         part: dto?.part,
         division: dto?.division,
       });
@@ -298,7 +302,11 @@ export default class ContentService {
       );
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException('작업 생성에 실패했습니다.');
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException('작업 생성에 실패했습니다.');
+      }
     }
   }
 
@@ -468,7 +476,11 @@ export default class ContentService {
       };
     } catch (error) {
       this.logger.error(error);
-      throw new NotFoundException('업무 조회 중 오류가 발생했습니다.');
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new NotFoundException('업무 조회 중 오류가 발생했습니다.');
+      }
     }
   }
 
@@ -759,9 +771,13 @@ export default class ContentService {
       if (error instanceof NotFoundException) {
         throw error;
       }
-      throw new InternalServerErrorException(
-        '업무 수정 중 오류가 발생했습니다.',
-      );
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException(
+          '업무 수정 중 오류가 발생했습니다.',
+        );
+      }
     }
   }
 
@@ -894,9 +910,13 @@ export default class ContentService {
       });
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException(
-        '이슈 생성 중 오류가 발생했습니다.',
-      );
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException(
+          '이슈 생성 중 오류가 발생했습니다.',
+        );
+      }
     }
   }
 
@@ -1013,9 +1033,13 @@ export default class ContentService {
       };
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException(
-        '이슈 조회 중 오류가 발생했습니다.',
-      );
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException(
+          '이슈 조회 중 오류가 발생했습니다.',
+        );
+      }
     }
   }
 
@@ -1284,9 +1308,13 @@ export default class ContentService {
       });
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException(
-        '이슈 수정 중 오류가 발생했습니다.',
-      );
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException(
+          '이슈 수정 중 오류가 발생했습니다.',
+        );
+      }
     }
   }
 
@@ -1416,9 +1444,13 @@ export default class ContentService {
       };
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException(
-        '업무 목록 조회 중 오류가 발생했습니다.',
-      );
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException(
+          '업무 목록 조회 중 오류가 발생했습니다.',
+        );
+      }
     }
   }
 
@@ -1589,9 +1621,13 @@ export default class ContentService {
       return true;
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException(
-        '콘텐츠 상태 수정 중 오류가 발생했습니다.',
-      );
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException(
+          '콘텐츠 상태 수정 중 오류가 발생했습니다.',
+        );
+      }
     }
   }
 }

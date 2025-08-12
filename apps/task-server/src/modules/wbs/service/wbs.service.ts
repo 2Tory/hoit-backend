@@ -201,9 +201,13 @@ export default class WbsService {
       };
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException(
-        'WBS 생성 중 오류가 발생했습니다.',
-      );
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException(
+          'WBS 생성 중 오류가 발생했습니다.',
+        );
+      }
     }
   }
 
@@ -274,9 +278,13 @@ export default class WbsService {
       };
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException(
-        'WBS 제목 변경 중 오류가 발생했습니다.',
-      );
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException(
+          'WBS 제목 변경 중 오류가 발생했습니다.',
+        );
+      }
     }
   }
 
@@ -352,9 +360,13 @@ export default class WbsService {
       };
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException(
-        'WBS 조회 중 오류가 발생했습니다.',
-      );
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException(
+          'WBS 조회 중 오류가 발생했습니다.',
+        );
+      }
     }
   }
 
@@ -659,9 +671,13 @@ export default class WbsService {
       return wbsData;
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException(
-        'WBS 수정 중 오류가 발생했습니다.',
-      );
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException(
+          'WBS 수정 중 오류가 발생했습니다.',
+        );
+      }
     }
   }
 }

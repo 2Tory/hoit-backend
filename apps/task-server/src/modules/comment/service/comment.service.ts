@@ -162,9 +162,13 @@ export default class CommentService {
       });
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException(
-        '댓글 생성 중 오류가 발생했습니다.',
-      );
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException(
+          '댓글 생성 중 오류가 발생했습니다.',
+        );
+      }
     }
   }
 
@@ -266,9 +270,13 @@ export default class CommentService {
       };
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException(
-        '댓글 목록 조회 중 오류가 발생했습니다.',
-      );
+      if (error.errorCode) {
+        throw error;
+      } else {
+        throw new InternalServerErrorException(
+          '댓글 목록 조회 중 오류가 발생했습니다.',
+        );
+      }
     }
   }
 }
