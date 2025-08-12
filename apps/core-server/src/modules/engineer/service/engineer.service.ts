@@ -130,6 +130,7 @@ export default class EngineerService {
       const proposals = project.engineerProposals
         .filter((p) => filterPerson(p.userId.profileId))
         .map((p) => ({
+          engineerProposal: p.engineerProposalId,
           name: p.userId.name,
           profileId: p.userId.profileId?.profileId,
           part: p.partId.part,
@@ -143,6 +144,7 @@ export default class EngineerService {
       const supports = project.engineerSupports
         .filter((s) => filterPerson(s.userId.profileId))
         .map((s) => ({
+          engineerSupportId: s.engineerSupportId,
           name: s.userId.name,
           profileId: s.userId.profileId?.profileId,
           part: s.partId.part,
