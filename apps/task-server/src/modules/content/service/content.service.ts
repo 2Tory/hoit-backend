@@ -1485,7 +1485,7 @@ export default class ContentService {
     try {
       let content;
       if (dto?.taskId) {
-        const content = await this.contentRepository.findOne({
+        content = await this.contentRepository.findOne({
           where: {
             ticket: {
               ticketId: dto?.taskId,
@@ -1495,7 +1495,7 @@ export default class ContentService {
           },
         });
       } else if (dto?.issueId) {
-        const content = await this.contentRepository.findOne({
+        content = await this.contentRepository.findOne({
           where: {
             issue: {
               issueId: dto?.issueId,
