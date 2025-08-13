@@ -20,7 +20,8 @@ import {
   ProjectPartListInternalResponseDto,
   ProjectResponseDto,
   ProjectSettingUpdateDto,
-  ProjectStatus, RequestProjectSaveDto,
+  ProjectStatus,
+  RequestProjectSaveDto,
   RequestProjectTemporarySaveDto,
   RequestProjectUpdateDto,
   SupportRole,
@@ -916,6 +917,39 @@ export default class ProjectService {
     try {
       const projectMembers = await this.projectRepository.findProjectMemberList(
         dto.projectUid,
+      );
+
+      if (projectMembers.length === 0)
+        throw new NotFoundException(
+          '존재하지 않는 프로젝트 또는 멤버가 없습니다.',
+        );
+      return projectMembers.map((member) => {
+        return {
+          memberUid: member?.projectMembers[0]?.projectMemberUid,
+          name: member?.projectMembers[0]?.userId?.name,
+          profileImage: member?.projectMembers[0]?.userId?.profileImage,
+          partId: member?.projectMembers[0]?.partId?.partId,
+          part: member?.projectMembers[0]?.partId?.part,
+          role: member?.projectMembers[0]?.role,
+          spot: member?.projectMembers[0]?.spot,
+          colorCode: member?.projectMembers[0]?.colorCode,
+        };
+      });
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '프로젝트 멤버 리스트 조회 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  public async findProjectMemberListExternal(
+    user: User,
+    projectUid: string,
+  ): Promise<ProjectMemberListInternalResponseDto[]> {
+    try {
+      const projectMembers = await this.projectRepository.findProjectMemberList(
+        projectUid,
       );
 
       if (projectMembers.length === 0)

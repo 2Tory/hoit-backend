@@ -56,13 +56,13 @@ export default class ProjectMemberController {
 
   @ApiOperation({ summary: '프로젝트 멤버 리스트 조회' })
   @ApiResponse({ type: ProjectMemberListInternalResponseDto, isArray: true })
-  @Get('/:projectId/member')
+  @Get('/:projectUid/member')
   public async getMemberList(
     @GetUser() user: User,
-    dto: ProjectMemberListInternalRequestDto,
+    @Param('projectUid') projectUid: string,
   ): Promise<ProjectMemberListInternalResponseDto[]> {
     return await this.userServiceClient
-      .send('project.find.member.list.internal', { user, dto })
+      .send('project.find.member.list.external', { user, projectUid })
       .toPromise();
   }
 

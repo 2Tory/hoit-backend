@@ -259,6 +259,23 @@ export default class ProjectController {
   }
 
   /**
+   * 프로젝트 멤버 리스트 조회 외부용
+   */
+  @MessagePattern('project.find.member.list.external')
+  public async findProjectMemberListExternal(
+    @Payload()
+      data: {
+      user: User;
+      projectUid: string;
+    },
+  ) {
+    return await this.projectService.findProjectMemberListExternal(
+      data.user,
+      data.projectUid,
+    );
+  }
+
+  /**
    * 프로젝트 멤버 수정
    */
   @MessagePattern('project.update.member.internal')
