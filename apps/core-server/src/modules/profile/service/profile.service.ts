@@ -40,7 +40,6 @@ import ProfileSearchKeywordRepository from '../repository/profile.search.reposit
 import ProfileSearchKeyword from '../domain/profile.search.entity';
 import { ProfileResponseMapper } from '../mapper/profile.response.mapper';
 
-
 @Injectable()
 export default class ProfileService {
   static default: any;
@@ -533,13 +532,14 @@ export default class ProfileService {
   public async findAll(
     user: User,
     paging: RequestPagingDto,
-  ): Promise<{ data: Profile[]; total: number }> {
+  ): Promise<{ data: any[]; total: number }> {
     const [profiles, total] = await this.profileRepository.findAndCount({
       where: {
         isDeleted: false,
         isProfile: true,
       },
       relations: [
+        'userId',
         'profileStacks',
         'profileStacks.stack',
         'awards',
@@ -571,7 +571,11 @@ export default class ProfileService {
 
     const enrichedProfiles = profiles.map((p) => {
       const like = likeCounts.find((lc) => lc.profileId === p.profileId);
-      return Object.assign(p, { likeCount: like?.count ?? 0 });
+      return {
+        ...p,
+        userId: p.userId?.userId,
+        likeCount: like?.count ?? 0,
+      };
     });
 
     return {
@@ -712,7 +716,6 @@ export default class ProfileService {
       );
     }
   }
-
 
   /**
    * 엔지니어 프로필 검색 - 검색어 저장 및 수정
