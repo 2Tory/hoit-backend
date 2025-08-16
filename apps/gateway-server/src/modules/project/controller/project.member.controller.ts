@@ -31,12 +31,15 @@ import {
   ProjectMemberUpdateRequestDto,
   User,
 } from 'common-nestjs';
+import { ProjectUid } from '../../../global/decorators/project/project.uid.detorator';
+import { ProjectUidGuard } from '../../../global/decorators/project/project.uid.guard';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 @ApiTags('Project')
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
 @UseGuards(JwtAccessGuard)
+@UseGuards(ProjectUidGuard)
 @ApiBearerAuth('access-token')
 @Controller({ path: '/project-member', version: '1' })
 export default class ProjectMemberController {
@@ -56,10 +59,10 @@ export default class ProjectMemberController {
 
   @ApiOperation({ summary: '프로젝트 멤버 리스트 조회' })
   @ApiResponse({ type: ProjectMemberListInternalResponseDto, isArray: true })
-  @Get('/:projectUid/member')
+  @Get('/member')
   public async getMemberList(
     @GetUser() user: User,
-    @Param('projectUid') projectUid: string,
+    @ProjectUid() projectUid: string,
   ): Promise<ProjectMemberListInternalResponseDto[]> {
     return await this.userServiceClient
       .send('project.find.member.list.external', { user, projectUid })
