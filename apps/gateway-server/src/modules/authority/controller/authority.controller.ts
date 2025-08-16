@@ -6,6 +6,7 @@ import { ClientProxy } from '@nestjs/microservices';
 // ** Swagger Imports
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiResponse,
   ApiTags,
@@ -19,6 +20,8 @@ import {
   CommonResponse,
   createServerExceptionResponse,
   createUnauthorizedResponse,
+  GetUser,
+  User,
 } from 'common-nestjs';
 
 // ** Dto Imports
@@ -74,16 +77,17 @@ export default class AuthorityController {
 
   /**
    * 프로젝트 권한 수정
+   * @param user 사용자 정보
    * @param request 권한 수정 요청 DTO
    */
   @ApiOperation({ summary: '프로젝트 권한 수정' })
+  @ApiBody({ type: AuthorityUpdateRequestDto })
   @Put('/')
   public async updateAuthority(
-    @Body('request') request: AuthorityUpdateRequestDto,
+    @GetUser() user: User,
+    @Body() request: AuthorityUpdateRequestDto,
   ): Promise<any> {
-    await this.taskServiceClient
-      .send('authority.update', request)
-      .toPromise();
+    await this.taskServiceClient.send('authority.update', request).toPromise();
 
     return CommonResponse.createResponseMessage({
       message: '프로젝트 권한 수정 성공',

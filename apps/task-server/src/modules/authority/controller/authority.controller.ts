@@ -1,16 +1,14 @@
 // ** Nest Imports
 import { Controller } from '@nestjs/common';
-import { MessagePattern } from '@nestjs/microservices';
+import { MessagePattern, Payload } from '@nestjs/microservices';
+
+// ** Swagger Imports
+// ** Utils Imports
+// ** Response Imports
+import { AuthorityUpdateRequestDto } from 'common-nestjs';
 
 // ** Module Imports
 import AuthorityService from '../service/authority.service';
-
-// ** Swagger Imports
-
-// ** Utils Imports
-
-// ** Response Imports
-import { AuthorityUpdateRequestDto } from 'common-nestjs';
 
 @Controller({ path: '/', version: '1' })
 export default class AuthorityController {
@@ -31,7 +29,7 @@ export default class AuthorityController {
    * @returns 권한 목록
    */
   @MessagePattern('authority.find.all')
-  public async getAuthorityList(projectUid: string): Promise<any[]> {
+  public async getAuthorityList(@Payload() projectUid: string): Promise<any[]> {
     return await this.authorityService.getAuthorityList(projectUid);
   }
 
@@ -40,7 +38,12 @@ export default class AuthorityController {
    * @param request 권한 수정 요청 DTO
    */
   @MessagePattern('authority.update')
-  public async updateAuthority(request: AuthorityUpdateRequestDto): Promise<any> {
-    return await this.authorityService.updateAuthority(request.authorityId, request.level);
+  public async updateAuthority(
+    @Payload() request: AuthorityUpdateRequestDto,
+  ): Promise<any> {
+    return await this.authorityService.updateAuthority(
+      request.authorityId,
+      request.level,
+    );
   }
 }

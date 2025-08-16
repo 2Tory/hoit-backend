@@ -14,6 +14,7 @@ import { ClientProxy } from '@nestjs/microservices';
 // ** Swagger Imports
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiQuery,
   ApiResponse,
@@ -26,7 +27,6 @@ import {
   createUnauthorizedResponse,
   GetUser,
   ProjectMemberCreateRequestDto,
-  ProjectMemberListInternalRequestDto,
   ProjectMemberListInternalResponseDto,
   ProjectMemberUpdateRequestDto,
   User,
@@ -67,6 +67,7 @@ export default class ProjectMemberController {
   }
 
   @ApiOperation({ summary: '프로젝트 멤버 수정' })
+  @ApiBody({ type: ProjectMemberUpdateRequestDto })
   @ApiQuery({ name: 'projectId', required: true, type: String })
   @Put('/')
   public async updateProjectMember(
@@ -90,6 +91,7 @@ export default class ProjectMemberController {
   }
 
   @ApiOperation({ summary: '프로젝트 멤버 추가' })
+  @ApiBody({ type: ProjectMemberCreateRequestDto })
   @Post('/')
   public async addProjectMember(
     @GetUser() user: User,
