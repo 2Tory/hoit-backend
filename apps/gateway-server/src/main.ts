@@ -72,7 +72,7 @@ async function bootstrap() {
   app.enableCors({
     origin: NODE_ENV === 'production' ? corsOrigins : '*',
     methods: 'GET, POST, PUT, DELETE, PATCH, OPTIONS',
-    allowedHeaders: 'Authorization,Content-Type',
+    allowedHeaders: 'Authorization,Content-Type,X-Project-Uid',
     credentials: true,
   });
 
