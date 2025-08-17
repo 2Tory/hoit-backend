@@ -124,7 +124,7 @@ export default class UserService {
    */
   public async verifyEmailCode(
     dto: RequestVerifyCodeDto,
-  ): Promise<{ email: string }> {
+  ): Promise<{ email: string; resetToken: string }> {
     const storedCode = await this.redisClient.get(`verify:${dto.email}`);
 
     if (!storedCode) {
@@ -139,29 +139,71 @@ export default class UserService {
 
     await this.redisClient.del(`verify:${dto.email}`);
 
-    return { email: dto.email };
+    //비밀번호 변경에서 사용
+    const resetToken = uuidv4();
+    await this.redisClient.set(
+      `pwdreset:token:${resetToken}`,
+      dto.email,
+      'EX',
+      600,
+    );
+
+    return { email: dto.email, resetToken: resetToken };
   }
 
   /**
    * 비밀번호 변경
    * @description: 유저의 비밀번호를 변경합니다.
    */
-  public async updatePassword(user: User, dto: RequestUserPasswordDto) {
-    const { password, passwordSalts } = await generatePassword(dto.password);
+  public async updatePassword(
+    user: User | undefined,
+    dto: RequestUserPasswordDto,
+  ) {
+    const { password: newPassword, resetToken } = dto;
 
-    const local = await this.accountLocalRepository.findOne({
-      where: {
-        userId: user.userId as any,
-      },
-    });
+    //로그인 사용자
+    if (user?.userId) {
+      const local = await this.accountLocalRepository.findOne({
+        where: { userId: user.userId as any },
+      });
+      if (!local) throw new NotFoundException('로컬 계정을 찾을 수 없습니다.');
 
-    if (!local) throw new NotFoundException('로컬 계정을 찾을 수 없습니다.');
+      const { password, passwordSalts } = await generatePassword(newPassword);
+      local.password = password;
+      local.passwordSalts = passwordSalts;
+      await this.accountLocalRepository.save(local);
 
-    local.password = password;
-    local.passwordSalts = passwordSalts;
-    await this.accountLocalRepository.save(local);
+      return { email: local.email };
+    }
 
-    return { email: local.email };
+    //비로그인 사용자
+    if (resetToken) {
+      const key = `pwdreset:token:${resetToken}`;
+      const email = await this.redisClient.get(key);
+      if (!email) {
+        throw new BadRequestException(
+          '이메일 인증이 필요합니다. (토큰 만료 또는 유효하지 않음)',
+        );
+      }
+
+      const local = await this.accountLocalRepository.findOne({
+        where: { email },
+      });
+      if (!local) throw new NotFoundException('로컬 계정을 찾을 수 없습니다.');
+
+      const { password, passwordSalts } = await generatePassword(newPassword);
+      local.password = password;
+      local.passwordSalts = passwordSalts;
+      await this.accountLocalRepository.save(local);
+
+      await this.redisClient.del(key);
+
+      return { email: local.email };
+    }
+
+    throw new BadRequestException(
+      '로그인 상태이거나, resetToken이 필요합니다.',
+    );
   }
 
   /**
@@ -266,9 +308,7 @@ export default class UserService {
       // 포트포리오 제거
       await this.portfolioHelperService.softDeleteAll(user.userId);
       // 프로필 제거
-      const profileId = await this.profileHelperService.softDelete(
-        user.userId,
-      );
+      const profileId = await this.profileHelperService.softDelete(user.userId);
       // 관심, 차단 제거
       if (profileId !== -1) {
         await this.interactionService.softDeleteMyInteractions(
@@ -279,9 +319,7 @@ export default class UserService {
       }
 
       // 최근검색어 삭제
-      await this.profileHelperService.softDeleteWithUpdateByUserId(
-        user.userId,
-      );
+      await this.profileHelperService.softDeleteWithUpdateByUserId(user.userId);
       await this.projectService.softDeleteWithUpdateByUserId(user.userId);
 
       // 로그인 정보 제거

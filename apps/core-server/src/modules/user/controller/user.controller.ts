@@ -88,11 +88,10 @@ export default class UserController {
    */
   @MessagePattern('user.update.password')
   public async updatePassword(
-    @Payload() data: { user: User; dto: RequestUserPasswordDto },
+    @Payload() data: { user: User | undefined; dto: RequestUserPasswordDto },
   ) {
     return await this.userService.updatePassword(data.user, data.dto);
   }
-
 
   /**
    * 개인정보 수정
