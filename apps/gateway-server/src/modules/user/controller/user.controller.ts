@@ -1,5 +1,14 @@
 // ** Nest Imports
-import { Body, Controller, Delete, Get, Inject, Patch, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 
 // ** Module Imports
 import UserService from '../service/user.service';
@@ -14,7 +23,14 @@ import {
 } from '@nestjs/swagger';
 
 // ** Utils Imports
-import { UserResponse, CommonResponse, RequestUserPasswordDto, RequestUserUpdateDto, RequestUserValidatePasswordDto, User } from 'common-nestjs';
+import {
+  UserResponse,
+  CommonResponse,
+  RequestUserPasswordDto,
+  RequestUserUpdateDto,
+  RequestUserValidatePasswordDto,
+  User,
+} from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
@@ -29,16 +45,16 @@ import { JwtPayload } from 'common-nestjs';
 import { ClientProxy } from '@nestjs/microservices';
 
 @ApiTags('User')
-@ApiBearerAuth('access-token')
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
-@UseGuards(JwtAccessGuard)
 @Controller({ path: '/user', version: '1' })
 export default class UserController {
   constructor(
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
   ) {}
 
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtAccessGuard)
   @Get('/jwtpayload')
   public async findOneJwtpayload(@GetUser() user: JwtPayload): Promise<any> {
     return CommonResponse.createResponse({
@@ -48,6 +64,8 @@ export default class UserController {
     });
   }
 
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtAccessGuard)
   @ApiOperation({ summary: '회원 탈퇴' })
   @ApiResponse(UserResponse.softDeleteUser[200])
   @Delete('/')
@@ -63,6 +81,8 @@ export default class UserController {
     });
   }
 
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtAccessGuard)
   @ApiOperation({ summary: '개인정보 조회' })
   @ApiResponse(UserResponse.findUserInfo[200])
   @ApiResponse(UserResponse.findUserInfo[404])
@@ -79,6 +99,8 @@ export default class UserController {
     });
   }
 
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtAccessGuard)
   @ApiOperation({ summary: '개인정보 수정' })
   @ApiBody({ type: RequestUserUpdateDto })
   @ApiResponse(UserResponse.updateUserInfo[200])
@@ -103,11 +125,9 @@ export default class UserController {
   @ApiBody({ type: RequestUserPasswordDto })
   @ApiResponse(UserResponse.updatePassword[200])
   @ApiResponse(UserResponse.updatePassword[404])
-  @ApiBearerAuth('access-token')
-  @UseGuards(JwtAccessGuard)
   @Patch('/password')
   public async updatePassword(
-    @GetUser() user: User,
+    @GetUser() user: User | undefined,
     @Body() dto: RequestUserPasswordDto,
   ): Promise<any> {
     const response = await this.userServiceClient
@@ -126,6 +146,8 @@ export default class UserController {
     });
   }
 
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtAccessGuard)
   @ApiOperation({ summary: '비밀번호 확인' })
   @ApiBody({ type: RequestUserValidatePasswordDto })
   @ApiResponse(UserResponse.validatePassword[200])

@@ -1,26 +1,13 @@
 // ** Nest Imports
-import {
-  Body,
-  Controller,
-  Inject,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Inject, Post } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import {
-  CommonResponse,
-  RequestGoogleLoginDto,
-} from 'common-nestjs';
+import { CommonResponse, RequestGoogleLoginDto } from 'common-nestjs';
 
 // ** Custom Imports
 import AuthService from '../service/auth.service';
 
 // ** Swagger Imports
-import {
-  ApiBody,
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 // ** Utils Imports
 
@@ -166,11 +153,10 @@ export default class AuthController {
     return CommonResponse.createResponse({
       data: {
         email: verification.email,
-        code: verification.code,
+        token: verification.resetToken,
       },
       message: '인증번호 확인 성공',
       statusCode: 200,
     });
   }
-
 }

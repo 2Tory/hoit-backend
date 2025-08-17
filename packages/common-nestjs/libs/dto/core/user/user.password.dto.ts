@@ -1,5 +1,5 @@
 // ** Swagger Imports
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 // ** Pipe Imports
 import { IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator';
@@ -18,4 +18,12 @@ export class RequestUserPasswordDto {
     },
   )
   password: string;
+
+  @ApiPropertyOptional({
+    example: '6c1b7f86-1c2a-4b4b-9e67-3e2a1d4c0a8f',
+    description: '이메일 인증 성공 시 받은 일회용 token(10분 유효)',
+  })
+  @IsOptional()
+  @IsString()
+  resetToken?: string;
 }
