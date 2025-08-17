@@ -275,24 +275,42 @@ export default class ProjectService {
       order: {
         createdDate: 'DESC',
       },
+      relations: ['parts'],
     });
 
     if (!projects) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
 
-    const result = projects.map((project) => {
-      const dDay = this.calculateDday(project.recruitmentPeriod);
-      const recruitmentStatus = dDay === '마감' ? '모집 완료' : dDay;
+    const result = await Promise.all(
+      projects.map(async (project) => {
+        const memberCount = await this.projectMemberRepository.count({
+          where: {
+            projectId: project.projectId as any,
+            isDeleted: false,
+          },
+        });
+        const dDay = this.calculateDday(project.recruitmentPeriod);
+        const recruitmentStatus = dDay === '마감' ? '모집 완료' : dDay;
 
-      return {
-        projectId: project.projectId,
-        title: project.title,
-        detail: project.detail,
-        createDate: project.createdDate,
-        progressPeriod: project.progressPeriod,
-        recruitmentPeriod: project.recruitmentPeriod,
-        recruitmentStatus,
-      };
-    });
+        return {
+          projectId: project.projectId,
+          title: project.title,
+          detail: project.detail,
+          createDate: project.createdDate,
+          progressPeriod: project.progressPeriod,
+          recruitmentPeriod: project.recruitmentPeriod,
+          recruitmentStatus,
+          status: project.status,
+          startDate: project.startDate,
+          endDate: project.endDate,
+          parts: project.parts.map((p) => ({
+            partId: p.partId,
+            part: p.part,
+            personnel: p.personnel,
+          })),
+          member: memberCount,
+        };
+      }),
+    );
 
     return result;
   }
