@@ -192,6 +192,21 @@ export default class ProjectController {
     });
   }
 
+  @ApiOperation({ summary: 'WBS 프로젝트 리스트 전체 조회' })
+  @ApiResponse({ type: ListProjectResponseDto, isArray: true })
+  @Get('/wbs')
+  public async findAllWbs(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.find.all.wbs', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: 'WBS 프로젝트 리스트 전체 조회 성공',
+      statusCode: 200,
+    });
+  }
+
   @ApiOperation({ summary: '프로젝트 단일 조회' })
   @ApiResponse({ type: ProjectDetailResponse })
   @Get('/:projectId')

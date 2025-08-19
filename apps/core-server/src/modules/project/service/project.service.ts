@@ -369,6 +369,38 @@ export default class ProjectService {
   }
 
   /**
+   * WBS 프로젝트 리스트 조회
+   */
+  public async findAllWbsProjects(user: User) {
+    const projects = await this.projectRepository.find({
+      where: {
+        isDeleted: false,
+      },
+      order: { createdDate: 'DESC' },
+      relations: ['parts'],
+    });
+
+    if (projects.length === 0) {
+      return [];
+    }
+
+    return projects.map((project) => ({
+      projectId: project.projectId,
+      projectUid: project.projectUid,
+      title: project.title,
+      detail: project.detail,
+      startDate: project.startDate,
+      endDate: project.endDate,
+      parts: project.parts.map((p) => ({
+        partId: p.partId,
+        part: p.part,
+      })),
+      progressRate: 0,
+      status: project.status,
+    }));
+  }
+
+  /**
    * 참여중인 프로젝트 리스트  조회
    */
   public async findAllParticipating(user: User) {

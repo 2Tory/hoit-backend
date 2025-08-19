@@ -115,6 +115,14 @@ export default class ProjectController {
   }
 
   /**
+   * WBS 프로젝트 리스트 전체 조회
+   */
+  @MessagePattern('project.find.all.wbs')
+  public async findAllWbs(@Payload() user: User) {
+    return await this.projectService.findAllWbsProjects(user);
+  }
+
+  /**
    * 프로젝트 정보 조회
    */
   @MessagePattern('project.find.one')
