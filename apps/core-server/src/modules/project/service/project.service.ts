@@ -414,6 +414,13 @@ export default class ProjectService {
       relations: ['projectId'],
     });
 
+    const validSupports = supports.filter(
+      (s) => s.projectId && !s.projectId.isDeleted,
+    );
+    const validProposals = proposals.filter(
+      (p) => p.projectId && !p.projectId.isDeleted,
+    );
+
     const projectMap = new Map<
       number,
       {
@@ -424,25 +431,31 @@ export default class ProjectService {
       }
     >();
 
-    supports.forEach((support) => {
-      projectMap.set(support.projectId.projectId, {
-        project: support.projectId,
-        status: support.status,
-        engineerSupportId: support.engineerSupportId,
+    // 지원 정보
+    for (const s of validSupports) {
+      const pid = s.projectId!.projectId;
+      projectMap.set(pid, {
+        project: s.projectId!,
+        status: s.status,
+        engineerSupportId: s.engineerSupportId,
       });
-    });
+    }
 
-    proposals.forEach((proposal) => {
-      projectMap.set(proposal.projectId.projectId, {
-        project: proposal.projectId,
-        status: proposal.proposalStatus,
-        engineerProposalId: proposal.engineerProposalId,
+    // 제안 정보
+    for (const p of validProposals) {
+      const pid = p.projectId!.projectId;
+      projectMap.set(pid, {
+        project: p.projectId!,
+        status: p.proposalStatus,
+        engineerProposalId: p.engineerProposalId,
       });
-    });
+    }
 
     const results = Array.from(projectMap.values()).map(
       ({ project, status, engineerSupportId, engineerProposalId }) => {
-        const dDay = this.calculateDday(project.recruitmentPeriod);
+        const dDay = project.recruitmentPeriod
+          ? this.calculateDday(project.recruitmentPeriod)
+          : '알수없음';
         const recruitmentStatus = dDay === '마감' ? '모집완료' : dDay;
 
         return {
