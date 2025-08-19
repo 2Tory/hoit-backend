@@ -374,6 +374,7 @@ export default class ProjectService {
   public async findAllWbsProjects(user: User) {
     const projects = await this.projectRepository.find({
       where: {
+        userId: Equal(+user.userId),
         isDeleted: false,
       },
       order: { createdDate: 'DESC' },
