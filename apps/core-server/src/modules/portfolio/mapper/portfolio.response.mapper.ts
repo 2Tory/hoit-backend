@@ -63,7 +63,7 @@ export default class PortfolioResponseMapper {
 
     const entityData = {
       ...entity,
-      portfolioImage: mainImage.imageFilePath,
+      portfolioImage: mainImage?.imageFilePath ?? null,
     };
 
     return plainToInstance(PortfolioSimpleDto, entityData, {

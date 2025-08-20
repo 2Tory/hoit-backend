@@ -19,8 +19,6 @@ import PortfolioResponseMapper from '../mapper/portfolio.response.mapper';
 // ** Swagger Imports
 
 // ** Utils Imports
-import { plainToInstance } from 'class-transformer';
-import Portfolio from '../domain/portfolio.entity';
 import PortfolioCommandService from '../service/portfolio.helper.service';
 
 // ** Response Imports
