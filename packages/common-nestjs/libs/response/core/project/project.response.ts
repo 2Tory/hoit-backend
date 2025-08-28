@@ -42,13 +42,28 @@ export const ProjectResponses = {
       message: '프로젝트 수정 성공',
       data: {
         projectId: 1,
+        title: '프로젝트 제목',
         detail: '프로젝트 소개',
         form: '신규',
-        stack: [1, 2, 3],
+        recruitmentPeriod: '2025-10-10T00:00:00.000Z',
+        progressPeriod: '1개월 미만',
+        startDate: '2025-01-01T00:00:00.000Z',
+        endDate: '2025-12-31T00:00:00.000Z',
+        education: '무관',
+        personalHistory: '무관',
+        location: '대한민국 서울특별시',
+        stacks: [
+          {
+            stackId: 1,
+            stack: 'React',
+          },
+        ],
         parts: [
           { part: '프론트엔드', personnel: 2 },
           { part: '백엔드', personnel: 1 },
         ],
+        tags: ['주식', '부동산', '대학'],
+        competencies: ['커뮤니케이션', '재사용 가능한 코드'],
       },
     }),
     403: createErrorResponse({
