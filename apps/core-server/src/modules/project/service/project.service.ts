@@ -28,7 +28,7 @@ import {
   User,
 } from 'common-nestjs';
 import { randomUUID } from 'crypto';
-import { Equal } from 'typeorm';
+import { Equal, In } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
 import EngineerProposalRepository from '../../engineer/repository/engineer-proposal.repository';
 import EngineerSupportRepository from '../../engineer/repository/engineer-support.repository';
@@ -488,90 +488,248 @@ export default class ProjectService {
   @Transactional()
   public async updateProject(user: User, dto: RequestProjectUpdateDto) {
     const project = await this.projectRepository.findOne({
-      where: {
-        projectId: dto.projectId,
-        isDeleted: false,
-      },
+      where: { projectId: dto.projectId, isDeleted: false },
       relations: ['userId'],
     });
-
     if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
-    if (+project.userId.userId !== +user.userId)
+    if (+project.userId.userId !== +user.userId) {
       throw new ForbiddenException('프로젝트를 수정할 권한이 없습니다.');
+    }
 
-    project.detail = dto.detail;
-    project.form = dto.form;
+    if (dto.title !== undefined) project.title = dto.title;
+    if (dto.detail !== undefined) project.detail = dto.detail;
+    if (dto.form !== undefined) project.form = dto.form;
+    if (dto.progressPeriod !== undefined)
+      project.progressPeriod = dto.progressPeriod;
+    if (dto.education !== undefined) project.personalHistory = dto.education;
+    if (dto.personalHistory !== undefined)
+      project.education = dto.personalHistory;
+    if (dto.location !== undefined) project.location = dto.location;
+
+    if (dto.recruitmentPeriod !== undefined) {
+      project.recruitmentPeriod = new Date(dto.recruitmentPeriod);
+    }
+    if (dto.startDate !== undefined) {
+      project.startDate = new Date(dto.startDate);
+    }
+    if (dto.endDate !== undefined) {
+      project.endDate = new Date(dto.endDate);
+    }
+
     await this.projectRepository.save(project);
 
-    if (dto.stackIds?.length) {
-      const existingStacks = await this.projectStackRepository.find({
-        where: {
-          projectId: project.projectId as any,
-        },
+    //스택
+    if (dto.stack !== undefined) {
+      const pid = project.projectId as any;
+
+      //기존 스택 조회
+      const existingRows = await this.projectStackRepository.find({
+        where: { projectId: pid },
         relations: ['stackId'],
       });
+      const existingIds = new Set(existingRows.map((r) => r.stackId.stackId));
 
-      const existingStackIds = new Set(
-        existingStacks.map((s) => s.stackId.stackId),
+      //중복 제거
+      const resolved = await Promise.all(
+        dto.stack.map((s) => this.stackService.findOrSaveStack(s)),
       );
-      const incomingStackIds = new Set(dto.stackIds);
+      const incomingIds = Array.from(new Set(resolved.map((s) => s.stackId)));
 
-      const newStackIds = dto.stackIds.filter(
-        (id) => !existingStackIds.has(id),
-      );
+      const toAddIds = incomingIds.filter((id) => !existingIds.has(id));
+      const toRemoveIds = existingRows
+        .filter((r) => !incomingIds.includes(r.stackId.stackId))
+        .map((r) => r.stackId.stackId);
 
-      if (newStackIds.length) {
-        const inserts = newStackIds.map((stackId) =>
-          this.projectStackRepository.create({
-            projectId: project.projectId as any,
-            stackId: { stackId },
-          }),
+      //제거
+      if (toRemoveIds.length) {
+        await this.projectStackRepository.delete({
+          projectId: pid,
+          stackId: In(toRemoveIds) as any,
+        });
+      }
+
+      //추가
+      if (toAddIds.length) {
+        const toAddStacks = resolved.filter((s) =>
+          toAddIds.includes(s.stackId),
         );
-        await this.projectStackRepository.save(inserts);
+        await this.projectStackRepository.save(
+          toAddStacks.map((stack) =>
+            this.projectStackRepository.create({
+              projectId: project,
+              stackId: stack,
+            }),
+          ),
+        );
       }
     }
 
-    // 기존 파트를 조회하고 personnel 수정 또는 새로 추가
-    const existingParts = await this.projectPartRepository.find({
-      where: {
-        projectId: project.projectId as any,
-      },
-    });
+    //파트
+    if (dto.parts !== undefined) {
+      const pid = project.projectId as any;
 
-    const partMap = new Map(existingParts.map((p) => [p.part, p]));
+      //기존 파트 조회
+      const existingRows = await this.projectPartRepository.find({
+        where: { projectId: pid },
+      });
+      const existingMap = new Map(existingRows.map((r) => [r.part, r]));
 
-    if (dto.parts?.length) {
-      for (const { part, personnel } of dto.parts) {
-        const existing = partMap.get(part);
-        if (existing) {
-          existing.personnel = personnel;
-          await this.projectPartRepository.save(existing);
-        } else {
-          const newPart = this.projectPartRepository.create({
-            part,
-            personnel,
-            projectId: project,
-          });
-          await this.projectPartRepository.save(newPart);
+      //중복 요청 덮어쓰기
+      const incomingMap = new Map(dto.parts.map((p) => [p.part, p.personnel]));
+
+      //신규
+      const toAdd: { part: string; personnel: number }[] = [];
+      //업데이트
+      const toUpdate: typeof existingRows = [];
+      //삭제
+      const toRemove: string[] = [];
+
+      for (const [part, personnel] of incomingMap) {
+        const hit = existingMap.get(part);
+        if (!hit) {
+          toAdd.push({ part, personnel });
+        } else if (hit.personnel !== personnel) {
+          hit.personnel = personnel;
+          toUpdate.push(hit);
         }
       }
+      for (const [part] of existingMap) {
+        if (!incomingMap.has(part)) toRemove.push(part);
+      }
+
+      //삭제
+      if (toRemove.length) {
+        await this.projectPartRepository.delete({
+          projectId: pid,
+          part: In(toRemove),
+        });
+      }
+
+      //수정
+      if (toUpdate.length) {
+        await this.projectPartRepository.save(toUpdate);
+      }
+
+      //추가
+      if (toAdd.length) {
+        await this.projectPartRepository.save(
+          toAdd.map(({ part, personnel }) =>
+            this.projectPartRepository.create({
+              projectId: project,
+              part,
+              personnel,
+            }),
+          ),
+        );
+      }
     }
 
-    const updatedParts = await this.projectPartRepository.find({
-      where: {
-        projectId: project.projectId as any,
-      },
-    });
+    //태그
+    if (dto.tag !== undefined) {
+      const pid = project.projectId as any;
+
+      //요청값 중복 제거
+      const incoming = Array.from(new Set(dto.tag));
+
+      //현재 저장된 태그 조회
+      const existingRows = await this.projectTagRepository.find({
+        where: { projectId: pid },
+      });
+      const existingSet = new Set(existingRows.map((r) => r.tag));
+
+      //차집합
+      const toAdd = incoming.filter((tag) => !existingSet.has(tag));
+      const toRemove = existingRows
+        .filter((r) => !incoming.includes(r.tag))
+        .map((r) => r.tag);
+
+      //빠진 것만 삭제
+      if (toRemove.length) {
+        await this.projectTagRepository.delete({
+          projectId: pid,
+          tag: In(toRemove),
+        });
+      }
+
+      //새로 들어온 것만 추가
+      if (toAdd.length) {
+        await this.projectTagRepository.save(
+          toAdd.map((tag) =>
+            this.projectTagRepository.create({ projectId: project, tag }),
+          ),
+        );
+      }
+    }
+
+    //역량
+    if (dto.competency !== undefined) {
+      const pid = project.projectId as any;
+
+      const incoming = Array.from(new Set(dto.competency));
+      const existingRows = await this.projectCompetencyRepository.find({
+        where: { projectId: pid },
+      });
+      const existingSet = new Set(existingRows.map((r) => r.competency));
+
+      const toAdd = incoming.filter((c) => !existingSet.has(c));
+      const toRemove = existingRows
+        .filter((r) => !incoming.includes(r.competency))
+        .map((r) => r.competency);
+
+      if (toRemove.length) {
+        await this.projectCompetencyRepository.delete({
+          projectId: pid,
+          competency: In(toRemove),
+        });
+      }
+      if (toAdd.length) {
+        await this.projectCompetencyRepository.save(
+          toAdd.map((c) =>
+            this.projectCompetencyRepository.create({
+              projectId: project,
+              competency: c,
+            }),
+          ),
+        );
+      }
+    }
+
+    //최신 상태 반환
+    const [parts, stacks, tags, comps] = await Promise.all([
+      this.projectPartRepository.find({
+        where: { projectId: project.projectId as any },
+      }),
+      this.projectStackRepository.find({
+        where: { projectId: project.projectId as any },
+        relations: ['stackId'],
+      }),
+      this.projectTagRepository.find({
+        where: { projectId: project.projectId as any },
+      }),
+      this.projectCompetencyRepository.find({
+        where: { projectId: project.projectId as any },
+      }),
+    ]);
 
     return {
       projectId: project.projectId,
+      title: project.title,
       detail: project.detail,
       form: project.form,
-      stack: dto.stackIds,
-      parts: updatedParts.map((p) => ({
-        part: p.part,
-        personnel: p.personnel,
+      recruitmentPeriod: project.recruitmentPeriod,
+      progressPeriod: project.progressPeriod,
+      startDate: project.startDate,
+      endDate: project.endDate,
+      education: project.education,
+      personalHistory: project.personalHistory,
+      location: project.location,
+      stacks: stacks.map((s) => ({
+        stackId: s.stackId.stackId,
+        stack: s.stackId.stack,
       })),
+      parts: parts.map((p) => ({ part: p.part, personnel: p.personnel })),
+      tags: tags.map((t) => t.tag),
+      competencies: comps.map((c) => c.competency),
     };
   }
 
