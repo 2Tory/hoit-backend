@@ -574,6 +574,7 @@ export default class ProfileService {
       return {
         ...p,
         userId: p.userId?.userId,
+        name: p.userId?.name,
         likeCount: like?.count ?? 0,
       };
     });
