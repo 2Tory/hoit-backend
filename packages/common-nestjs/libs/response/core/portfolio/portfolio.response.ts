@@ -197,8 +197,16 @@ export const PortfolioResponse = {
         ],
         stacks: [{ portfolioStackId: 8, stackId: 1, stack: 'React' }],
         portfolioImages: [
-          { portfolioImageId: 1, imageFileName: '이미지/파일 명' },
-          { portfolioImageId: 8, imageFileName: '이미지/파일 명' },
+          {
+            portfolioImageId: 1,
+            imageFileName: '이미지/파일 명',
+            imageFilePath: 'https://minio.com/portfolio/images/aaa.img',
+          },
+          {
+            portfolioImageId: 8,
+            imageFileName: '이미지/파일 명',
+            imageFilePath: 'https://minio.com/portfolio/images/aaa.img',
+          },
         ],
         urls: [
           { portfolioUrlId: 1, urlName: 'url 명', urlPath: 'www.github.com' },

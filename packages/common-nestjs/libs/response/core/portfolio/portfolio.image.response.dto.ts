@@ -30,7 +30,7 @@ export class PortfolioImageResponseDto {
   @Length(1, 255, {
     message: '이미지/파일 경로는 255자 이내여야 합니다.',
   })
-  @IsOptional()
+  @Expose()
   @IsString()
   imageFilePath: string;
 }

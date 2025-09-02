@@ -50,7 +50,13 @@ export default class PortfolioResponseMapper {
       })) ?? [],
       { excludeExtraneousValues: true }
     );
-    dto.portfolioImages = plainToInstance(PortfolioImageResponseDto, entity.portfolioImages ?? [], { excludeExtraneousValues: true });
+    dto.portfolioImages =
+      entity.portfolioImages?.map((img) => ({
+        portfolioImageId: img.portfolioImageId,
+        imageFileName: img.imageFileName,
+        imageFilePath: img.imageFilePath,
+      })) ?? [];
+
     dto.urls = plainToInstance(PortfolioUrlResponseDto, entity.portfolioUrls ?? [], { excludeExtraneousValues: true });
     return dto
   }
