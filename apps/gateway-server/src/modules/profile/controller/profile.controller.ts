@@ -169,25 +169,9 @@ export default class ProfileController {
     });
   }
 
-  @ApiOperation({ summary: 'Engineer 프로필 정보 단일 조회' })
-  @ApiResponse({ type: ProfileResponseDto })
-  @Get('/:profileId')
-  public async findOne(
-    @GetUser() user: User,
-    @Param('profileId') profileId: number,
-  ): Promise<any> {
-    const data = await this.userServiceClient
-      .send('profile.find.one', { user, profileId })
-      .toPromise();
-
-    return CommonResponse.createResponse({
-      data,
-      message: 'Engineer 프로필 정보 단일 조회 성공',
-      statusCode: 200,
-    });
-  }
-
   @ApiOperation({ summary: '내 프로필 정보 조회' })
+  @ApiResponse(ProfileResponse.findOneProfile[200])
+  @ApiResponse(ProfileResponse.findOneProfile[404])
   @Get('/me')
   public async findMe(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -211,6 +195,24 @@ export default class ProfileController {
     return CommonResponse.createResponse({
       data,
       message: '내 프로필 스펙 요약 정보 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: 'Engineer 프로필 정보 단일 조회' })
+  @ApiResponse({ type: ProfileResponseDto })
+  @Get('/:profileId')
+  public async findOne(
+    @GetUser() user: User,
+    @Param('profileId') profileId: number,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('profile.find.one', { user, profileId })
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: 'Engineer 프로필 정보 단일 조회 성공',
       statusCode: 200,
     });
   }

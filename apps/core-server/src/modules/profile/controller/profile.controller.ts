@@ -109,7 +109,9 @@ export default class ProfileController {
    * 내 프로필 정보 조회
    */
   @MessagePattern('profile.find.one.me')
-  public async findMe(user: User) {}
+  public async findMe(user: User) {
+    return await this.profileService.findOneMe(user);
+  }
 
   /**
    * 내 프로필 스펙 요약 정보 조회

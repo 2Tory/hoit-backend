@@ -100,7 +100,7 @@ export default class ProfileService {
       const existingProfile = await this.profileRepository.findOneByUserId(
         user.userId,
       );
-
+      console.log(existingProfile);
       if (existingProfile) {
         throw new ConflictException('이미 프로필이 존재합니다.');
       }
@@ -583,6 +583,41 @@ export default class ProfileService {
       data: enrichedProfiles,
       total,
     };
+  }
+
+  /**
+   * 내 프로필 조회
+   * @description: 내 프로필 정보를 조회합니다.
+   */
+  public async findOneMe(user: User): Promise<Profile> {
+    const profile = await this.profileRepository.findOne({
+      where: {
+        isDeleted: false,
+        isProfile: true,
+        userId: Equal(user.userId)
+      },
+      relations: [
+        'profileStacks',
+        'profileStacks.stack',
+        'awards',
+        'certificates',
+        'profileUrls',
+        'profilePositions',
+        'careers',
+        'activityHistories',
+        'interested',
+        'userId',
+      ],
+    });
+    if (!profile) {
+      throw new NotFoundException(
+        '프로필이 존재하지 않습니다.',
+      );
+    }
+    const { userId, name, birth } = profile.userId;
+    profile.userId = { userId, name, birth } as any;
+
+    return profile;
   }
 
   /**
