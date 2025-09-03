@@ -614,8 +614,8 @@ export default class ProfileService {
         '프로필이 존재하지 않습니다.',
       );
     }
-    const { userId, name, birth } = profile.userId;
-    profile.userId = { userId, name, birth } as any;
+    const { userId, name, birth, phoneNumber } = profile.userId;
+    profile.userId = { userId, name, birth, phoneNumber } as any;
 
     return profile;
   }
