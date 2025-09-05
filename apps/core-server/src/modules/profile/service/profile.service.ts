@@ -115,14 +115,26 @@ export default class ProfileService {
       const existingProfile = await this.profileRepository.findOneByUserId(
         user.userId,
       );
-      console.log(existingProfile);
-      if (existingProfile) {
+
+      // 미완성 프로필인지 확인
+      const isImageOnly =
+        !!existingProfile?.profileImage &&
+        (!existingProfile?.profileTitle ||
+          existingProfile.profileTitle.trim() === '') &&
+        (!existingProfile?.detail || existingProfile.detail.trim() === '');
+
+      // 기존 프로필 완성본이 있는경우
+      if (existingProfile && !isImageOnly) {
         throw new ConflictException('이미 프로필이 존재합니다.');
       }
 
-      // 프로필 저장
-      const profileInfo = this.mapper.toEntityFromSaveProfile(user, dto);
-      const profile = await this.profileRepository.save(profileInfo);
+      const profile = existingProfile
+        ? await this.profileRepository.save(
+            this.mapper.toEntityFromUpdateImageOnly(existingProfile, dto), // 업데이트
+          )
+        : await this.profileRepository.save(
+            this.mapper.toEntityFromSaveProfile(user, dto), // 신규
+          );
 
       // 포지션 저장
       for (const position of dto.addPositions ?? []) {

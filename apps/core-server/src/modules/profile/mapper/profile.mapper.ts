@@ -30,6 +30,22 @@ import Stack from '../../stack/domain/stack.entity';
 import ProfileSearchKeyword from '../domain/profile.search.entity';
 
 export class ProfileMapper {
+  public toEntityFromUpdateImageOnly(
+    profile: Profile,
+    dto: RequestProfileSaveDto,
+  ): Profile {
+    return new Profile({
+      profileId: profile.profileId,
+      userId: profile.userId,
+      profileTitle: dto.profileTitle,
+      profileImage: dto.profileImage ?? profile.profileImage,
+      status: dto.status,
+      detail: dto.detail,
+      video: dto.video,
+      badge: dto.careers && dto.careers.length > 0,
+    });
+  }
+
   public toEntityFromSaveProfile(
     user: User,
     dto: RequestProfileSaveDto,
@@ -236,7 +252,10 @@ export class ProfileMapper {
     });
   }
 
-  public toEntityFromKeyword(userId: number, keyword: string): ProfileSearchKeyword {
-    return plainToInstance(ProfileSearchKeyword, {userId, keyword})
+  public toEntityFromKeyword(
+    userId: number,
+    keyword: string,
+  ): ProfileSearchKeyword {
+    return plainToInstance(ProfileSearchKeyword, { userId, keyword });
   }
 }
