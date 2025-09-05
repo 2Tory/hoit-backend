@@ -478,7 +478,7 @@ export default class ProfileService {
         await this.profileUrlRepository.save(url);
       }
 
-      return await this.findOne(user);
+      return await this.profileRepository.findOneByUserId(user.userId);
     } catch (error) {
       this.logger.error(error.stack);
       if (
