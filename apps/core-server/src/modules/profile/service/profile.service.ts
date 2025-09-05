@@ -4,6 +4,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
   ProfileSearchKeywordDto,
+  ProfileStatus,
   RequestPagingDto,
   RequestProfileImageDto,
   RequestProfileUpdateDto,
@@ -76,14 +77,28 @@ export default class ProfileService {
   ): Promise<{ profileImage: string }> {
     const profile = await this.profileRepository.findOneByUserId(user.userId);
 
-    if (!profile) {
-      throw new NotFoundException('프로필이 존재하지 않습니다.');
+    // 프로필이 등록되어 있는 경우
+    if (profile) {
+      await this.profileRepository.update(profile.profileId, {
+        profileImage: dto.profileImage,
+      });
+      return { profileImage: dto.profileImage };
     }
 
-    profile.profileImage = dto.profileImage;
-    await this.profileRepository.save(profile);
+    // 프로필 등록이 안된경우 빈값 등록
+    const created = this.profileRepository.create({
+      userId: user as any,
+      profileImage: dto.profileImage,
+      profileTitle: '',
+      detail: '',
+      status: [] as ProfileStatus[],
+      isProfile: false,
+      badge: false,
+      isDeleted: false,
+    });
+    await this.profileRepository.save(created);
 
-    return { profileImage: profile.profileImage };
+    return { profileImage: created.profileImage };
   }
 
   /**
@@ -594,7 +609,7 @@ export default class ProfileService {
       where: {
         isDeleted: false,
         isProfile: true,
-        userId: Equal(user.userId)
+        userId: Equal(user.userId),
       },
       relations: [
         'profileStacks',
@@ -610,9 +625,7 @@ export default class ProfileService {
       ],
     });
     if (!profile) {
-      throw new NotFoundException(
-        '프로필이 존재하지 않습니다.',
-      );
+      throw new NotFoundException('프로필이 존재하지 않습니다.');
     }
     const { userId, name, birth, phoneNumber } = profile.userId;
     profile.userId = { userId, name, birth, phoneNumber } as any;
