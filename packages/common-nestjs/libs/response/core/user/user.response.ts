@@ -72,6 +72,7 @@ export const UserResponse = {
         birth: '2002-01-11',
         country: 'Republic of Korea, Seoul',
         gender: '남성',
+        profileImage: 'https://minio.admin.com/bucket/aaa.jpg',
       },
     }),
     404: createErrorResponse({
