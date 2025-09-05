@@ -51,3 +51,12 @@ export class UserResponseDto extends ResponseDto {
   })
   data: UserInfoDto;
 }
+
+// ** GET : /api/v1/user
+export class UserResponseDto extends ResponseDto {
+  @ApiProperty({
+    type: UserInfoDto,
+    description: '응답 데이터',
+  })
+  data: UserInfoDto;
+}

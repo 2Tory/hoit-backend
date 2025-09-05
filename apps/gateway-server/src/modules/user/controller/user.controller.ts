@@ -54,8 +54,11 @@ export default class UserController {
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
   ) {}
 
+<<<<<<< HEAD
   @ApiBearerAuth('access-token')
   @UseGuards(JwtAccessGuard)
+=======
+>>>>>>> 69836548e95177879694e6f048a7d25ba3a62a1d
   @Get('/jwtpayload')
   public async findOneJwtpayload(@GetUser() user: JwtPayload): Promise<any> {
     return CommonResponse.createResponse({
@@ -82,11 +85,15 @@ export default class UserController {
     });
   }
 
+<<<<<<< HEAD
   @ApiBearerAuth('access-token')
   @UseGuards(JwtAccessGuard)
   @ApiOperation({ summary: '개인정보 조회' })
   @ApiResponse(UserResponse.findUserInfo[200])
   @ApiResponse(UserResponse.findUserInfo[404])
+=======
+  @ApiOperation({ summary: '개인정보 조회' })
+>>>>>>> 69836548e95177879694e6f048a7d25ba3a62a1d
   @Get('/')
   public async findOne(@GetUser() user: User): Promise<any> {
     const data = await this.userServiceClient
@@ -95,13 +102,20 @@ export default class UserController {
 
     return CommonResponse.createResponse({
       data,
+<<<<<<< HEAD
       message: '개인정보 조회 성공',
+=======
+      message: '개인정보 성공',
+>>>>>>> 69836548e95177879694e6f048a7d25ba3a62a1d
       statusCode: 200,
     });
   }
 
+<<<<<<< HEAD
   @ApiBearerAuth('access-token')
   @UseGuards(JwtAccessGuard)
+=======
+>>>>>>> 69836548e95177879694e6f048a7d25ba3a62a1d
   @ApiOperation({ summary: '개인정보 수정' })
   @ApiBody({ type: RequestUserUpdateDto })
   @ApiResponse(UserResponse.updateUserInfo[200])
