@@ -17,6 +17,7 @@ import {
   RequestGoogleLoginDto,
   UserInfoDto,
   UserInternalResponseDto,
+  UserSpecDto,
 } from 'common-nestjs';
 import { RequestUserSaveDto } from 'common-nestjs';
 import { RequestUserUpdateDto } from 'common-nestjs';
@@ -145,6 +146,14 @@ export default class UserController {
   @MessagePattern('user.find.one')
   public async findOne(user: User): Promise<UserInfoDto> {
     return await this.userService.findOne(user);
+  }
+
+  /**
+   * 유저 스펙 조회
+   */
+  @MessagePattern('user.spec')
+  public async findOneSpec(@Payload() user: User): Promise<UserSpecDto> {
+    return await this.userService.findOneSpec(user);
   }
 
   /**

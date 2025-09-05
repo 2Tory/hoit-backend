@@ -117,6 +117,7 @@ export * from './libs/response/auth/auth.response.dto';
 export * from './libs/response/auth/auth.response';
 
 export * from './libs/response/core/user/user.response.dto';
+export * from './libs/response/core/user/user.spec.response.dto';
 export * from './libs/response/core/user/user.response';
 
 export * from './libs/response/core/chat/chat.info.response.dto';
@@ -146,7 +147,7 @@ export * from './libs/response/core/portfolio/portfolio.response.dto';
 export * from './libs/response/core/portfolio/portfolio.list.response.dto';
 export * from './libs/response/core/portfolio/portfolio.stack.response.dto';
 export * from './libs/response/core/portfolio/portfolio.url.response.dto';
-export * from './libs/response/core/portfolio/portfolio.response'
+export * from './libs/response/core/portfolio/portfolio.response';
 
 export * from './libs/response/core/engineer/engineer.response';
 

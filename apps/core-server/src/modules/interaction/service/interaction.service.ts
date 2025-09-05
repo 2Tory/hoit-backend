@@ -55,6 +55,37 @@ export default class InteractionService {
   private responseMapper = new InteractionResponseMapper();
 
   /**
+   * 내가 등록한 관심(프로필+프로젝트) 총 개수
+   */
+  public async countMyLikes(userId: number): Promise<number> {
+    try {
+      const [profileLikes, projectLikes] = await Promise.all([
+        this.likeRepository.count({
+          where: {
+            userId: Equal(userId),
+            targetType: TargetType.PROFILE,
+            isDeleted: false,
+          },
+        }),
+        this.likeRepository.count({
+          where: {
+            userId: Equal(userId),
+            targetType: TargetType.PROJECT,
+            isDeleted: false,
+          },
+        }),
+      ]);
+
+      return profileLikes + projectLikes;
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '관심(좋아요) 개수 조회 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
    * Engineer 프로필 관심 등록
    */
   @Transactional()

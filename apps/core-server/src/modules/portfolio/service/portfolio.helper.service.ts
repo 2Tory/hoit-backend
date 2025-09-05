@@ -30,6 +30,22 @@ export default class PortfolioHelperService {
 
   private logger = new Logger(PortfolioHelperService.name);
 
+  /**
+   * 포트폴리오 개수 조회
+   * @description: 유저 포트폴리오 개수를 조회합니다.
+   */
+  public async countByUserId(userId: number): Promise<number> {
+    try {
+      return await this.portfolioRepository.count({
+        where: { userId: Equal(userId), isDeleted: false },
+      });
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        '포트폴리오 개수 조회 중 문제가 발생했습니다',
+      );
+    }
+  }
 
   /**
    * 포트폴리오 soft 삭제
