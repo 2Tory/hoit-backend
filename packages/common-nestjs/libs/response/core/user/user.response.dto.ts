@@ -33,6 +33,14 @@ export class UserInfoDto {
   @Expose()
   @ApiProperty({ example: 'MALE', description: '성별 (MALE, FEMALE)' })
   gender: GenderType;
+
+  @Expose()
+  @ApiProperty({
+    example: 'https://minio.com/profile/images/aaa.img',
+    description: '프로필 이미지 URL',
+    nullable: true,
+  })
+  profileImage?: string | null;
 }
 
 // ** GET : /api/v1/user

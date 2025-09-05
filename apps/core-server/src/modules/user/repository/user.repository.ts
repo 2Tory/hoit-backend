@@ -11,7 +11,7 @@ export default class UserRepository extends Repository<User> {
   public async findOneWithLoginType(userId: number): Promise<User> {
     return await this.findOne({
       where: { userId, isDeleted: false },
-      relations: ['accountLocal', 'accountGoogle'],
+      relations: ['accountLocal', 'accountGoogle', 'profileId'],
     });
   }
 
