@@ -12,6 +12,8 @@ import { UserMapper } from '../mapper/user.mapper';
 
 // ** Utils Imports
 import {
+  CareerDto,
+  EmploymentStatus,
   generatePassword,
   InternalServerErrorException,
   RequestGoogleLoginDto,
@@ -21,8 +23,13 @@ import {
   RequestUserUpdateDto,
   RequestUserValidatePasswordDto,
   RequestVerifyCodeDto,
+  SpecDto,
+  StackDto,
+  TabsDto,
   UserInfoDto,
   UserInternalResponseDto,
+  UserSpecDto,
+  UserSpecResponseDto,
 } from 'common-nestjs';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -385,6 +392,100 @@ export default class UserService {
     if (!userInfo) throw new NotFoundException('유저 정보가 없습니다.');
 
     return userInfo;
+  }
+
+  /**
+   * 유저 스펙 조회
+   * @description: 마이페이지에 사용하는 유저 스펙을 조회합니다.
+   */
+  public async findOneSpec(user: User): Promise<UserSpecDto> {
+    const [profile, portfolioCount, likeCount] = await Promise.all([
+      this.profileHelperService.findOneProfile(user.userId),
+      this.portfolioHelperService.countByUserId(user.userId),
+      this.interactionService.countMyLikes(user.userId),
+    ]);
+
+    // 프로필 존재여부, 필드(제목,소개) 채움 여부로 확인
+    const isProfileCompleted = (p?: {
+      profileTitle?: string;
+      detail?: string;
+    }) =>
+      !!p &&
+      typeof p.profileTitle === 'string' &&
+      p.profileTitle.trim().length > 0 &&
+      typeof p.detail === 'string' &&
+      p.detail.trim().length > 0;
+
+    const profileState = isProfileCompleted(profile);
+
+    const tabs: TabsDto = {
+      profileState,
+      portfolioCount,
+      likeCount,
+    };
+
+    if (!profileState) {
+      return {
+        tabs,
+        spec: null,
+      };
+    }
+
+    // 포지션, 스택, 커리어
+    const [positions, stacks, careers] = await Promise.all([
+      this.profileHelperService.findPositionsByProfileId(profile.profileId),
+      this.profileHelperService.findStacksByProfileId(profile.profileId),
+      this.profileHelperService.findCareersByProfileId(profile.profileId),
+    ]);
+
+    // 현재 재직 회사
+    const employed =
+      careers.find((c) => c.status === EmploymentStatus.MPLOYED) ?? null;
+    const company = employed?.company ?? null;
+
+    // 경력(년,월) 합산 계산
+    const toYm = (ym?: string) => {
+      if (!ym) return undefined;
+      const [y, m] = ym.split('-').map((v) => parseInt(v, 10));
+      if (!Number.isFinite(y) || !Number.isFinite(m)) return undefined;
+      return new Date(y, m - 1, 1);
+    };
+
+    // 달 수 차이
+    const diffMonths = (a: Date, b: Date) =>
+      (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
+
+    const now = new Date();
+
+    // 재직중이면 end = now, 그렇지 않으면 endCareer 사용
+    const totalMonths = careers
+      .map((c) => {
+        const start = toYm(c.startCareer);
+        if (!start) return 0;
+
+        const end =
+          c.status === EmploymentStatus.MPLOYED
+            ? now
+            : toYm(c.endCareer) ?? now;
+
+        const months = diffMonths(start, end);
+        return months > 0 ? months : 0;
+      })
+      .reduce((a, b) => a + b, 0);
+
+    const career = {
+      years: Math.floor(totalMonths / 12),
+      months: totalMonths % 12,
+    };
+
+    const spec: SpecDto = {
+      company,
+      career,
+      positions,
+      stacks,
+    };
+
+    return { tabs, spec };
   }
 
   /**

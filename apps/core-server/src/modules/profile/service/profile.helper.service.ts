@@ -1,4 +1,8 @@
-import { InternalServerErrorException, NotFoundException } from 'common-nestjs';
+import {
+  InternalServerErrorException,
+  NotFoundException,
+  ProfileLevel,
+} from 'common-nestjs';
 // ** Nest Imports
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 
@@ -22,6 +26,8 @@ import { Transactional } from 'typeorm-transactional';
 import ProfileSearchKeywordRepository from '../repository/profile.search.repository';
 import { ProfileResponseMapper } from '../mapper/profile.response.mapper';
 import Profile from '../domain/profile.entity';
+import { Equal } from 'typeorm';
+import Career from '../domain/career.entity';
 
 @Injectable()
 export default class ProfileHelperService {
@@ -110,5 +116,57 @@ export default class ProfileHelperService {
    */
   public async findOneProfile(userId: number): Promise<Profile> {
     return await this.profileRepository.findOneByUserId(userId);
+  }
+
+  /**
+   * 프로필 아이디로 포지션 조회
+   * @describe 프로필 포지션 조회
+   */
+  public async findPositionsByProfileId(profileId: number): Promise<string[]> {
+    const rows = await this.profilePositionRepository.find({
+      where: {
+        profileId: Equal(profileId),
+        isDeleted: false,
+      },
+      select: ['position'],
+      order: { createdDate: 'ASC' },
+    });
+    return rows.map((r) => r.position);
+  }
+
+  /**
+   * 프로필 아이디 스택 조회
+   * @describe 프로필 스택 조회
+   */
+  public async findStacksByProfileId(
+    profileId: number,
+  ): Promise<{ stack: string; level: ProfileLevel }[]> {
+    const stacks = await this.profileStackRepository.find({
+      where: {
+        profileId: Equal(profileId),
+        isDeleted: false,
+      },
+      relations: ['stack'],
+      order: { createdDate: 'ASC' },
+    });
+    return stacks.map((r) => ({
+      stack: r.stack!.stack,
+      level: r.level,
+    }));
+  }
+
+  /**
+   * 프로필 아이디 커리어 조회
+   * @describe 프로필 커리어 조회
+   */
+  public async findCareersByProfileId(profileId: number): Promise<Career[]> {
+    return this.careerRepository.find({
+      where: {
+        profile: Equal(profileId),
+        isDeleted: false,
+      },
+      select: ['careerId', 'company', 'startCareer', 'endCareer', 'status'],
+      order: { startCareer: 'ASC' },
+    });
   }
 }

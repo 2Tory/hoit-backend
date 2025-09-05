@@ -30,6 +30,7 @@ import {
   RequestUserUpdateDto,
   RequestUserValidatePasswordDto,
   User,
+  UserSpecResponseDto,
 } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
@@ -117,6 +118,23 @@ export default class UserController {
     return CommonResponse.createResponse({
       data,
       message: '개인정보 수정 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtAccessGuard)
+  @ApiOperation({ summary: '유저 스펙 조회' })
+  @ApiResponse({ type: UserSpecResponseDto })
+  @Get('/spec')
+  public async findOneSpec(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('user.spec', user)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '유저 스펙 조회 성공',
       statusCode: 200,
     });
   }

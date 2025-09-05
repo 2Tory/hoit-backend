@@ -1,4 +1,8 @@
-import { createErrorResponse, createMessageResponse, createResponse } from '../../common';
+import {
+  createErrorResponse,
+  createMessageResponse,
+  createResponse,
+} from '../../common';
 
 export const UserResponse = {
   softDeleteUser: {
