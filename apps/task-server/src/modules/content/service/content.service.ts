@@ -1352,6 +1352,15 @@ export default class ContentService {
       throw new NotFoundException('멤버를 찾을 수 없습니다.');
     }
 
+    const memberList = await this.userServiceClient
+      .send('project.find.member.list.internal', {
+        user,
+        dto: {
+          projectUid: dto?.projectUid,
+        },
+      })
+      .toPromise();
+
     try {
       const tasks = await this.ticketRepository.find({
         where: {
@@ -1398,6 +1407,9 @@ export default class ContentService {
           division: task.division,
           content: content.detail,
           workerName: content.workerName ?? null,
+          workerProfileImage:
+            memberList.find((member) => member.memberUid === content.workerUid)
+              ?.profileImage ?? null,
           endDate: content.endDate ?? null,
           level: content.level ?? null,
           priority: content.priority ?? null,
@@ -1425,11 +1437,15 @@ export default class ContentService {
 
         return {
           issueId: issue?.issueId,
+          issueTitle: content?.title,
           title: task?.title,
           part: task?.part,
           division: task?.division,
           content: content.detail,
           workerName: content?.workerName ?? null,
+          workerProfileImage:
+            memberList.find((member) => member.memberUid === content.workerUid)
+              ?.profileImage ?? null,
           level: content?.level ?? null,
           priority: content?.priority ?? null,
           status: content?.status,
@@ -1525,6 +1541,7 @@ export default class ContentService {
             projectUid: dto?.projectUid,
             isDeleted: false,
           },
+          relations: ['ticket'],
         });
       } else if (dto?.issueId) {
         content = await this.contentRepository.findOne({
@@ -1535,6 +1552,7 @@ export default class ContentService {
             projectUid: dto?.projectUid,
             isDeleted: false,
           },
+          relations: ['issue'],
         });
       }
 
@@ -1551,10 +1569,6 @@ export default class ContentService {
           throw new ForbiddenException('권한이 없습니다.');
         }
       }
-
-      content.status = dto?.status;
-
-      await this.contentRepository.save(content);
 
       // 수정 기록 생성
       let fastHistory = await this.historyRepository.findOne({
@@ -1617,6 +1631,10 @@ export default class ContentService {
           detail: `'${content?.title}'의 상태가 [${content?.status}] -> [${dto?.status}]로 변경되었습니다.`,
         });
       }
+
+      content.status = dto?.status;
+
+      await this.contentRepository.save(content);
 
       return true;
     } catch (error) {

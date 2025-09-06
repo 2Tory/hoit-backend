@@ -42,6 +42,12 @@ export class TaskListDto {
   workerName: string | null;
 
   @ApiProperty({
+    description: '업무 담당자 프로필 이미지',
+    example: 'https://example.com/profile.jpg',
+  })
+  workerProfileImage: string | null;
+
+  @ApiProperty({
     description: '업무 종료일',
     example: '2025-01-01',
   })
@@ -86,6 +92,12 @@ export class IssueListDataDto {
   title: string;
 
   @ApiProperty({
+    description: '이슈명',
+    example: '이슈명',
+  })
+  issueTitle: string;
+
+  @ApiProperty({
     description: 'part',
     example: 'part',
   })
@@ -108,6 +120,12 @@ export class IssueListDataDto {
     example: '담당자',
   })
   workerName: string | null;
+
+  @ApiProperty({
+    description: '이슈 담당자 프로필 이미지',
+    example: 'https://example.com/profile.jpg',
+  })
+  workerProfileImage: string | null;
 
   @ApiProperty({
     description: '이슈 난이도',
