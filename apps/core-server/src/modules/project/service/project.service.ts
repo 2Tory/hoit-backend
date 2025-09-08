@@ -385,20 +385,38 @@ export default class ProjectService {
       return [];
     }
 
-    return projects.map((project) => ({
-      projectId: project.projectId,
-      projectUid: project.projectUid,
-      title: project.title,
-      detail: project.detail,
-      startDate: project.startDate,
-      endDate: project.endDate,
-      parts: project.parts.map((p) => ({
-        partId: p.partId,
-        part: p.part,
-      })),
-      progressRate: 0,
-      status: project.status,
-    }));
+    return projects.map(async (project) => {
+      const projectMembers =
+        await this.projectMemberRepository.findAllProjectMembers(
+          project.projectId,
+        );
+
+      return {
+        projectId: project.projectId,
+        projectUid: project.projectUid,
+        title: project.title,
+        detail: project.detail,
+        startDate: project.startDate,
+        endDate: project.endDate,
+        parts: project.parts.map((p) => ({
+          partId: p.partId,
+          part: p.part,
+        })),
+        progressRate: 0,
+        status: project.status,
+        totalMembers: projectMembers.length,
+        members: projectMembers.map((member) => ({
+          name: member.userId?.name ?? null,
+          part: member.partId?.part ?? null,
+          role: member.role,
+          spot: member.spot,
+        })),
+        membersByPart: project.parts.map((part) => ({
+          part: part.part,
+          memberCount: projectMembers.filter((member) => member.partId?.part === part.part).length,
+        })),
+      };
+    });
   }
 
   /**
