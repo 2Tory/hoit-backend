@@ -405,6 +405,41 @@ export default class PortfolioService {
   }
 
   /**
+   * 다른 유저의 포트폴리오 전체 조회
+   * @description: 본인이면 항상 허용, 타인이면 isPortfolio=true일 때만 허용
+   */
+  public async findListByUser(
+    user: User,
+    targetUserId: number,
+  ): Promise<PortfolioListDto> {
+    const own = +user.userId === +targetUserId;
+
+    const targetUserInfo = await this.userService.findOneIsPortfolio(
+      targetUserId,
+    );
+
+    if (!own && !targetUserInfo.isPortfolio) {
+      throw new ForbiddenException('해당 유저의 포트폴리오는 비공개입니다.');
+    }
+
+    const portfolioList = await this.portfolioRepository.find({
+      where: { userId: Equal(targetUserId), deletedDate: null },
+      relations: [
+        'portfolioPositions',
+        'portfolioStacks.stack',
+        'portfolioImages',
+        'portfolioUrls',
+      ],
+      order: { displayOrder: 'ASC' },
+    });
+
+    return this.responseMapper.toPortfolioListDto(
+      targetUserInfo,
+      portfolioList,
+    );
+  }
+
+  /**
    * 포트폴리오 단일 조회
    * @description: 유저 포트폴리오 단일 정보를 조회합니다
    */
@@ -414,10 +449,12 @@ export default class PortfolioService {
     );
     if (!portfolio)
       throw new NotFoundException('존재하지 않는 포트폴리오입니다.');
-    if (user.userId !== +portfolio.userId.userId){
-      const isPortfolio = await this.userService.findOneIsPortfolio(+portfolio.userId.userId)
-      if(!isPortfolio.isPortfolio)
-        throw new ForbiddenException('해당 포트폴리오 조회 권한이 없습니다.')
+    if (user.userId !== +portfolio.userId.userId) {
+      const isPortfolio = await this.userService.findOneIsPortfolio(
+        +portfolio.userId.userId,
+      );
+      if (!isPortfolio.isPortfolio)
+        throw new ForbiddenException('해당 포트폴리오 조회 권한이 없습니다.');
     }
     return portfolio;
   }
