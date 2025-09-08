@@ -88,6 +88,23 @@ export default class PortfolioController {
   }
 
   /**
+   * 유저 포트폴리오 리스트 조회
+   */
+  @MessagePattern('portfolio.find.list.user')
+  public async findListByUser(
+    @Payload()
+    data: {
+      user: User;
+      targetUserId: number;
+    },
+  ): Promise<PortfolioListDto> {
+    return await this.portfolioService.findListByUser(
+      data.user,
+      data.targetUserId,
+    );
+  }
+
+  /**
    * 포트폴리오 상세 정보 조회
    */
   @MessagePattern('portfolio.find.one')

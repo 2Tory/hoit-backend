@@ -31,7 +31,7 @@ import {
   PortfolioResponseDto,
   PortfolioListResponseDto,
   User,
-  PortfolioResponse
+  PortfolioResponse,
 } from 'common-nestjs';
 
 // ** Guard Imports
@@ -151,6 +151,24 @@ export default class PortfolioController {
     return CommonResponse.createResponse<PortfolioListResponseDto>({
       data,
       message: '내 포트폴리오 리스트 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '유저 포트폴리오 리스트 조회' })
+  @ApiResponse({ type: PortfolioListResponseDto })
+  @Get('/list/:targetUserId')
+  public async findListByUser(
+    @GetUser() user: User,
+    @Param('targetUserId') targetUserId: number,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('portfolio.find.list.user', { user, targetUserId })
+      .toPromise();
+
+    return CommonResponse.createResponse<PortfolioListResponseDto>({
+      data,
+      message: '유저 포트폴리오 리스트 조회 성공',
       statusCode: 200,
     });
   }
