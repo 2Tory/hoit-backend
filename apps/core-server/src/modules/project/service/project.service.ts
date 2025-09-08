@@ -405,15 +405,11 @@ export default class ProjectService {
         progressRate: 0,
         status: project.status,
         totalMembers: projectMembers.length,
-        members: projectMembers.map((member) => ({
-          name: member.userId?.name ?? null,
-          part: member.partId?.part ?? null,
-          role: member.role,
-          spot: member.spot,
-        })),
         membersByPart: project.parts.map((part) => ({
           part: part.part,
-          memberCount: projectMembers.filter((member) => member.partId?.part === part.part).length,
+          memberCount: projectMembers.filter(
+            (member) => member.partId?.part === part.part,
+          ).length,
         })),
       };
     });
