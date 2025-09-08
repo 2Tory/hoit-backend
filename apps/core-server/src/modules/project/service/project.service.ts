@@ -385,34 +385,36 @@ export default class ProjectService {
       return [];
     }
 
-    return projects.map(async (project) => {
-      const projectMembers =
-        await this.projectMemberRepository.findAllProjectMembers(
-          project.projectId,
-        );
+    return await Promise.all(
+      projects.map(async (project) => {
+        const projectMembers =
+          await this.projectMemberRepository.findAllProjectMembers(
+            project.projectId,
+          );
 
-      return {
-        projectId: project.projectId,
-        projectUid: project.projectUid,
-        title: project.title,
-        detail: project.detail,
-        startDate: project.startDate,
-        endDate: project.endDate,
-        parts: project.parts.map((p) => ({
-          partId: p.partId,
-          part: p.part,
-        })),
-        progressRate: 0,
-        status: project.status,
-        totalMembers: projectMembers.length,
-        membersByPart: project.parts.map((part) => ({
-          part: part.part,
-          memberCount: projectMembers.filter(
-            (member) => member.partId?.part === part.part,
-          ).length,
-        })),
-      };
-    });
+        return {
+          projectId: project.projectId,
+          projectUid: project.projectUid,
+          title: project.title,
+          detail: project.detail,
+          startDate: project.startDate,
+          endDate: project.endDate,
+          parts: project.parts.map((p) => ({
+            partId: p.partId,
+            part: p.part,
+          })),
+          progressRate: 0,
+          status: project.status,
+          totalMembers: projectMembers.length,
+          projectMembers: projectMembers.map((pm) => ({
+            name: pm.userId?.name ?? null,
+            part: pm.partId?.part ?? null,
+            role: pm.role,
+            spot: pm.spot,
+          })),
+        };
+      }),
+    );
   }
 
   /**
