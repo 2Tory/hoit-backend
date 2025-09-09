@@ -24,6 +24,7 @@ import { RequestSystemUpdateThemeDto } from 'common-nestjs';
 import { Transactional } from 'typeorm-transactional';
 import FaqRepository from '../repository/system.faq.repository';
 import { SystemResponseMapper } from '../mapper/system.response.mapper';
+import { Equal } from 'typeorm';
 
 @Injectable()
 export default class SystemService {
@@ -44,12 +45,33 @@ export default class SystemService {
   @Transactional()
   public async save(user: User): Promise<Setting> {
     try {
+      const existing = await this.settingRepository.findOne({
+        where: {
+          userId: Equal(user.userId),
+        },
+        withDeleted: true,
+      });
+
+      if (existing) {
+        // 이미 활성 상태면 그대로 반환
+        if (existing.isDeleted === false) return existing;
+
+        // 소프트딜리트 처리 복구
+        const restored = this.settingRepository.create({
+          ...existing,
+          isDeleted: false,
+          deletedDate: null,
+        });
+        return await this.settingRepository.save(restored);
+      }
+
+      // 기본값 생성
       const system = this.mapper.toEntityDefaultSystem(user);
       return await this.settingRepository.save(system);
     } catch (error) {
       this.logger.error(error.stack);
       throw new InternalServerErrorException(
-        `기본 세팅 정보 저장 중 문제가 발생했습니다`,
+        '기본 세팅 정보 저장/복구 중 문제가 발생했습니다',
       );
     }
   }
@@ -198,12 +220,14 @@ export default class SystemService {
    * @param userId 회원 ID
    */
   @Transactional()
-  public async softDeleteAll(userId: number): Promise<void>{
+  public async softDeleteAll(userId: number): Promise<void> {
     try {
-    await this.settingRepository.softDeleteWithUpdate(userId)
-    await this.notificationRepository.softDeleteWithUpdate(userId);
-    } catch(error) {
-      throw new InternalServerErrorException('회원 기본 세팅 정보 및 알림 정보 삭제 중 오류가 발생했습니다.')
+      await this.settingRepository.softDeleteWithUpdate(userId);
+      await this.notificationRepository.softDeleteWithUpdate(userId);
+    } catch (error) {
+      throw new InternalServerErrorException(
+        '회원 기본 세팅 정보 및 알림 정보 삭제 중 오류가 발생했습니다.',
+      );
     }
   }
 }
