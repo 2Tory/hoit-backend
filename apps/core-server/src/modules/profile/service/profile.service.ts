@@ -111,105 +111,57 @@ export default class ProfileService {
       // user 기본정보 수정
       const basic = await this.userService.update(user, dto);
 
-      // 기존 프로필 존재 여부 확인
-      const existingProfile = await this.profileRepository.findOneByUserId(
+      // 활성/소프트딜리트까지 포함하여 단일 조회
+      const candidate = await this.profileRepository.findOneByUserIdSofeDeleted(
         user.userId,
       );
 
-      // 미완성 프로필인지 확인
-      const isImageOnly =
-        !!existingProfile?.profileImage &&
-        (!existingProfile?.profileTitle ||
-          existingProfile.profileTitle.trim() === '') &&
-        (!existingProfile?.detail || existingProfile.detail.trim() === '');
+      // 활성 프로필이면 미완성 프로필인지 검사
+      const isActive = !!candidate && !candidate.isDeleted;
+      if (isActive) {
+        const isImageOnly =
+          !!candidate.profileImage &&
+          (!candidate.profileTitle || candidate.profileTitle.trim() === '') &&
+          (!candidate.detail || candidate.detail.trim() === '');
 
-      // 기존 프로필 완성본이 있는경우
-      if (existingProfile && !isImageOnly) {
-        throw new ConflictException('이미 프로필이 존재합니다.');
-      }
+        if (!isImageOnly) {
+          throw new ConflictException('이미 프로필이 존재합니다.');
+        }
 
-      const profile = existingProfile
-        ? await this.profileRepository.save(
-            this.mapper.toEntityFromUpdateImageOnly(existingProfile, dto), // 업데이트
-          )
-        : await this.profileRepository.save(
-            this.mapper.toEntityFromSaveProfile(user, dto), // 신규
-          );
-
-      // 포지션 저장
-      for (const position of dto.addPositions ?? []) {
-        const positionInfo = this.mapper.toEntityFromSaveProfilePosition(
-          profile,
-          position,
+        const updated = await this.profileRepository.save(
+          this.mapper.toEntityFromUpdateImageOnly(candidate, dto),
         );
-        await this.profilePositionRepository.save(positionInfo);
+
+        await this.saveChildren(updated, dto);
+        return this.profileRepository.findOneByUserId(user.userId);
       }
 
-      // 경력 저장
-      for (const career of dto.careers ?? []) {
-        const careerInfo = this.mapper.toEntityFromSaveCareer(profile, career);
-        await this.careerRepository.save(careerInfo);
+      // 소프트딜리트 되어 있으면 복구+수정
+      if (candidate && candidate.isDeleted) {
+        const restoredPayload = this.profileRepository.create({
+          ...this.mapper.toEntityFromSaveProfile(user, dto),
+          profileId: candidate.profileId,
+          userId: candidate.userId,
+          isDeleted: false,
+          deletedDate: null,
+        });
+
+        const restored = await this.profileRepository.save(restoredPayload);
+        await this.saveChildren(restored, dto);
+        return this.profileRepository.findOneByUserId(user.userId);
       }
 
-      // 기술스택 저장
-      for (const stack of dto.stacks ?? []) {
-        // 스택 존재 여부 확인
-        const info = await this.stackService.findOrSaveStack(stack);
-        const stackInfo = this.mapper.toEntityFromSaveProfileStack(
-          profile,
-          info,
-          stack.level,
-        );
-        await this.profileStackRepository.save(stackInfo);
-      }
-
-      // 수상경력 저장
-      for (const award of dto.awards ?? []) {
-        const awardInfo = this.mapper.toEntityFromSaveAwards(profile, award);
-        await this.awardsRepository.save(awardInfo);
-      }
-
-      // 자격증 저장
-      for (const certificate of dto.certificates ?? []) {
-        certificate['profileId'] = profile;
-        const certificateInfo = this.mapper.toEntityFromSaveCertificates(
-          profile,
-          certificate,
-        );
-        await this.certificateRepository.save(certificateInfo);
-      }
-
-      // 활동 경력 저장
-      for (const activity of dto.activityHistories ?? []) {
-        const activityInfo = this.mapper.toEntityFromSaveActivityHistory(
-          profile,
-          activity,
-        );
-        await this.activityHistoryRepository.save(activityInfo);
-      }
-
-      // 관심분야 저장
-      for (const interest of dto.interested ?? []) {
-        const interestedInfo = this.mapper.toEntityFromSaveProfileInterested(
-          profile,
-          interest,
-        );
-        await this.interestedRepository.save(interestedInfo);
-      }
-
-      // URL 저장
-      for (const url of dto.urls ?? []) {
-        url['profileId'] = profile;
-        const urlInfo = this.mapper.toEntityFromSaveProfileUrls(profile, url);
-        await this.profileUrlRepository.save(urlInfo);
-      }
-
-      return await this.profileRepository.findOneByUserId(user.userId);
+      // 신규 생성
+      const created = await this.profileRepository.save(
+        this.mapper.toEntityFromSaveProfile(user, dto),
+      );
+      await this.saveChildren(created, dto);
+      return this.profileRepository.findOneByUserId(user.userId);
     } catch (error) {
       this.logger.error(error.stack);
       if (error instanceof ConflictException) throw error;
       throw new InternalServerErrorException(
-        `프로필 저장 중 문제가 발생했습니다`,
+        '프로필 저장 중 문제가 발생했습니다',
       );
     }
   }
@@ -809,6 +761,82 @@ export default class ProfileService {
       throw new InternalServerErrorException(
         '프로필 검색어 저장 중 오류가 발생했습니다.',
       );
+    }
+  }
+
+  /**
+   * (포지션/경력/스택/수상/자격/활동/관심/URL) 저장
+   */
+  private async saveChildren(
+    profile: Profile,
+    dto: RequestProfileSaveDto,
+  ): Promise<void> {
+    // 포지션 저장
+    for (const position of dto.addPositions ?? []) {
+      const positionInfo = this.mapper.toEntityFromSaveProfilePosition(
+        profile,
+        position,
+      );
+      await this.profilePositionRepository.save(positionInfo);
+    }
+
+    // 경력 저장
+    for (const career of dto.careers ?? []) {
+      const careerInfo = this.mapper.toEntityFromSaveCareer(profile, career);
+      await this.careerRepository.save(careerInfo);
+    }
+
+    // 기술스택 저장
+    for (const stack of dto.stacks ?? []) {
+      // 스택 존재 여부 확인
+      const info = await this.stackService.findOrSaveStack(stack);
+      const stackInfo = this.mapper.toEntityFromSaveProfileStack(
+        profile,
+        info,
+        stack.level,
+      );
+      await this.profileStackRepository.save(stackInfo);
+    }
+
+    // 수상경력 저장
+    for (const award of dto.awards ?? []) {
+      const awardInfo = this.mapper.toEntityFromSaveAwards(profile, award);
+      await this.awardsRepository.save(awardInfo);
+    }
+
+    // 자격증 저장
+    for (const certificate of dto.certificates ?? []) {
+      certificate['profileId'] = profile;
+      const certificateInfo = this.mapper.toEntityFromSaveCertificates(
+        profile,
+        certificate,
+      );
+      await this.certificateRepository.save(certificateInfo);
+    }
+
+    // 활동 경력 저장
+    for (const activity of dto.activityHistories ?? []) {
+      const activityInfo = this.mapper.toEntityFromSaveActivityHistory(
+        profile,
+        activity,
+      );
+      await this.activityHistoryRepository.save(activityInfo);
+    }
+
+    // 관심분야 저장
+    for (const interest of dto.interested ?? []) {
+      const interestedInfo = this.mapper.toEntityFromSaveProfileInterested(
+        profile,
+        interest,
+      );
+      await this.interestedRepository.save(interestedInfo);
+    }
+
+    // URL 저장
+    for (const url of dto.urls ?? []) {
+      url['profileId'] = profile;
+      const urlInfo = this.mapper.toEntityFromSaveProfileUrls(profile, url);
+      await this.profileUrlRepository.save(urlInfo);
     }
   }
 }
