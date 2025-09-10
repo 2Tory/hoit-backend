@@ -25,6 +25,7 @@ import {
   createUnauthorizedResponse,
   GetUser,
   User,
+  commentResponse,
 } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
@@ -50,7 +51,10 @@ export default class CommentController {
   @Post('/create')
   @ApiOperation({ summary: '댓글 생성' })
   @ApiBody({ type: CommentCreateDto })
-  @ApiResponse({ type: CommentGetOneResponseDto })
+  @ApiResponse(commentResponse.create[200])
+  @ApiResponse(commentResponse.create[400])
+  @ApiResponse(commentResponse.create[404])
+  @ApiResponse(commentResponse.create[500])
   public async create(
     @GetUser() user: User,
     @Body() dto: CommentCreateDto,
@@ -74,7 +78,10 @@ export default class CommentController {
   @Post('/list')
   @ApiOperation({ summary: '댓글 목록 조회' })
   @ApiBody({ type: CommentGetDto })
-  @ApiResponse({ type: CommentGetOneResponseDto })
+  @ApiResponse(commentResponse.getList[200])
+  @ApiResponse(commentResponse.getList[400])
+  @ApiResponse(commentResponse.getList[404])
+  @ApiResponse(commentResponse.getList[500])
   public async getList(
     @GetUser() user: User,
     @Body() dto: CommentGetDto,

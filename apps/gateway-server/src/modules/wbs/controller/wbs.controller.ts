@@ -38,6 +38,7 @@ import {
   WbsCreateResponseDto,
   WbsGetResponseDto,
   WbsResponseDto,
+  wbsResponse,
 } from 'common-nestjs';
 
 // ** Utils Imports
@@ -60,7 +61,8 @@ export default class WbsController {
    * WBS 전체 리스트 조회
    */
   @ApiOperation({ summary: 'WBS 전체 리스트 조회' })
-  @ApiResponse({ type: WbsResponseDto, isArray: true })
+  @ApiResponse(wbsResponse.findAll[200])
+  @ApiResponse(wbsResponse.findAll[500])
   @Get('/')
   public async findAll(@GetUser() user: User): Promise<any> {
     const data = await this.taskServiceClient
@@ -79,7 +81,9 @@ export default class WbsController {
    */
   @ApiOperation({ summary: '프로젝트 WBS 리스트 조회' })
   @ApiParam({ name: 'projectUid', description: '프로젝트 UID' })
-  @ApiResponse({ type: WbsResponseDto, isArray: true })
+  @ApiResponse(wbsResponse.findProjectWbsAll[200])
+  @ApiResponse(wbsResponse.findProjectWbsAll[404])
+  @ApiResponse(wbsResponse.findProjectWbsAll[500])
   @Get('/project/:projectUid')
   public async findProjectWbsAll(
     @GetUser() user: User,
@@ -104,7 +108,10 @@ export default class WbsController {
    */
   @ApiOperation({ summary: 'WBS 생성' })
   @ApiBody({ type: RequestWbsCreateDto })
-  @ApiResponse({ type: WbsCreateResponseDto })
+  @ApiResponse(wbsResponse.create[200])
+  @ApiResponse(wbsResponse.create[403])
+  @ApiResponse(wbsResponse.create[404])
+  @ApiResponse(wbsResponse.create[500])
   @Post('/')
   public async create(
     @GetUser() user: User,
@@ -129,7 +136,10 @@ export default class WbsController {
    */
   @ApiOperation({ summary: 'WBS 이름 수정' })
   @ApiBody({ type: WbsChangeNameDto })
-  @ApiResponse({ type: WbsChangeNameResponseDto })
+  @ApiResponse(wbsResponse.changeName[200])
+  @ApiResponse(wbsResponse.changeName[403])
+  @ApiResponse(wbsResponse.changeName[404])
+  @ApiResponse(wbsResponse.changeName[500])
   @Patch('/changeName/:wbsId')
   public async changeName(
     @GetUser() user: User,
@@ -157,7 +167,9 @@ export default class WbsController {
   @ApiOperation({ summary: 'WBS 조회' })
   @ApiParam({ name: 'wbsId', description: 'WBS ID' })
   @ApiQuery({ name: 'projectUid', description: '프로젝트 UID', required: true })
-  @ApiResponse({ type: WbsGetResponseDto })
+  @ApiResponse(wbsResponse.get[200])
+  @ApiResponse(wbsResponse.get[404])
+  @ApiResponse(wbsResponse.get[500])
   public async get(
     @GetUser() user: User,
     @Param('wbsId') wbsId: number,
@@ -182,7 +194,10 @@ export default class WbsController {
    */
   @ApiOperation({ summary: 'WBS 수정' })
   @ApiBody({ type: RequestWbsUpdateDto })
-  @ApiResponse({ type: WbsGetResponseDto })
+  @ApiResponse(wbsResponse.update[200])
+  @ApiResponse(wbsResponse.update[403])
+  @ApiResponse(wbsResponse.update[404])
+  @ApiResponse(wbsResponse.update[500])
   @Patch('/:wbsId')
   public async update(
     @GetUser() user: User,
