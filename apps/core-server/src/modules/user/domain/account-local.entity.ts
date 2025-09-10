@@ -25,7 +25,6 @@ export default class AccountLocal extends BaseTimeEntity {
     length: 100,
     nullable: false,
     name: 'email',
-    unique: true,
     comment: '이메일',
   })
   email: string;
