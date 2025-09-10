@@ -11,22 +11,6 @@ import Profile from '../domain/profile.entity';
 
 @CustomRepository(Profile)
 export default class ProfileRepository extends Repository<Profile> {
-  public async findOneByUserIdSofeDeleted(userId: number): Promise<Profile> {
-    return this.findOne({
-      where: { userId: Equal(userId) },
-      withDeleted: true,
-      relations: ['userId'],
-      select: [
-        'profileId',
-        'profileTitle',
-        'detail',
-        'profileImage',
-        'isDeleted',
-        'deletedDate',
-      ],
-    });
-  }
-
   public async findOneByUserId(userId: number): Promise<Profile> {
     return await this.findOne({
       where: { userId: Equal(userId), isDeleted: false },
@@ -59,17 +43,14 @@ export default class ProfileRepository extends Repository<Profile> {
     );
   }
 
-  public async findAllByKeyword(
-    userId: number,
-    keyword: string,
-  ): Promise<Profile[]> {
+  public async findAllByKeyword(userId:number, keyword: string): Promise<Profile[]> {
     const search = await this.createQueryBuilder('profile')
       .leftJoinAndSelect('profile.userId', 'user')
       .leftJoinAndSelect('profile.profileStacks', 'profileStack')
       .leftJoinAndSelect('profileStack.stack', 'stacks')
       .leftJoinAndSelect('profile.profilePositions', 'profilePositions')
       .where('profile.isDeleted = false')
-      .andWhere('user.userId != :userId', { userId })
+      .andWhere('user.userId != :userId', {userId})
       .andWhere(
         new Brackets((qb) => {
           qb.where('LOWER(stacks.stack) LIKE :keyword', {
@@ -81,23 +62,23 @@ export default class ProfileRepository extends Repository<Profile> {
       )
       .getMany();
 
-    const profileIds = search.map((s) => s.profileId);
+      const profileIds = search.map((s) => s.profileId);
 
-    if (profileIds.length === 0) return [];
+      if (profileIds.length === 0) return [];
 
-    return this.find({
-      where: { profileId: In(profileIds), isDeleted: false },
-      relations: [
-        'userId',
-        'profileStacks.stack',
-        'awards',
-        'certificates',
-        'profileUrls',
-        'profilePositions',
-        'careers',
-        'activityHistories',
-        'interested',
-      ],
-    });
+      return this.find({
+        where: { profileId: In(profileIds), isDeleted: false },
+        relations: [
+          'userId',
+          'profileStacks.stack',
+          'awards',
+          'certificates',
+          'profileUrls',
+          'profilePositions',
+          'careers',
+          'activityHistories',
+          'interested',
+        ],
+      });
   }
 }
