@@ -233,56 +233,8 @@ export default class UserService {
    * @description: 유저를 저장합니다.
    */
   public async save(dto: RequestUserSaveDto): Promise<User> {
-    const existing = await this.accountLocalRepository.findOne({
-      where: { email: dto.email },
-      withDeleted: true,
-      relations: ['userId'],
-    });
-
-    if (
-      existing &&
-      existing.deletedDate === null &&
-      existing.isDeleted === false
-    ) {
+    if (await this.accountLocalRepository.existsByEmail(dto.email)) {
       throw new BadRequestException('이미 가입된 이메일입니다.', 409);
-    }
-
-    if (existing) {
-      // (a) User 복구/갱신
-      const restoredUser = await this.userRepository.save({
-        userId: (existing.userId as any).userId, // 기존 유저 PK 유지
-        isDeleted: false,
-        deletedDate: null,
-        // 가입 폼 값으로 기본정보 최신화
-        userUid: (existing.userId as any).userUid ?? uuidv4(),
-        name: dto.name,
-        phoneNumber: dto.phoneNumber,
-        birth: dto.birth,
-        profileImage: dto.profileImage,
-        country: dto.country,
-        gender: dto.gender,
-        rememberMe: false,
-        conditions: dto.conditions,
-        course: dto.course,
-        isPortfolio: true,
-      });
-
-      // 비밀번호 재설정, 로컬계정 복구
-      const { password, passwordSalts } = await generatePassword(dto.password);
-      await this.accountLocalRepository.save({
-        accountLocalId: existing.accountLocalId,
-        userId: restoredUser,
-        email: dto.email,
-        password,
-        passwordSalts,
-        isDeleted: false,
-        deletedDate: null,
-      });
-
-      // 기본 세팅 재생성
-      await this.systemService.save(restoredUser);
-
-      return restoredUser;
     }
 
     const user = this.userRepository.create({
@@ -310,6 +262,7 @@ export default class UserService {
       passwordSalts,
     });
 
+    // 기본 세팅 저장
     await this.systemService.save(user);
 
     return user;
