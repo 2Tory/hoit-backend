@@ -12,7 +12,7 @@ import {
 } from 'common-nestjs';
 // ** Nest Imports
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
-import { DataSource, Equal } from 'typeorm';
+import { DataSource, Equal, IsNull, Not } from 'typeorm';
 
 // ** Custom Module Imports
 import ProfileRepository from '../repository/profile.repository';
@@ -617,8 +617,9 @@ export default class ProfileService {
     const profile = await this.profileRepository.findOne({
       where: {
         isDeleted: false,
-        isProfile: true,
+        // isProfile: true,
         userId: Equal(user.userId),
+        profileTitle: Not("")
       },
       relations: [
         'profileStacks',
