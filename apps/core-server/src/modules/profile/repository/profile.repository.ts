@@ -43,14 +43,17 @@ export default class ProfileRepository extends Repository<Profile> {
     );
   }
 
-  public async findAllByKeyword(userId:number, keyword: string): Promise<Profile[]> {
+  public async findAllByKeyword(
+    userId: number,
+    keyword: string,
+  ): Promise<Profile[]> {
     const search = await this.createQueryBuilder('profile')
       .leftJoinAndSelect('profile.userId', 'user')
       .leftJoinAndSelect('profile.profileStacks', 'profileStack')
       .leftJoinAndSelect('profileStack.stack', 'stacks')
       .leftJoinAndSelect('profile.profilePositions', 'profilePositions')
       .where('profile.isDeleted = false')
-      .andWhere('user.userId != :userId', {userId})
+      .andWhere('user.userId != :userId', { userId })
       .andWhere(
         new Brackets((qb) => {
           qb.where('LOWER(stacks.stack) LIKE :keyword', {
@@ -62,23 +65,51 @@ export default class ProfileRepository extends Repository<Profile> {
       )
       .getMany();
 
-      const profileIds = search.map((s) => s.profileId);
+    const profileIds = search.map((s) => s.profileId);
 
-      if (profileIds.length === 0) return [];
+    if (profileIds.length === 0) return [];
 
-      return this.find({
-        where: { profileId: In(profileIds), isDeleted: false },
-        relations: [
-          'userId',
-          'profileStacks.stack',
-          'awards',
-          'certificates',
-          'profileUrls',
-          'profilePositions',
-          'careers',
-          'activityHistories',
-          'interested',
-        ],
-      });
+    return this.find({
+      where: { profileId: In(profileIds), isDeleted: false },
+      relations: [
+        'userId',
+        'profileStacks.stack',
+        'awards',
+        'certificates',
+        'profileUrls',
+        'profilePositions',
+        'careers',
+        'activityHistories',
+        'interested',
+      ],
+    });
+  }
+
+  public async findCompleteByUserId(userId: number): Promise<Profile | null> {
+    return await this.createQueryBuilder('p')
+      .leftJoinAndSelect('p.userId', 'user')
+      .where('p.isDeleted = false')
+      .andWhere('p.userId = :userId', { userId })
+      .andWhere("p.profileTitle IS NOT NULL AND TRIM(p.profileTitle) <> ''")
+      .andWhere("p.detail IS NOT NULL AND TRIM(p.detail) <> ''")
+      .orderBy('p.createdDate', 'DESC')
+      .take(1)
+      .getOne();
+  }
+
+  public async findIncompleteByUserId(userId: number): Promise<Profile | null> {
+    return await this.createQueryBuilder('p')
+      .where('p.isDeleted = false')
+      .andWhere('p.userId = :userId', { userId })
+      .andWhere(
+        `
+      (p.profileTitle IS NULL OR TRIM(p.profileTitle) = '')
+      OR
+      (p.detail IS NULL OR TRIM(p.detail) = '')
+    `,
+      )
+      .orderBy('p.createdDate', 'DESC')
+      .take(1)
+      .getOne();
   }
 }
