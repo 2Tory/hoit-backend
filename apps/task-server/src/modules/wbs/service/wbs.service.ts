@@ -542,10 +542,7 @@ export default class WbsService {
                 content.workerName = ticket.workerName;
               }
 
-              if (
-                ticket.status &&
-                content.status !== ContentStatusEnum[ticket.status]
-              ) {
+              if (ticket.status && content.status !== ticket.status) {
                 await this.historyRepository.save({
                   projectUid: dto?.projectUid,
                   createrUid: createrUid,
@@ -555,7 +552,7 @@ export default class WbsService {
                   order: ++historyOrder,
                   content: content,
                 });
-                content.status = ContentStatusEnum[ticket.status];
+                content.status = ticket.status;
               }
 
               await this.contentRepository.save(content);
@@ -570,7 +567,7 @@ export default class WbsService {
                 endDate: ticket.endDate,
                 workerUid: ticket.workerUid,
                 workerName: ticket.workerName,
-                status: ContentStatusEnum[ticket.status],
+                status: ticket.status,
               });
               await this.historyRepository.save({
                 projectUid: dto?.projectUid,
@@ -610,7 +607,7 @@ export default class WbsService {
               endDate: ticket.endDate,
               workerUid: ticket.workerUid,
               workerName: ticket.workerName,
-              status: ContentStatusEnum[ticket.status],
+              status: ticket.status,
             });
             await this.historyRepository.save({
               projectUid: dto?.projectUid,
@@ -644,7 +641,7 @@ export default class WbsService {
             endDate: ticket.endDate,
             workerUid: ticket.workerUid,
             workerName: ticket.workerName,
-            status: ContentStatusEnum[ticket.status],
+            status: ticket.status,
           });
           await this.historyRepository.save({
             projectUid: dto?.projectUid,
