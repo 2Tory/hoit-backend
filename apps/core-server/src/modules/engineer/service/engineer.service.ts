@@ -275,7 +275,11 @@ export default class EngineerService {
     const isMaker = proposal.projectId.userId.userId === +user.userId;
     const isEngineer = proposal.userId.userId === +user.userId;
 
-    const makerStatuses = [ProposalStatus.CANCELLED, ProposalStatus.APPROVED];
+    const makerStatuses = [
+      ProposalStatus.CANCELLED,
+      ProposalStatus.APPROVED,
+      ProposalStatus.REJECTED,
+    ];
 
     const engineerStatuses = [ProposalStatus.ACCEPTED, ProposalStatus.REJECTED];
 
@@ -283,7 +287,7 @@ export default class EngineerService {
       throw new BadRequestException('해당 상태로 변경할 권한이 없습니다.');
     }
 
-    if (engineerStatuses.includes(dto.proposalStatus) && isMaker) {
+    if (engineerStatuses.includes(dto.proposalStatus) && !isEngineer) {
       throw new BadRequestException('해당 상태로 변경할 권한이 없습니다.');
     }
 
