@@ -283,11 +283,11 @@ export default class EngineerService {
 
     const engineerStatuses = [ProposalStatus.ACCEPTED, ProposalStatus.REJECTED];
 
-    if (makerStatuses.includes(dto.proposalStatus) && !isMaker) {
-      throw new BadRequestException('해당 상태로 변경할 권한이 없습니다.');
-    }
+    const canMaker = isMaker && makerStatuses.includes(dto.proposalStatus);
+    const canEngineer =
+      isEngineer && engineerStatuses.includes(dto.proposalStatus);
 
-    if (engineerStatuses.includes(dto.proposalStatus) && !isEngineer) {
+    if (!canMaker && !canEngineer) {
       throw new BadRequestException('해당 상태로 변경할 권한이 없습니다.');
     }
 
