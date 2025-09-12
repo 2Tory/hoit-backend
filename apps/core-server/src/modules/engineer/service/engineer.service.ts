@@ -275,7 +275,11 @@ export default class EngineerService {
     const isMaker = proposal.projectId.userId.userId === +user.userId;
     const isEngineer = proposal.userId.userId === +user.userId;
 
-    const makerStatuses = [ProposalStatus.CANCELLED, ProposalStatus.APPROVED];
+    const makerStatuses = [
+      ProposalStatus.CANCELLED,
+      ProposalStatus.APPROVED,
+      ProposalStatus.REJECTED,
+    ];
 
     const engineerStatuses = [ProposalStatus.ACCEPTED, ProposalStatus.REJECTED];
 
