@@ -283,7 +283,7 @@ export default class EngineerService {
       throw new BadRequestException('해당 상태로 변경할 권한이 없습니다.');
     }
 
-    if (engineerStatuses.includes(dto.proposalStatus) && !isEngineer) {
+    if (engineerStatuses.includes(dto.proposalStatus) && isMaker) {
       throw new BadRequestException('해당 상태로 변경할 권한이 없습니다.');
     }
 
