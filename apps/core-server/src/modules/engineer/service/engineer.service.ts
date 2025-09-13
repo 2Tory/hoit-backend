@@ -51,52 +51,21 @@ export default class EngineerService {
     career?: string,
     stack?: string,
   ): Promise<any> {
-    console.log('스택:', stack);
-    console.log('커리어:', career);
-    const projects = await this.projectRepository.find({
-      where: {
-        userId: user.userId as any,
-        isDeleted: false,
-      },
-      relations: [
-        'projectStacks.stackId',
-        'engineerProposals.userId.profileId.careers',
-        'engineerProposals.userId.profileId.profileStacks.stack',
-        'engineerProposals.userId.profileId.profilePositions',
-        'engineerProposals.partId',
-        'engineerSupports.userId.profileId.careers',
-        'engineerSupports.userId.profileId.profileStacks.stack',
-        'engineerSupports.userId.profileId.profilePositions',
-        'engineerSupports.partId',
-        'projectMembers',
-        'projectMembers.userId.profileId.careers',
-        'projectMembers.userId.profileId.profileStacks.stack',
-        'projectMembers.userId.profileId.profilePositions',
-        'projectMembers.partId',
-        'userId',
-      ],
-    });
+    const stacks = stack
+      ? (Array.isArray(stack) ? stack : [stack]).filter(Boolean)
+      : [];
+    const careers = Array.isArray(career) ? career : [career].filter(Boolean);
+    const projects = await this.projectRepository.findMatchingProjectLists(
+      +user.userId,
+    );
 
-    const results = [];
-
-    for (const project of projects) {
-      if (+project.userId.userId !== +user.userId) {
-        throw new ForbiddenException('해당 프로젝트를 조회할 권한이 없습니다.');
-      }
-
-      const stacks = stack
-        ? (Array.isArray(stack) ? stack : [stack]).filter(Boolean)
-        : [];
-
-      const careers = Array.isArray(career) ? career : [career].filter(Boolean);
-
+    const results = projects.map((project) => {
       const requiredStacks = project.projectStacks.map((s) => s.stackId.stack);
       const requiredEducation = project.education;
 
       const filterPerson = (profile) => {
         if (!profile) return false;
 
-        // 스택 필터링
         const personStacks =
           profile.profileStacks?.map((s) =>
             s?.stack?.stack?.toLowerCase().trim(),
@@ -108,9 +77,7 @@ export default class EngineerService {
               personStacks.includes(required.toLowerCase().trim()),
             );
 
-        // 커리어 필터링
         const maxCareer = this.resolveMaxCareerFromEntity(profile.careers);
-
         const careerPass = !careers.length
           ? true
           : careers.some((required) =>
@@ -124,7 +91,7 @@ export default class EngineerService {
         return stackPass && careerPass;
       };
 
-      const getPositions = (profile): string[] =>
+      const getPositions = (profile) =>
         profile?.profilePositions?.map((p) => p.position) ?? [];
 
       const proposals = project.engineerProposals
@@ -154,35 +121,28 @@ export default class EngineerService {
           profileImage: s.userId.profileId?.profileImage ?? null,
           status: s.status,
         }));
-
       const members = project.projectMembers
         .filter(
           (m) =>
-            m.userId.userId !== +user.userId &&
-            m.spot !== ProjectMemberSpot.MAKER,
-        )
+            m.userId.userId !== +user.userId)
         .filter((m) => filterPerson(m.userId.profileId))
         .map((m) => ({
           name: m.userId.name,
           profileId: m.userId.profileId?.profileId,
-          part: m.partId.part,
-          position: getPositions(m.userId.profileId),
+          part: m.partId?.part,
           detail: m.userId.profileId?.detail,
           profileImage: m.userId.profileId?.profileImage ?? null,
-          role: m.role,
-          spot: m.spot,
         }));
 
-      results.push({
+      return {
         projectId: project.projectId,
         stacks: requiredStacks,
         education: requiredEducation,
         proposals,
         supports,
         members,
-      });
-    }
-
+      };
+    });
     return results;
   }
 
