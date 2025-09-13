@@ -150,14 +150,11 @@ export default class ProjectRepository extends Repository<Project> {
       .addSelect(['supportPositions.position'])
       .leftJoinAndSelect('supportProfile.careers', 'supportCareers')
       .leftJoinAndSelect('project.projectMembers', 'member')
-      .leftJoin('member.partId', 'memberPart')
-      .addSelect('memberPart.part')
-      .leftJoin('member.userId', 'memberUser')
-      .addSelect('memberUser.name')
+      .leftJoinAndSelect('member.partId', 'memberPart')
+      .leftJoinAndSelect('member.userId', 'memberUser')
       .leftJoinAndSelect('memberUser.profileId', 'memberProfile')
-      .addSelect(['memberProfile.detail, memberProfile.profileImage'])
       .where('project.userId = :userId', { userId: userId })
-      .andWhere('project.status = :status', {status: ProjectStatus.RECRUIT})
+      .andWhere('project.status = :status', { status: ProjectStatus.RECRUIT })
       .andWhere('project.isDeleted = false')
       .getMany();
   }

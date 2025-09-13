@@ -103,6 +103,7 @@ export default class EngineerService {
           part: p.partId.part,
           positions: getPositions(p.userId.profileId),
           stack: p.userId.profileId?.profileStacks,
+          profileTitle: p.userId.profileId?.profileTitle,
           detail: p.userId.profileId?.detail,
           profileImage: p.userId.profileId?.profileImage ?? null,
           status: p.proposalStatus,
@@ -117,19 +118,19 @@ export default class EngineerService {
           part: s.partId.part,
           position: getPositions(s.userId.profileId),
           stack: s.userId.profileId?.profileStacks,
+          profileTitle: s.userId.profileId?.profileTitle,
           detail: s.userId.profileId?.detail,
           profileImage: s.userId.profileId?.profileImage ?? null,
           status: s.status,
         }));
       const members = project.projectMembers
-        .filter(
-          (m) =>
-            m.userId.userId !== +user.userId)
+        .filter((m) => m.userId.userId !== +user.userId)
         .filter((m) => filterPerson(m.userId.profileId))
         .map((m) => ({
           name: m.userId.name,
           profileId: m.userId.profileId?.profileId,
-          part: m.partId?.part,
+          part: m.partId.part,
+          profileTitle: m.userId.profileId?.profileTitle,
           detail: m.userId.profileId?.detail,
           profileImage: m.userId.profileId?.profileImage ?? null,
         }));
