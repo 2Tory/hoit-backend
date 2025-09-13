@@ -21,10 +21,12 @@ import {
   ProjectResponseDto,
   ProjectSettingUpdateDto,
   ProjectStatus,
+  ProposalStatus,
   RequestProjectSaveDto,
   RequestProjectTemporarySaveDto,
   RequestProjectUpdateDto,
   SupportRole,
+  SupportStatus,
   User,
 } from 'common-nestjs';
 import { randomUUID } from 'crypto';
@@ -213,6 +215,7 @@ export default class ProjectService {
         'projectTags',
         'parts',
         'parts.engineerSupports',
+        'parts.engineerProposals',
         'competencies',
         'projectMembers.userId',
         'projectMembers.userId.profileId',
@@ -222,17 +225,46 @@ export default class ProjectService {
 
     if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
 
-    const partStatus = project.parts.map((part) => ({
-      partId: part.partId,
-      part: part.part,
-      recruitment: part.personnel,
-      support: part.engineerSupports.filter(
-        (es) => es.support === SupportRole.SUPPORT,
-      ).length,
-      confirmed: part.engineerSupports.filter(
-        (es) => es.support === SupportRole.CONFIRM,
-      ).length,
-    }));
+    // 확정자는 멤버 테이블 기준으로 카운트
+    const confirmedCount = project.parts.reduce<Record<number, number>>(
+      (acc, part) => {
+        acc[part.partId] = project.projectMembers.filter(
+          (m) =>
+            m.partId?.partId === part.partId &&
+            m.spot === ProjectMemberSpot.ENGINEER &&
+            m.isDeleted === false,
+        ).length;
+        return acc;
+      },
+      {},
+    );
+
+    const partStatus = project.parts.map((part) => {
+      // 지원자 = 엔지니어 지원 + 메이커 제안
+      const fromSupport =
+        part.engineerSupports?.filter(
+          (es) =>
+            es.support === SupportRole.SUPPORT &&
+            es.status === SupportStatus.REQUEST,
+        ).length ?? 0;
+
+      const fromProposal =
+        part.engineerProposals?.filter(
+          (ep) =>
+            ep.proposalStatus === ProposalStatus.PROPOSED ||
+            ep.proposalStatus === ProposalStatus.ACCEPTED,
+        ).length ?? 0;
+
+      const confirmed = confirmedCount[part.partId] ?? 0;
+
+      return {
+        partId: part.partId,
+        part: part.part,
+        recruitment: part.personnel,
+        support: fromSupport + fromProposal,
+        confirmed,
+      };
+    });
 
     const members = project.projectMembers.map((member) => ({
       name: member.userId?.name ?? null,
