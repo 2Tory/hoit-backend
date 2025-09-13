@@ -365,7 +365,7 @@ export default class ProjectService {
 
         // 기간 마감이거나 정원 충족이면 '모집마감' 아니면 '모집중'
         const recruitmentStatus =
-          isTimeClosed || isFilledAllParts ? '모집마감' : '모집중';
+          isTimeClosed || isFilledAllParts ? '모집 완료' : dDay;
 
         return {
           projectId: project.projectId,
