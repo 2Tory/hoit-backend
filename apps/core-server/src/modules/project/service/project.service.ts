@@ -320,8 +320,52 @@ export default class ProjectService {
             isDeleted: false,
           },
         });
+
+        // 확정된 엔지니어 수
+        const members = await this.projectMemberRepository.find({
+          where: {
+            projectId: project.projectId as any,
+            isDeleted: false,
+          },
+          relations: ['partId'],
+        });
+
+        const confirmedCount = members.reduce<Record<number, number>>(
+          (acc, m) => {
+            if (
+              m.spot === ProjectMemberSpot.ENGINEER &&
+              m.partId?.partId != null
+            ) {
+              const pid = m.partId.partId;
+              acc[pid] = (acc[pid] ?? 0) + 1;
+            }
+            return acc;
+          },
+          {},
+        );
+
+        // 파트 정보 + 확정자 수
+        const parts = project.parts.map((p) => ({
+          partId: p.partId,
+          part: p.part,
+          personnel: p.personnel,
+          confirmed: confirmedCount[p.partId] ?? 0,
+        }));
+
+        // 모집 기간 기반 마감 여부
         const dDay = this.calculateDday(project.recruitmentPeriod);
-        const recruitmentStatus = dDay === '마감' ? '모집 완료' : dDay;
+        const isTimeClosed = dDay === '마감';
+
+        // 정원 충족 여부
+        const isFilledAllParts =
+          project.parts.length > 0 &&
+          project.parts.every(
+            (p) => (confirmedCount[p.partId] ?? 0) === p.personnel,
+          );
+
+        // 기간 마감이거나 정원 충족이면 '모집마감' 아니면 '모집중'
+        const recruitmentStatus =
+          isTimeClosed || isFilledAllParts ? '모집마감' : '모집중';
 
         return {
           projectId: project.projectId,
@@ -334,11 +378,7 @@ export default class ProjectService {
           status: project.status,
           startDate: project.startDate,
           endDate: project.endDate,
-          parts: project.parts.map((p) => ({
-            partId: p.partId,
-            part: p.part,
-            personnel: p.personnel,
-          })),
+          parts,
           member: memberCount,
         };
       }),
@@ -1058,12 +1098,22 @@ export default class ProjectService {
   /**
    * 프로젝트 지원 듀데이트 계산
    */
-  private calculateDday(date: Date): string {
-    const today = new Date();
-    const d = Math.ceil(
-      (new Date(date).getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
-    );
-    return d === 0 ? 'D-DAY' : d > 0 ? `D-${d}` : '마감';
+  private calculateDday(date: Date | string): string {
+    const DAY = 24 * 60 * 60 * 1000;
+    const toLocalMidnight = (d: Date) =>
+      new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+    const target = new Date(date);
+    if (isNaN(target.getTime())) return '마감';
+
+    const today0 = toLocalMidnight(new Date());
+    const target0 = toLocalMidnight(target);
+
+    const diffDays = Math.floor((target0.getTime() - today0.getTime()) / DAY);
+
+    if (diffDays < 0) return '마감';
+    if (diffDays === 0) return 'D-DAY';
+    return `D-${diffDays}`;
   }
 
   /**
