@@ -311,10 +311,6 @@ export default class ProfileService {
         if (existingProfileStack) {
           stackInfo.profileStackId = existingProfileStack.profileStackId;
           if (stackInfo.isDeleted) {
-            await this.profileStackRepository.update(
-              existingProfileStack.profileStackId,
-              { isDeleted: true },
-            );
             await this.profileStackRepository.softDeleteWithUpdate(
               profile.profileId,
               existingProfileStack.profileStackId,
