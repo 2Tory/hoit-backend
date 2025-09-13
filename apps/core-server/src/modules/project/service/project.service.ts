@@ -363,7 +363,7 @@ export default class ProjectService {
             (p) => (confirmedCount[p.partId] ?? 0) === p.personnel,
           );
 
-        // 기간 마감이거나 정원 충족이면 '모집마감' 아니면 '모집중'
+        // 기간 마감이거나 정원 충족이면 '모집 완료' 아니면 'd-day'
         const recruitmentStatus =
           isTimeClosed || isFilledAllParts ? '모집 완료' : dDay;
 
@@ -540,32 +540,81 @@ export default class ProjectService {
       });
     }
 
-    const results = Array.from(projectMap.values()).map(
-      ({ project, status, engineerSupportId, engineerProposalId }) => {
-        const dDay = project.recruitmentPeriod
-          ? this.calculateDday(project.recruitmentPeriod)
-          : '알수없음';
-        const recruitmentStatus = dDay === '마감' ? '모집완료' : dDay;
-
-        return {
-          projectId: project.projectId,
-          title: project.title,
-          detail: project.detail,
-          progressPeriod: project.progressPeriod,
-          createDate: project.createdDate,
-          recruitmentPeriod: project.recruitmentPeriod,
-          recruitmentStatus,
-          engineerSupportId,
-          engineerProposalId,
-          currentStatus: status,
-          isDeleted: project.isDeleted,
-        };
-      },
-    );
-
-    if (results.length === 0) {
+    if (projectMap.size === 0) {
       throw new NotFoundException('참여중인 프로젝트가 없습니다.');
     }
+
+    const projectIds = [...projectMap.keys()];
+
+    // parts만 배치
+    const enrichedProjects = await this.projectRepository.find({
+      where: {
+        projectId: In(projectIds),
+        isDeleted: false,
+      } as any,
+      relations: ['parts'],
+    });
+    const withPartsMap = new Map(enrichedProjects.map((p) => [p.projectId, p]));
+
+    const results = await Promise.all(
+      [...projectMap.values()].map(
+        async ({ project, status, engineerSupportId, engineerProposalId }) => {
+          const withParts = withPartsMap.get(project.projectId) ?? project;
+
+          // 확정된 엔지니어 수
+          const members = await this.projectMemberRepository.find({
+            where: {
+              projectId: project.projectId as any,
+              isDeleted: false,
+            },
+            relations: ['partId'],
+          });
+
+          const confirmedCount = members.reduce<Record<number, number>>(
+            (acc, m) => {
+              if (
+                m.spot === ProjectMemberSpot.ENGINEER &&
+                m.partId?.partId != null
+              ) {
+                const pid = m.partId.partId;
+                acc[pid] = (acc[pid] ?? 0) + 1;
+              }
+              return acc;
+            },
+            {},
+          );
+
+          // 정원 충족 여부
+          const isFilledAllParts =
+            (withParts.parts?.length ?? 0) > 0 &&
+            withParts.parts!.every(
+              (p) => (confirmedCount[p.partId] ?? 0) === p.personnel,
+            );
+
+          // 모집 기간 기반 마감 여부
+          const dDay = this.calculateDday(project.recruitmentPeriod);
+          const isTimeClosed = dDay === '마감';
+
+          // 기간 마감이거나 정원 충족이면 '모집 완료' 아니면 'd-day'
+          const recruitmentStatus =
+            isTimeClosed || isFilledAllParts ? '모집 완료' : dDay;
+
+          return {
+            projectId: withParts.projectId,
+            title: withParts.title,
+            detail: withParts.detail,
+            progressPeriod: withParts.progressPeriod,
+            createDate: withParts.createdDate,
+            recruitmentPeriod: withParts.recruitmentPeriod,
+            recruitmentStatus,
+            engineerSupportId,
+            engineerProposalId,
+            currentStatus: status,
+            isDeleted: withParts.isDeleted,
+          };
+        },
+      ),
+    );
 
     return results;
   }
