@@ -94,7 +94,15 @@ export default class EngineerService {
       const getPositions = (profile) =>
         profile?.profilePositions?.map((p) => p.position) ?? [];
 
+      const activeMemberUserIds = new Set(
+        (project.projectMembers ?? [])
+          .filter((m) => m.isDeleted === false)
+          .map((m) => m.userId.userId),
+      );
+
       const proposals = project.engineerProposals
+        .filter((p) => p.proposalStatus !== ProposalStatus.APPROVED)
+        .filter((p) => !activeMemberUserIds.has(p.userId.userId))
         .filter((p) => filterPerson(p.userId.profileId))
         .map((p) => ({
           engineerProposal: p.engineerProposalId,
@@ -110,6 +118,12 @@ export default class EngineerService {
         }));
 
       const supports = project.engineerSupports
+        .filter(
+          (s) =>
+            s.support !== SupportRole.CONFIRM &&
+            s.status !== SupportStatus.APPROVE,
+        )
+        .filter((s) => !activeMemberUserIds.has(s.userId.userId))
         .filter((s) => filterPerson(s.userId.profileId))
         .map((s) => ({
           engineerSupportId: s.engineerSupportId,
@@ -123,6 +137,7 @@ export default class EngineerService {
           profileImage: s.userId.profileId?.profileImage ?? null,
           status: s.status,
         }));
+
       const members = project.projectMembers
         .filter((m) => m.userId.userId !== +user.userId)
         .filter((m) => filterPerson(m.userId.profileId))
