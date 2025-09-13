@@ -30,7 +30,7 @@ import {
   User,
 } from 'common-nestjs';
 import { randomUUID } from 'crypto';
-import { Equal, In } from 'typeorm';
+import { Equal, In, Raw } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
 import EngineerProposalRepository from '../../engineer/repository/engineer-proposal.repository';
 import EngineerSupportRepository from '../../engineer/repository/engineer-support.repository';
@@ -392,7 +392,12 @@ export default class ProjectService {
    */
   public async findAllProjects() {
     const projects = await this.projectRepository.find({
-      where: { isDeleted: false },
+      where: {
+        isDeleted: false,
+        location: Raw(
+          (alias) => `${alias} IS NOT NULL AND TRIM(${alias}) <> ''`,
+        ),
+      },
       order: { createdDate: 'DESC' },
       relations: [
         'projectStacks.stackId',
