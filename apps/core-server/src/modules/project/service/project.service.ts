@@ -30,7 +30,7 @@ import {
   User,
 } from 'common-nestjs';
 import { randomUUID } from 'crypto';
-import { Equal, In, Raw } from 'typeorm';
+import { Equal, In, IsNull, Not, Raw } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
 import EngineerProposalRepository from '../../engineer/repository/engineer-proposal.repository';
 import EngineerSupportRepository from '../../engineer/repository/engineer-support.repository';
@@ -453,10 +453,19 @@ export default class ProjectService {
    */
   public async findAllWbsProjects(user: User) {
     const projects = await this.projectRepository.find({
-      where: {
-        userId: Equal(+user.userId),
-        isDeleted: false,
-      },
+      where: [
+        {
+          userId: Equal(+user.userId),
+          isDeleted: false,
+          location: IsNull(),
+        },
+        {
+          userId: Equal(+user.userId),
+          isDeleted: false,
+          location: Not(IsNull()),
+          status: In([ProjectStatus.PROGRESS, ProjectStatus.END]),
+        },
+      ],
       order: { createdDate: 'DESC' },
       relations: ['parts'],
     });
