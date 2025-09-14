@@ -2,7 +2,7 @@
 import { Equal, In, Repository } from 'typeorm';
 
 // ** Custom Module Imports
-import { CustomRepository } from 'common-nestjs';
+import { CustomRepository, ProjectStatus } from 'common-nestjs';
 
 // ** Dto Imports
 import Project from '../domain/project.entity';
@@ -104,5 +104,58 @@ export default class ProjectRepository extends Repository<Project> {
       select: ['projectId', 'title'],
       where: {userId: Equal(userId), isDeleted: false}
     })
+  }
+
+  /**
+   * 매칭 프로젝트 리스트 조회
+   */
+  public async findMatchingProjectLists(userId: number): Promise<Project[]> {
+    return await this.createQueryBuilder('project')
+      .select([
+        'project.projectId',
+        'project.title',
+        'project.status',
+        'project.isDeleted',
+        'project.education',
+      ]) // 프로젝트 기본 정보
+      .leftJoinAndSelect('project.projectStacks', 'projectStack') // 프로젝트 스택 이름
+      .leftJoin('projectStack.stackId', 'stack')
+      .addSelect(['stack.stackId', 'stack.stack'])
+      .leftJoinAndSelect('project.engineerProposals', 'proposal') // 엔지니어 제안자 정보 가져오기
+      .leftJoinAndSelect('proposal.partId', 'proposalPart')
+      .leftJoinAndSelect('proposal.userId', 'proposalUser')
+      .leftJoinAndSelect('proposalUser.profileId', 'proposalProfile')
+      .leftJoin('proposalProfile.profileStacks', 'proposalProfileStacks')
+      .addSelect([
+        'proposalProfileStacks.profileStackId',
+        'proposalProfileStacks.level',
+      ])
+      .leftJoin('proposalProfileStacks.stack', 'proposalPStack')
+      .addSelect(['proposalPStack.stackId', 'proposalPStack.stack'])
+      .leftJoin('proposalProfile.profilePositions', 'proposalPositions')
+      .addSelect(['proposalPositions.position'])
+      .leftJoinAndSelect('proposalProfile.careers', 'proposalCareers')
+      .leftJoinAndSelect('project.engineerSupports', 'support')
+      .leftJoinAndSelect('support.partId', 'supportPart')
+      .leftJoinAndSelect('support.userId', 'supportUser')
+      .leftJoinAndSelect('supportUser.profileId', 'supportProfile')
+      .leftJoin('supportProfile.profileStacks', 'supportProfileStacks')
+      .addSelect([
+        'supportProfileStacks.profileStackId',
+        'supportProfileStacks.level',
+      ])
+      .leftJoin('supportProfileStacks.stack', 'supportPStack')
+      .addSelect(['supportPStack.stackId', 'supportPStack.stack'])
+      .leftJoin('supportProfile.profilePositions', 'supportPositions')
+      .addSelect(['supportPositions.position'])
+      .leftJoinAndSelect('supportProfile.careers', 'supportCareers')
+      .leftJoinAndSelect('project.projectMembers', 'member')
+      .leftJoinAndSelect('member.partId', 'memberPart')
+      .leftJoinAndSelect('member.userId', 'memberUser')
+      .leftJoinAndSelect('memberUser.profileId', 'memberProfile')
+      .where('project.userId = :userId', { userId: userId })
+      .andWhere('project.status = :status', { status: ProjectStatus.RECRUIT })
+      .andWhere('project.isDeleted = false')
+      .getMany();
   }
 }

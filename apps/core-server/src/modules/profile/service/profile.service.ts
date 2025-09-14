@@ -12,7 +12,7 @@ import {
 } from 'common-nestjs';
 // ** Nest Imports
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
-import { DataSource, Equal } from 'typeorm';
+import { DataSource, Equal, IsNull, Not } from 'typeorm';
 
 // ** Custom Module Imports
 import ProfileRepository from '../repository/profile.repository';
@@ -111,29 +111,26 @@ export default class ProfileService {
       // user 기본정보 수정
       const basic = await this.userService.update(user, dto);
 
-      // 기존 프로필 존재 여부 확인
-      const existingProfile = await this.profileRepository.findOneByUserId(
+      // 완성 프로필 있을 때
+      const complete = await this.profileRepository.findCompleteByUserId(
         user.userId,
       );
-
-      // 미완성 프로필인지 확인
-      const isImageOnly =
-        !!existingProfile?.profileImage &&
-        (!existingProfile?.profileTitle ||
-          existingProfile.profileTitle.trim() === '') &&
-        (!existingProfile?.detail || existingProfile.detail.trim() === '');
-
-      // 기존 프로필 완성본이 있는경우
-      if (existingProfile && !isImageOnly) {
+      if (complete) {
         throw new ConflictException('이미 프로필이 존재합니다.');
       }
 
-      const profile = existingProfile
+      // 프로필 이미지만 저장된 미완성 프로필 일 때
+      const incomplete = await this.profileRepository.findIncompleteByUserId(
+        user.userId,
+      );
+
+      // 미완성이면 업데이트, 없으면 신규
+      const profile = incomplete
         ? await this.profileRepository.save(
-            this.mapper.toEntityFromUpdateImageOnly(existingProfile, dto), // 업데이트
+            this.mapper.toEntityFromUpdateImageOnly(incomplete, dto),
           )
         : await this.profileRepository.save(
-            this.mapper.toEntityFromSaveProfile(user, dto), // 신규
+            this.mapper.toEntityFromSaveProfile(user, dto),
           );
 
       // 포지션 저장
@@ -314,10 +311,6 @@ export default class ProfileService {
         if (existingProfileStack) {
           stackInfo.profileStackId = existingProfileStack.profileStackId;
           if (stackInfo.isDeleted) {
-            await this.profileStackRepository.update(
-              existingProfileStack.profileStackId,
-              { isDeleted: true },
-            );
             await this.profileStackRepository.softDeleteWithUpdate(
               profile.profileId,
               existingProfileStack.profileStackId,
@@ -620,8 +613,9 @@ export default class ProfileService {
     const profile = await this.profileRepository.findOne({
       where: {
         isDeleted: false,
-        isProfile: true,
+        // isProfile: true,
         userId: Equal(user.userId),
+        profileTitle: Not("")
       },
       relations: [
         'profileStacks',

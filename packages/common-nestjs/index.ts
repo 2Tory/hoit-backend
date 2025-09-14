@@ -172,6 +172,10 @@ export * from './libs/response/task/content/task.get.create.data.response.dto';
 
 export * from './libs/response/task/comment/comment.get.response.dto';
 
+export * from './libs/response/task/content/content.response';
+export * from './libs/response/task/wbs/wbs.response';
+export * from './libs/response/task/comment/comment.response';
+
 // ** repository
 export * from './libs/repository/typeorm-ex.decorator';
 export * from './libs/repository/typeorm-ex.module';

@@ -51,52 +51,21 @@ export default class EngineerService {
     career?: string,
     stack?: string,
   ): Promise<any> {
-    console.log('스택:', stack);
-    console.log('커리어:', career);
-    const projects = await this.projectRepository.find({
-      where: {
-        userId: user.userId as any,
-        isDeleted: false,
-      },
-      relations: [
-        'projectStacks.stackId',
-        'engineerProposals.userId.profileId.careers',
-        'engineerProposals.userId.profileId.profileStacks.stack',
-        'engineerProposals.userId.profileId.profilePositions',
-        'engineerProposals.partId',
-        'engineerSupports.userId.profileId.careers',
-        'engineerSupports.userId.profileId.profileStacks.stack',
-        'engineerSupports.userId.profileId.profilePositions',
-        'engineerSupports.partId',
-        'projectMembers',
-        'projectMembers.userId.profileId.careers',
-        'projectMembers.userId.profileId.profileStacks.stack',
-        'projectMembers.userId.profileId.profilePositions',
-        'projectMembers.partId',
-        'userId',
-      ],
-    });
+    const stacks = stack
+      ? (Array.isArray(stack) ? stack : [stack]).filter(Boolean)
+      : [];
+    const careers = Array.isArray(career) ? career : [career].filter(Boolean);
+    const projects = await this.projectRepository.findMatchingProjectLists(
+      +user.userId,
+    );
 
-    const results = [];
-
-    for (const project of projects) {
-      if (+project.userId.userId !== +user.userId) {
-        throw new ForbiddenException('해당 프로젝트를 조회할 권한이 없습니다.');
-      }
-
-      const stacks = stack
-        ? (Array.isArray(stack) ? stack : [stack]).filter(Boolean)
-        : [];
-
-      const careers = Array.isArray(career) ? career : [career].filter(Boolean);
-
+    const results = projects.map((project) => {
       const requiredStacks = project.projectStacks.map((s) => s.stackId.stack);
       const requiredEducation = project.education;
 
       const filterPerson = (profile) => {
         if (!profile) return false;
 
-        // 스택 필터링
         const personStacks =
           profile.profileStacks?.map((s) =>
             s?.stack?.stack?.toLowerCase().trim(),
@@ -108,9 +77,7 @@ export default class EngineerService {
               personStacks.includes(required.toLowerCase().trim()),
             );
 
-        // 커리어 필터링
         const maxCareer = this.resolveMaxCareerFromEntity(profile.careers);
-
         const careerPass = !careers.length
           ? true
           : careers.some((required) =>
@@ -124,10 +91,18 @@ export default class EngineerService {
         return stackPass && careerPass;
       };
 
-      const getPositions = (profile): string[] =>
+      const getPositions = (profile) =>
         profile?.profilePositions?.map((p) => p.position) ?? [];
 
+      const activeMemberUserIds = new Set(
+        (project.projectMembers ?? [])
+          .filter((m) => m.isDeleted === false)
+          .map((m) => m.userId.userId),
+      );
+
       const proposals = project.engineerProposals
+        .filter((p) => p.proposalStatus !== ProposalStatus.APPROVED)
+        .filter((p) => !activeMemberUserIds.has(p.userId.userId))
         .filter((p) => filterPerson(p.userId.profileId))
         .map((p) => ({
           engineerProposal: p.engineerProposalId,
@@ -136,12 +111,19 @@ export default class EngineerService {
           part: p.partId.part,
           positions: getPositions(p.userId.profileId),
           stack: p.userId.profileId?.profileStacks,
+          profileTitle: p.userId.profileId?.profileTitle,
           detail: p.userId.profileId?.detail,
           profileImage: p.userId.profileId?.profileImage ?? null,
           status: p.proposalStatus,
         }));
 
       const supports = project.engineerSupports
+        .filter(
+          (s) =>
+            s.support !== SupportRole.CONFIRM &&
+            s.status !== SupportStatus.APPROVE,
+        )
+        .filter((s) => !activeMemberUserIds.has(s.userId.userId))
         .filter((s) => filterPerson(s.userId.profileId))
         .map((s) => ({
           engineerSupportId: s.engineerSupportId,
@@ -150,39 +132,33 @@ export default class EngineerService {
           part: s.partId.part,
           position: getPositions(s.userId.profileId),
           stack: s.userId.profileId?.profileStacks,
+          profileTitle: s.userId.profileId?.profileTitle,
           detail: s.userId.profileId?.detail,
           profileImage: s.userId.profileId?.profileImage ?? null,
           status: s.status,
         }));
 
       const members = project.projectMembers
-        .filter(
-          (m) =>
-            m.userId.userId !== +user.userId &&
-            m.spot !== ProjectMemberSpot.MAKER,
-        )
+        .filter((m) => m.userId.userId !== +user.userId)
         .filter((m) => filterPerson(m.userId.profileId))
         .map((m) => ({
           name: m.userId.name,
           profileId: m.userId.profileId?.profileId,
           part: m.partId.part,
-          position: getPositions(m.userId.profileId),
+          profileTitle: m.userId.profileId?.profileTitle,
           detail: m.userId.profileId?.detail,
           profileImage: m.userId.profileId?.profileImage ?? null,
-          role: m.role,
-          spot: m.spot,
         }));
 
-      results.push({
+      return {
         projectId: project.projectId,
         stacks: requiredStacks,
         education: requiredEducation,
         proposals,
         supports,
         members,
-      });
-    }
-
+      };
+    });
     return results;
   }
 
@@ -275,15 +251,19 @@ export default class EngineerService {
     const isMaker = proposal.projectId.userId.userId === +user.userId;
     const isEngineer = proposal.userId.userId === +user.userId;
 
-    const makerStatuses = [ProposalStatus.CANCELLED, ProposalStatus.APPROVED];
+    const makerStatuses = [
+      ProposalStatus.CANCELLED,
+      ProposalStatus.APPROVED,
+      ProposalStatus.REJECTED,
+    ];
 
     const engineerStatuses = [ProposalStatus.ACCEPTED, ProposalStatus.REJECTED];
 
-    if (makerStatuses.includes(dto.proposalStatus) && !isMaker) {
-      throw new BadRequestException('해당 상태로 변경할 권한이 없습니다.');
-    }
+    const canMaker = isMaker && makerStatuses.includes(dto.proposalStatus);
+    const canEngineer =
+      isEngineer && engineerStatuses.includes(dto.proposalStatus);
 
-    if (engineerStatuses.includes(dto.proposalStatus) && !isEngineer) {
+    if (!canMaker && !canEngineer) {
       throw new BadRequestException('해당 상태로 변경할 권한이 없습니다.');
     }
 
