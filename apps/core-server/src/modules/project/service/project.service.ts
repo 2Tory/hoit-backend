@@ -165,7 +165,7 @@ export default class ProjectService {
         detail: dto.detail,
         startDate: dto.startDate,
         endDate: dto.endDate,
-        recruitmentPeriod: Date.now(),
+        recruitmentPeriod: new Date(),
         status: ProjectStatus.RECRUIT,
         userId: { userId: +user.userId },
       });
@@ -483,7 +483,7 @@ export default class ProjectService {
             partId: p.partId,
             part: p.part,
             memberCount: projectMembers.filter(
-              (m) => m.partId.partId === p.partId,
+              (m) => m?.partId?.partId === p.partId,
             ).length,
           })),
           progressRate: 0,

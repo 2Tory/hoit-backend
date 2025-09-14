@@ -9,11 +9,12 @@ import ProjectMember from '../domain/project-member.entity';
 
 @CustomRepository(ProjectMember)
 export default class ProjectMemberRepository extends Repository<ProjectMember> {
-  
-  public async findAllProjectMembers(projectId: number): Promise<ProjectMember[]> {
+  public async findAllProjectMembers(
+    projectId: number,
+  ): Promise<ProjectMember[]> {
     return await this.find({
       where: { isDeleted: false, projectId: Equal(projectId) },
-      relations: ['userId']
+      relations: ['userId', 'partId'],
     });
   }
   public async softDeleteEngineerWithUpdate(userId: number): Promise<void> {
@@ -37,7 +38,11 @@ export default class ProjectMemberRepository extends Repository<ProjectMember> {
     projectId: number,
   ): Promise<boolean> {
     const count = await this.count({
-      where: { userId: Equal(userId), projectId: Equal(projectId), isDeleted: false },
+      where: {
+        userId: Equal(userId),
+        projectId: Equal(projectId),
+        isDeleted: false,
+      },
     });
     return count > 0;
   }
