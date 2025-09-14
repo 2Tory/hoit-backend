@@ -112,17 +112,25 @@ export default class UserService {
    * @description: 인증코드를 전송합니다.
    */
   public async sendEmailCode(dto: RequestSendVerificationCodeDto) {
-    const existing = await this.redisClient.get(`verify:${dto.email}`);
-    if (existing) {
+    const email = dto.email.trim().toLowerCase();
+    const key = `verify:${email}`;
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+
+    // 중복 방지 + TTL 설정
+    const ok = await this.redisClient.set(key, code, 'NX', 'EX', 300);
+    if (ok !== 'OK') {
       throw new BadRequestException('이미 인증번호가 발송되었습니다.');
     }
 
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-
-    await this.redisClient.set(`verify:${dto.email}`, code, 'EX', 300);
-    await this.mailService.sendVerifyToken(dto.email, code);
-
-    return { email: dto.email };
+    try {
+      await this.mailService.sendVerifyToken(email, code);
+      return { email };
+    } catch (err) {
+      // 메일 실패 시 롤백
+      await this.redisClient.del(key);
+      this.logger.error(err);
+      throw new InternalServerErrorException('인증 메일 발송에 실패했습니다.');
+    }
   }
 
   /**
