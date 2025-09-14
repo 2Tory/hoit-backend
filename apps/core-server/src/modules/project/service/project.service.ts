@@ -233,7 +233,7 @@ export default class ProjectService {
           (m) =>
             m.partId?.partId === part.partId &&
             m.spot === ProjectMemberSpot.ENGINEER &&
-            m.isDeleted === false,
+            !m.isDeleted,
         ).length;
         return acc;
       },
@@ -267,12 +267,14 @@ export default class ProjectService {
       };
     });
 
-    const members = project.projectMembers.map((member) => ({
-      name: member.userId?.name ?? null,
-      part: member.partId?.part ?? null,
-      role: member.role,
-      spot: member.spot,
-    }));
+    const members = project.projectMembers
+      .filter((m) => !m.isDeleted)
+      .map((member) => ({
+        name: member.userId?.name ?? null,
+        part: member.partId?.part ?? null,
+        role: member.role,
+        spot: member.spot,
+      }));
 
     const leader = members.find((m) => m.role === ProjectMemberRole.LEADER);
 
@@ -480,7 +482,9 @@ export default class ProjectService {
           parts: project.parts.map((p) => ({
             partId: p.partId,
             part: p.part,
-            memberCount: projectMembers.filter((m) => m.partId.partId === p.partId).length,
+            memberCount: projectMembers.filter(
+              (m) => m.partId.partId === p.partId,
+            ).length,
           })),
           progressRate: 0,
           status: project.status,
