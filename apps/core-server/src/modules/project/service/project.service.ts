@@ -480,6 +480,7 @@ export default class ProjectService {
           parts: project.parts.map((p) => ({
             partId: p.partId,
             part: p.part,
+            memberCount: projectMembers.filter((m) => m.partId.partId === p.partId).length,
           })),
           progressRate: 0,
           status: project.status,
