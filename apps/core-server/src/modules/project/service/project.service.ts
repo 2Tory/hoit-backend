@@ -363,8 +363,35 @@ export default class ProjectService {
         const isFilledAllParts =
           project.parts.length > 0 &&
           project.parts.every(
-            (p) => (confirmedCount[p.partId] ?? 0) === p.personnel,
+            (p) => (confirmedCount[p.partId] ?? 0) >= p.personnel,
           );
+
+        // 상태 전환 필요 여부
+        const shouldClose =
+          (isTimeClosed || isFilledAllParts) &&
+          project.status === ProjectStatus.RECRUIT;
+        const shouldReopen =
+          !isTimeClosed &&
+          !isFilledAllParts &&
+          project.status === ProjectStatus.PROGRESS;
+
+        if (shouldClose) {
+          await this.projectRepository.update(
+            { projectId: project.projectId, isDeleted: false } as any,
+            { status: ProjectStatus.PROGRESS },
+          );
+        } else if (shouldReopen) {
+          await this.projectRepository.update(
+            { projectId: project.projectId, isDeleted: false } as any,
+            { status: ProjectStatus.RECRUIT },
+          );
+        }
+
+        const statusResponse = shouldClose
+          ? ProjectStatus.PROGRESS
+          : shouldReopen
+          ? ProjectStatus.RECRUIT
+          : project.status;
 
         // 기간 마감이거나 정원 충족이면 '모집 완료' 아니면 'd-day'
         const recruitmentStatus =
@@ -378,7 +405,7 @@ export default class ProjectService {
           progressPeriod: project.progressPeriod,
           recruitmentPeriod: project.recruitmentPeriod,
           recruitmentStatus,
-          status: project.status,
+          status: statusResponse,
           startDate: project.startDate,
           endDate: project.endDate,
           parts,
