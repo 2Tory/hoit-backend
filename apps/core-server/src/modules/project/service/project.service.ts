@@ -166,7 +166,7 @@ export default class ProjectService {
         startDate: dto.startDate,
         endDate: dto.endDate,
         recruitmentPeriod: new Date(),
-        status: ProjectStatus.RECRUIT,
+        status: ProjectStatus.PROGRESS,
         userId: { userId: +user.userId },
       });
 
