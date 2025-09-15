@@ -635,12 +635,40 @@ export default class ProjectService {
           const isFilledAllParts =
             (withParts.parts?.length ?? 0) > 0 &&
             withParts.parts!.every(
-              (p) => (confirmedCount[p.partId] ?? 0) === p.personnel,
+              (p) => (confirmedCount[p.partId] ?? 0) >= p.personnel,
             );
 
           // 모집 기간 기반 마감 여부
-          const dDay = this.calculateDday(project.recruitmentPeriod);
+          const dDay = this.calculateDday(withParts.recruitmentPeriod);
           const isTimeClosed = dDay === '마감';
+
+          // 상태 전환 판단 (양방향)
+          const shouldClose =
+            (isTimeClosed || isFilledAllParts) &&
+            project.status === ProjectStatus.RECRUIT;
+
+          const shouldReopen =
+            !isTimeClosed &&
+            !isFilledAllParts &&
+            project.status === ProjectStatus.PROGRESS;
+
+          if (shouldClose) {
+            await this.projectRepository.update(
+              { projectId: withParts.projectId, isDeleted: false } as any,
+              { status: ProjectStatus.PROGRESS },
+            );
+          } else if (shouldReopen) {
+            await this.projectRepository.update(
+              { projectId: withParts.projectId, isDeleted: false } as any,
+              { status: ProjectStatus.RECRUIT },
+            );
+          }
+
+          const statusResponse = shouldClose
+            ? ProjectStatus.PROGRESS
+            : shouldReopen
+            ? ProjectStatus.RECRUIT
+            : project.status;
 
           // 기간 마감이거나 정원 충족이면 '모집 완료' 아니면 'd-day'
           const recruitmentStatus =
@@ -657,6 +685,7 @@ export default class ProjectService {
             engineerSupportId,
             engineerProposalId,
             currentStatus: status,
+            status: statusResponse,
             isDeleted: withParts.isDeleted,
           };
         },
