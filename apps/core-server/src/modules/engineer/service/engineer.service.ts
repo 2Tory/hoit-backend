@@ -96,7 +96,7 @@ export default class EngineerService {
 
       const activeMemberUserIds = new Set(
         (project.projectMembers ?? [])
-          .filter((m) => m.isDeleted === false)
+          .filter((m) => !m.isDeleted)
           .map((m) => m.userId.userId),
       );
 
@@ -139,6 +139,7 @@ export default class EngineerService {
         }));
 
       const members = project.projectMembers
+        .filter((m) => !m.isDeleted && m.spot === ProjectMemberSpot.ENGINEER)
         .filter((m) => m.userId.userId !== +user.userId)
         .filter((m) => filterPerson(m.userId.profileId))
         .map((m) => ({
