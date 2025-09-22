@@ -43,7 +43,7 @@ export default class ProjectController {
   @MessagePattern('wbs.project.save')
   public async saveWbs(
     @Payload()
-      data: {
+    data: {
       user: User;
       dto: RequestProjectTemporarySaveDto;
     },
@@ -272,7 +272,7 @@ export default class ProjectController {
   @MessagePattern('project.find.member.list.external')
   public async findProjectMemberListExternal(
     @Payload()
-      data: {
+    data: {
       user: User;
       projectUid: string;
     },

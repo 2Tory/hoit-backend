@@ -1716,7 +1716,7 @@ export default class ProjectService {
   ): Promise<void> {
     const part = await this.projectPartRepository.findOne({
       where: { partId, isDeleted: false },
-      relations: ['projectId', 'projectId.userId'],
+      relations: ['projectId', 'projectId.userId', 'projectMembers'],
     });
 
     if (part.projectMembers.length > 0) {

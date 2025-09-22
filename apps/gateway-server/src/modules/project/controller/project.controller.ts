@@ -410,7 +410,7 @@ export default class ProjectController {
       .send('project.create.part.internal', {
         user,
         projectId: dto.projectId,
-        partName: dto.part,
+        part: dto.part,
       })
       .toPromise();
 
