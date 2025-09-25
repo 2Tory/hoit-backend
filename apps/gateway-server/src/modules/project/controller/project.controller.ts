@@ -350,14 +350,15 @@ export default class ProjectController {
   }
 
   @ApiOperation({ summary: '프로젝트 상태 변경' })
+  @ApiBody({ schema: { example: { status: 'RECRUIT' } } })
   @Put('/:projectId/status')
   public async updateProjectStatus(
     @GetUser() user: User,
     @Param('projectId') projectId: number,
-    @Body('status') status: ProjectStatus,
+    @Body() dto: { status: ProjectStatus },
   ): Promise<any> {
     await this.userServiceClient
-      .send('project.update.status.internal', { user, projectId, status })
+      .send('project.update.status.internal', { user, projectId, dto })
       .toPromise();
 
     return CommonResponse.createResponseMessage({

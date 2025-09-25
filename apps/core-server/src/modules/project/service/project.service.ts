@@ -1663,7 +1663,7 @@ export default class ProjectService {
     status: ProjectStatus,
   ): Promise<void> {
     const project = await this.projectRepository.findOne({
-      where: { projectId, userId: user.userId as any, isDeleted: false },
+      where: { projectId, isDeleted: false },
     });
 
     if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');

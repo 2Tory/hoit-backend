@@ -394,13 +394,13 @@ export default class ProjectController {
     data: {
       user: User;
       projectId: number;
-      status: ProjectStatus;
+      dto: { status: ProjectStatus };
     },
   ) {
     return await this.projectService.updateProjectStatusInternal(
       data.user,
       data.projectId,
-      data.status,
+      data.dto.status,
     );
   }
 
