@@ -1,7 +1,7 @@
 // ** Nest Imports
 import {
   Body,
-  Controller,
+  Controller, Delete,
   Get,
   Inject,
   Param,
@@ -23,6 +23,7 @@ import {
 
 // ** Response Imports
 import {
+  CommonResponse,
   createServerExceptionResponse,
   createUnauthorizedResponse,
   GetUser,
@@ -49,12 +50,16 @@ export default class ProjectMemberController {
 
   @ApiOperation({ summary: '내 프로젝트 정보 조회' })
   @Get('/')
-  public async getMyProjectList(
-    @GetUser() user: User,
-  ): Promise<ProjectMemberListInternalResponseDto[]> {
-    return await this.userServiceClient
+  public async getMyProjectList(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
       .send('project.find.my.project.list.internal', { user })
       .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '내 프로젝트 정보 조회 성공',
+      statusCode: 200,
+    });
   }
 
   @ApiOperation({ summary: '프로젝트 멤버 리스트 조회' })
@@ -63,34 +68,49 @@ export default class ProjectMemberController {
   public async getMemberList(
     @GetUser() user: User,
     @ProjectUid() projectUid: string,
-  ): Promise<ProjectMemberListInternalResponseDto[]> {
-    return await this.userServiceClient
+  ): Promise<any> {
+    const data = await this.userServiceClient
       .send('project.find.member.list.external', { user, projectUid })
       .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 멤버 리스트 성공',
+      statusCode: 200,
+    });
   }
 
   @ApiOperation({ summary: '프로젝트 멤버 수정' })
   @ApiBody({ type: ProjectMemberUpdateRequestDto })
-  @ApiQuery({ name: 'projectId', required: true, type: String })
   @Put('/')
   public async updateProjectMember(
     @GetUser() user: User,
     @Body() dto: ProjectMemberUpdateRequestDto,
-  ): Promise<void> {
-    return await this.userServiceClient
+  ): Promise<any> {
+    await this.userServiceClient
       .send('project.update.member.internal', { user, dto })
       .toPromise();
+
+    return CommonResponse.createResponseMessage({
+      message: '프로젝트 멤버 수정 성공',
+      statusCode: 200,
+    });
   }
 
   @ApiOperation({ summary: '프로젝트 멤버 삭제' })
-  @Put('/delete/:memberId')
+  @Delete('/:projectMemberId')
   public async deleteProjectMember(
     @GetUser() user: User,
-    @Param('memberId') memberId: string,
-  ): Promise<void> {
-    return await this.userServiceClient
+    @Param('projectMemberId') memberId: string,
+  ): Promise<any> {
+    await this.userServiceClient
       .send('project.soft.delete.member.internal', { user, memberId })
       .toPromise();
+
+    return CommonResponse.createResponseMessage({
+      message: '프로젝트 멤버 삭제 성공',
+      statusCode: 200,
+    });
   }
 
   @ApiOperation({ summary: '프로젝트 멤버 추가' })
@@ -99,9 +119,14 @@ export default class ProjectMemberController {
   public async addProjectMember(
     @GetUser() user: User,
     @Body() dto: ProjectMemberCreateRequestDto,
-  ): Promise<void> {
-    return await this.userServiceClient
+  ): Promise<any> {
+    await this.userServiceClient
       .send('project.add.member.internal', { user, dto })
       .toPromise();
+
+    return CommonResponse.createResponseMessage({
+      message: '프로젝트 멤버 추가 성공',
+      statusCode: 200,
+    });
   }
 }

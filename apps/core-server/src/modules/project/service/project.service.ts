@@ -1428,23 +1428,20 @@ export default class ProjectService {
     user: User,
     dto: ProjectMemberUpdateRequestDto,
   ): Promise<void> {
+    const projectMember = await this.projectMemberRepository.findOne({
+      where: { projectMemberId: dto.projectMemberId, isDeleted: false },
+      relations: ['userId'],
+    });
+
+    if (!projectMember)
+      throw new NotFoundException('존재하지 않는 프로젝트 멤버입니다.');
+
+    projectMember.role = dto.role;
+    projectMember.partId = await this.projectPartRepository.findOne({
+      where: { part: dto.part, projectId: projectMember.projectId },
+    });
+
     try {
-      const projectMember = await this.projectMemberRepository.findOne({
-        where: { projectMemberId: dto.projectMemberId, isDeleted: false },
-        relations: ['userId'],
-      });
-
-      if (!projectMember)
-        throw new NotFoundException('존재하지 않는 프로젝트 멤버입니다.');
-
-      if (projectMember.role === ProjectMemberRole.MEMBER)
-        throw new ForbiddenException('프로젝트 멤버를 수정할 권한이 없습니다.');
-
-      projectMember.role = dto.role;
-      projectMember.partId = await this.projectPartRepository.findOne({
-        where: { part: dto.part, projectId: projectMember.projectId },
-      });
-
       await this.projectMemberRepository.save(projectMember);
     } catch (error) {
       this.logger.error(error.stack);
@@ -1461,33 +1458,28 @@ export default class ProjectService {
     user: User,
     memberId: number,
   ): Promise<void> {
-    try {
-      const projectMember = await this.projectMemberRepository.findOne({
-        where: { projectMemberId: memberId, isDeleted: false },
-        relations: ['projectId', 'userId'],
-      });
+    const projectMember = await this.projectMemberRepository.findOne({
+      where: { projectMemberId: memberId, isDeleted: false },
+      relations: ['projectId', 'userId'],
+    });
 
-      if (!projectMember)
-        throw new NotFoundException('존재하지 않는 프로젝트 멤버입니다.');
+    if (!projectMember)
+      throw new NotFoundException('존재하지 않는 프로젝트 멤버입니다.');
 
-      if (
-        projectMember.role === ProjectMemberRole.CREATER ||
-        projectMember.role === ProjectMemberRole.LEADER
-      )
-        throw new ForbiddenException(
-          '프로젝트 생성자 또는 팀장은 삭제할 수 없습니다.',
-        );
-
-      projectMember.isDeleted = true;
-      projectMember.deletedDate = new Date();
-
-      await this.projectMemberRepository.save(projectMember);
-    } catch (error) {
-      this.logger.error(error.stack);
-      throw new InternalServerErrorException(
-        '프로젝트 멤버 삭제 중 오류가 발생했습니다.',
+    if (
+      projectMember.role === ProjectMemberRole.CREATER ||
+      projectMember.role === ProjectMemberRole.LEADER
+    )
+      throw new ForbiddenException(
+        '프로젝트 생성자 또는 팀장은 삭제할 수 없습니다.',
       );
-    }
+
+    projectMember.isDeleted = true;
+    projectMember.deletedDate = new Date();
+
+    await this.projectMemberRepository.softDelete({
+      projectMemberId: memberId,
+    });
   }
 
   /**
