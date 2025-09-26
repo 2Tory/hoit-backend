@@ -594,7 +594,7 @@ export default class ProfileService {
         isDeleted: false,
         // isProfile: true,
         userId: Equal(user.userId),
-        profileTitle: Not("")
+        profileTitle: Not(''),
       },
       relations: [
         'profileStacks',
@@ -676,19 +676,22 @@ export default class ProfileService {
   /**
    * 프로필 검색
    */
-  public async findSearchProfile(user: User, keyword: string) {
+  public async findSearchProfile(
+    user: User,
+    keyword: string,
+    paging: RequestPagingDto,
+  ): Promise<{ data: any[]; total: number }> {
     const keywordInfo = await this.saveKeyword(user.userId, keyword);
     const profiles = await this.profileRepository.findAllByKeyword(
       user.userId,
       keywordInfo.keyword,
+      paging,
     );
 
     // 좋아요 개수 가져오기
     const enrichedProfiles = await this.enrichProfiles(profiles);
 
-    // return this.responseMapper.toProfilesDto(profiles);
     return { data: enrichedProfiles, total: enrichedProfiles.length };
-
   }
 
   /**

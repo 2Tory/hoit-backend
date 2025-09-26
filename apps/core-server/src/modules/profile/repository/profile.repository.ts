@@ -3,7 +3,7 @@ import { Brackets, Equal, In } from 'typeorm';
 import { Repository } from 'typeorm';
 
 // ** Custom Module Imports
-import { CustomRepository } from 'common-nestjs';
+import { CustomRepository, RequestPagingDto } from 'common-nestjs';
 import User from '../../user/domain/user.entity';
 
 // ** Dto Imports
@@ -46,6 +46,7 @@ export default class ProfileRepository extends Repository<Profile> {
   public async findAllByKeyword(
     userId: number,
     keyword: string,
+    paging: RequestPagingDto,
   ): Promise<Profile[]> {
     const search = await this.createQueryBuilder('profile')
       .leftJoinAndSelect('profile.userId', 'user')
@@ -85,6 +86,9 @@ export default class ProfileRepository extends Repository<Profile> {
         'activityHistories',
         'interested',
       ],
+      order: { createdDate: 'DESC' },
+      skip: paging.offset,
+      take: paging.pageSize,
     });
   }
 

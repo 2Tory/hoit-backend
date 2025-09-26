@@ -74,7 +74,7 @@ export default class ProfileController {
    */
   @MessagePattern('profile.update.is.profile')
   public async updateIsProfile(user: User): Promise<void> {
-    return await this.profileService.updateIsProfile(user)
+    return await this.profileService.updateIsProfile(user);
   }
 
   /**
@@ -139,10 +139,15 @@ export default class ProfileController {
     @Payload()
     data: {
       user: User;
+      paging: RequestPagingDto;
       keyword: string;
     },
-  ): Promise<ProfileDto[]> {
-    return await this.profileService.findSearchProfile(data.user, data.keyword);
+  ) {
+    return await this.profileService.findSearchProfile(
+      data.user,
+      data.keyword,
+      data.paging,
+    );
   }
 
   /**

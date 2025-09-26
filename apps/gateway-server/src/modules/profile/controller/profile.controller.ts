@@ -249,16 +249,28 @@ export default class ProfileController {
   }
 
   @ApiOperation({ summary: '프로필 검색' })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    description: '페이지 번호',
+  })
+  @ApiQuery({
+    name: 'pageSize',
+    required: false,
+    type: Number,
+    description: '페이지당 항목 수',
+  })
   @ApiQuery({ name: 'keyword', required: true, type: String })
-  @ApiResponse({ type: ProfilesResponseDto })
-  @ApiResponse(ProfileResponse.saveProfile[200])
+  @ApiResponse({ type: ProfilesResponseDto, isArray: true })
   @Get('/search/keyword')
   public async searchProfileByKeyword(
     @GetUser() user: User,
     @Query('keyword') keyword: string,
+    @Query() paging: RequestPagingDto,
   ): Promise<any> {
     const data = await this.userServiceClient
-      .send('profile.search.keyword', { user, keyword })
+      .send('profile.search.keyword', { user, keyword, paging })
       .toPromise();
 
     return CommonResponse.createResponse({
