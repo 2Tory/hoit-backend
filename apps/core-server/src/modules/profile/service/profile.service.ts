@@ -576,28 +576,7 @@ export default class ProfileService {
     });
 
     // 좋아요 개수 가져오기
-    const likeCounts = await Promise.all(
-      profiles.map(async (p) => ({
-        profileId: p.profileId,
-        count: await this.likeRepository.count({
-          where: {
-            targetType: TargetType.PROFILE,
-            targetId: p.profileId,
-            isDeleted: false,
-          },
-        }),
-      })),
-    );
-
-    const enrichedProfiles = profiles.map((p) => {
-      const like = likeCounts.find((lc) => lc.profileId === p.profileId);
-      return {
-        ...p,
-        userId: p.userId?.userId,
-        name: p.userId?.name,
-        likeCount: like?.count ?? 0,
-      };
-    });
+    const enrichedProfiles = await this.enrichProfiles(profiles);
 
     return {
       data: enrichedProfiles,
@@ -704,7 +683,12 @@ export default class ProfileService {
       keywordInfo.keyword,
     );
 
-    return this.responseMapper.toProfilesDto(profiles);
+    // 좋아요 개수 가져오기
+    const enrichedProfiles = await this.enrichProfiles(profiles);
+
+    // return this.responseMapper.toProfilesDto(profiles);
+    return { data: enrichedProfiles, total: enrichedProfiles.length };
+
   }
 
   /**
@@ -804,5 +788,34 @@ export default class ProfileService {
         '프로필 검색어 저장 중 오류가 발생했습니다.',
       );
     }
+  }
+
+  /**
+   * 프로필 좋아요 개수
+   */
+  private async enrichProfiles(profiles: Profile[]) {
+    // 좋아요 개수 가져오기
+    const likeCounts = await Promise.all(
+      profiles.map(async (p) => ({
+        profileId: p.profileId,
+        count: await this.likeRepository.count({
+          where: {
+            targetType: TargetType.PROFILE,
+            targetId: p.profileId,
+            isDeleted: false,
+          },
+        }),
+      })),
+    );
+
+    return profiles.map((p) => {
+      const like = likeCounts.find((lc) => lc.profileId === p.profileId);
+      return {
+        ...p,
+        userId: p.userId?.userId,
+        name: p.userId?.name,
+        likeCount: like?.count ?? 0,
+      };
+    });
   }
 }

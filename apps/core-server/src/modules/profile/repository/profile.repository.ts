@@ -70,7 +70,10 @@ export default class ProfileRepository extends Repository<Profile> {
     if (profileIds.length === 0) return [];
 
     return this.find({
-      where: { profileId: In(profileIds), isDeleted: false },
+      where: {
+        profileId: In(search.map((s) => s.profileId)),
+        isDeleted: false,
+      },
       relations: [
         'userId',
         'profileStacks.stack',
