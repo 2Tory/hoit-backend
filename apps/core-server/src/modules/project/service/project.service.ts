@@ -975,7 +975,11 @@ export default class ProjectService {
     const projects = await this.projectRepository.find({
       where: {
         isDeleted: false,
+        location: Raw(
+          (alias) => `${alias} IS NOT NULL AND TRIM(${alias}) <> ''`,
+        ),
       },
+      order: { createdDate: 'DESC' },
       relations: [
         'parts.engineerSupports',
         'projectStacks.stackId',
@@ -984,7 +988,7 @@ export default class ProjectService {
       ],
     });
 
-    const keywordLower = keyword.toLowerCase();
+    const keywordLower = (keyword ?? '').toLowerCase().trim();
 
     const existingKeyword = await this.projectSearchKeywordRepository.findOne({
       where: { userId: user.userId as any, keyword },
@@ -1001,52 +1005,55 @@ export default class ProjectService {
       await this.projectSearchKeywordRepository.save(newKeyword);
     }
 
-    return projects
-      .filter((project) => {
-        return (
-          project.projectTags?.some((t) =>
-            t.tag.toLowerCase().includes(keywordLower),
-          ) ||
-          project.projectStacks?.some((s) =>
-            s.stackId.stack.toLowerCase().includes(keywordLower),
-          ) ||
-          project.parts?.some((p) =>
-            p.part.toLowerCase().includes(keywordLower),
-          )
-        );
-      })
-      .map((project) => {
-        const dDay = this.calculateDday(project.recruitmentPeriod);
-        const recruitmentStatus = dDay === '마감' ? '모집 완료' : dDay;
+    // 태그, 스택, 파트 필터링
+    const filtered = projects.filter(
+      (project) =>
+        (project.projectTags ?? []).some((t) =>
+          (t.tag ?? '').toLowerCase().includes(keywordLower),
+        ) ||
+        (project.projectStacks ?? []).some((s) =>
+          (s.stackId?.stack ?? '').toLowerCase().includes(keywordLower),
+        ) ||
+        (project.parts ?? []).some((p) =>
+          (p.part ?? '').toLowerCase().includes(keywordLower),
+        ),
+    );
 
-        const teamLeader = project.projectMembers.find(
-          (m) =>
-            m.role === ProjectMemberRole.LEADER ||
-            m.role === ProjectMemberRole.CREATER,
-        );
+    return filtered.map((project) => {
+      const parts = (project.parts ?? []).map((p) => ({
+        part: p.part,
+        personnel: p.personnel,
+        supportCount: (p.engineerSupports ?? []).length,
+      }));
 
-        const parts = project.parts.map((p) => ({
-          part: p.part,
-          personnel: p.personnel,
-          supportCount: p.engineerSupports?.length ?? 0,
-        }));
+      const totalPersonnel = (project.parts ?? []).reduce(
+        (total, part) => total + (part.personnel ?? 0),
+        0,
+      );
 
-        return {
-          projectId: project.projectId,
-          title: project.title,
-          detail: project.detail,
-          progressPeriod: project.progressPeriod,
-          recruitmentStatus,
-          tags: project.projectTags.map((t) => t.tag),
-          stacks: project.projectStacks.map((s) => s.stackId.stack),
-          teamLeaderName: teamLeader?.userId?.name ?? null,
-          parts,
-          education: project.education,
-          personalHistory: project.personalHistory,
-          recruitmentPeriod: project.recruitmentPeriod,
-          location: project.location,
-        };
-      });
+      const progressRate = (project.parts ?? []).reduce(
+        (total, part) =>
+          total +
+          (part.engineerSupports ?? []).filter(
+            (es) => es.support === SupportRole.CONFIRM,
+          ).length,
+        0,
+      );
+
+      return {
+        projectId: project.projectId,
+        projectUid: project.projectUid,
+        title: project.title,
+        detail: project.detail,
+        tag: project.projectTags,
+        startDate: project.startDate,
+        endDate: project.endDate,
+        totalPersonnel,
+        parts,
+        progressRate,
+        status: project.status,
+      };
+    });
   }
 
   /**
