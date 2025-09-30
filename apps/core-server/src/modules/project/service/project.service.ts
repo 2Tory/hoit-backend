@@ -1351,10 +1351,11 @@ export default class ProjectService {
 
     return projectMember.map((member) => {
       return {
-        projectUid: member?.projectId?.projectUid,
-        memberUid: member?.projectMemberUid,
-        title: member?.projectId?.title,
-        detail: member?.projectId?.detail,
+        projectMemberId: member?.projectMemberId,
+        projectMemberUid: member?.projectMemberUid,
+        spot: member?.spot,
+        role: member?.role,
+        colorCode: member?.colorCode,
       };
     });
   }
