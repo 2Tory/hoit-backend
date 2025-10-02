@@ -471,6 +471,7 @@ export default class ProjectService {
           0,
         ),
         status: project.status,
+        createDate: project.createdDate,
       };
     });
   }
@@ -1348,7 +1349,7 @@ export default class ProjectService {
 
     const projectMember =
       await this.projectMemberRepository.findAllProjectMemberByProjectUid(
-        project.projectId
+        project.projectId,
       );
 
     if (projectMember.length === 0)
