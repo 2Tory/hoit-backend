@@ -49,15 +49,14 @@ export default class AlarmController {
    * 알림 목록 조회
    * @returns 알림 목록
    */
-  @ApiOperation({ summary: '알림 전체 리스트 조회' })
+  @ApiOperation({ summary: '내 알림 전체 리스트 조회' })
   @ApiResponse({ type: AlarmResponseDto, isArray: true })
   @Get('/')
   public async findAll(
     @GetUser() user: User,
-    @Query('projectUid') projectUid: string,
   ): Promise<any> {
     const data = await this.taskServiceClient
-      .send('alarm.find.all', { projectUid, user })
+      .send('alarm.find.all', { user })
       .toPromise();
 
     return CommonResponse.createResponse<AlarmResponseDto>({

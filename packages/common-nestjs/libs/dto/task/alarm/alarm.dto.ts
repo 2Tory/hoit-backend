@@ -40,6 +40,12 @@ export class AlarmDto {
     type: Boolean,
   })
   isChecked: boolean;
+
+  @ApiProperty({
+    example: '2024-01-01T12:00:00Z',
+    description: '생성 일시',
+  })
+  createdDate: Date;
 }
 
 export class AlarmResponseDto extends ResponseDto {

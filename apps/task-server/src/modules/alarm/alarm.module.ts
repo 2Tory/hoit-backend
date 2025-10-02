@@ -1,9 +1,10 @@
 // ** Nest Imports
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 
 // ** Typeorm Imports
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { TypeOrmExModule } from 'common-nestjs';
+import { ClientProxyModule } from '../proxy/proxy.module';
 
 // ** Custom Module Imports
 import Alarm from './domain/alarm.entity';
@@ -20,6 +21,7 @@ import AdminAlarmRepository from './repository/admin.alarm.repository';
       AlarmRepository,
       AdminAlarmRepository,
     ]),
+    forwardRef(() => ClientProxyModule),
   ],
   exports: [TypeOrmExModule, TypeOrmModule, AlarmService],
   controllers: [AlarmController],

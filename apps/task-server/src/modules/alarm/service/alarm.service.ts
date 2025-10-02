@@ -1,32 +1,38 @@
 // ** Nest Imports
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
+
+// ** Utils Imports
+// ** Dto Imports
+import { NotFoundException, User } from 'common-nestjs';
+import { Equal } from 'typeorm';
 
 // ** Custom Module Imports
 import AlarmRepository from '../repository/alarm.repository';
 
-// ** Utils Imports
-
-// ** Dto Imports
-import { NotFoundException } from 'common-nestjs';
-
 @Injectable()
 export default class AlarmService {
-  constructor(private readonly alarmRepository: AlarmRepository) {}
+  constructor(
+    private readonly alarmRepository: AlarmRepository,
+    @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
+  ) {}
 
   private logger = new Logger(AlarmService.name);
 
   /**
    * 알림 목록 조회
-   * @param projectUid 프로젝트 UID
-   * @param memberUid 멤버 UID
-   * @returns 알림 목록
    */
-  public async getAlarmList(
-    projectUid: string,
-    memberUid: string,
-  ): Promise<any[]> {
+  public async getAlarmList(user: User): Promise<any[]> {
+    const userInfo = await this.userServiceClient
+      .send('user.find.one.internal', user)
+      .toPromise();
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
     return await this.alarmRepository.find({
-      where: { projectUid, memberUid, isChecked: false },
+      where: { memberUid: Equal(userInfo.userUid), isChecked: false },
       order: { createdDate: 'DESC' },
     });
   }
@@ -35,9 +41,7 @@ export default class AlarmService {
    * 알림 읽음 처리
    * @param alarmId 알림 ID
    */
-  public async readAlarm(
-    alarmId: number,
-  ): Promise<void> {
+  public async readAlarm(alarmId: number): Promise<void> {
     const alarm = await this.alarmRepository.findOne({
       where: { alarmId },
     });
@@ -52,14 +56,9 @@ export default class AlarmService {
 
   /**
    * 알림 전체 읽음 처리
-   * @param projectUid 프로젝트 UID
-   * @param memberUid 멤버 UID
    */
-  public async readAllAlarm(
-    projectUid: string,
-    memberUid: string,
-  ): Promise<void> {
-    const alarms = await this.getAlarmList(projectUid, memberUid);
+  public async readAllAlarm(user: User): Promise<void> {
+    const alarms = await this.getAlarmList(user);
     if (alarms.length === 0) {
       return;
     }

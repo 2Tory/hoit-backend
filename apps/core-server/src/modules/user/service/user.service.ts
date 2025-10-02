@@ -525,6 +525,8 @@ export default class UserService {
       }
 
       return {
+        userId: userInfo.userId,
+        userUid: userInfo.userUid,
         name: userInfo?.name,
         email:
           userInfo?.accountLocal?.email || userInfo?.accountGoogle?.googleKey,
