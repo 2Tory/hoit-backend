@@ -403,6 +403,28 @@ export default class EngineerService {
       throw new BadRequestException('해당 상태로 변경할 권한이 없습니다.');
     }
 
+    // 승인 시도 전에 파트 정원 체크
+    if (dto.status === SupportStatus.APPROVE) {
+      const personnel = support.partId?.personnel;
+      if (personnel == null) {
+        throw new BadRequestException('파트 정보가 올바르지 않습니다.');
+      }
+
+      const confirmedCount = await this.projectMemberRepository.count({
+        where: {
+          projectId: support.projectId.projectId as any,
+          partId: support.partId.partId as any,
+          spot: ProjectMemberSpot.ENGINEER,
+          role: ProjectMemberRole.MEMBER,
+          isDeleted: false,
+        },
+      });
+
+      if (confirmedCount >= personnel) {
+        throw new BadRequestException('해당 파트 정원이 이미 가득 찼습니다.');
+      }
+    }
+
     support.status = dto.status;
 
     if (dto.status === SupportStatus.APPROVE) {
