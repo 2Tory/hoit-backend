@@ -1338,12 +1338,17 @@ export default class ProjectService {
   }
 
   /**
-   * 내 프로젝트 정보 조회
+   * 프로젝트 내 멤버 정보 조회
    */
-  public async findMyProjectListInternal(user: User) {
+  public async findMyProjectListInternal(projectUid: string) {
+    const project = await this.projectRepository.findOne({
+      where: { projectUid, isDeleted: false },
+      relations: ['parts'],
+    });
+
     const projectMember =
-      await this.projectMemberRepository.findAllProjectMemberByUserId(
-        user.userId as any,
+      await this.projectMemberRepository.findAllProjectMemberByProjectUid(
+        project.projectId
       );
 
     if (projectMember.length === 0)

@@ -1,8 +1,7 @@
 // ** Typeorm Imports
-import { Equal, Repository } from 'typeorm';
-
 // ** Custom Module Imports
-import { CustomRepository, ProjectMemberSpot } from 'common-nestjs';
+import { CustomRepository } from 'common-nestjs';
+import { Equal, Repository } from 'typeorm';
 
 // ** Dto Imports
 import ProjectMember from '../domain/project-member.entity';
@@ -17,6 +16,7 @@ export default class ProjectMemberRepository extends Repository<ProjectMember> {
       relations: ['userId', 'partId'],
     });
   }
+
   public async softDeleteEngineerWithUpdate(userId: number): Promise<void> {
     await this.update(
       { userId: Equal(userId), isDeleted: false },
@@ -24,12 +24,12 @@ export default class ProjectMemberRepository extends Repository<ProjectMember> {
     );
   }
 
-  public async findAllProjectMemberByUserId(
-    userId: number,
+  public async findAllProjectMemberByProjectUid(
+    projectId: number,
   ): Promise<ProjectMember[]> {
     return await this.find({
-      where: { userId: Equal(userId), isDeleted: false },
-      relations: ['userId', 'partId'],
+      where: { projectId: Equal(projectId), isDeleted: false },
+      relations: ['userId', 'partId', 'projectId'],
     });
   }
 

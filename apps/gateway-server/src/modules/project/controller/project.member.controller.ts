@@ -1,7 +1,8 @@
 // ** Nest Imports
 import {
   Body,
-  Controller, Delete,
+  Controller,
+  Delete,
   Get,
   Inject,
   Param,
@@ -16,7 +17,6 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiOperation,
-  ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -48,16 +48,19 @@ export default class ProjectMemberController {
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
   ) {}
 
-  @ApiOperation({ summary: '내 프로젝트 정보 조회' })
+  @ApiOperation({ summary: '프로젝트 내 멤버 정보 조회' })
   @Get('/')
-  public async getMyProjectList(@GetUser() user: User): Promise<any> {
+  public async getMyProjectList(
+    @GetUser() user: User,
+    @ProjectUid() projectUid: string,
+  ): Promise<any> {
     const data = await this.userServiceClient
-      .send('project.find.my.project.list.internal', { user })
+      .send('project.find.my.project.list.internal', { user, projectUid })
       .toPromise();
 
     return CommonResponse.createResponse({
       data,
-      message: '내 프로젝트 정보 조회 성공',
+      message: '프로젝트 내 멤버 정보 조회 성공',
       statusCode: 200,
     });
   }
