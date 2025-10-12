@@ -22,6 +22,7 @@ import WbsModule from './wbs/wbs.module';
 import MentionModule from './mention/mention.module';
 import StackModule from './stack/stack.module';
 import ContentModule from './content/content.module';
+import DashboardModule from './dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import ContentModule from './content/content.module';
     TicketModule,
     WbsModule,
     AuthorityModule,
+    DashboardModule,
   ],
   providers: [],
   exports: [],
