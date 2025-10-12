@@ -13,6 +13,7 @@ import ProjectMemberRepository from '../../project/repository/project-member.rep
 // ** Dto Imports
 import {
   BadRequestException,
+  ConflictException,
   InternalServerErrorException,
   NotFoundException,
   ProjectEducation,
@@ -286,7 +287,7 @@ export default class EngineerService {
       });
 
       if (confirmedCount >= personnel) {
-        throw new BadRequestException('해당 파트 정원이 이미 가득 찼습니다.');
+        throw new ConflictException('해당 파트 정원이 이미 가득 찼습니다.');
       }
     }
 
@@ -421,7 +422,7 @@ export default class EngineerService {
       });
 
       if (confirmedCount >= personnel) {
-        throw new BadRequestException('해당 파트 정원이 이미 가득 찼습니다.');
+        throw new ConflictException('해당 파트 정원이 이미 가득 찼습니다.');
       }
     }
 
