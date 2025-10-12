@@ -55,7 +55,9 @@ export default class EngineerService {
     const stacks = stack
       ? (Array.isArray(stack) ? stack : [stack]).filter(Boolean)
       : [];
-    const careers = Array.isArray(career) ? career : [career].filter(Boolean);
+    const careers = career
+      ? (Array.isArray(career) ? career : [career]).filter(Boolean)
+      : [];
     const projects = await this.projectRepository.findMatchingProjectLists(
       +user.userId,
     );
@@ -72,22 +74,32 @@ export default class EngineerService {
             s?.stack?.stack?.toLowerCase().trim(),
           ) ?? [];
 
+        // 스택 필터링
         const stackPass = !stacks.length
           ? true
-          : stacks.every((required) =>
-              personStacks.includes(required.toLowerCase().trim()),
-            );
+          : stacks.every((required) => {
+              const requiredStack = required.toLowerCase().trim();
+              // 포함 관계 확인 (대소문자 구분 없음)
+              return personStacks.some((personStack) => {
+                const normalizedPersonStack = personStack.toLowerCase().trim();
+                return (
+                  normalizedPersonStack === requiredStack ||
+                  normalizedPersonStack.includes(requiredStack) ||
+                  requiredStack.includes(normalizedPersonStack)
+                );
+              });
+            });
 
-        const maxCareer = this.resolveMaxCareerFromEntity(profile.careers);
+        // 경력 필터링
+        const actualCareerYears = this.calculateActualCareerYears(
+          profile.careers,
+        );
         const careerPass = !careers.length
           ? true
-          : careers.some((required) =>
-              this.isCareerQualified(
-                requiredEducation,
-                maxCareer,
-                required as ProjectEducation,
-              ),
-            );
+          : careers.some((filterCareer) => {
+              // 필터 조건과 실제 경력 비교
+              return this.isCareerYearsMatch(actualCareerYears, filterCareer);
+            });
 
         return stackPass && careerPass;
       };
@@ -142,7 +154,6 @@ export default class EngineerService {
       const members = project.projectMembers
         .filter((m) => !m.isDeleted && m.spot === ProjectMemberSpot.ENGINEER)
         .filter((m) => m.userId.userId !== +user.userId)
-        .filter((m) => filterPerson(m.userId.profileId))
         .map((m) => ({
           name: m.userId.name,
           profileId: m.userId.profileId?.profileId,
@@ -578,5 +589,50 @@ export default class EngineerService {
       order.indexOf(actual) >= order.indexOf(required) &&
       order.indexOf(actual) === order.indexOf(filter)
     );
+  }
+
+  /**
+   * 실제 경력 연수 계산
+   */
+  private calculateActualCareerYears(careers: Career[]): number {
+    if (!careers || careers.length === 0) return 0;
+
+    const totalMonths = careers.reduce((sum, c) => {
+      if (!c || !c.startCareer) return sum;
+      const start = new Date(c.startCareer + '-01');
+      const end = c.endCareer ? new Date(c.endCareer + '-01') : new Date();
+      const months =
+        (end.getFullYear() - start.getFullYear()) * 12 +
+        (end.getMonth() - start.getMonth());
+      return sum + Math.max(months, 0);
+    }, 0);
+
+    return Math.floor(totalMonths / 12);
+  }
+
+  /**
+   * 경력 연수와 필터 조건 매칭 확인
+   */
+  private isCareerYearsMatch(
+    actualYears: number,
+    filterCareer: string,
+  ): boolean {
+    // "전체" 필터인 경우 모든 경력 허용
+    if (filterCareer === '전체' || filterCareer === '무관') {
+      return true;
+    }
+
+    // 필터 조건 파싱
+    if (filterCareer === '10년 이상') {
+      return actualYears >= 10;
+    }
+
+    const match = filterCareer.match(/(\d+)년/);
+    if (match) {
+      const requiredYears = parseInt(match[1]);
+      return actualYears >= requiredYears;
+    }
+
+    return false;
   }
 }
