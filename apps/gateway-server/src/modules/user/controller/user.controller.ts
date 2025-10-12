@@ -31,6 +31,7 @@ import {
   RequestUserValidatePasswordDto,
   User,
   UserSpecResponseDto,
+  RequestUserDeleteDto,
 } from 'common-nestjs';
 import { GetUser } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
@@ -68,11 +69,15 @@ export default class UserController {
   @ApiBearerAuth('access-token')
   @UseGuards(JwtAccessGuard)
   @ApiOperation({ summary: '회원 탈퇴' })
+  @ApiBody({ type: RequestUserDeleteDto })
   @ApiResponse(UserResponse.softDeleteUser[200])
   @Delete('/')
-  public async softDelete(@GetUser() user: User): Promise<any> {
+  public async softDelete(
+    @GetUser() user: User,
+    @Body() dto: RequestUserDeleteDto,
+  ): Promise<any> {
     const data = await this.userServiceClient
-      .send('user.soft.delete', user)
+      .send('user.soft.delete', { user, dto })
       .toPromise();
 
     return CommonResponse.createResponse({
