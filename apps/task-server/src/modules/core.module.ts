@@ -12,6 +12,7 @@ import TicketModule from './ticket/ticket.module';
 import WbsModule from './wbs/wbs.module';
 import AlarmModule from './alarm/alarm.module';
 import AuthorityModule from './authority/authority.module';
+import DashboardModule from './dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import AuthorityModule from './authority/authority.module';
     TicketModule,
     WbsModule,
     AuthorityModule,
+    DashboardModule,
   ],
   providers: [],
   exports: [],

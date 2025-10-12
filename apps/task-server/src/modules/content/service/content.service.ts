@@ -1648,4 +1648,19 @@ export default class ContentService {
       }
     }
   }
+
+  /**
+   * 통계용 데이터 조회
+   * @param projectUid 프로젝트 UID
+   * @returns 데이터 배열
+   */
+  public async getContentsForStatistics(projectUid: string): Promise<any[]> {
+    return await this.contentRepository.find({
+      where: {
+        projectUid,
+        isDeleted: false,
+      },
+      relations: ['ticket'],
+    });
+  }
 }
