@@ -1,6 +1,7 @@
 import { SystemFaqDto } from './../../../../node_modules/common-nestjs/libs/response/core/system/system.faq.dto';
 // ** Nest Imports
 import { Injectable, Logger } from '@nestjs/common';
+import { Equal } from 'typeorm';
 
 // ** Custom Module Imports
 import NotificationRepository from '../repository/system.notification.repository';
@@ -10,6 +11,7 @@ import User from '../../user/domain/user.entity';
 import { SystemMapper } from '../mapper/system.mapper';
 import {
   BadRequestException,
+  ExitReasonType,
   InternalServerErrorException,
   NotFoundException,
   RequestSystemUpdateAlarmDto,
@@ -198,12 +200,36 @@ export default class SystemService {
    * @param userId 회원 ID
    */
   @Transactional()
-  public async softDeleteAll(userId: number): Promise<void>{
+  public async softDeleteAll(userId: number): Promise<void> {
     try {
-    await this.settingRepository.softDeleteWithUpdate(userId)
-    await this.notificationRepository.softDeleteWithUpdate(userId);
-    } catch(error) {
-      throw new InternalServerErrorException('회원 기본 세팅 정보 및 알림 정보 삭제 중 오류가 발생했습니다.')
+      await this.settingRepository.softDeleteWithUpdate(userId);
+      await this.notificationRepository.softDeleteWithUpdate(userId);
+    } catch (error) {
+      throw new InternalServerErrorException(
+        '회원 기본 세팅 정보 및 알림 정보 삭제 중 오류가 발생했습니다.',
+      );
+    }
+  }
+
+  /**
+   * 탈퇴 사유 업데이트
+   * @description: 사용자의 탈퇴 사유를 업데이트합니다.
+   */
+  @Transactional()
+  public async updateExitReason(
+    userId: number,
+    exitReason: ExitReasonType,
+  ): Promise<void> {
+    try {
+      await this.settingRepository.update(
+        { userId: Equal(userId), isDeleted: false },
+        { exitReason },
+      );
+    } catch (error) {
+      this.logger.error(error.stack);
+      throw new InternalServerErrorException(
+        `탈퇴 사유 업데이트 중 문제가 발생했습니다`,
+      );
     }
   }
 }

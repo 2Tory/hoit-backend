@@ -11,6 +11,7 @@ export * from './libs/dto/core/user/user.password.dto';
 export * from './libs/dto/core/user/user.reissue.dto';
 export * from './libs/dto/core/user/user.dto';
 export * from './libs/dto/core/user/user.validate.password.dto';
+export * from './libs/dto/core/user/user.delete.dto';
 export * from './libs/dto/core/user/is.portfolio.update.dto';
 
 export * from './libs/dto/core/portfolio/portfolio.basic.dto';

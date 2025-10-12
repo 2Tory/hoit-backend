@@ -15,6 +15,7 @@ import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
   RequestGoogleLoginDto,
+  RequestUserDeleteDto,
   UserInfoDto,
   UserInternalResponseDto,
   UserSpecDto,
@@ -108,8 +109,10 @@ export default class UserController {
    * 회원탈퇴
    */
   @MessagePattern('user.soft.delete')
-  public async softDelete(user: User): Promise<void> {
-    await this.userService.softDelete(user);
+  public async softDelete(
+    @Payload() data: { user: User; dto: RequestUserDeleteDto },
+  ): Promise<void> {
+    await this.userService.softDelete(data.user, data.dto);
   }
 
   /**

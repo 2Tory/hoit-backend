@@ -18,6 +18,7 @@ import {
   InternalServerErrorException,
   RequestGoogleLoginDto,
   RequestSendVerificationCodeDto,
+  RequestUserDeleteDto,
   RequestUserPasswordDto,
   RequestUserSimpleUpdateDto,
   RequestUserUpdateDto,
@@ -301,13 +302,21 @@ export default class UserService {
    * @description 회원탈퇴 시 회원정보 전체 삭제
    */
   @Transactional()
-  public async softDelete(user: User): Promise<void> {
+  public async softDelete(
+    user: User,
+    dto: RequestUserDeleteDto,
+  ): Promise<void> {
     try {
       const userInfo = await this.userRepository.findOneWithLoginType(
         user.userId,
       );
       if (!userInfo) {
         throw new NotFoundException('유저 정보가 없습니다.');
+      }
+
+      // 탈퇴 사유 저장
+      if (dto.exitReason) {
+        await this.systemService.updateExitReason(user.userId, dto.exitReason);
       }
 
       // 세팅 정보 제거
