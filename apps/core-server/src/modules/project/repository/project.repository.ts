@@ -99,11 +99,11 @@ export default class ProjectRepository extends Repository<Project> {
   /**
    * 메이커 프로젝트 조회
    */
-  public async findMakerProjects(userId: number): Promise<Project[]>{
+  public async findMakerProjects(userId: number): Promise<Project[]> {
     return await this.find({
       select: ['projectId', 'title'],
-      where: {userId: Equal(userId), isDeleted: false}
-    })
+      where: { userId: Equal(userId), isDeleted: false },
+    });
   }
 
   /**
@@ -154,7 +154,6 @@ export default class ProjectRepository extends Repository<Project> {
       .leftJoinAndSelect('member.userId', 'memberUser')
       .leftJoinAndSelect('memberUser.profileId', 'memberProfile')
       .where('project.userId = :userId', { userId: userId })
-      .andWhere('project.status = :status', { status: ProjectStatus.RECRUIT })
       .andWhere('project.isDeleted = false')
       .getMany();
   }
