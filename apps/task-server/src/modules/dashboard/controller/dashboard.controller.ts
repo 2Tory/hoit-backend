@@ -31,4 +31,21 @@ export default class DashboardController {
       data.projectUid,
     );
   }
+
+  /**
+   * 작업 상태별 통계 조회
+   */
+  @MessagePattern('dashboard.status.statistics')
+  public async getStatusStatistics(
+    @Payload()
+    data: {
+      user: User;
+      projectUid: string;
+    },
+  ) {
+    return this.dashboardService.getStatusStatistics(
+      data.user,
+      data.projectUid,
+    );
+  }
 }

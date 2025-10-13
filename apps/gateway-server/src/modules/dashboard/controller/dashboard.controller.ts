@@ -20,7 +20,7 @@ import {
   createUnauthorizedResponse,
   CommonResponse,
   WorkerTaskStatisticsResponseDto,
-  WorkerStatisticsDataDto,
+  StatusStatisticsResponseDto,
   GetUser,
   User,
 } from 'common-nestjs';
@@ -58,6 +58,29 @@ export default class DashboardController {
     return CommonResponse.createResponse<WorkerTaskStatisticsResponseDto>({
       data,
       message: '멤버별 작업량 통계 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
+   * 작업 상태별 통계 조회
+   * @param projectUid 프로젝트 UID
+   * @returns 상태별 작업 개수
+   */
+  @ApiOperation({ summary: '작업 상태별 통계 조회' })
+  @ApiResponse({ type: StatusStatisticsResponseDto })
+  @Get('/status/:projectUid')
+  public async getStatusStatistics(
+    @GetUser() user: User,
+    @Param('projectUid') projectUid: string,
+  ): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('dashboard.status.statistics', { user, projectUid })
+      .toPromise();
+
+    return CommonResponse.createResponse<StatusStatisticsResponseDto>({
+      data,
+      message: '작업 상태별 통계 조회 성공',
       statusCode: 200,
     });
   }

@@ -4,6 +4,7 @@ import {
   ContentStatusEnum,
   User,
   WorkerStatisticsDataDto,
+  StatusStatisticsDataDto,
 } from 'common-nestjs';
 
 // ** Custom Module Imports
@@ -87,5 +88,44 @@ export default class DashboardService {
     };
 
     return result;
+  }
+
+  /**
+   * 작업 상태별 통계 조회
+   * @param projectUid 프로젝트 UID
+   * @returns 상태별 작업 개수
+   */
+  async getStatusStatistics(
+    user: User,
+    projectUid: string,
+  ): Promise<StatusStatisticsDataDto> {
+    const contents = await this.contentService.getContentsForStatistics(
+      projectUid,
+    );
+
+    if (!contents || contents.length === 0) {
+      return {
+        statusCounts: [],
+      };
+    }
+
+    // 상태별 개수 계산
+    const statusCounts = contents.reduce((acc, content) => {
+      const status = content.status;
+      if (!acc[status]) {
+        acc[status] = 0;
+      }
+      acc[status]++;
+      return acc;
+    }, {});
+
+    const result = Object.entries(statusCounts).map(([status, count]) => ({
+      status,
+      count: count as number,
+    }));
+
+    return {
+      statusCounts: result,
+    };
   }
 }

@@ -170,7 +170,9 @@ export * from './libs/response/task/content/task.get.response.dto';
 export * from './libs/response/task/content/issue.get.response.dto';
 export * from './libs/response/task/content/task.get.list.response.dto';
 export * from './libs/response/task/content/task.get.create.data.response.dto';
+
 export * from './libs/response/task/dashboard/worker.statistics.response.dto';
+export * from './libs/response/task/dashboard/status.statistics.response.dto';
 
 export * from './libs/response/task/comment/comment.get.response.dto';
 
