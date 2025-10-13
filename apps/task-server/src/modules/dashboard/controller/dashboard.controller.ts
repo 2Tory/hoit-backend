@@ -48,4 +48,18 @@ export default class DashboardController {
       data.projectUid,
     );
   }
+
+  /**
+   * 파트별 작업량 통계 조회
+   */
+  @MessagePattern('dashboard.part.statistics')
+  public async getPartStatistics(
+    @Payload()
+    data: {
+      user: User;
+      projectUid: string;
+    },
+  ) {
+    return this.dashboardService.getPartStatistics(data.user, data.projectUid);
+  }
 }

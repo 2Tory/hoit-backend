@@ -5,6 +5,7 @@ import {
   User,
   WorkerStatisticsDataDto,
   StatusStatisticsDataDto,
+  PartStatisticsDataDto,
 } from 'common-nestjs';
 
 // ** Custom Module Imports
@@ -126,6 +127,71 @@ export default class DashboardService {
 
     return {
       statusCounts: result,
+    };
+  }
+
+  /**
+   * 파트별 작업량 통계 조회
+   * @param projectUid 프로젝트 UID
+   * @returns 파트별 작업량 통계
+   */
+  async getPartStatistics(
+    user: User,
+    projectUid: string,
+  ): Promise<PartStatisticsDataDto> {
+    const contents = await this.contentService.getContentsForStatistics(
+      projectUid,
+    );
+
+    if (!contents || contents.length === 0) {
+      return {
+        partStatistics: [],
+        totalProjectTasks: 0,
+        totalProjectCompletedTasks: 0,
+      };
+    }
+
+    // 파트별 통계 계산
+    const partStats = contents.reduce((acc, content) => {
+      const part = content.ticket?.part || '미분류';
+
+      if (!acc[part]) {
+        acc[part] = {
+          part,
+          total: 0,
+          completed: 0,
+        };
+      }
+
+      acc[part].total++;
+
+      if (
+        content.status === ContentStatusEnum.DONE ||
+        content.status === ContentStatusEnum.COMPLETE
+      ) {
+        acc[part].completed++;
+      }
+
+      return acc;
+    }, {});
+
+    const result = Object.values(partStats).map((stats: any) => ({
+      part: stats.part,
+      totalTasks: stats.total,
+      completedTasks: stats.completed,
+    }));
+
+    const totalProjectTasks = contents.length;
+    const totalProjectCompletedTasks = contents.filter(
+      (content) =>
+        content.status === ContentStatusEnum.DONE ||
+        content.status === ContentStatusEnum.COMPLETE,
+    ).length;
+
+    return {
+      partStatistics: result,
+      totalProjectTasks,
+      totalProjectCompletedTasks,
     };
   }
 }
