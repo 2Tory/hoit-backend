@@ -1359,6 +1359,7 @@ export default class ProjectService {
       return {
         projectMemberId: member?.projectMemberId,
         projectMemberUid: member?.projectMemberUid,
+        projectMemberName: member?.userId.name,
         spot: member?.spot,
         role: member?.role,
         colorCode: member?.colorCode,
