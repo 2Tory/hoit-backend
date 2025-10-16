@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { ResponseDto } from '../../../types';
 import { ContentDelayEnum } from '../../../enum/content/content.delay.enum';
 
-export class TaskListAnalysisDto {
+export class TaskRiskAnalysisDto {
   @ApiProperty({
     description: '업무 id',
     example: 1,
@@ -64,10 +64,10 @@ export class TaskListAnalysisDto {
   changeEndDateCount: number;
 }
 
-export class TaskListAnalysisResponseDto extends ResponseDto {
+export class TaskRiskAnalysisResponseDto extends ResponseDto {
   @ApiProperty({
-    description: '업무 리스트 분석 데이터',
-    type: [TaskListAnalysisDto],
+    description: '업무 리스크 분석 데이터',
+    type: [TaskRiskAnalysisDto],
   })
-  data: TaskListAnalysisDto[];
+  data: TaskRiskAnalysisDto[];
 }

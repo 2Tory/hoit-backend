@@ -24,7 +24,7 @@ import {
   PartStatisticsResponseDto,
   GetUser,
   User,
-  TaskListAnalysisResponseDto,
+  TaskRiskAnalysisResponseDto,
 } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
@@ -113,20 +113,20 @@ export default class DashboardController {
   /**
    * 업무 리스트 분석 테이블 조회
    */
-  @ApiOperation({ summary: '업무 리스트 분석 테이블 조회' })
-  @ApiResponse({ type: TaskListAnalysisResponseDto })
-  @Get('/task/list/:projectUid')
-  public async getTaskListAnalysis(
+  @ApiOperation({ summary: '업무 리스크 분석 테이블 조회' })
+  @ApiResponse({ type: TaskRiskAnalysisResponseDto })
+  @Get('/task/risk/:projectUid')
+  public async getTaskRiskAnalysis(
     @GetUser() user: User,
     @Param('projectUid') projectUid: string,
   ): Promise<any> {
     const data = await this.taskServiceClient
-      .send('dashboard.task.list.analysis', { user, projectUid })
+      .send('dashboard.task.risk.analysis', { user, projectUid })
       .toPromise();
 
-    return CommonResponse.createResponse<TaskListAnalysisResponseDto>({
+    return CommonResponse.createResponse<TaskRiskAnalysisResponseDto>({
       data,
-      message: '업무 리스트 분석 테이블 조회 성공',
+      message: '업무 리스크 분석 테이블 조회 성공',
       statusCode: 200,
     });
   }

@@ -64,17 +64,17 @@ export default class DashboardController {
   }
 
   /**
-   * 업무 리스트 분석 테이블 조회
+   * 업무 리스크 분석 테이블 조회
    */
-  @MessagePattern('dashboard.task.list.analysis')
-  public async getTaskListAnalysis(
+  @MessagePattern('dashboard.task.risk.analysis')
+  public async getTaskRiskAnalysis(
     @Payload()
     data: {
       user: User;
       projectUid: string;
     },
   ) {
-    const result = await this.dashboardService.getTaskListAnalysis(
+    const result = await this.dashboardService.getTaskRiskAnalysis(
       data.user,
       data.projectUid,
     );

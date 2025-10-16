@@ -10,7 +10,7 @@ import {
   PartStatisticsDataDto,
   NotFoundException,
   HistoryStatusEnum,
-  TaskListAnalysisDto,
+  TaskRiskAnalysisDto,
 } from 'common-nestjs';
 
 // ** Custom Module Imports
@@ -211,14 +211,14 @@ export default class DashboardService {
   }
 
   /**
-   * 업무 리스트 분석 테이블 조회
+   * 업무 리스크 분석 테이블 조회
    * @param projectUid 프로젝트 UID
-   * @returns 업무 리스트 분석 테이블
+   * @returns 업무 리스크 분석 테이블
    */
-  async getTaskListAnalysis(
+  async getTaskRiskAnalysis(
     user: User,
     projectUid: string,
-  ): Promise<TaskListAnalysisDto[]> {
+  ): Promise<TaskRiskAnalysisDto[]> {
     const project = await this.userServiceClient
       .send('project.find.one.internal', {
         user,
