@@ -62,4 +62,23 @@ export default class DashboardController {
   ) {
     return this.dashboardService.getPartStatistics(data.user, data.projectUid);
   }
+
+  /**
+   * 업무 리스트 분석 테이블 조회
+   */
+  @MessagePattern('dashboard.task.list.analysis')
+  public async getTaskListAnalysis(
+    @Payload()
+    data: {
+      user: User;
+      projectUid: string;
+    },
+  ) {
+    const result = await this.dashboardService.getTaskListAnalysis(
+      data.user,
+      data.projectUid,
+    );
+
+    return result;
+  }
 }

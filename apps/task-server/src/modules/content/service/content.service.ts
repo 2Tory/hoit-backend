@@ -439,6 +439,8 @@ export default class ContentService {
           order: history.order,
           delayReason: history.delayReason,
           detail: history.detail,
+          beforeStatus: history.beforeStatus,
+          afterStatus: history.afterStatus,
           createdDate: history.createdDate,
         });
       }
@@ -653,6 +655,10 @@ export default class ContentService {
           createrUid: createrUid,
           createrName: createrName,
           status: HistoryStatusEnum.CHANGE,
+          delayReason:
+            dto?.delayReason && dto?.status === ContentStatusEnum.DONE
+              ? dto?.delayReason
+              : null,
           detail: `업무 상태가 '${ticket?.content?.status}'에서 '${dto?.status}'(으)로 수정되었습니다.`,
           beforeStatus: ticket?.content?.status,
           afterStatus: dto?.status,
