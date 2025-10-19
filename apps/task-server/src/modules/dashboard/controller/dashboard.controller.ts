@@ -81,4 +81,21 @@ export default class DashboardController {
 
     return result;
   }
+
+  /**
+   * 업무 분포 추이 조회
+   */
+  @MessagePattern('dashboard.task.distribution')
+  public async getTaskDistribution(
+    @Payload()
+    data: {
+      user: User;
+      projectUid: string;
+    },
+  ) {
+    return await this.dashboardService.getTaskDistribution(
+      data.user,
+      data.projectUid,
+    );
+  }
 }

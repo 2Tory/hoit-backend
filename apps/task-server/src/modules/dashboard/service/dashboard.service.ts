@@ -11,6 +11,7 @@ import {
   NotFoundException,
   HistoryStatusEnum,
   TaskRiskAnalysisDto,
+  TaskDistributionDataDto,
 } from 'common-nestjs';
 
 // ** Custom Module Imports
@@ -323,5 +324,87 @@ export default class DashboardService {
     );
 
     return result;
+  }
+
+  /**
+   * 업무 분포 추이 조회
+   * @param projectUid 프로젝트 UID
+   * @returns 업무 분포 추이
+   */
+  async getTaskDistribution(
+    user: User,
+    projectUid: string,
+  ): Promise<TaskDistributionDataDto> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    const userInfo = await this.userServiceClient
+      .send('project.find.member.role.internal', {
+        user,
+        dto: {
+          projectUid: projectUid,
+          memberUid: project?.memberUid,
+        },
+      })
+      .toPromise();
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
+    const contents = await this.contentService.getList(user, {
+      projectUid: projectUid,
+    });
+
+    const taskList = contents.taskList;
+
+    const result = await Promise.all(
+      taskList.map(async (task) => {
+        const taskInfo = await this.contentService.getTask(user, {
+          projectUid: projectUid,
+          ticketId: task.taskId,
+        });
+
+        // 완료 상태 변경 기록 중 최종 날짜 조회
+        const doneDate = _.maxBy(
+          taskInfo.data.taskHistory.filter(
+            (history) => history.afterStatus === ContentStatusEnum.DONE,
+          ),
+          'createdDate',
+        );
+
+        let dateDifference = 0;
+        if (task.endDate && doneDate?.createdDate) {
+          dateDifference = dayjs(doneDate?.createdDate).diff(
+            task.endDate,
+            'day',
+          );
+        }
+
+        return {
+          taskId: task.taskId,
+          title: task.title,
+          endDate: task.endDate,
+          doneDate: doneDate?.createdDate,
+          dateDifference: dateDifference,
+        };
+      }),
+    );
+
+    return {
+      taskDistributionList: result,
+      projectStartDate: project.startDate,
+      projectEndDate: project.endDate,
+    };
   }
 }
