@@ -150,6 +150,18 @@ export class TaskHistoryDto {
   delayReason: ContentDelayEnum | null;
 
   @ApiProperty({
+    description: '변경 전 상태',
+    example: ContentStatusEnum.WAIT,
+  })
+  beforeStatus: ContentStatusEnum | null;
+
+  @ApiProperty({
+    description: '변경 후 상태',
+    example: ContentStatusEnum.DONE,
+  })
+  afterStatus: ContentStatusEnum | null;
+
+  @ApiProperty({
     description: '변경 내용',
     example: '업무 상태 변경',
   })

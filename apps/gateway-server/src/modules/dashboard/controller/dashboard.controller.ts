@@ -24,6 +24,8 @@ import {
   PartStatisticsResponseDto,
   GetUser,
   User,
+  TaskRiskAnalysisResponseDto,
+  TaskDistributionResponseDto,
 } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
@@ -105,6 +107,48 @@ export default class DashboardController {
     return CommonResponse.createResponse<PartStatisticsResponseDto>({
       data,
       message: '파트별 작업량 통계 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
+   * 업무 리스트 분석 테이블 조회
+   */
+  @ApiOperation({ summary: '업무 리스크 분석 테이블 조회' })
+  @ApiResponse({ type: TaskRiskAnalysisResponseDto })
+  @Get('/task/risk/:projectUid')
+  public async getTaskRiskAnalysis(
+    @GetUser() user: User,
+    @Param('projectUid') projectUid: string,
+  ): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('dashboard.task.risk.analysis', { user, projectUid })
+      .toPromise();
+
+    return CommonResponse.createResponse<TaskRiskAnalysisResponseDto>({
+      data,
+      message: '업무 리스크 분석 테이블 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
+   * 업무 분포 추이
+   */
+  @ApiOperation({ summary: '업무 분포 추이 조회' })
+  @ApiResponse({ type: TaskDistributionResponseDto })
+  @Get('/task/distribution/:projectUid')
+  public async getTaskDistribution(
+    @GetUser() user: User,
+    @Param('projectUid') projectUid: string,
+  ): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('dashboard.task.distribution', { user, projectUid })
+      .toPromise();
+
+    return CommonResponse.createResponse<TaskDistributionResponseDto>({
+      data,
+      message: '업무 분포 추이 조회 성공',
       statusCode: 200,
     });
   }

@@ -62,4 +62,40 @@ export default class DashboardController {
   ) {
     return this.dashboardService.getPartStatistics(data.user, data.projectUid);
   }
+
+  /**
+   * 업무 리스크 분석 테이블 조회
+   */
+  @MessagePattern('dashboard.task.risk.analysis')
+  public async getTaskRiskAnalysis(
+    @Payload()
+    data: {
+      user: User;
+      projectUid: string;
+    },
+  ) {
+    const result = await this.dashboardService.getTaskRiskAnalysis(
+      data.user,
+      data.projectUid,
+    );
+
+    return result;
+  }
+
+  /**
+   * 업무 분포 추이 조회
+   */
+  @MessagePattern('dashboard.task.distribution')
+  public async getTaskDistribution(
+    @Payload()
+    data: {
+      user: User;
+      projectUid: string;
+    },
+  ) {
+    return await this.dashboardService.getTaskDistribution(
+      data.user,
+      data.projectUid,
+    );
+  }
 }

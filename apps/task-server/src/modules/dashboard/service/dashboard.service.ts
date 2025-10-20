@@ -1,15 +1,28 @@
 // ** Nest Imports
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
+import _ from 'lodash';
 import {
   ContentStatusEnum,
   User,
   WorkerStatisticsDataDto,
   StatusStatisticsDataDto,
   PartStatisticsDataDto,
+  NotFoundException,
+  HistoryStatusEnum,
+  TaskRiskAnalysisDto,
+  TaskDistributionDataDto,
 } from 'common-nestjs';
 
 // ** Custom Module Imports
 import ContentService from '../../content/service/content.service';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
+
+// dayjs 플러그인 확장
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 // ** Utils Imports
 
@@ -19,7 +32,10 @@ import ContentService from '../../content/service/content.service';
 export default class DashboardService {
   private readonly logger = new Logger(DashboardService.name);
 
-  constructor(private readonly contentService: ContentService) {}
+  constructor(
+    private readonly contentService: ContentService,
+    @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
+  ) {}
 
   /**
    * 멤버별 작업량 통계 조회
@@ -192,6 +208,203 @@ export default class DashboardService {
       partStatistics: result,
       totalProjectTasks,
       totalProjectCompletedTasks,
+    };
+  }
+
+  /**
+   * 업무 리스크 분석 테이블 조회
+   * @param projectUid 프로젝트 UID
+   * @returns 업무 리스크 분석 테이블
+   */
+  async getTaskRiskAnalysis(
+    user: User,
+    projectUid: string,
+  ): Promise<TaskRiskAnalysisDto[]> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    const userInfo = await this.userServiceClient
+      .send('project.find.member.role.internal', {
+        user,
+        dto: {
+          projectUid: projectUid,
+          memberUid: project?.memberUid,
+        },
+      })
+      .toPromise();
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
+    const contents = await this.contentService.getList(user, {
+      projectUid: projectUid,
+    });
+
+    const taskList = contents.taskList;
+
+    const result = await Promise.all(
+      taskList.map(async (task) => {
+        const taskInfo = await this.contentService.getTask(user, {
+          projectUid: projectUid,
+          ticketId: task.taskId,
+        });
+        // 종료일 변경 기록 조회
+        const changeEndDateHistories = taskInfo.data.taskHistory.filter(
+          (history) =>
+            history.status === HistoryStatusEnum.CHANGE &&
+            /^종료일이\s/.test(history.detail),
+        );
+
+        // 종료일 변경 기록 중 최초 날짜 조회
+        const firstEndDateHistory = _.minBy(
+          changeEndDateHistories,
+          'createdDate',
+        );
+
+        // detail에서 날짜 추출 (YYYY-MM-DD 형식)
+        const firstEndDate = firstEndDateHistory?.detail
+          ? firstEndDateHistory.detail.match(/\d{4}-\d{2}-\d{2}/)?.[0] || null
+          : null;
+
+        // 완료 상태 변경 기록 중 최종 날짜 조회
+        const doneDate = _.maxBy(
+          taskInfo.data.taskHistory.filter(
+            (history) => history.afterStatus === ContentStatusEnum.DONE,
+          ),
+          'createdDate',
+        );
+
+        // 지연 사유 조회
+        const delayReasons = _.compact(
+          taskInfo.data.taskHistory
+            .filter((history) => history.delayReason !== null)
+            .map((history) => history.delayReason),
+        );
+
+        // 지연 일수 계산
+        const delayDays =
+          delayReasons.length > 0
+            ? dayjs(doneDate?.createdDate).diff(
+                dayjs(firstEndDate).format('YYYY-MM-DD'),
+                'day',
+              )
+            : 0;
+
+        // 재 시작 횟수 조회
+        const reopenCount = taskInfo.data.taskHistory.filter(
+          (history) => history.afterStatus === ContentStatusEnum.REOPEN,
+        ).length;
+
+        return {
+          taskId: task.taskId,
+          title: task.title,
+          workerName: task.workerName,
+          workerProfileImage: task.workerProfileImage,
+          firstEndDate: firstEndDate,
+          finalEndDate: task.endDate
+            ? dayjs(task.endDate).tz('Asia/Seoul').format('YYYY-MM-DD')
+            : null,
+          delayDays,
+          delayReason: delayReasons,
+          reopenCount,
+          changeEndDateCount: changeEndDateHistories.length,
+        };
+      }),
+    );
+
+    return result;
+  }
+
+  /**
+   * 업무 분포 추이 조회
+   * @param projectUid 프로젝트 UID
+   * @returns 업무 분포 추이
+   */
+  async getTaskDistribution(
+    user: User,
+    projectUid: string,
+  ): Promise<TaskDistributionDataDto> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    const userInfo = await this.userServiceClient
+      .send('project.find.member.role.internal', {
+        user,
+        dto: {
+          projectUid: projectUid,
+          memberUid: project?.memberUid,
+        },
+      })
+      .toPromise();
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
+    const contents = await this.contentService.getList(user, {
+      projectUid: projectUid,
+    });
+
+    const taskList = contents.taskList;
+
+    const result = await Promise.all(
+      taskList.map(async (task) => {
+        const taskInfo = await this.contentService.getTask(user, {
+          projectUid: projectUid,
+          ticketId: task.taskId,
+        });
+
+        // 완료 상태 변경 기록 중 최종 날짜 조회
+        const doneDate = _.maxBy(
+          taskInfo.data.taskHistory.filter(
+            (history) => history.afterStatus === ContentStatusEnum.DONE,
+          ),
+          'createdDate',
+        );
+
+        let dateDifference = 0;
+        if (task.endDate && doneDate?.createdDate) {
+          dateDifference = dayjs(doneDate?.createdDate).diff(
+            task.endDate,
+            'day',
+          );
+        }
+
+        return {
+          taskId: task.taskId,
+          title: task.title,
+          endDate: task.endDate,
+          doneDate: doneDate?.createdDate,
+          dateDifference: dateDifference,
+        };
+      }),
+    );
+
+    return {
+      taskDistributionList: result,
+      projectStartDate: project.startDate,
+      projectEndDate: project.endDate,
     };
   }
 }
