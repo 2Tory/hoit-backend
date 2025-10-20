@@ -13,7 +13,7 @@ import { ApiResponse, ApiTags } from '@nestjs/swagger';
 // ** Response Imports
 import {
   createServerExceptionResponse,
-  createUnauthorizedResponse,
+  createUnauthorizedResponse, ProjectInternalResponseDto,
   RequestGoogleLoginDto,
   RequestUserDeleteDto,
   UserInfoDto,
@@ -167,5 +167,15 @@ export default class UserController {
     @Payload() data: User,
   ): Promise<UserInternalResponseDto> {
     return await this.userService.findOneInternal(data);
+  }
+
+  /**
+   * 프로젝트 유저 정보 조회
+   */
+  @MessagePattern('user.find.project.one.internal')
+  public async findProjectOneInternal(
+    @Payload() data: User,
+  ): Promise<ProjectInternalResponseDto> {
+    return await this.userService.findProjectOneInternal(data);
   }
 }

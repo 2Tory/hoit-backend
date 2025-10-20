@@ -1,56 +1,54 @@
 // ** Nest Imports
+import { RedisService } from '@liaoliaots/nestjs-redis';
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 
-// ** Custom Module Imports
-import UserRepository from '../repository/user.repository';
-import AccountLocalRepository from '../repository/account-local.repository';
-import AccountGoogleRepository from '../repository/account-google.repository';
-import { RedisService } from '@liaoliaots/nestjs-redis';
-import { MailService } from '../../mail/service/mail.service';
-import SystemService from '../../system/service/system.service';
-import { UserMapper } from '../mapper/user.mapper';
-
 // ** Utils Imports
+// ** Dto Imports
 import {
-  CareerDto,
+  BadRequestException,
   EmploymentStatus,
   generatePassword,
   InternalServerErrorException,
+  NotFoundException, ProjectInternalResponseDto,
   RequestGoogleLoginDto,
+  RequestIsPortfolioDto,
   RequestSendVerificationCodeDto,
   RequestUserDeleteDto,
+  RequestUserLoginDto,
   RequestUserPasswordDto,
+  RequestUserSaveDto,
   RequestUserSimpleUpdateDto,
   RequestUserUpdateDto,
   RequestUserValidatePasswordDto,
   RequestVerifyCodeDto,
   SpecDto,
-  StackDto,
   TabsDto,
   UserInfoDto,
   UserInternalResponseDto,
   UserSpecDto,
-  UserSpecResponseDto,
 } from 'common-nestjs';
-import { v4 as uuidv4 } from 'uuid';
-
-// ** Dto Imports
-import { RequestUserSaveDto } from 'common-nestjs';
-import { BadRequestException, NotFoundException } from 'common-nestjs';
-import { RequestUserLoginDto } from 'common-nestjs';
-import AccountLocal from '../domain/account-local.entity';
-import { RequestIsPortfolioDto } from 'common-nestjs';
-import AccountGoogle from '../domain/account-google.entity';
-import User from '../domain/user.entity';
-import { Transactional } from 'typeorm-transactional';
 import { Equal } from 'typeorm';
-import ProjectService from '../../project/service/project.service';
-import EngineerService from '../../engineer/service/engineer.service';
+import { Transactional } from 'typeorm-transactional';
+import { v4 as uuidv4 } from 'uuid';
 import ChatService from '../../chat/service/chat.service';
-import { UserResponseMapper } from '../mapper/user.response.mapper';
-import ProfileHelperService from '../../profile/service/profile.helper.service';
-import PortfolioHelperService from '../../portfolio/service/portfolio.helper.service';
+import EngineerService from '../../engineer/service/engineer.service';
 import InteractionService from '../../interaction/service/interaction.service';
+import { MailService } from '../../mail/service/mail.service';
+import PortfolioHelperService from '../../portfolio/service/portfolio.helper.service';
+import ProfileHelperService from '../../profile/service/profile.helper.service';
+import ProjectMemberRepository from '../../project/repository/project-member.repository';
+import ProjectService from '../../project/service/project.service';
+import SystemService from '../../system/service/system.service';
+import AccountGoogle from '../domain/account-google.entity';
+import AccountLocal from '../domain/account-local.entity';
+import User from '../domain/user.entity';
+import { UserMapper } from '../mapper/user.mapper';
+import { UserResponseMapper } from '../mapper/user.response.mapper';
+import AccountGoogleRepository from '../repository/account-google.repository';
+import AccountLocalRepository from '../repository/account-local.repository';
+
+// ** Custom Module Imports
+import UserRepository from '../repository/user.repository';
 
 @Injectable()
 export default class UserService {
@@ -58,6 +56,7 @@ export default class UserService {
     private readonly userRepository: UserRepository,
     private readonly accountLocalRepository: AccountLocalRepository,
     private readonly accountGoogleRepository: AccountGoogleRepository,
+    private readonly projectMemberRepository: ProjectMemberRepository,
     private readonly redisService: RedisService,
     private readonly mailService: MailService,
     @Inject(forwardRef(() => ProjectService))
@@ -551,5 +550,35 @@ export default class UserService {
         '유저 정보 조회 중 오류가 발생했습니다.',
       );
     }
+  }
+
+  /**
+   * 프로젝트 유저 정보 조회
+   * @description: task server에서 유저 정보를 조회합니다.
+   */
+  public async findProjectOneInternal(
+    user: User,
+  ): Promise<ProjectInternalResponseDto> {
+    const projectMember = await this.projectMemberRepository.findOne({
+      where: { userId: Equal(user.userId), deletedDate: null },
+      relations: ['userId'],
+    });
+
+    if (!projectMember) {
+      throw new NotFoundException('유저 정보가 없습니다.');
+    }
+
+    return {
+      detail: '',
+      endDate: undefined,
+      part: '',
+      role: undefined,
+      spot: undefined,
+      startDate: undefined,
+      status: undefined,
+      title: '',
+      projectUid: '',
+      memberUid: projectMember.projectMemberUid
+    };
   }
 }
