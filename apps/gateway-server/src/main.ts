@@ -68,7 +68,7 @@ async function bootstrap() {
   );
 
   // ** Cors Setting
-  const corsOrigins = [];
+  const corsOrigins = ['http://localhost:3002', 'https://mars-crew.shop'];
   app.enableCors({
     origin: NODE_ENV === 'production' ? corsOrigins : '*',
     methods: 'GET, POST, PUT, DELETE, PATCH, OPTIONS',
