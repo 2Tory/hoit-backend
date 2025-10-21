@@ -394,6 +394,7 @@ export default class DashboardService {
         return {
           taskId: task.taskId,
           title: task.title,
+          part: task.part,
           endDate: task.endDate,
           doneDate: doneDate?.createdDate,
           dateDifference: dateDifference,

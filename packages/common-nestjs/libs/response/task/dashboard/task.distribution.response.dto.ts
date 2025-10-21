@@ -9,6 +9,12 @@ export class TaskDistributionDto {
   taskId: number;
 
   @ApiProperty({
+    description: '파트명',
+    example: 'Part',
+  })
+  part: string;
+
+  @ApiProperty({
     description: '업무명',
     example: '업무명',
   })
