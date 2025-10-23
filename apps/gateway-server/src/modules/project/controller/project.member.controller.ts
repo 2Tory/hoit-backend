@@ -121,10 +121,11 @@ export default class ProjectMemberController {
   @Post('/')
   public async addProjectMember(
     @GetUser() user: User,
+    @ProjectUid() projectUid: string,
     @Body() dto: ProjectMemberCreateRequestDto,
   ): Promise<any> {
     await this.userServiceClient
-      .send('project.add.member.internal', { user, dto })
+      .send('project.add.member.internal', { user, projectUid, dto })
       .toPromise();
 
     return CommonResponse.createResponseMessage({

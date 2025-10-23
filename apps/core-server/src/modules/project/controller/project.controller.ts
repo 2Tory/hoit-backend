@@ -331,11 +331,13 @@ export default class ProjectController {
     @Payload()
     data: {
       user: User;
+      projectUid: string;
       dto: ProjectMemberCreateRequestDto;
     },
   ) {
     return await this.projectService.addProjectMemberInternal(
       data.user,
+      data.projectUid,
       data.dto,
     );
   }

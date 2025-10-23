@@ -1502,10 +1502,11 @@ export default class ProjectService {
    */
   public async addProjectMemberInternal(
     user: User,
+    projectUid: string,
     dto: ProjectMemberCreateRequestDto,
   ): Promise<void> {
     const project = await this.projectRepository.findOne({
-      where: { projectUid: dto.projectUid, isDeleted: false },
+      where: { projectUid, isDeleted: false },
       relations: ['parts'],
     });
 
