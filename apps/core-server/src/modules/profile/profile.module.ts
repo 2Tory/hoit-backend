@@ -33,6 +33,7 @@ import profileSearchKeywordRepository from './repository/profile.search.reposito
 import ProjectModule from '../project/project.module';
 import InteractionModule from '../interaction/interaction.module';
 import ProfileCommandService from './service/profile.helper.service';
+import SearchModule from '../search/search.module';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import ProfileCommandService from './service/profile.helper.service';
     forwardRef(() => UserModule),
     forwardRef(() => ProjectModule),
     forwardRef(() => InteractionModule),
+    forwardRef(() => SearchModule),
     StackModule,
   ],
   exports: [ProfileService, ProfileCommandService, TypeOrmExModule],

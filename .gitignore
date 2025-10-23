@@ -40,3 +40,5 @@ ormlogs.log
 db
 
 firebase-config.json
+
+elastic/data

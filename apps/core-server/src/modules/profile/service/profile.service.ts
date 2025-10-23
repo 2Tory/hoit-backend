@@ -40,6 +40,7 @@ import StackService from '../../stack/service/stack.service';
 import ProfileSearchKeywordRepository from '../repository/profile.search.repository';
 import ProfileSearchKeyword from '../domain/profile.search.entity';
 import { ProfileResponseMapper } from '../mapper/profile.response.mapper';
+import SearchService from '../../search/service/search.service';
 
 @Injectable()
 export default class ProfileService {
@@ -60,6 +61,8 @@ export default class ProfileService {
     private readonly stackService: StackService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
+    @Inject(forwardRef(() => SearchService))
+    private readonly searchService: SearchService
   ) {}
 
   private logger = new Logger(ProfileService.name);
@@ -681,15 +684,17 @@ export default class ProfileService {
     keyword: string,
     paging: RequestPagingDto,
   ): Promise<{ data: any[]; total: number }> {
+    // 검색 키워드 저장
     const keywordInfo = await this.saveKeyword(user.userId, keyword);
-    const profiles = await this.profileRepository.findAllByKeyword(
-      user.userId,
-      keywordInfo.keyword,
-      paging,
-    );
+    // const profiles = await this.profileRepository.findAllByKeyword(
+    //   user.userId,
+    //   keywordInfo.keyword,
+    //   paging,
+    // );
 
+    const elasticResults = await this.searchService.searchProfiles(keywordInfo.keyword, paging)
     // 좋아요 개수 가져오기
-    const enrichedProfiles = await this.enrichProfiles(profiles);
+    const enrichedProfiles = await this.enrichProfiles(elasticResults);
 
     return { data: enrichedProfiles, total: enrichedProfiles.length };
   }
