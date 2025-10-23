@@ -21,6 +21,23 @@ export default class SearchService {
     })
   }
 
+  async updateProfileIsDeleted(profileId: number) {
+    console.log(profileId)
+    await this.elasticSearchService.update({
+      index: 'profiles',
+      id: profileId.toString(),
+      doc: {isDeleted: 1, deletedDate: new Date()}
+    })
+  }
+
+  async updateProfileIsProfile(profileId: number, isProfile: boolean) {
+    await this.elasticSearchService.update({
+      index: 'profiles',
+      id: profileId.toString(),
+      doc: {isProfile: isProfile}
+    })
+  }
+
   async resetProfilesIndex() {
     try {
       // 기존 인덱스 삭제
@@ -37,6 +54,8 @@ export default class SearchService {
   }
 
   async searchProfiles(keyword: string, paging: RequestPagingDto){
+    const lowered = keyword.toLowerCase();
+
     const { hits } = await this.elasticSearchService.search({
       index: 'profiles',
       _source: true, // 모든 필드 반환
@@ -45,7 +64,7 @@ export default class SearchService {
           must: [
             {
               multi_match: {
-                query: keyword,
+                query: lowered,
                 fields: [
                   'profilePositions.position^3', // 포지션 가중치 3
                   'profileStacks.stack.stack^3', // 스택 가중치 3
@@ -58,20 +77,44 @@ export default class SearchService {
                 type: 'best_fields',
               },
             },
-            {   // 부분 일치 기반 (포괄 검색)
-            bool: {
-              should: [
-                { wildcard: { 'profilePositions.position.keyword': `*${keyword}*` } },
-                { wildcard: { 'profileStacks.stack.stack.keyword': `*${keyword}*` } },
-                { wildcard: { 'profileTitle.keyword': `*${keyword}*` } },
-                { wildcard: { 'detail.keyword': `*${keyword}*` } },
-                { wildcard: { 'userId.name.keyword': `*${keyword}*` } },
-                { wildcard: { 'interest.keyword': `*${keyword}*` } },
-              ],
-            },
-          },
           ],
-          filter: [{ term: { isDeleted: 0 } }],
+          should: [
+            {
+              bool: {
+                should: [
+                  {
+                    bool: {
+                      must: [
+                        { term: { 'profilePositions.isDeleted': 0 } },
+                        {
+                          wildcard: {
+                            'profilePositions.position.keyword': `*${lowered}*`,
+                          },
+                        },
+                      ],
+                    },
+                  },
+                  {
+                    bool: {
+                      must: [
+                        { term: { 'profileStacks.isDeleted': 0 } },
+                        {
+                          wildcard: {
+                            'profileStacks.stack.stack.keyword': `*${lowered}*`,
+                          },
+                        },
+                      ],
+                    },
+                  },
+                  { wildcard: { 'profileTitle.keyword': `*${lowered}*` } },
+                  { wildcard: { 'detail.keyword': `*${lowered}*` } },
+                  { wildcard: { 'userId.name.keyword': `*${lowered}*` } },
+                  { wildcard: { 'interest.keyword': `*${lowered}*` } },
+                ],
+              },
+            },
+          ],
+          filter: [{ term: { isDeleted: 0 } }, { term: { isProfile: true } }],
         },
       },
       sort: [

@@ -24,8 +24,10 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "index:profiles": "ts-node ./cli/index-profiles.ts",
-    "reset:profiles": "ts-node ./cli/reset-profiles.ts"
+    "index:profiles:dev": "ts-node ./cli/index-profiles.ts",
+    "reset:profiles:dev": "ts-node ./cli/reset-profiles.ts",
+    "index:profiles:prod": "node dist/apps/core-server/cli/index-profiles.js",
+    "reset:profiles:prod": "node dist/apps/core-server/cli/reset-profiles.ts"
   },
   "dependencies": {
     "@elastic/elasticsearch": "8",

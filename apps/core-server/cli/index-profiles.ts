@@ -53,6 +53,7 @@ async function runIndexing() {
   // ElasticsearchService 인스턴스 수동 생성
   const esService = new ElasticsearchService({
     node: 'http://localhost:9200',
+    requestTimeout: 120000,
   });
 
   const searchService = new SearchService(esService);
@@ -76,10 +77,17 @@ async function runIndexing() {
   logger.log(`총 ${profiles.length}개 프로필 불러옴`);
 
   // Elasticsearch에 인덱싱
-  for (const [i, profile] of profiles.entries()) {
-    await searchService.indexProfile(profile);
-    if ((i + 1) % 50 === 0)
-      console.log(`✅ ${i + 1}/${profiles.length} 인덱싱 완료`);
+  // 병렬 인덱싱 (10개씩 처리)
+  const BATCH_SIZE = 10;
+
+  for (let i = 0; i < profiles.length; i += BATCH_SIZE) {
+    const batch = profiles.slice(i, i + BATCH_SIZE);
+
+    await Promise.all(
+      batch.map((profile) => searchService.indexProfile(profile)),
+    );
+
+    logger.log(`✅ ${i + batch.length}/${profiles.length} 인덱싱 완료`);
   }
 
   // 종료

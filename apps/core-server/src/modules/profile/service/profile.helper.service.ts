@@ -28,6 +28,7 @@ import { ProfileResponseMapper } from '../mapper/profile.response.mapper';
 import Profile from '../domain/profile.entity';
 import { Equal } from 'typeorm';
 import Career from '../domain/career.entity';
+import SearchService from '../../search/service/search.service';
 
 @Injectable()
 export default class ProfileHelperService {
@@ -43,6 +44,8 @@ export default class ProfileHelperService {
     private readonly profileStackRepository: ProfileStackRepository,
     private readonly profileUrlRepository: ProfileUrlRepository,
     private readonly profileSearchKeywordRepository: ProfileSearchKeywordRepository,
+    @Inject(forwardRef(() => SearchService))
+        private readonly searchService: SearchService
   ) {}
 
   private logger = new Logger(ProfileHelperService.name);
@@ -69,6 +72,8 @@ export default class ProfileHelperService {
         await this.profileUrlRepository.softDeleteWithUpdate(profileId);
 
         await this.profileRepository.softDeleteWithUpdate(profileId);
+
+        await this.searchService.updateProfileIsDeleted(profileId)
 
         return profile.profileId;
       }

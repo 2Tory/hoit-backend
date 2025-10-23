@@ -204,7 +204,10 @@ export default class ProfileService {
         await this.profileUrlRepository.save(urlInfo);
       }
 
-      return await this.profileRepository.findOneByUserId(user.userId);
+      const saved = await this.profileRepository.findOneByUserId(user.userId);
+      await this.searchService.indexProfile(saved)
+
+      return saved;
     } catch (error) {
       this.logger.error(error.stack);
       if (error instanceof ConflictException) throw error;
@@ -473,8 +476,10 @@ export default class ProfileService {
         }
         await this.profileUrlRepository.save(url);
       }
+      const updated = await this.profileRepository.findOneByUserId(user.userId);
+      await this.searchService.indexProfile(updated)
 
-      return await this.profileRepository.findOneByUserId(user.userId);
+      return updated;
     } catch (error) {
       this.logger.error(error.stack);
       if (
@@ -505,6 +510,9 @@ export default class ProfileService {
       await this.profileRepository.update(profile.profileId, {
         isProfile: !profile.isProfile,
       });
+
+      await this.searchService.updateProfileIsProfile(profile.profileId, !profile.isProfile)
+      
     } catch (error) {
       this.logger.error(error.stack);
       if (error instanceof NotFoundException) throw error;
@@ -536,6 +544,7 @@ export default class ProfileService {
         await this.profileUrlRepository.softDeleteWithUpdate(profileId);
 
         await this.profileRepository.softDeleteWithUpdate(profileId);
+        await this.searchService.updateProfileIsDeleted(profileId)
 
         return profile.profileId;
       }
@@ -686,11 +695,11 @@ export default class ProfileService {
   ): Promise<{ data: any[]; total: number }> {
     // 검색 키워드 저장
     const keywordInfo = await this.saveKeyword(user.userId, keyword);
-    // const profiles = await this.profileRepository.findAllByKeyword(
-    //   user.userId,
-    //   keywordInfo.keyword,
-    //   paging,
-    // );
+    const profiles = await this.profileRepository.findAllByKeyword(
+      user.userId,
+      keywordInfo.keyword,
+      paging,
+    );
 
     const elasticResults = await this.searchService.searchProfiles(keywordInfo.keyword, paging)
     // 좋아요 개수 가져오기
