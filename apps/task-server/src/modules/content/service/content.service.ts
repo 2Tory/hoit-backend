@@ -863,7 +863,7 @@ export default class ContentService {
         detail: dto?.detail,
         priority: dto?.priority,
         level: dto?.level,
-        status: ContentStatusEnum.WAIT,
+        status: dto?.status,
       });
 
       await this.historyRepository.save({

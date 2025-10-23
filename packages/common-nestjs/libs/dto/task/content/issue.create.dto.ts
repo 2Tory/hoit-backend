@@ -9,6 +9,7 @@ import {
   IsString,
 } from 'class-validator';
 import { IsNumber } from 'class-validator';
+import { ContentStatusEnum } from '../../../enum/content/content.status.enum';
 
 export class IssueCreateDto {
   @ApiProperty({
@@ -91,4 +92,12 @@ export class IssueCreateDto {
   @IsArray()
   @IsString({ each: true })
   mentionUserUids: string[] | null;
+
+  @ApiProperty({
+    description: '이슈 상태',
+    example: ContentStatusEnum.WAIT,
+  })
+  @IsOptional()
+  @IsEnum(ContentStatusEnum)
+  status: ContentStatusEnum = ContentStatusEnum.WAIT;
 }
