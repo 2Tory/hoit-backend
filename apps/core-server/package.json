@@ -9,6 +9,7 @@
     "build": "nest build",
     "build:stg": "cross-env NODE_ENV=staging nest build",
     "build:prod": "cross-env NODE_ENV=production nest build",
+    "build:cli": "tsc -p tsconfig.build.json --outDir dist",
     "dev": "cross-env NODE_ENV=development ts-node-dev --respawn --transpile-only ./src/main.ts",
     "start:dev": "cross-env NODE_ENV=development nest start -b swc -w",
     "start:local": "cross-env NODE_ENV=local nest start -b swc -w",
@@ -24,10 +25,10 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "index:profiles:dev": "ts-node ./cli/index-profiles.ts",
-    "reset:profiles:dev": "ts-node ./cli/reset-profiles.ts",
-    "index:profiles:prod": "node dist/apps/core-server/cli/index-profiles.js",
-    "reset:profiles:prod": "node dist/apps/core-server/cli/reset-profiles.ts"
+    "index:profiles:dev": "NODE_ENV=development ts-node ./cli/index-profiles.ts",
+    "reset:profiles:dev": "NODE_ENV=development ts-node ./cli/reset-profiles.ts",
+    "index:profiles:stg": "NODE_ENV=staging node dist/cli/index-profiles.js",
+    "reset:profiles:stg": "NODE_ENV=staging node dist/cli/reset-profiles.ts"
   },
   "dependencies": {
     "@elastic/elasticsearch": "8",

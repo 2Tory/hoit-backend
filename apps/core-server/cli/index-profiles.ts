@@ -1,9 +1,21 @@
 import path from 'path';
 import * as dotenv from 'dotenv';
+import { existsSync } from 'fs';
 
-dotenv.config({
-  path: path.resolve(__dirname, '../.env.development'),
-});
+// NODE_ENV에 따라 자동으로 env 파일 선택
+const nodeEnv = process.env.NODE_ENV || 'development';
+const envFilePath = path.resolve(
+  process.cwd(),
+  `.env.${nodeEnv}`,
+);
+
+// 파일 존재 여부 로그 찍기 (디버깅용)
+console.log(`🔍 Loading environment file: ${envFilePath}`);
+if (!existsSync(envFilePath)) {
+  console.warn(`⚠️  .env file not found at ${envFilePath}`);
+}
+
+dotenv.config({ path: envFilePath });
 
 // ---- Node 18용 File 폴리필 ----
 if (typeof (globalThis as any).File === 'undefined') {
@@ -29,11 +41,8 @@ import { AppDataSource } from '../src/database/data-source';
 import Profile from '../src/modules/profile/domain/profile.entity';
 import { ElasticsearchService } from '@nestjs/elasticsearch';
 import SearchService from '../src/modules/search/service/search.service';
-import { AppModule } from '../src/app.module';
 import { DataSource } from 'typeorm';
-import { error } from 'console';
 import { Logger } from '@nestjs/common';
-
 
 const logger = new Logger('CLI:IndexProfiles');
 
@@ -44,7 +53,7 @@ async function runIndexing() {
   // AppDataSource를 복제하고 entity 경로만 수정
   const CliDataSource = new DataSource({
     ...AppDataSource.options,
-    entities: ['src/modules/**/*.entity.ts'],
+    entities: [path.resolve(__dirname, '../src/modules/**/*.entity.{js,ts}')],
   });
   await CliDataSource.initialize();
 
