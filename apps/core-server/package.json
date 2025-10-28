@@ -28,7 +28,7 @@
     "index:profiles:dev": "NODE_ENV=development ts-node ./cli/index-profiles.ts",
     "reset:profiles:dev": "NODE_ENV=development ts-node ./cli/reset-profiles.ts",
     "index:profiles:stg": "NODE_ENV=staging node dist/cli/index-profiles.js",
-    "reset:profiles:stg": "NODE_ENV=staging node dist/cli/reset-profiles.ts"
+    "reset:profiles:stg": "NODE_ENV=staging node dist/cli/reset-profiles.js"
   },
   "dependencies": {
     "@elastic/elasticsearch": "8",

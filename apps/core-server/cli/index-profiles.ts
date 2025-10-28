@@ -61,7 +61,7 @@ async function runIndexing() {
 
   // ElasticsearchService 인스턴스 수동 생성
   const esService = new ElasticsearchService({
-    node: 'http://localhost:9200',
+    node: 'http://125.188.5.149:19200',
     requestTimeout: 120000,
   });
 
