@@ -11,6 +11,7 @@ import PortfolioModule from './portfolio/portfolio.module';
 import SystemModule from './system/system.module';
 import ProjectModule from './project/project.module';
 import StackModule from './stack/stack.module';
+import SearchModule from './search/search.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import StackModule from './stack/stack.module';
     EngineerModule,
     InteractionModule,
     PortfolioModule,
+    SearchModule,
     ProfileModule,
     SystemModule,
     ProjectModule,

@@ -62,6 +62,6 @@ export default class ChatMessage extends BaseTimeEntity {
   @JoinColumn({ name: 'user_id' })
   userId: Relation<User>;
 
-  // @OneToMany(() => ChatRoomMember, (chatRoomMember) => chatRoomMember.lastReadMessage)
-  // lastReadMessage: ChatRoomMember;
+  @OneToMany(() => ChatRoomMember, (chatRoomMember) => chatRoomMember.lastReadMessage)
+  lastReadMessage: ChatRoomMember;
 }
