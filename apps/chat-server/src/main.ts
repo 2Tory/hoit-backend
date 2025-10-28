@@ -28,11 +28,13 @@ async function bootstrap() {
   // ** Logger
   app.useLogger(app.get(LoggerService));
 
-  // CORS 설정 
-  const corsOrigins = ['http://localhost:3002', 'https://mars-crew.shop']; 
-  app.enableCors({ 
-    origin: NODE_ENV === 'production' ? corsOrigins : '*', 
-    methods: 'GET,POST,PUT,DELETE,PATCH,OPTIONS', credentials: true, });
+  // CORS 설정
+  const corsOrigins = ['http://localhost:3002', 'https://mars-crew.shop'];
+  app.enableCors({
+    origin: NODE_ENV === 'production' ? corsOrigins : '*',
+    methods: 'GET,POST,PUT,DELETE,PATCH,OPTIONS',
+    credentials: true,
+  });
 
   // ** Server ON Handler
   await app.listen(+configService.get('SERVER_PORT') || 8580);
