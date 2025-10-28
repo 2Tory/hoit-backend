@@ -1527,7 +1527,7 @@ export default class ProjectService {
 
     const creatorMember = this.projectMemberRepository.create({
       projectMemberUid: randomUUID(),
-      userId: { userId: +user.userId },
+      userId: { userId: +member.userId },
       projectId: project,
       spot: ProjectMemberSpot.MAKER,
       role: ProjectMemberRole.CREATER,
