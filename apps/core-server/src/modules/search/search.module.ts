@@ -11,7 +11,7 @@ import SearchService from './service/search.service';
 @Module({
   imports: [
     ElasticsearchModule.register({
-      node: 'http://localhost:9200',
+      node: 'http://125.188.5.149:19200',
     }),
   ],
   exports: [SearchService],

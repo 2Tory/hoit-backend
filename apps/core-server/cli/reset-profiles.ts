@@ -9,7 +9,7 @@ async function resetIndex() {
   logger.log('profiles 인덱스 초기화 시작...');
 
   const esService = new ElasticsearchService({
-    node: 'http://localhost:9200',
+    node: 'http://125.188.5.149:19200',
     requestTimeout: 60000,
   });
 
