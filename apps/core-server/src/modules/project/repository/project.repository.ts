@@ -1,8 +1,7 @@
 // ** Typeorm Imports
-import { Equal, In, Repository } from 'typeorm';
-
 // ** Custom Module Imports
-import { CustomRepository, ProjectStatus } from 'common-nestjs';
+import { CustomRepository } from 'common-nestjs';
+import { Equal, In, Repository } from 'typeorm';
 
 // ** Dto Imports
 import Project from '../domain/project.entity';
@@ -55,6 +54,22 @@ export default class ProjectRepository extends Repository<Project> {
       })
       .andWhere('project.isDeleted = false')
       .getOne();
+  }
+
+  public async findAllByProjectMember(
+    userId: number,
+  ): Promise<Project[]> {
+    return await this.find({
+      where: {
+        isDeleted: false,
+        projectMembers: { userId: Equal(userId) },
+      },
+      relations: [
+        'projectMembers',
+        'projectMembers.userId',
+        'projectMembers.partId',
+      ],
+    });
   }
 
   /**

@@ -480,27 +480,7 @@ export default class ProjectService {
    * WBS 프로젝트 리스트 조회
    */
   public async findAllWbsProjects(user: User) {
-    const projects = await this.projectRepository.find({
-      where: [
-        {
-          userId: Equal(+user.userId),
-          isDeleted: false,
-          location: IsNull(),
-        },
-        {
-          userId: Equal(+user.userId),
-          isDeleted: false,
-          location: Not(IsNull()),
-          status: In([ProjectStatus.PROGRESS, ProjectStatus.END]),
-        },
-      ],
-      order: { createdDate: 'DESC' },
-      relations: ['parts'],
-    });
-
-    if (projects.length === 0) {
-      return [];
-    }
+    const projects = await this.projectRepository.findAllByProjectMember(+user.userId);
 
     return await Promise.all(
       projects.map(async (project) => {
@@ -516,13 +496,13 @@ export default class ProjectService {
           detail: project.detail,
           startDate: project.startDate,
           endDate: project.endDate,
-          parts: project.parts.map((p) => ({
-            partId: p.partId,
-            part: p.part,
-            memberCount: projectMembers.filter(
-              (m) => m?.partId?.partId === p.partId,
-            ).length,
-          })),
+          // parts: project.parts.map((p) => ({
+          //   partId: p.partId,
+          //   part: p.part,
+          //   memberCount: projectMembers.filter(
+          //     (m) => m?.partId?.partId === p.partId,
+          //   ).length,
+          // })),
           progressRate: 0,
           status: project.status,
           totalMembers: projectMembers.length,
