@@ -1509,8 +1509,8 @@ export default class ProjectService {
       projectMemberUid: randomUUID(),
       userId: { userId: +member.userId },
       projectId: project,
-      spot: ProjectMemberSpot.MAKER,
-      role: ProjectMemberRole.CREATER,
+      spot: ProjectMemberSpot.ENGINEER,
+      role: ProjectMemberRole.MEMBER,
     });
 
     await this.projectMemberRepository.save(creatorMember);
