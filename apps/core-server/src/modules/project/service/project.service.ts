@@ -1485,6 +1485,8 @@ export default class ProjectService {
     projectUid: string,
     dto: ProjectMemberCreateRequestDto,
   ): Promise<void> {
+    console.log(projectUid);
+
     const project = await this.projectRepository.findOne({
       where: { projectUid, isDeleted: false },
       relations: ['parts'],
@@ -1505,12 +1507,18 @@ export default class ProjectService {
       throw new ForbiddenException('이미 프로젝트에 참여중입니다.');
     }
 
+    const parts = await this.projectPartRepository.find({
+      where: { projectId: Equal(project.projectId), isDeleted: false },
+      relations: ['projectId'],
+    });
+
     const creatorMember = this.projectMemberRepository.create({
       projectMemberUid: randomUUID(),
       userId: { userId: +member.userId },
       projectId: project,
       spot: ProjectMemberSpot.ENGINEER,
       role: ProjectMemberRole.MEMBER,
+      partId: parts[0] ?? null
     });
 
     await this.projectMemberRepository.save(creatorMember);
