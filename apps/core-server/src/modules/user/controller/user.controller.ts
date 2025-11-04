@@ -175,7 +175,7 @@ export default class UserController {
   @MessagePattern('user.find.project.one.internal')
   public async findProjectOneInternal(
     @Payload() data: User,
-  ): Promise<ProjectInternalResponseDto> {
+  ): Promise<string[]> {
     return await this.userService.findProjectOneInternal(data);
   }
 }

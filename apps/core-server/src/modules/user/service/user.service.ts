@@ -558,27 +558,16 @@ export default class UserService {
    */
   public async findProjectOneInternal(
     user: User,
-  ): Promise<ProjectInternalResponseDto> {
-    const projectMember = await this.projectMemberRepository.findOne({
+  ): Promise<string[]> {
+    const projectMemberList = await this.projectMemberRepository.find({
       where: { userId: Equal(user.userId), deletedDate: null },
       relations: ['userId'],
     });
 
-    if (!projectMember) {
+    if (!projectMemberList || projectMemberList.length === 0) {
       throw new NotFoundException('유저 정보가 없습니다.');
     }
 
-    return {
-      detail: '',
-      endDate: undefined,
-      part: '',
-      role: undefined,
-      spot: undefined,
-      startDate: undefined,
-      status: undefined,
-      title: '',
-      projectUid: '',
-      memberUid: projectMember.projectMemberUid
-    };
+    return projectMemberList.map(pm => pm.projectMemberUid);
   }
 }

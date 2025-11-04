@@ -23,17 +23,29 @@ export default class AlarmService {
    * 알림 목록 조회
    */
   public async getAlarmList(user: User): Promise<any[]> {
-    const projectMember = await this.userServiceClient
+    const projectMemberUidList = await this.userServiceClient
       .send('user.find.project.one.internal', user)
       .toPromise();
 
-    if (!projectMember) {
+    if (!projectMemberUidList || projectMemberUidList.length === 0) {
       throw new NotFoundException('멤버를 찾을 수 없습니다.');
     }
 
-    return await this.alarmRepository.find({
-      where: { memberUid: Equal(projectMember.memberUid), isChecked: false },
-      order: { createdDate: 'DESC' },
+    const alarmLists = await Promise.all(
+      projectMemberUidList.map(async (memberUid: string) => {
+        const alarmList = await this.alarmRepository.find({
+          where: { memberUid: Equal(memberUid), isChecked: false },
+          order: { createdDate: 'DESC' },
+        });
+        return alarmList && alarmList.length > 0 ? alarmList : [];
+      }),
+    );
+
+    const merged = alarmLists.reduce((acc, list) => acc.concat(list), []);
+    return merged.sort((a, b) => {
+      const ta = new Date(a.createdDate).getTime();
+      const tb = new Date(b.createdDate).getTime();
+      return tb - ta;
     });
   }
 
