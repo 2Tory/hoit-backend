@@ -461,11 +461,14 @@ export default class ChatService {
     try {
       const lastChatMessage =
         await this.chatMessageRepository.findOneLastMessage(chatRoomId);
-      await this.chatRoomMemberRepository.updateLastReadMessageId(
-        +user.userId,
-        chatRoomId,
-        lastChatMessage.chatMessageId,
-      );
+
+      if (lastChatMessage){
+        await this.chatRoomMemberRepository.updateLastReadMessageId(
+          +user.userId,
+          chatRoomId,
+          lastChatMessage.chatMessageId,
+        );
+      }
     } catch (error) {
       this.logger.error(error.stack);
       throw new InternalServerErrorException(
