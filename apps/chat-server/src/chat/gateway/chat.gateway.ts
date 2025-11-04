@@ -109,6 +109,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
       this.server.to(roomId).emit('message', {
         id: client.id,
+        userId: client.data.user.userId,
         message,
         timestamp: new Date().toISOString(),
       });
