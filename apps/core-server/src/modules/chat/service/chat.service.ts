@@ -285,18 +285,21 @@ export default class ChatService {
     user: User,
     dto: RequestChatSendMessageDto,
     userIds: number[],
-  ): Promise<ChatMessage> {
+  ): Promise<any> {
     try {
       // 채팅방 참여 여부 확인
       await this.validateMyChatParticipation(+user.userId, dto.chatRoomId);
       const data = this.mapper.toChatMessageEntity(+user.userId, dto);
+
       const chatMessage = await this.chatMessageRepository.save(data);
       await this.chatRoomMemberRepository.updateLastReadMessageIdInChat(
         userIds,
         dto.chatRoomId,
         chatMessage.chatMessageId,
       );
-      return chatMessage;
+      const chatUser = await this.chatRoomMemberRepository.findOneMember(+user.userId);
+      return { ...chatMessage, name: chatUser.userId.name } as any
+
     } catch (error) {
       this.logger.error(error.stack);
       if (error instanceof ForbiddenException) throw error;

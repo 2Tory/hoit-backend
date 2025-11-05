@@ -26,6 +26,13 @@ export default class ChatRoomMemberRepository extends Repository<ChatRoomMember>
     });
   }
 
+  public async findOneMember(userId: number): Promise<ChatRoomMember> {
+    return await this.findOne({
+      where: {userId: Equal(userId), isDeleted: false},
+      relations: ['userId']
+    })
+  }
+
   public async softDeleteWithUpdate(
     userId: number,
     chatRoomId: number,
