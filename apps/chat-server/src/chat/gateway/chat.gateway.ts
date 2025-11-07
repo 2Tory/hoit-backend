@@ -106,9 +106,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       const save = await this.gatewayServiceClient
         .send('chat.message.save', { user: client.data.user, dto, userIds })
         .toPromise();
-
       this.server.to(roomId).emit('message', {
         id: client.id,
+        userId: client.data.user.userId,
+        name: save.name,
         message,
         timestamp: new Date().toISOString(),
       });
