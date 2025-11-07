@@ -489,6 +489,8 @@ export default class ProjectService {
             project.projectId,
           );
 
+        console.log('projectMembers', projectMembers);
+
         return {
           projectId: project.projectId,
           projectUid: project.projectUid,

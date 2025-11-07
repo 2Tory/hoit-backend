@@ -34,7 +34,7 @@ export default class AlarmService {
     const alarmLists = await Promise.all(
       projectMemberUidList.map(async (memberUid: string) => {
         const alarmList = await this.alarmRepository.find({
-          where: { memberUid: Equal(memberUid), isChecked: false },
+          where: { memberUid: Equal(memberUid), isDeleted: false },
           order: { createdDate: 'DESC' },
         });
         return alarmList && alarmList.length > 0 ? alarmList : [];
@@ -61,6 +61,8 @@ export default class AlarmService {
     if (!alarm) {
       throw new NotFoundException('알림을 찾을 수 없습니다.');
     }
+
+    console.log('alarm', alarm);
 
     alarm.isChecked = true;
     await this.alarmRepository.save(alarm);
