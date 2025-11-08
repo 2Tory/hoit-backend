@@ -1,5 +1,13 @@
 // ** Nest Imports
-import { Body, Controller, Get, Inject, Param, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
 // ** Module Imports
@@ -15,7 +23,9 @@ import {
 // ** Utils Imports
 // ** Response Imports
 import {
+  AuthorityDto,
   AuthorityResponseDto,
+  AuthoritySaveRequestDto,
   AuthorityUpdateRequestDto,
   CommonResponse,
   createServerExceptionResponse,
@@ -72,6 +82,30 @@ export default class AuthorityController {
       data,
       message: '프로젝트 권한 목록 조회 성공',
       statusCode: 200,
+    });
+  }
+
+  /**
+   * 프로젝트 권한 생성
+   * @param user 사용자 정보
+   * @param request 권한 생성 요청 DTO
+   */
+  @ApiOperation({ summary: '프로젝트 권한 생성' })
+  @ApiBody({ type: AuthoritySaveRequestDto })
+  @ApiResponse({ type: AuthorityDto })
+  @Post('/')
+  public async createAuthority(
+    @GetUser() user: User,
+    @Body() request: AuthoritySaveRequestDto,
+  ): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('authority.save', request)
+      .toPromise();
+
+    return CommonResponse.createResponse({
+      data,
+      message: '프로젝트 권한 생성 성공',
+      statusCode: 201,
     });
   }
 
