@@ -78,6 +78,7 @@ export * from './libs/dto/task/content/task.create.dto';
 export * from './libs/dto/task/content/task.update.dto';
 export * from './libs/dto/task/content/task.get.one.dto';
 export * from './libs/dto/task/authority/authority.dto';
+export * from './libs/dto/task/authority/authority.save.dto';
 export * from './libs/dto/task/authority/authority.update.dto';
 export * from './libs/dto/task/content/issue.create.dto';
 export * from './libs/dto/task/content/issue.update.dto';

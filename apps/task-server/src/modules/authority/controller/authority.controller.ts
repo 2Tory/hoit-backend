@@ -5,7 +5,10 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 // ** Swagger Imports
 // ** Utils Imports
 // ** Response Imports
-import { AuthorityUpdateRequestDto } from 'common-nestjs';
+import {
+  AuthoritySaveRequestDto,
+  AuthorityUpdateRequestDto,
+} from 'common-nestjs';
 
 // ** Module Imports
 import AuthorityService from '../service/authority.service';
@@ -31,6 +34,17 @@ export default class AuthorityController {
   @MessagePattern('authority.find.all')
   public async getAuthorityList(@Payload() projectUid: string): Promise<any[]> {
     return await this.authorityService.getAuthorityList(projectUid);
+  }
+
+  /**
+   * 권한 생성
+   * @param request 권한 생성 요청 DTO
+   */
+  @MessagePattern('authority.save')
+  public async createAuthority(
+    @Payload() request: AuthoritySaveRequestDto,
+  ): Promise<any> {
+    return await this.authorityService.saveAuthority(request);
   }
 
   /**
