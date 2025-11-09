@@ -19,6 +19,8 @@ import {
   DelayHeatmapDataGroupDto,
   TaskChartDto,
   TaskChartDataDto,
+  DelayReasonDto,
+  ContentDelayEnum,
 } from 'common-nestjs';
 import { Not, IsNull, LessThan } from 'typeorm';
 
@@ -31,6 +33,7 @@ import timezone from 'dayjs/plugin/timezone';
 import ContentRepository from '../../content/repository/content.repository';
 import DelayHeatmapRepository from '../repository/delayheatmap.repository';
 import TaskChartRepository from '../repository/taskchart.repository';
+import HistoryService from '../../history/service/history.service';
 
 // dayjs 플러그인 확장
 dayjs.extend(utc);
@@ -52,6 +55,7 @@ export default class DashboardService {
     private readonly contentRepository: ContentRepository,
     private readonly delayHeatmapRepository: DelayHeatmapRepository,
     private readonly taskChartRepository: TaskChartRepository,
+    private readonly historyService: HistoryService,
   ) {}
 
   /**
@@ -697,5 +701,54 @@ export default class DashboardService {
     result.sort((a, b) => a.date.getTime() - b.date.getTime());
 
     return result;
+  }
+
+  /**
+   * 주요 지연 사유 조회
+   * @param user 사용자 정보
+   * @param projectUid 프로젝트 UID
+   * @returns 주요 지연 사유 목록
+   */
+  public async getDelayReason(
+    user: User,
+    projectUid: string,
+  ): Promise<DelayReasonDto[]> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    // 지연 사유가 있는 기록 조회
+    const histories = await this.historyService.findDelayReasonHistories(
+      projectUid,
+    );
+
+    if (histories.length === 0) {
+      return [];
+    }
+
+    // 지연 사유별로 그룹화하여 카운트
+    const delayReasonCount = _.countBy(histories, 'delayReason');
+
+    // DTO 배열 생성 및 정렬 (내림차순)
+    const delayReasonList: DelayReasonDto[] = Object.entries(
+      delayReasonCount,
+    ).map(([delayReason, count]) => ({
+      delayReason: delayReason as ContentDelayEnum,
+      count: count as number,
+    }));
+
+    // 발생 횟수 내림차순 정렬
+    delayReasonList.sort((a, b) => b.count - a.count);
+
+    return delayReasonList;
   }
 }

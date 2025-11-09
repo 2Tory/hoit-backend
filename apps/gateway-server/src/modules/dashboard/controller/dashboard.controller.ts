@@ -29,6 +29,7 @@ import {
   AverageStayTimeResponseDto,
   DelayHeatmapResponseDto,
   TaskChartResponseDto,
+  DelayReasonResponseDto,
 } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
@@ -233,6 +234,27 @@ export default class DashboardController {
     return CommonResponse.createResponse<TaskChartResponseDto>({
       data,
       message: '업무 영역 차트 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
+   * 주요 지연 사유 조회
+   */
+  @ApiOperation({ summary: '주요 지연 사유 조회' })
+  @ApiResponse({ type: DelayReasonResponseDto })
+  @Get('/delay/reason/:projectUid')
+  public async getDelayReason(
+    @GetUser() user: User,
+    @Param('projectUid') projectUid: string,
+  ): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('dashboard.delay.reason', { user, projectUid })
+      .toPromise();
+
+    return CommonResponse.createResponse<DelayReasonResponseDto>({
+      data,
+      message: '주요 지연 사유 조회 성공',
       statusCode: 200,
     });
   }

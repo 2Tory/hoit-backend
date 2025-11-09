@@ -154,4 +154,21 @@ export default class DashboardController {
   public async getDelayHeatmapAndTaskChartCron(): Promise<void> {
     return await this.dashboardService.getDelayHeatmapAndTaskChartCron();
   }
+
+  /**
+   * 주요 지연 사유 조회
+   */
+  @MessagePattern('dashboard.delay.reason')
+  public async getDelayReason(
+    @Payload()
+    data: {
+      user: User;
+      projectUid: string;
+    },
+  ) {
+    return await this.dashboardService.getDelayReason(
+      data.user,
+      data.projectUid,
+    );
+  }
 }

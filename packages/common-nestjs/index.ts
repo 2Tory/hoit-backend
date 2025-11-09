@@ -180,6 +180,7 @@ export * from './libs/response/task/dashboard/task.distribution.response.dto';
 export * from './libs/response/task/dashboard/average.stay.time.response.dto';
 export * from './libs/response/task/dashboard/delayheatmap.response.dto';
 export * from './libs/response/task/dashboard/taskchart.response.dto';
+export * from './libs/response/task/dashboard/delay.reason.response.dto';
 
 export * from './libs/response/task/comment/comment.get.response.dto';
 
