@@ -115,4 +115,43 @@ export default class DashboardController {
       data.projectUid,
     );
   }
+
+  /**
+   * 지연 히트맵 조회
+   */
+  @MessagePattern('dashboard.delay.heatmap')
+  public async getDelayHeatmap(
+    @Payload()
+    data: {
+      user: User;
+      projectUid: string;
+    },
+  ) {
+    return await this.dashboardService.getDelayHeatmap(
+      data.user,
+      data.projectUid,
+    );
+  }
+
+  /**
+   * 작업 차트 조회
+   */
+  @MessagePattern('dashboard.task.chart')
+  public async getTaskChart(
+    @Payload()
+    data: {
+      user: User;
+      projectUid: string;
+    },
+  ) {
+    return await this.dashboardService.getTaskChart(data.user, data.projectUid);
+  }
+
+  /**
+   * 지연 히트맵, 업무 영역 차트 cron
+   */
+  @MessagePattern('dashboard.cron.delayheatmap.taskchart')
+  public async getDelayHeatmapAndTaskChartCron(): Promise<void> {
+    return await this.dashboardService.getDelayHeatmapAndTaskChartCron();
+  }
 }

@@ -14,11 +14,21 @@ import HistoryModule from '../history/history.module';
 import { ClientProxyModule } from '../proxy/proxy.module';
 import AverageStayTime from './domain/average.stay.time.entity';
 import AverageStayTimeRepository from './repository/average.stay.time.repository';
+import DelayHeatmap from './domain/delayheatmap.entity';
+import TaskChart from './domain/taskchart.entity';
+import DelayHeatmapRepository from './repository/delayheatmap.repository';
+import TaskChartRepository from './repository/taskchart.repository';
+import ContentRepository from '../content/repository/content.repository';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([AverageStayTime]),
-    TypeOrmExModule.forCustomRepository([AverageStayTimeRepository]),
+    TypeOrmModule.forFeature([AverageStayTime, DelayHeatmap, TaskChart]),
+    TypeOrmExModule.forCustomRepository([
+      AverageStayTimeRepository,
+      DelayHeatmapRepository,
+      TaskChartRepository,
+      ContentRepository,
+    ]),
     forwardRef(() => ContentModule),
     forwardRef(() => HistoryModule),
     forwardRef(() => ClientProxyModule),

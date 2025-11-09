@@ -27,6 +27,8 @@ import {
   TaskRiskAnalysisResponseDto,
   TaskDistributionResponseDto,
   AverageStayTimeResponseDto,
+  DelayHeatmapResponseDto,
+  TaskChartResponseDto,
 } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
@@ -173,6 +175,64 @@ export default class DashboardController {
     return CommonResponse.createResponse<AverageStayTimeResponseDto>({
       data,
       message: '평균 체류 시간 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
+   *  지연 히트맵, 업무 영역 차트 cron
+   */
+  @ApiOperation({ summary: '지연 히트맵, 업무 영역 차트 cron' })
+  @Get('/task/chart/cron')
+  public async getTaskChartCron(): Promise<any> {
+    await this.taskServiceClient
+      .send('dashboard.cron.delayheatmap.taskchart', {})
+      .toPromise();
+
+    return {
+      message: '지연 히트맵, 업무 영역 차트 cron 성공',
+      statusCode: 200,
+    };
+  }
+
+  /**
+   * 지연 히트맵 조회
+   */
+  @ApiOperation({ summary: '지연 히트맵 조회' })
+  @ApiResponse({ type: DelayHeatmapResponseDto })
+  @Get('/delay/heatmap/:projectUid')
+  public async getDelayHeatmap(
+    @GetUser() user: User,
+    @Param('projectUid') projectUid: string,
+  ): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('dashboard.delay.heatmap', { user, projectUid })
+      .toPromise();
+
+    return CommonResponse.createResponse<DelayHeatmapResponseDto>({
+      data,
+      message: '지연 히트맵 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
+   * 업무 영역 차트 조회
+   */
+  @ApiOperation({ summary: '업무 영역 차트 조회' })
+  @ApiResponse({ type: TaskChartResponseDto })
+  @Get('/task/chart/:projectUid')
+  public async getTaskChart(
+    @GetUser() user: User,
+    @Param('projectUid') projectUid: string,
+  ): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('dashboard.task.chart', { user, projectUid })
+      .toPromise();
+
+    return CommonResponse.createResponse<TaskChartResponseDto>({
+      data,
+      message: '업무 영역 차트 조회 성공',
       statusCode: 200,
     });
   }

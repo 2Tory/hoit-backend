@@ -466,4 +466,12 @@ export default class ProjectController {
       data.part,
     );
   }
+
+  /**
+   * 진행중인 프로젝트 리스트 조회 (Cron용)
+   */
+  @MessagePattern('dashboard.cron.project.inprogress.list')
+  public async findInProgressProjectListInternal() {
+    return await this.projectService.findInProgressProjectListInternal();
+  }
 }

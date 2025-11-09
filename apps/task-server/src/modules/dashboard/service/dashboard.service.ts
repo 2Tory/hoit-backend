@@ -1,6 +1,7 @@
 // ** Nest Imports
 import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
+import { Cron } from '@nestjs/schedule';
 import _ from 'lodash';
 import {
   ContentStatusEnum,
@@ -13,7 +14,13 @@ import {
   TaskRiskAnalysisDto,
   TaskDistributionDataDto,
   AverageStayTimeDataDto,
+  DelayHeatmapDto,
+  DelayHeatmapDataDto,
+  DelayHeatmapDataGroupDto,
+  TaskChartDto,
+  TaskChartDataDto,
 } from 'common-nestjs';
+import { Not, IsNull, LessThan } from 'typeorm';
 
 // ** Custom Module Imports
 import ContentService from '../../content/service/content.service';
@@ -21,6 +28,9 @@ import AverageStayTimeRepository from '../repository/average.stay.time.repositor
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
+import ContentRepository from '../../content/repository/content.repository';
+import DelayHeatmapRepository from '../repository/delayheatmap.repository';
+import TaskChartRepository from '../repository/taskchart.repository';
 
 // dayjs 플러그인 확장
 dayjs.extend(utc);
@@ -39,6 +49,9 @@ export default class DashboardService {
     private readonly contentService: ContentService,
     private readonly averageStayTimeRepository: AverageStayTimeRepository,
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
+    private readonly contentRepository: ContentRepository,
+    private readonly delayHeatmapRepository: DelayHeatmapRepository,
+    private readonly taskChartRepository: TaskChartRepository,
   ) {}
 
   /**
@@ -445,5 +458,244 @@ export default class DashboardService {
     return {
       averageStayTimeList,
     };
+  }
+
+  /**
+   * 지연 히트맵, 업무 영역 차트 cron
+   * 매일 오전 9시 (한국 시간)에 자동 실행
+   * @returns 진행중인 프로젝트 리스트
+   */
+  @Cron('0 9 * * *', {
+    timeZone: 'Asia/Seoul',
+  })
+  async getDelayHeatmapAndTaskChartCron(): Promise<void> {
+    const projects = await this.userServiceClient
+      .send('dashboard.cron.project.inprogress.list', {})
+      .toPromise();
+
+    const today = dayjs().tz('Asia/Seoul').startOf('day').toDate();
+    const todayString = dayjs().tz('Asia/Seoul').format('YYYY-MM-DD');
+
+    for (const project of projects) {
+      const inProgressContents = await this.contentRepository.find({
+        where: {
+          projectUid: project.projectUid,
+          status: ContentStatusEnum.IN_PROGRESS,
+          ticket: Not(IsNull()),
+          isDeleted: false,
+        },
+        relations: ['ticket'],
+      });
+
+      const inProgressContentsByPart = _.groupBy(
+        inProgressContents,
+        (content) => content.ticket?.part,
+      );
+
+      for (const part in inProgressContentsByPart) {
+        // part가 null이거나 undefined인 경우 스킵
+        if (!part || part === 'undefined' || part === 'null') {
+          continue;
+        }
+
+        const partCount = inProgressContentsByPart[part].length;
+        const partName = part;
+
+        await this.taskChartRepository.save({
+          projectUid: project.projectUid,
+          date: today,
+          part: partName,
+          inProgressCount: partCount,
+        });
+      }
+
+      const delayTaskList = await this.contentRepository.find({
+        where: {
+          projectUid: project.projectUid,
+          status: ContentStatusEnum.IN_PROGRESS,
+          ticket: Not(IsNull()),
+          endDate: LessThan(today),
+          isDeleted: false,
+        },
+        relations: ['ticket'],
+      });
+
+      for (const task of delayTaskList) {
+        // endDate가 null인 경우 스킵
+        if (!task.endDate) {
+          continue;
+        }
+
+        const ticket = task.ticket;
+        const part = ticket?.part;
+
+        // part가 null인 경우 스킵
+        if (!part) {
+          continue;
+        }
+
+        const delayDays = dayjs(todayString).diff(dayjs(task.endDate), 'day');
+        const delayReason = task.delayReason;
+
+        await this.delayHeatmapRepository.save({
+          projectUid: project.projectUid,
+          date: today,
+          part: part,
+          workerUid: task.workerUid,
+          workerName: task.workerName,
+          title: task.title,
+          delayDay: delayDays,
+          delayReason: delayReason ?? null,
+        });
+      }
+    }
+
+    return;
+  }
+
+  async getDelayHeatmap(
+    user: User,
+    projectUid: string,
+  ): Promise<DelayHeatmapDto[]> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    const userInfo = await this.userServiceClient
+      .send('project.find.member.role.internal', {
+        user,
+        dto: {
+          projectUid: projectUid,
+          memberUid: project?.memberUid,
+        },
+      })
+      .toPromise();
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
+    const delayHeatmapList = await this.delayHeatmapRepository.find({
+      where: {
+        projectUid: projectUid,
+      },
+    });
+
+    // 날짜로 먼저 그룹화
+    const groupedByDate = _.groupBy(delayHeatmapList, (item) =>
+      dayjs(item.date).format('YYYY-MM-DD'),
+    );
+
+    // DTO 구조로 변환
+    const result: DelayHeatmapDto[] = [];
+
+    for (const date in groupedByDate) {
+      // 각 날짜 그룹 내에서 part로 다시 그룹화
+      const groupedByPart = _.groupBy(groupedByDate[date], 'part');
+
+      // DelayHeatmapDataGroupDto 배열 생성
+      const list: DelayHeatmapDataGroupDto[] = [];
+
+      for (const part in groupedByPart) {
+        // DelayHeatmapDataDto 배열 생성
+        const tasks: DelayHeatmapDataDto[] = groupedByPart[part].map(
+          (item) => ({
+            workerUid: item.workerUid,
+            workerName: item.workerName,
+            title: item.title,
+            delayDay: item.delayDay,
+            delayReason: item.delayReason,
+          }),
+        );
+
+        list.push({
+          part: part,
+          task: tasks,
+        });
+      }
+
+      result.push({
+        date: new Date(date),
+        list: list,
+      });
+    }
+
+    // 날짜 순으로 정렬
+    result.sort((a, b) => a.date.getTime() - b.date.getTime());
+
+    return result;
+  }
+
+  async getTaskChart(user: User, projectUid: string): Promise<TaskChartDto[]> {
+    const project = await this.userServiceClient
+      .send('project.find.one.internal', {
+        user,
+        dto: {
+          projectUid: projectUid,
+        },
+      })
+      .toPromise();
+
+    if (!project) {
+      throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
+    }
+
+    const userInfo = await this.userServiceClient
+      .send('project.find.member.role.internal', {
+        user,
+        dto: {
+          projectUid: projectUid,
+          memberUid: project?.memberUid,
+        },
+      })
+      .toPromise();
+
+    if (!userInfo) {
+      throw new NotFoundException('멤버를 찾을 수 없습니다.');
+    }
+
+    const taskChartList = await this.taskChartRepository.find({
+      where: {
+        projectUid: projectUid,
+      },
+      order: {
+        date: 'ASC',
+      },
+    });
+
+    // 날짜로 그룹화
+    const groupedByDate = _.groupBy(taskChartList, (item) =>
+      dayjs(item.date).format('YYYY-MM-DD'),
+    );
+
+    // DTO 구조로 변환
+    const result: TaskChartDto[] = [];
+
+    for (const date in groupedByDate) {
+      // 각 날짜별로 part별 데이터를 TaskChartDataDto 배열로 변환
+      const list: TaskChartDataDto[] = groupedByDate[date].map((item) => ({
+        part: item.part,
+        count: item.inProgressCount,
+      }));
+
+      result.push({
+        date: new Date(date),
+        list: list,
+      });
+    }
+
+    // 날짜 순으로 정렬
+    result.sort((a, b) => a.date.getTime() - b.date.getTime());
+
+    return result;
   }
 }
