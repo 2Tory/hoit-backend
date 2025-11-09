@@ -1,6 +1,7 @@
 // ** Nest Imports
 import { Injectable, Logger } from '@nestjs/common';
 import { ContentStatusEnum } from 'common-nestjs';
+import { Not, IsNull } from 'typeorm';
 
 // ** Custom Module Imports
 import HistoryRepository from '../repository/history.repository';
@@ -33,6 +34,23 @@ export default class HistoryService {
         isDeleted: false,
       },
       order: { createdDate: 'DESC' },
+    });
+  }
+
+  /**
+   * 프로젝트의 지연 사유가 있는 기록 조회
+   * @param projectUid 프로젝트 UID
+   * @returns 지연 사유가 있는 기록 목록
+   */
+  public async findDelayReasonHistories(
+    projectUid: string,
+  ): Promise<History[]> {
+    return await this.historyRepository.find({
+      where: {
+        projectUid: projectUid,
+        delayReason: Not(IsNull()),
+        isDeleted: false,
+      },
     });
   }
 }
