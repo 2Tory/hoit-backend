@@ -480,7 +480,9 @@ export default class ProjectService {
    * WBS 프로젝트 리스트 조회
    */
   public async findAllWbsProjects(user: User) {
-    const projects = await this.projectRepository.findAllByProjectMember(+user.userId);
+    const projects = await this.projectRepository.findAllByProjectMember(
+      +user.userId,
+    );
 
     return await Promise.all(
       projects.map(async (project) => {
@@ -1520,7 +1522,7 @@ export default class ProjectService {
       projectId: project,
       spot: ProjectMemberSpot.ENGINEER,
       role: ProjectMemberRole.MEMBER,
-      partId: parts[0] ?? null
+      partId: parts[0] ?? null,
     });
 
     await this.projectMemberRepository.save(creatorMember);
@@ -1753,5 +1755,13 @@ export default class ProjectService {
     });
 
     await this.projectPartRepository.save(part);
+  }
+
+  public async findInProgressProjectListInternal(): Promise<Project[]> {
+    const projects = await this.projectRepository.find({
+      where: { isDeleted: false, status: ProjectStatus.PROGRESS },
+    });
+
+    return projects;
   }
 }
