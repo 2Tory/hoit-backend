@@ -26,6 +26,7 @@ import {
   User,
   TaskRiskAnalysisResponseDto,
   TaskDistributionResponseDto,
+  AverageStayTimeResponseDto,
 } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
@@ -149,6 +150,29 @@ export default class DashboardController {
     return CommonResponse.createResponse<TaskDistributionResponseDto>({
       data,
       message: '업무 분포 추이 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  /**
+   * 평균 체류 시간 조회
+   * @param projectUid 프로젝트 UID
+   * @returns 평균 체류 시간 목록
+   */
+  @ApiOperation({ summary: '평균 체류 시간 조회' })
+  @ApiResponse({ type: AverageStayTimeResponseDto })
+  @Get('/average/stay/:projectUid')
+  public async getAverageStayTime(
+    @GetUser() user: User,
+    @Param('projectUid') projectUid: string,
+  ): Promise<any> {
+    const data = await this.taskServiceClient
+      .send('dashboard.average.stay.time', { user, projectUid })
+      .toPromise();
+
+    return CommonResponse.createResponse<AverageStayTimeResponseDto>({
+      data,
+      message: '평균 체류 시간 조회 성공',
       statusCode: 200,
     });
   }

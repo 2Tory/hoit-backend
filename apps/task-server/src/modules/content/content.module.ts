@@ -18,6 +18,7 @@ import { ClientProxyModule } from '../proxy/proxy.module';
 import WbsModule from '../wbs/wbs.module';
 import AuthorityModule from '../authority/authority.module';
 import MentionModule from '../mention/mention.module';
+import DashboardModule from '../dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import MentionModule from '../mention/mention.module';
     forwardRef(() => IssueModule),
     forwardRef(() => AuthorityModule),
     forwardRef(() => MentionModule),
+    forwardRef(() => DashboardModule),
   ],
   exports: [TypeOrmExModule, TypeOrmModule, ContentService],
   controllers: [ContentController],

@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Injectable, Logger, Inject } from '@nestjs/common';
+import { Injectable, Logger, Inject, forwardRef } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import {
   AdminAlarmTypeEnum,
@@ -43,6 +43,7 @@ import AuthorityRepository from '../../authority/repository/authority.repository
 import WbsRepository from '../../wbs/repository/wbs.repository';
 import AdminAlarmRepository from '../../alarm/repository/admin.alarm.repository';
 import MentionRepository from '../../mention/repository/mention.repository';
+import AverageStayTimeService from '../../dashboard/service/average.stay.time.service';
 
 // ** Utils Imports
 import dayjs from 'dayjs';
@@ -62,6 +63,7 @@ export default class ContentService {
     private readonly authorityRepository: AuthorityRepository,
     private readonly mentionRepository: MentionRepository,
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
+    private readonly averageStayTimeService: AverageStayTimeService,
   ) {}
 
   private logger = new Logger(ContentService.name);
@@ -1638,9 +1640,27 @@ export default class ContentService {
         });
       }
 
+      // 변경 전 상태 저장
+      const beforeStatus = content.status;
+
       content.status = dto?.status;
 
       await this.contentRepository.save(content);
+
+      // 통계 업데이트
+      if (dto?.projectUid && content.ticket && content.contentId) {
+        this.averageStayTimeService
+          .updateAverageStayTimeOnStatusChange(
+            content.contentId,
+            dto.projectUid,
+            beforeStatus, // 변경 전 상태
+            dto.status, // 변경 후 상태
+            new Date(),
+          )
+          .catch((error) => {
+            this.logger.error('평균 체류 시간 통계 업데이트 실패', error);
+          });
+      }
 
       return true;
     } catch (error) {

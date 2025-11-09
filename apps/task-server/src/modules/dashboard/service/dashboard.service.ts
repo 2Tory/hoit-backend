@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import _ from 'lodash';
 import {
@@ -12,10 +12,12 @@ import {
   HistoryStatusEnum,
   TaskRiskAnalysisDto,
   TaskDistributionDataDto,
+  AverageStayTimeDataDto,
 } from 'common-nestjs';
 
 // ** Custom Module Imports
 import ContentService from '../../content/service/content.service';
+import AverageStayTimeRepository from '../repository/average.stay.time.repository';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
@@ -33,7 +35,9 @@ export default class DashboardService {
   private readonly logger = new Logger(DashboardService.name);
 
   constructor(
+    @Inject(forwardRef(() => ContentService))
     private readonly contentService: ContentService,
+    private readonly averageStayTimeRepository: AverageStayTimeRepository,
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
   ) {}
 
@@ -406,6 +410,40 @@ export default class DashboardService {
       taskDistributionList: result,
       projectStartDate: project.startDate,
       projectEndDate: project.endDate,
+    };
+  }
+
+  /**
+   * 평균 체류 시간 조회
+   * @param user 사용자 정보
+   * @param projectUid 프로젝트 UID
+   * @returns 평균 체류 시간 목록
+   */
+  public async getAverageStayTime(
+    user: User,
+    projectUid: string,
+  ): Promise<AverageStayTimeDataDto> {
+    const statistics = await this.averageStayTimeRepository.find({
+      where: {
+        projectUid,
+        isDeleted: false,
+      },
+      order: { stepName: 'ASC' },
+    });
+
+    if (statistics.length === 0) {
+      return {
+        averageStayTimeList: [],
+      };
+    }
+
+    const averageStayTimeList = statistics.map((stat) => ({
+      stepName: stat.stepName,
+      averageDays: Number(stat.averageDays),
+    }));
+
+    return {
+      averageStayTimeList,
     };
   }
 }
