@@ -177,6 +177,7 @@ export * from './libs/response/task/dashboard/status.statistics.response.dto';
 export * from './libs/response/task/dashboard/part.statistics.response.dto';
 export * from './libs/response/task/dashboard/task.risk.analysis.response.dto';
 export * from './libs/response/task/dashboard/task.distribution.response.dto';
+export * from './libs/response/task/dashboard/average.stay.time.response.dto';
 export * from './libs/response/task/dashboard/delayheatmap.response.dto';
 export * from './libs/response/task/dashboard/taskchart.response.dto';
 

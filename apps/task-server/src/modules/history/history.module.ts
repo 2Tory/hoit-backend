@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Module, forwardRef } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 
 // ** Typeorm Imports
 import { TypeOrmModule } from '@nestjs/typeorm';

@@ -100,6 +100,23 @@ export default class DashboardController {
   }
 
   /**
+   * 평균 체류 시간 조회
+   */
+  @MessagePattern('dashboard.average.stay.time')
+  public async getAverageStayTime(
+    @Payload()
+    data: {
+      user: User;
+      projectUid: string;
+    },
+  ) {
+    return await this.dashboardService.getAverageStayTime(
+      data.user,
+      data.projectUid,
+    );
+  }
+
+  /**
    * 지연 히트맵 조회
    */
   @MessagePattern('dashboard.delay.heatmap')

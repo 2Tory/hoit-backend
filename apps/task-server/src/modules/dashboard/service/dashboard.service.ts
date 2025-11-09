@@ -1,7 +1,7 @@
 // ** Nest Imports
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { Cron, CronExpression } from '@nestjs/schedule';
+import { Cron } from '@nestjs/schedule';
 import _ from 'lodash';
 import {
   ContentStatusEnum,
@@ -13,6 +13,7 @@ import {
   HistoryStatusEnum,
   TaskRiskAnalysisDto,
   TaskDistributionDataDto,
+  AverageStayTimeDataDto,
   DelayHeatmapDto,
   DelayHeatmapDataDto,
   DelayHeatmapDataGroupDto,
@@ -23,6 +24,7 @@ import { Not, IsNull, LessThan } from 'typeorm';
 
 // ** Custom Module Imports
 import ContentService from '../../content/service/content.service';
+import AverageStayTimeRepository from '../repository/average.stay.time.repository';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
@@ -43,7 +45,9 @@ export default class DashboardService {
   private readonly logger = new Logger(DashboardService.name);
 
   constructor(
+    @Inject(forwardRef(() => ContentService))
     private readonly contentService: ContentService,
+    private readonly averageStayTimeRepository: AverageStayTimeRepository,
     @Inject('USER_SERVICE') private readonly userServiceClient: ClientProxy,
     private readonly contentRepository: ContentRepository,
     private readonly delayHeatmapRepository: DelayHeatmapRepository,
@@ -423,6 +427,40 @@ export default class DashboardService {
   }
 
   /**
+   * 평균 체류 시간 조회
+   * @param user 사용자 정보
+   * @param projectUid 프로젝트 UID
+   * @returns 평균 체류 시간 목록
+   */
+  public async getAverageStayTime(
+    user: User,
+    projectUid: string,
+  ): Promise<AverageStayTimeDataDto> {
+    const statistics = await this.averageStayTimeRepository.find({
+      where: {
+        projectUid,
+        isDeleted: false,
+      },
+      order: { stepName: 'ASC' },
+    });
+
+    if (statistics.length === 0) {
+      return {
+        averageStayTimeList: [],
+      };
+    }
+
+    const averageStayTimeList = statistics.map((stat) => ({
+      stepName: stat.stepName,
+      averageDays: Number(stat.averageDays),
+    }));
+
+    return {
+      averageStayTimeList,
+    };
+  }
+
+  /**
    * 지연 히트맵, 업무 영역 차트 cron
    * 매일 오전 9시 (한국 시간)에 자동 실행
    * @returns 진행중인 프로젝트 리스트
@@ -610,6 +648,7 @@ export default class DashboardService {
     if (!project) {
       throw new NotFoundException('프로젝트를 찾을 수 없습니다.');
     }
+
     const userInfo = await this.userServiceClient
       .send('project.find.member.role.internal', {
         user,
