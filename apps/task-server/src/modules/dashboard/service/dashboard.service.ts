@@ -1,7 +1,8 @@
 // ** Nest Imports
 import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { Cron } from '@nestjs/schedule';
+import { SchedulerRegistry } from '@nestjs/schedule';
+import { CronJob } from 'cron';
 import _ from 'lodash';
 import {
   ContentStatusEnum,
@@ -56,7 +57,46 @@ export default class DashboardService {
     private readonly delayHeatmapRepository: DelayHeatmapRepository,
     private readonly taskChartRepository: TaskChartRepository,
     private readonly historyService: HistoryService,
-  ) {}
+    private readonly schedulerRegistry: SchedulerRegistry,
+  ) {
+    // 수동으로 Cron 작업 등록
+    this.registerCronJobs();
+  }
+
+  /**
+   * Cron 작업을 수동으로 등록
+   */
+  private registerCronJobs(): void {
+    // 지연 히트맵, 업무 영역 차트 cron 등록
+    const delayHeatmapCronJob = new CronJob(
+      '0 9 * * *', // 매 시간 40분에 실행
+      () => {
+        this.getDelayHeatmapAndTaskChartCron();
+      },
+      null, // onComplete (선택사항)
+      true, // start: 즉시 시작
+      'Asia/Seoul', // timezone
+    );
+
+    this.schedulerRegistry.addCronJob(
+      'delayHeatmapAndTaskChart',
+      delayHeatmapCronJob as any,
+    );
+
+    this.logger.log(
+      `[DashboardService] ✅ Cron 작업 수동 등록 완료: delayHeatmapAndTaskChart (0 9 * * *, Asia/Seoul)`,
+    );
+
+    // 등록된 모든 크론 잡 확인
+    const jobs = this.schedulerRegistry.getCronJobs();
+    this.logger.log('--- 등록된 크론 잡 목록 ---');
+    jobs.forEach((value, key, map) => {
+      this.logger.log(
+        `Cron Job Name: ${key} -> ${value.lastExecution?.toISOString()}`,
+      );
+    });
+    this.logger.log('-------------------------');
+  }
 
   /**
    * 멤버별 작업량 통계 조회
@@ -469,92 +509,109 @@ export default class DashboardService {
    * 매일 오전 9시 (한국 시간)에 자동 실행
    * @returns 진행중인 프로젝트 리스트
    */
-  @Cron('0 9 * * *', {
-    timeZone: 'Asia/Seoul',
-  })
   async getDelayHeatmapAndTaskChartCron(): Promise<void> {
-    const projects = await this.userServiceClient
-      .send('dashboard.cron.project.inprogress.list', {})
-      .toPromise();
-
-    const today = dayjs().tz('Asia/Seoul').startOf('day').toDate();
-    const todayString = dayjs().tz('Asia/Seoul').format('YYYY-MM-DD');
-
-    for (const project of projects) {
-      const inProgressContents = await this.contentRepository.find({
-        where: {
-          projectUid: project.projectUid,
-          status: ContentStatusEnum.IN_PROGRESS,
-          ticket: Not(IsNull()),
-          isDeleted: false,
-        },
-        relations: ['ticket'],
-      });
-
-      const inProgressContentsByPart = _.groupBy(
-        inProgressContents,
-        (content) => content.ticket?.part,
+    try {
+      const nowUTC = dayjs().utc().format('YYYY-MM-DD HH:mm:ss');
+      const nowKST = dayjs().tz('Asia/Seoul').format('YYYY-MM-DD HH:mm:ss');
+      this.logger.log(
+        `[Cron] ✅ 지연 히트맵, 업무 영역 차트 cron 실행 시작 - UTC: ${nowUTC}, KST: ${nowKST}`,
       );
 
-      for (const part in inProgressContentsByPart) {
-        // part가 null이거나 undefined인 경우 스킵
-        if (!part || part === 'undefined' || part === 'null') {
-          continue;
-        }
+      const projects = await this.userServiceClient
+        .send('dashboard.cron.project.inprogress.list', {})
+        .toPromise();
 
-        const partCount = inProgressContentsByPart[part].length;
-        const partName = part;
-
-        await this.taskChartRepository.save({
-          projectUid: project.projectUid,
-          date: today,
-          part: partName,
-          inProgressCount: partCount,
-        });
+      if (!projects || projects.length === 0) {
+        this.logger.log('[Cron] 진행중인 프로젝트가 없습니다.');
+        return;
       }
 
-      const delayTaskList = await this.contentRepository.find({
-        where: {
-          projectUid: project.projectUid,
-          status: ContentStatusEnum.IN_PROGRESS,
-          ticket: Not(IsNull()),
-          endDate: LessThan(today),
-          isDeleted: false,
-        },
-        relations: ['ticket'],
-      });
+      this.logger.log(`[Cron] 진행중인 프로젝트 수: ${projects.length}`);
 
-      for (const task of delayTaskList) {
-        // endDate가 null인 경우 스킵
-        if (!task.endDate) {
-          continue;
-        }
+      const today = dayjs().tz('Asia/Seoul').startOf('day').toDate();
+      const todayString = dayjs().tz('Asia/Seoul').format('YYYY-MM-DD');
 
-        const ticket = task.ticket;
-        const part = ticket?.part;
-
-        // part가 null인 경우 스킵
-        if (!part) {
-          continue;
-        }
-
-        const delayDays = dayjs(todayString).diff(dayjs(task.endDate), 'day');
-        const delayReason = task.delayReason;
-
-        await this.delayHeatmapRepository.save({
-          projectUid: project.projectUid,
-          date: today,
-          part: part,
-          workerUid: task.workerUid,
-          workerName: task.workerName,
-          title: task.title,
-          delayDay: delayDays,
-          delayReason: delayReason ?? null,
+      for (const project of projects) {
+        const inProgressContents = await this.contentRepository.find({
+          where: {
+            projectUid: project.projectUid,
+            status: ContentStatusEnum.IN_PROGRESS,
+            ticket: Not(IsNull()),
+            isDeleted: false,
+          },
+          relations: ['ticket'],
         });
+
+        const inProgressContentsByPart = _.groupBy(
+          inProgressContents,
+          (content) => content.ticket?.part,
+        );
+
+        for (const part in inProgressContentsByPart) {
+          // part가 null이거나 undefined인 경우 스킵
+          if (!part || part === 'undefined' || part === 'null') {
+            continue;
+          }
+
+          const partCount = inProgressContentsByPart[part].length;
+          const partName = part;
+
+          await this.taskChartRepository.save({
+            projectUid: project.projectUid,
+            date: today,
+            part: partName,
+            inProgressCount: partCount,
+          });
+        }
+
+        const delayTaskList = await this.contentRepository.find({
+          where: {
+            projectUid: project.projectUid,
+            status: ContentStatusEnum.IN_PROGRESS,
+            ticket: Not(IsNull()),
+            endDate: LessThan(today),
+            isDeleted: false,
+          },
+          relations: ['ticket'],
+        });
+
+        for (const task of delayTaskList) {
+          // endDate가 null인 경우 스킵
+          if (!task.endDate) {
+            continue;
+          }
+
+          const ticket = task.ticket;
+          const part = ticket?.part;
+
+          // part가 null인 경우 스킵
+          if (!part) {
+            continue;
+          }
+
+          const delayDays = dayjs(todayString).diff(dayjs(task.endDate), 'day');
+          const delayReason = task.delayReason;
+
+          await this.delayHeatmapRepository.save({
+            projectUid: project.projectUid,
+            date: today,
+            part: part,
+            workerUid: task.workerUid,
+            workerName: task.workerName,
+            title: task.title,
+            delayDay: delayDays,
+            delayReason: delayReason ?? null,
+          });
+        }
       }
+
+      this.logger.log(`[Cron] ✅ 지연 히트맵, 업무 영역 차트 cron 작업 완료`);
+    } catch (error) {
+      this.logger.error(
+        `[Cron] ❌ 지연 히트맵, 업무 영역 차트 cron 작업 실패: ${error.message}`,
+        error.stack,
+      );
     }
-
-    return;
   }
 
   async getDelayHeatmap(
