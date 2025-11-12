@@ -8,6 +8,7 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 import {
   AuthoritySaveRequestDto,
   AuthorityUpdateRequestDto,
+  User,
 } from 'common-nestjs';
 
 // ** Module Imports
@@ -42,9 +43,13 @@ export default class AuthorityController {
    */
   @MessagePattern('authority.save')
   public async createAuthority(
-    @Payload() request: AuthoritySaveRequestDto,
+    @Payload()
+    data: {
+      user: User;
+      request: AuthoritySaveRequestDto;
+    },
   ): Promise<any> {
-    return await this.authorityService.saveAuthority(request);
+    return await this.authorityService.saveAuthority(data.user, data.request);
   }
 
   /**

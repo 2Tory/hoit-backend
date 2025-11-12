@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { AuthorityLevelEnum } from '../../../enum/authority/authority.level.enum';
 import { AuthorityStepEnum } from '../../../enum/authority/authority.step.enum';
 import { AuthorityTypeEnum } from '../../../enum/authority/authority.type.enum';
+import { ResponseDto } from '../../../types';
 
 export class AuthorityDto {
   @ApiProperty({
@@ -36,6 +37,12 @@ export class AuthorityDto {
     description: '권한 레벨',
   })
   level: AuthorityLevelEnum;
+
+  @ApiProperty({
+    example: true,
+    description: '템플릿 사용 여부',
+  })
+  isTemplate: boolean;
 }
 
 export class AuthorityResponseDto {
@@ -44,4 +51,13 @@ export class AuthorityResponseDto {
     description: '권한 응답 데이터',
   })
   data: AuthorityDto;
+}
+
+export class AuthorityListResponseDto extends ResponseDto {
+  @ApiProperty({
+    type: AuthorityDto,
+    isArray: true,
+    description: '권한 목록',
+  })
+  data: AuthorityDto[];
 }

@@ -7,6 +7,7 @@ import {
   Param,
   Post,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 
@@ -23,8 +24,7 @@ import {
 // ** Utils Imports
 // ** Response Imports
 import {
-  AuthorityDto,
-  AuthorityResponseDto,
+  AuthorityListResponseDto,
   AuthoritySaveRequestDto,
   AuthorityUpdateRequestDto,
   CommonResponse,
@@ -33,11 +33,13 @@ import {
   GetUser,
   User,
 } from 'common-nestjs';
+import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
 
 // ** Dto Imports
 
 @ApiTags('Authority')
 @ApiBearerAuth('access-token')
+@UseGuards(JwtAccessGuard)
 @ApiResponse(createServerExceptionResponse())
 @ApiResponse(createUnauthorizedResponse())
 @Controller({ path: '/authority', version: '1' })
@@ -51,7 +53,7 @@ export default class AuthorityController {
    * @returns 권한 템플릿 목록
    */
   @ApiOperation({ summary: '프로젝트 권한 템플릿 조회' })
-  @ApiResponse({ type: AuthorityResponseDto, isArray: true })
+  @ApiResponse({ type: AuthorityListResponseDto })
   @Get('/')
   public async findTemplate(): Promise<any> {
     const data = await this.taskServiceClient
@@ -71,7 +73,7 @@ export default class AuthorityController {
    * @returns 권한 목록
    */
   @ApiOperation({ summary: '프로젝트 권한 리스트 조회' })
-  @ApiResponse({ type: AuthorityResponseDto, isArray: true })
+  @ApiResponse({ type: AuthorityListResponseDto })
   @Get('/:projectUid')
   public async findAll(@Param('projectUid') projectUid: string): Promise<any> {
     const data = await this.taskServiceClient
@@ -92,17 +94,17 @@ export default class AuthorityController {
    */
   @ApiOperation({ summary: '프로젝트 권한 생성' })
   @ApiBody({ type: AuthoritySaveRequestDto })
-  @ApiResponse({ type: AuthorityDto })
+  @ApiResponse({ type: AuthorityListResponseDto })
   @Post('/')
   public async createAuthority(
     @GetUser() user: User,
     @Body() request: AuthoritySaveRequestDto,
   ): Promise<any> {
     const data = await this.taskServiceClient
-      .send('authority.save', request)
+      .send('authority.save', { user, request })
       .toPromise();
 
-    return CommonResponse.createResponse({
+    return CommonResponse.createResponse<AuthorityListResponseDto>({
       data,
       message: '프로젝트 권한 생성 성공',
       statusCode: 201,
