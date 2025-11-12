@@ -11,31 +11,73 @@ export class AuthoritySaveRequestDto {
   projectUid: string;
 
   @ApiProperty({
-    example: AuthorityStepEnum.CREATE,
-    enum: AuthorityStepEnum,
-    description: '권한 단계',
-  })
-  step: AuthorityStepEnum;
-
-  @ApiProperty({
-    example: AuthorityTypeEnum.TASK_CREATE,
-    enum: AuthorityTypeEnum,
-    description: '권한 종류',
-  })
-  type: AuthorityTypeEnum;
-
-  @ApiProperty({
-    example: AuthorityLevelEnum.ALLOW,
-    enum: AuthorityLevelEnum,
-    description: '권한 레벨',
-  })
-  level: AuthorityLevelEnum;
-
-  @ApiProperty({
     example: false,
     description: '템플릿 여부',
     required: false,
     default: false,
   })
   isTemplate: boolean;
+
+  @ApiProperty({
+    description: 'isTemplate=false일 때 여러 항목을 한 번에 저장하기 위한 배열',
+    required: false,
+    isArray: true,
+    example: [
+      {
+        step: AuthorityStepEnum.CREATE,
+        type: AuthorityTypeEnum.TASK_CREATE,
+        level: AuthorityLevelEnum.ALLOW,
+      },
+      {
+        step: AuthorityStepEnum.CREATE,
+        type: AuthorityTypeEnum.TASK_EDIT,
+        level: AuthorityLevelEnum.DENY,
+      },
+      {
+        step: AuthorityStepEnum.ASSIGN,
+        type: AuthorityTypeEnum.WORKER_ASSIGN,
+        level: AuthorityLevelEnum.DENY,
+      },
+      {
+        step: AuthorityStepEnum.ASSIGN,
+        type: AuthorityTypeEnum.TASK_RES,
+        level: AuthorityLevelEnum.OWN_ALLOW,
+      },
+      {
+        step: AuthorityStepEnum.ASSIGN,
+        type: AuthorityTypeEnum.REASSIGN_REQ,
+        level: AuthorityLevelEnum.OWN_ALLOW,
+      },
+      {
+        step: AuthorityStepEnum.ASSIGN,
+        type: AuthorityTypeEnum.REASSIGN,
+        level: AuthorityLevelEnum.DENY,
+      },
+      {
+        step: AuthorityStepEnum.PROGRESS,
+        type: AuthorityTypeEnum.WORK_EDIT,
+        level: AuthorityLevelEnum.OWN_ALLOW,
+      },
+      {
+        step: AuthorityStepEnum.PROGRESS,
+        type: AuthorityTypeEnum.STATUS_CHANGE,
+        level: AuthorityLevelEnum.OWN_ALLOW,
+      },
+      {
+        step: AuthorityStepEnum.COMPLETE,
+        type: AuthorityTypeEnum.COMPLETE_CONFIRM_REQ,
+        level: AuthorityLevelEnum.OWN_ALLOW,
+      },
+      {
+        step: AuthorityStepEnum.COMPLETE,
+        type: AuthorityTypeEnum.COMPLETE_CONFIRM,
+        level: AuthorityLevelEnum.DENY,
+      },
+    ],
+  })
+  items?: Array<{
+    step: AuthorityStepEnum;
+    type: AuthorityTypeEnum;
+    level: AuthorityLevelEnum;
+  }>;
 }
