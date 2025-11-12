@@ -29,6 +29,7 @@ import {
   GetUser,
   ProjectMemberCreateRequestDto,
   ProjectMemberListInternalResponseDto,
+  ProjectMemberListResponseDto,
   ProjectMemberUpdateRequestDto,
   User,
 } from 'common-nestjs';
@@ -49,6 +50,7 @@ export default class ProjectMemberController {
   ) {}
 
   @ApiOperation({ summary: '프로젝트 내 멤버 정보 조회' })
+  @ApiResponse({ type: ProjectMemberListResponseDto })
   @Get('/')
   public async getMyProjectList(
     @GetUser() user: User,
@@ -58,7 +60,7 @@ export default class ProjectMemberController {
       .send('project.find.my.project.list.internal', { user, projectUid })
       .toPromise();
 
-    return CommonResponse.createResponse({
+    return CommonResponse.createResponse<ProjectMemberListResponseDto>({
       data,
       message: '프로젝트 내 멤버 정보 조회 성공',
       statusCode: 200,
