@@ -1346,6 +1346,7 @@ export default class ProjectService {
         projectMemberName: member?.userId.name,
         spot: member?.spot,
         role: member?.role,
+        part: member?.partId?.part || null,
         colorCode: member?.colorCode,
       };
     });
