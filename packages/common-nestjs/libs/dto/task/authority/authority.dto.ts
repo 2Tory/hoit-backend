@@ -18,21 +18,21 @@ export class AuthorityDto {
   projectUid: string;
 
   @ApiProperty({
-    example: 'READ',
+    example: AuthorityStepEnum.CREATE,
     enum: AuthorityStepEnum,
     description: '권한 단계',
   })
   step: AuthorityStepEnum;
 
   @ApiProperty({
-    example: 'USER',
+    example: AuthorityTypeEnum.TASK_CREATE,
     enum: AuthorityTypeEnum,
     description: '권한 종류',
   })
   type: AuthorityTypeEnum;
 
   @ApiProperty({
-    example: 'ADMIN',
+    example: AuthorityLevelEnum.ALLOW,
     enum: AuthorityLevelEnum,
     description: '권한 레벨',
   })
