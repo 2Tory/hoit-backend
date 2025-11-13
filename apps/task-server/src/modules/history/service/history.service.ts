@@ -1,6 +1,6 @@
 // ** Nest Imports
 import { Injectable, Logger } from '@nestjs/common';
-import { ContentStatusEnum } from 'common-nestjs';
+import { ContentStatusEnum, HistoryStatusEnum } from 'common-nestjs';
 import { Not, IsNull } from 'typeorm';
 
 // ** Custom Module Imports
@@ -34,6 +34,24 @@ export default class HistoryService {
         isDeleted: false,
       },
       order: { createdDate: 'DESC' },
+    });
+  }
+
+  /**
+   * 콘텐츠 생성 기록 조회
+   * @param contentId 콘텐츠 ID
+   * @returns 콘텐츠 생성 기록
+   */
+  public async findContentCreationHistory(
+    contentId: number,
+  ): Promise<History | null> {
+    return await this.historyRepository.findOne({
+      where: {
+        content: { contentId },
+        status: HistoryStatusEnum.CREATE,
+        isDeleted: false,
+      },
+      order: { createdDate: 'ASC' },
     });
   }
 

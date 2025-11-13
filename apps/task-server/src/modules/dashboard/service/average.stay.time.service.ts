@@ -37,6 +37,11 @@ export default class AverageStayTimeService {
     afterStatus: ContentStatusEnum,
     transitionTime: Date,
   ): Promise<void> {
+    const stepName = this.getStepName(beforeStatus, afterStatus);
+    if (!stepName) {
+      return;
+    }
+
     // History에서 이전 상태의 전환 기록 조회
     const previousHistory =
       await this.historyService.findPreviousStatusTransition(
@@ -44,52 +49,59 @@ export default class AverageStayTimeService {
         beforeStatus,
       );
 
-    // 이전 상태가 있고, 상태 전환이 유효한 경우에만 통계 업데이트
+    // 이전 History가 없으면 콘텐츠 생성 기록에서 시작 시간 사용 (초기 상태 전환인 경우)
+    let startDate: Date;
     if (previousHistory) {
-      const stepName = this.getStepName(beforeStatus, afterStatus);
-      if (stepName) {
-        // 체류 시간 계산
-        const days = dayjs(transitionTime).diff(
-          previousHistory.createdDate,
-          'day',
-          true,
+      startDate = previousHistory.createdDate;
+    } else {
+      // 콘텐츠 생성 기록 조회
+      const creationHistory =
+        await this.historyService.findContentCreationHistory(contentId);
+      if (!creationHistory) {
+        this.logger.warn(
+          `콘텐츠 생성 기록을 찾을 수 없습니다. contentId: ${contentId}`,
         );
-
-        // 통계 테이블에서 해당 상태 전환 통계 조회
-        const existingStat = await this.averageStayTimeRepository.findOne({
-          where: {
-            projectUid,
-            beforeStatus,
-            afterStatus,
-            isDeleted: false,
-          },
-        });
-
-        if (existingStat) {
-          // 기존 통계 업데이트
-          existingStat.totalDays = Number(
-            (existingStat.totalDays + days).toFixed(2),
-          );
-          existingStat.count += 1;
-          existingStat.averageDays = Number(
-            (existingStat.totalDays / existingStat.count).toFixed(2),
-          );
-          await this.averageStayTimeRepository.save(existingStat);
-        } else {
-          // 새 통계 생성
-          const newStat = this.averageStayTimeRepository.create({
-            projectUid,
-            beforeStatus,
-            afterStatus,
-            stepName,
-            totalDays: days,
-            count: 1,
-            averageDays: days,
-            isDeleted: false,
-          });
-          await this.averageStayTimeRepository.save(newStat);
-        }
+        return;
       }
+      startDate = creationHistory.createdDate;
+    }
+
+    // 체류 시간 계산
+    const days = dayjs(transitionTime).diff(startDate, 'day', true);
+
+    // 통계 테이블에서 해당 상태 전환 통계 조회
+    const existingStat = await this.averageStayTimeRepository.findOne({
+      where: {
+        projectUid,
+        beforeStatus,
+        afterStatus,
+        isDeleted: false,
+      },
+    });
+
+    if (existingStat) {
+      // 기존 통계 업데이트
+      existingStat.totalDays = Number(
+        (existingStat.totalDays + days).toFixed(2),
+      );
+      existingStat.count += 1;
+      existingStat.averageDays = Number(
+        (existingStat.totalDays / existingStat.count).toFixed(2),
+      );
+      await this.averageStayTimeRepository.save(existingStat);
+    } else {
+      // 새 통계 생성
+      const newStat = this.averageStayTimeRepository.create({
+        projectUid,
+        beforeStatus,
+        afterStatus,
+        stepName,
+        totalDays: days,
+        count: 1,
+        averageDays: days,
+        isDeleted: false,
+      });
+      await this.averageStayTimeRepository.save(newStat);
     }
   }
 
@@ -109,6 +121,8 @@ export default class AverageStayTimeService {
         '거절 → 재배정',
       [`${ContentStatusEnum.IN_PROGRESS}_${ContentStatusEnum.IN_PROGRESS}`]:
         '배정 → 진행',
+      [`${ContentStatusEnum.IN_PROGRESS}_${ContentStatusEnum.DONE}`]:
+        '진행 → 완료',
       [`${ContentStatusEnum.IN_PROGRESS}_${ContentStatusEnum.HOLD}`]:
         '진행 → 보류',
       [`${ContentStatusEnum.DONE}_${ContentStatusEnum.COMPLETE}`]:
