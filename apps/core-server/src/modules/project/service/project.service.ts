@@ -1344,6 +1344,7 @@ export default class ProjectService {
         projectMemberId: member?.projectMemberId,
         projectMemberUid: member?.projectMemberUid,
         projectMemberName: member?.userId.name,
+        userId: member?.userId.userId,
         spot: member?.spot,
         role: member?.role,
         part: member?.partId?.part || null,
