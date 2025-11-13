@@ -52,7 +52,7 @@ export default class AuthorityService {
    */
   public async getAuthorityList(projectUid: string): Promise<any[]> {
     return await this.authorityRepository.find({
-      where: { projectUid, isTemplate: false },
+      where: { projectUid },
       order: { createdDate: 'DESC' },
     });
   }
