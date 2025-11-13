@@ -41,6 +41,14 @@ export default class Alarm extends BaseTimeEntity {
   memberUid: string;
 
   @Column({
+    type: 'bigint',
+    nullable: true,
+    name: 'target_id',
+    comment: '알림 대상 ID (예: 콘텐츠 ID, 댓글 ID 등)',
+  })
+  targetId: number;
+
+  @Column({
     type: 'enum',
     enum: AlarmTypeEnum,
     nullable: false,

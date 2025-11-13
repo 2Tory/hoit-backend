@@ -289,6 +289,7 @@ export default class ContentService {
         await this.alarmRepository.save({
           projectUid: dto?.projectUid,
           memberUid: dto?.workerUid,
+          targetId: ticket?.ticketId,
           type: AlarmTypeEnum.WORK,
           detail: `업무 '${dto?.title}'이(가) 할당되었습니다.`,
         });
@@ -642,6 +643,7 @@ export default class ContentService {
           await this.alarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: ticket?.content?.workerUid,
+            targetId: ticket?.ticketId,
             type: AlarmTypeEnum.WORK,
             detail: `[${ticket?.title}] 업무가 [${dto?.workerName}]님에게 할당되었습니다.`,
           });
@@ -671,6 +673,7 @@ export default class ContentService {
           await this.adminAlarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: createrUid,
+            targetId: ticket?.ticketId,
             type: AdminAlarmTypeEnum.DONE,
             detail: `'${ticket?.content?.workerName}'에게 배정한 '${ticket?.title}'의 작업 상태가 done으로 변경되었습니다.`,
           });
@@ -679,6 +682,7 @@ export default class ContentService {
           await this.adminAlarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: createrUid,
+            targetId: ticket?.ticketId,
             type: AdminAlarmTypeEnum.REJECT,
             detail: `'${ticket?.content?.workerName}'에게 배정한 '${ticket?.title}'의 작업 상태가 reject로 변경되었습니다.`,
           });
@@ -691,6 +695,7 @@ export default class ContentService {
           await this.alarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: ticket?.content?.workerUid,
+            targetId: ticket?.ticketId,
             type: AlarmTypeEnum.REOPEN,
             detail: `'${ticket?.title}'의 작업 상태가 reopen으로 변경되었습니다.`,
           });
@@ -698,6 +703,7 @@ export default class ContentService {
           await this.alarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: ticket?.content?.workerUid,
+            targetId: ticket?.ticketId,
             type: AlarmTypeEnum.STATUS_CHANGE,
             detail: `'${ticket?.title}'의 상태가 [${ticket?.content?.status}] -> [${dto?.status}]로 변경되었습니다.`,
           });
@@ -720,6 +726,7 @@ export default class ContentService {
           await this.alarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: ticket?.content?.workerUid,
+            targetId: ticket?.ticketId,
             type: AlarmTypeEnum.STATUS_CHANGE,
             detail: `'${ticket?.title}'의 중요도가 [${ticket?.content?.priority}] -> [${dto?.priority}]로 수정되었습니다.`,
           });
@@ -732,6 +739,7 @@ export default class ContentService {
           await this.alarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: ticket?.content?.workerUid,
+            targetId: ticket?.ticketId,
             type: AlarmTypeEnum.STATUS_CHANGE,
             detail: `'${ticket?.title}'의 난이도가 [${ticket?.content?.level}] -> [${dto?.level}]로 수정되었습니다.`,
           });
@@ -882,6 +890,7 @@ export default class ContentService {
         await this.alarmRepository.save({
           projectUid: dto?.projectUid,
           memberUid: dto?.workerUid,
+          targetId: issue?.issueId,
           type: AlarmTypeEnum.WORK,
           detail: `'${dto?.title}' 이슈가 '${dto?.workerName}'님에게 할당되었습니다.`,
         });
@@ -904,6 +913,7 @@ export default class ContentService {
               await this.alarmRepository.save({
                 projectUid: dto?.projectUid,
                 memberUid: mentionUserUid,
+                targetId: issue?.issueId,
                 type: AlarmTypeEnum.ISSUE_MENTION,
                 detail: `'${dto?.title}' 이슈에서 '${userInfo?.name}'님이 '${member?.name}'님을 멘션했습니다.`,
               });
@@ -1154,6 +1164,7 @@ export default class ContentService {
           await this.alarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: content?.workerUid,
+            targetId: issue?.issueId,
             type: AlarmTypeEnum.WORK,
             detail: `[${content?.title}] 이슈가 [${dto?.workerName}]님에게 할당되었습니다.`,
           });
@@ -1179,6 +1190,7 @@ export default class ContentService {
           await this.adminAlarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: createrUid,
+            targetId: issue?.issueId,
             type: AdminAlarmTypeEnum.DONE,
             detail: `'${content?.workerName}'에게 배정한 '${content?.title}'의 작업 상태가 done으로 변경되었습니다.`,
           });
@@ -1187,6 +1199,7 @@ export default class ContentService {
           await this.adminAlarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: createrUid,
+            targetId: issue?.issueId,
             type: AdminAlarmTypeEnum.REJECT,
             detail: `'${content?.workerName}'에게 배정한 '${content?.title}'의 작업 상태가 reject로 변경되었습니다.`,
           });
@@ -1199,6 +1212,7 @@ export default class ContentService {
           await this.alarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: content?.workerUid,
+            targetId: issue?.issueId,
             type: AlarmTypeEnum.REOPEN,
             detail: `'${content?.title}'의 작업 상태가 reopen으로 변경되었습니다.`,
           });
@@ -1206,6 +1220,7 @@ export default class ContentService {
           await this.alarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: content?.workerUid,
+            targetId: issue?.issueId,
             type: AlarmTypeEnum.STATUS_CHANGE,
             detail: `'${content?.title}'의 상태가 [${content?.status}] -> [${dto?.status}]로 변경되었습니다.`,
           });
@@ -1228,6 +1243,7 @@ export default class ContentService {
           await this.alarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: content?.workerUid,
+            targetId: issue?.issueId,
             type: AlarmTypeEnum.STATUS_CHANGE,
             detail: `'${content?.title}'의 중요도가 [${content?.priority}] -> [${dto?.priority}]로 수정되었습니다.`,
           });
@@ -1240,6 +1256,7 @@ export default class ContentService {
           await this.alarmRepository.save({
             projectUid: dto?.projectUid,
             memberUid: content?.workerUid,
+            targetId: issue?.issueId,
             type: AlarmTypeEnum.STATUS_CHANGE,
             detail: `'${content?.title}'의 난이도가 [${content?.level}] -> [${dto?.level}]로 수정되었습니다.`,
           });
@@ -1298,6 +1315,7 @@ export default class ContentService {
               await this.alarmRepository.save({
                 projectUid: dto?.projectUid,
                 memberUid: mentionUserUid,
+                targetId: issue?.issueId,
                 type: AlarmTypeEnum.ISSUE_MENTION,
                 detail: `'${content?.title}' 이슈에서 '${userInfo?.name}'님이 '${member?.name}'님을 멘션했습니다.`,
               });
@@ -1628,6 +1646,7 @@ export default class ContentService {
         await this.alarmRepository.save({
           projectUid: dto?.projectUid,
           memberUid: content?.workerUid,
+          targetId: content?.issue?.issueId || content?.ticket?.ticketId,
           type: AlarmTypeEnum.REOPEN,
           detail: `'${content?.title}'의 작업 상태가 reopen으로 변경되었습니다.`,
         });
@@ -1635,6 +1654,7 @@ export default class ContentService {
         await this.alarmRepository.save({
           projectUid: dto?.projectUid,
           memberUid: content?.workerUid,
+          targetId: content?.issue?.issueId || content?.ticket?.ticketId,
           type: AlarmTypeEnum.STATUS_CHANGE,
           detail: `'${content?.title}'의 상태가 [${content?.status}] -> [${dto?.status}]로 변경되었습니다.`,
         });

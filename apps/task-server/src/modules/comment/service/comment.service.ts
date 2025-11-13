@@ -148,6 +148,7 @@ export default class CommentService {
             await this.alarmRepository.save({
               projectUid: dto?.projectUid,
               memberUid: mentionUserUid,
+              targetId: dto.issueId,
               type: AlarmTypeEnum.COMMENT_MENTION,
               detail: `댓글에서 '${userInfo.name}'님이 '${member.name}'님을 멘션했습니다.`,
             });
