@@ -1,7 +1,7 @@
 // ** Nest Imports
 import { Injectable, Logger } from '@nestjs/common';
 import { ContentStatusEnum, HistoryStatusEnum } from 'common-nestjs';
-import { Not, IsNull } from 'typeorm';
+import { Not, IsNull, Like } from 'typeorm';
 
 // ** Custom Module Imports
 import HistoryRepository from '../repository/history.repository';
@@ -33,6 +33,54 @@ export default class HistoryService {
         afterStatus,
         isDeleted: false,
       },
+      order: { createdDate: 'DESC' },
+    });
+  }
+
+  /**
+   * 특정 상태 전환 기록 조회
+   * @param contentId 콘텐츠 ID
+   * @param beforeStatus 변경 전 상태
+   * @param afterStatus 변경 후 상태
+   * @returns 상태 전환 기록 (최신)
+   */
+  public async findStatusTransition(
+    contentId: number,
+    beforeStatus: ContentStatusEnum,
+    afterStatus: ContentStatusEnum,
+  ): Promise<History | null> {
+    return await this.historyRepository.findOne({
+      where: {
+        content: { contentId },
+        beforeStatus,
+        afterStatus,
+        isDeleted: false,
+      },
+      order: { createdDate: 'DESC' },
+    });
+  }
+
+  /**
+   * 담당자 할당 기록 조회 (WAIT 상태에서 workerUid 할당 시점)
+   * @param contentId 콘텐츠 ID
+   * @returns 담당자 할당 기록 (최신)
+   */
+  public async findWorkerAssignmentHistory(
+    contentId: number,
+  ): Promise<History | null> {
+    return await this.historyRepository.findOne({
+      where: [
+        {
+          content: { contentId },
+          detail: Like('%할당되었습니다%'),
+          isDeleted: false,
+        },
+        {
+          content: { contentId },
+          detail: Like('%담당자가%'),
+          isDeleted: false,
+        },
+      ],
       order: { createdDate: 'DESC' },
     });
   }
