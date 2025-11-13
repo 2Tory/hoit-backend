@@ -1441,6 +1441,7 @@ export default class ProjectService {
     projectMember.partId = await this.projectPartRepository.findOne({
       where: { part: dto.part, projectId: projectMember.projectId },
     });
+    projectMember.colorCode = dto.colorCode;
 
     try {
       await this.projectMemberRepository.save(projectMember);
