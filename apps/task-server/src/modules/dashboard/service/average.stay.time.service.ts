@@ -42,28 +42,72 @@ export default class AverageStayTimeService {
       return;
     }
 
-    // History에서 이전 상태의 전환 기록 조회
-    const previousHistory =
-      await this.historyService.findPreviousStatusTransition(
-        contentId,
-        beforeStatus,
-      );
-
-    // 이전 History가 없으면 콘텐츠 생성 기록에서 시작 시간 사용 (초기 상태 전환인 경우)
+    // workerUid 할당과 관련된 특별한 상태 전환 4가지:
+    // 1. WAIT → IN_PROGRESS (생성 → 배정): 초기 배정
+    // 2. IN_PROGRESS → REJECT (배정 → 거절): 배정 후 거절
+    // 3. REJECT → IN_PROGRESS (거절 → 재배정): 재배정
+    // 4. IN_PROGRESS → IN_PROGRESS (배정 → 진행): 배정 후 작업 시작
     let startDate: Date;
-    if (previousHistory) {
-      startDate = previousHistory.createdDate;
-    } else {
-      // 콘텐츠 생성 기록 조회
-      const creationHistory =
-        await this.historyService.findContentCreationHistory(contentId);
-      if (!creationHistory) {
-        this.logger.warn(
-          `콘텐츠 생성 기록을 찾을 수 없습니다. contentId: ${contentId}`,
-        );
-        return;
+    if (
+      (beforeStatus === ContentStatusEnum.WAIT &&
+        afterStatus === ContentStatusEnum.IN_PROGRESS) ||
+      (beforeStatus === ContentStatusEnum.IN_PROGRESS &&
+        afterStatus === ContentStatusEnum.REJECT) ||
+      (beforeStatus === ContentStatusEnum.REJECT &&
+        afterStatus === ContentStatusEnum.IN_PROGRESS) ||
+      (beforeStatus === ContentStatusEnum.IN_PROGRESS &&
+        afterStatus === ContentStatusEnum.IN_PROGRESS)
+    ) {
+      // workerUid 할당 기록 조회 (배정/재배정 시점)
+      const assignmentHistory =
+        await this.historyService.findWorkerAssignmentHistory(contentId);
+      if (assignmentHistory) {
+        startDate = assignmentHistory.createdDate;
+      } else {
+        // 할당 기록이 없으면 상태 전환 기록 사용
+        const statusTransitionHistory =
+          await this.historyService.findStatusTransition(
+            contentId,
+            beforeStatus,
+            afterStatus,
+          );
+        if (statusTransitionHistory) {
+          startDate = statusTransitionHistory.createdDate;
+        } else {
+          // 전환 기록도 없으면 콘텐츠 생성 기록 사용
+          const creationHistory =
+            await this.historyService.findContentCreationHistory(contentId);
+          if (!creationHistory) {
+            this.logger.warn(
+              `콘텐츠 생성 기록을 찾을 수 없습니다. contentId: ${contentId}`,
+            );
+            return;
+          }
+          startDate = creationHistory.createdDate;
+        }
       }
-      startDate = creationHistory.createdDate;
+    } else {
+      // 일반적인 상태 전환
+      const previousHistory =
+        await this.historyService.findPreviousStatusTransition(
+          contentId,
+          beforeStatus,
+        );
+
+      if (previousHistory) {
+        startDate = previousHistory.createdDate;
+      } else {
+        // 이전 History가 없으면 콘텐츠 생성 기록에서 시작 시간 사용 (초기 상태 전환인 경우)
+        const creationHistory =
+          await this.historyService.findContentCreationHistory(contentId);
+        if (!creationHistory) {
+          this.logger.warn(
+            `콘텐츠 생성 기록을 찾을 수 없습니다. contentId: ${contentId}`,
+          );
+          return;
+        }
+        startDate = creationHistory.createdDate;
+      }
     }
 
     // 체류 시간 계산
