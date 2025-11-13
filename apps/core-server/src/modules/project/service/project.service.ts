@@ -1472,9 +1472,7 @@ export default class ProjectService {
       projectMember.role === ProjectMemberRole.CREATER ||
       projectMember.role === ProjectMemberRole.LEADER
     )
-      throw new ForbiddenException(
-        '프로젝트 생성자 또는 팀장은 삭제할 수 없습니다.',
-      );
+      throw new ForbiddenException('리드멤버는 삭제할 수 없습니다.');
 
     projectMember.isDeleted = true;
     projectMember.deletedDate = new Date();
