@@ -9,6 +9,7 @@ import TicketRepository from '../../ticket/repository/ticket.repository';
 import AuthorityRepository from '../../authority/repository/authority.repository';
 import HistoryRepository from '../../history/repository/history.repository';
 import ContentRepository from '../../content/repository/content.repository';
+import AverageStayTimeService from '../../dashboard/service/average.stay.time.service';
 
 // ** Utils Imports
 import dayjs from 'dayjs';
@@ -40,6 +41,7 @@ export default class WbsService {
     private readonly authorityRepository: AuthorityRepository,
     private readonly historyRepository: HistoryRepository,
     private readonly contentRepository: ContentRepository,
+    private readonly averageStayTimeService: AverageStayTimeService,
   ) {}
 
   private logger = new Logger(WbsService.name);
@@ -618,6 +620,19 @@ export default class WbsService {
               order: 1,
               content: content,
             });
+
+            // 생성 시 바로 배정된 경우 평균 체류 시간 통계 업데이트 (생성 → 배정)
+            if (ticket.workerUid && dto?.projectUid && content?.contentId) {
+              this.averageStayTimeService
+                .updateAverageStayTimeOnAssignment(
+                  content.contentId,
+                  dto.projectUid,
+                  new Date(),
+                )
+                .catch((error) => {
+                  this.logger.error('평균 체류 시간 통계 업데이트 실패', error);
+                });
+            }
           }
         } else {
           ticketData = await this.ticketRepository.save({
