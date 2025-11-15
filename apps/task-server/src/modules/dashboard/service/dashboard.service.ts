@@ -114,6 +114,9 @@ export default class DashboardService {
         isDeleted: false,
         workerUid: Not(IsNull()),
         workerName: Not(IsNull()),
+        ticket: {
+          isDeleted: false,
+        },
       },
       relations: ['ticket'],
     });
