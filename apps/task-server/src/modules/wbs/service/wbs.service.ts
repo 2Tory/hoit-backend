@@ -8,6 +8,7 @@ import TemplateRepository from '../../template/repository/template.repository';
 import TicketRepository from '../../ticket/repository/ticket.repository';
 import AuthorityRepository from '../../authority/repository/authority.repository';
 import HistoryRepository from '../../history/repository/history.repository';
+import HistoryService from '../../history/service/history.service';
 import ContentRepository from '../../content/repository/content.repository';
 import AverageStayTimeService from '../../dashboard/service/average.stay.time.service';
 
@@ -40,6 +41,7 @@ export default class WbsService {
     private readonly ticketRepository: TicketRepository,
     private readonly authorityRepository: AuthorityRepository,
     private readonly historyRepository: HistoryRepository,
+    private readonly historyService: HistoryService,
     private readonly contentRepository: ContentRepository,
     private readonly averageStayTimeService: AverageStayTimeService,
   ) {}
@@ -442,8 +444,17 @@ export default class WbsService {
 
       let ticketOrder = 1;
 
+      // 중복 티켓 제거
+      const uniqueTickets = dto?.wbs.filter((ticket, index, self) => {
+        if (!ticket.ticketId) return true; // ticketId가 없으면 중복 체크 불필요
+        return (
+          index ===
+          self.findIndex((t) => t.ticketId && t.ticketId === ticket.ticketId)
+        );
+      });
+
       // 티켓 수정(ticketId가 있는 경우 수정(isDeleted: false), 없는 경우 생성)
-      for (const ticket of dto?.wbs) {
+      for (const ticket of uniqueTickets) {
         let ticketData;
         if (ticket.ticketId) {
           ticketData = await this.ticketRepository.findOne({
@@ -451,6 +462,7 @@ export default class WbsService {
           });
 
           if (ticketData) {
+            // 모든 티켓을 isDeleted: true로 설정한 후이므로 Content도 isDeleted 조건 없이 조회
             const content = await this.contentRepository.findOne({
               where: { ticket: { ticketId: ticket.ticketId } },
             });
@@ -531,6 +543,11 @@ export default class WbsService {
               }
 
               if (ticket.workerUid && content.workerUid !== ticket.workerUid) {
+                const isInitialAssignment = !content.workerUid; // 초기 배정 여부
+                const isReassignment =
+                  content.workerUid &&
+                  content.status === ContentStatusEnum.REJECT; // 재배정 여부 (REJECT 상태에서 workerUid 재할당)
+
                 await this.historyRepository.save({
                   projectUid: dto?.projectUid,
                   createrUid: createrUid,
@@ -542,6 +559,64 @@ export default class WbsService {
                 });
                 content.workerUid = ticket.workerUid;
                 content.workerName = ticket.workerName;
+
+                // 초기 배정 시 평균 체류 시간 통계 업데이트 (생성 → 배정)
+                if (
+                  isInitialAssignment &&
+                  dto?.projectUid &&
+                  content?.contentId
+                ) {
+                  this.averageStayTimeService
+                    .updateAverageStayTimeOnAssignment(
+                      content.contentId,
+                      dto.projectUid,
+                      new Date(),
+                    )
+                    .catch((error) => {
+                      this.logger.error(
+                        '평균 체류 시간 통계 업데이트 실패',
+                        error,
+                      );
+                    });
+                }
+
+                // 재배정 시 평균 체류 시간 통계 업데이트 (거절 → 재배정)
+                if (isReassignment && dto?.projectUid && content?.contentId) {
+                  // 상태가 이미 WAIT로 변경되었는지 확인
+                  // 변경되었다면 상태 변경 시점을 종료 시점으로 사용
+                  let transitionTime = new Date();
+                  if (content.status === ContentStatusEnum.WAIT) {
+                    // 상태 변경 기록이 workerUid 재할당보다 먼저 발생했는지 확인
+                    const statusChangeHistory =
+                      await this.historyService.findStatusTransition(
+                        content.contentId,
+                        ContentStatusEnum.REJECT,
+                        ContentStatusEnum.WAIT,
+                      );
+                    if (
+                      statusChangeHistory &&
+                      statusChangeHistory.createdDate < transitionTime
+                    ) {
+                      // 상태 변경이 먼저 발생했다면 상태 변경 시점을 종료 시점으로 사용
+                      transitionTime = statusChangeHistory.createdDate;
+                    }
+                  }
+
+                  this.averageStayTimeService
+                    .updateAverageStayTimeOnStatusChange(
+                      content.contentId,
+                      dto.projectUid,
+                      ContentStatusEnum.REJECT,
+                      ContentStatusEnum.WAIT,
+                      transitionTime,
+                    )
+                    .catch((error) => {
+                      this.logger.error(
+                        '평균 체류 시간 통계 업데이트 실패',
+                        error,
+                      );
+                    });
+                }
               }
 
               if (ticket.status && content.status !== ticket.status) {
@@ -559,27 +634,14 @@ export default class WbsService {
 
               await this.contentRepository.save(content);
             } else {
-              const content = await this.contentRepository.save({
-                ticket: ticketData,
-                projectUid: dto?.projectUid,
-                createrUid: createrUid,
-                createrName: createrName,
-                title: ticket.title,
-                startDate: ticket.startDate,
-                endDate: ticket.endDate,
-                workerUid: ticket.workerUid,
-                workerName: ticket.workerName,
-                status: ticket.status,
-              });
-              await this.historyRepository.save({
-                projectUid: dto?.projectUid,
-                createrUid: createrUid,
-                createrName: createrName,
-                status: HistoryStatusEnum.CREATE,
-                detail: `업무 '${ticketData.title}'이(가) 생성되었습니다.`,
-                order: 1,
-                content: content,
-              });
+              // ticketId가 있지만 Content를 찾지 못한 경우 새로 생성
+              await this.createContentWithHistory(
+                ticketData,
+                ticket,
+                dto,
+                createrUid,
+                createrName,
+              );
             }
             ticketData.title = ticket.title;
             ticketData.order = ticketOrder;
@@ -599,40 +661,13 @@ export default class WbsService {
               order: ticketOrder,
             });
 
-            const content = await this.contentRepository.save({
-              ticket: ticketData,
-              projectUid: dto?.projectUid,
-              createrUid: createrUid,
-              createrName: createrName,
-              title: ticket.title,
-              startDate: ticket.startDate,
-              endDate: ticket.endDate,
-              workerUid: ticket.workerUid,
-              workerName: ticket.workerName,
-              status: ticket.status,
-            });
-            await this.historyRepository.save({
-              projectUid: dto?.projectUid,
-              createrUid: createrUid,
-              createrName: createrName,
-              status: HistoryStatusEnum.CREATE,
-              detail: `업무 '${ticketData.title}'이(가) 생성되었습니다.`,
-              order: 1,
-              content: content,
-            });
-
-            // 생성 시 바로 배정된 경우 평균 체류 시간 통계 업데이트 (생성 → 배정)
-            if (ticket.workerUid && dto?.projectUid && content?.contentId) {
-              this.averageStayTimeService
-                .updateAverageStayTimeOnAssignment(
-                  content.contentId,
-                  dto.projectUid,
-                  new Date(),
-                )
-                .catch((error) => {
-                  this.logger.error('평균 체류 시간 통계 업데이트 실패', error);
-                });
-            }
+            await this.createContentWithHistory(
+              ticketData,
+              ticket,
+              dto,
+              createrUid,
+              createrName,
+            );
           }
         } else {
           ticketData = await this.ticketRepository.save({
@@ -646,27 +681,13 @@ export default class WbsService {
             order: ticketOrder,
           });
 
-          const content = await this.contentRepository.save({
-            ticket: ticketData,
-            projectUid: dto?.projectUid,
-            createrUid: createrUid,
-            createrName: createrName,
-            title: ticket.title,
-            startDate: ticket.startDate,
-            endDate: ticket.endDate,
-            workerUid: ticket.workerUid,
-            workerName: ticket.workerName,
-            status: ticket.status,
-          });
-          await this.historyRepository.save({
-            projectUid: dto?.projectUid,
-            createrUid: createrUid,
-            createrName: createrName,
-            status: HistoryStatusEnum.CREATE,
-            detail: `업무 '${ticketData.title}'이(가) 생성되었습니다.`,
-            order: 1,
-            content: content,
-          });
+          await this.createContentWithHistory(
+            ticketData,
+            ticket,
+            dto,
+            createrUid,
+            createrName,
+          );
         }
         ticketOrder++;
       }
@@ -691,5 +712,60 @@ export default class WbsService {
         );
       }
     }
+  }
+
+  /**
+   * Content 생성 및 초기 설정 (History, 평균 체류 시간 통계 포함)
+   * @param ticketData 티켓 데이터
+   * @param ticket 티켓 DTO
+   * @param dto WBS 수정 요청 DTO
+   * @param createrUid 생성자 UID
+   * @param createrName 생성자 이름
+   * @returns 생성된 Content
+   */
+  private async createContentWithHistory(
+    ticketData: any,
+    ticket: any,
+    dto: RequestWbsUpdateDto,
+    createrUid: string,
+    createrName: string,
+  ): Promise<any> {
+    const content = await this.contentRepository.save({
+      ticket: ticketData,
+      projectUid: dto?.projectUid,
+      createrUid: createrUid,
+      createrName: createrName,
+      title: ticket.title,
+      startDate: ticket.startDate,
+      endDate: ticket.endDate,
+      workerUid: ticket.workerUid,
+      workerName: ticket.workerName,
+      status: ticket.status,
+    });
+
+    await this.historyRepository.save({
+      projectUid: dto?.projectUid,
+      createrUid: createrUid,
+      createrName: createrName,
+      status: HistoryStatusEnum.CREATE,
+      detail: `업무 '${ticketData.title}'이(가) 생성되었습니다.`,
+      order: 1,
+      content: content,
+    });
+
+    // 생성 시 바로 배정된 경우 평균 체류 시간 통계 업데이트 (생성 → 배정)
+    if (ticket.workerUid && dto?.projectUid && content?.contentId) {
+      this.averageStayTimeService
+        .updateAverageStayTimeOnAssignment(
+          content.contentId,
+          dto.projectUid,
+          new Date(),
+        )
+        .catch((error) => {
+          this.logger.error('평균 체류 시간 통계 업데이트 실패', error);
+        });
+    }
+
+    return content;
   }
 }
