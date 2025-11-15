@@ -20,6 +20,7 @@ import ContentModule from '../content/content.module';
 import AuthorityModule from '../authority/authority.module';
 import HistoryModule from '../history/history.module';
 import TemplateModule from '../template/template.module';
+import DashboardModule from '../dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import TemplateModule from '../template/template.module';
     forwardRef(() => AuthorityModule),
     forwardRef(() => HistoryModule),
     forwardRef(() => TemplateModule),
+    forwardRef(() => DashboardModule),
   ],
   exports: [TypeOrmExModule, TypeOrmModule, WbsService],
   controllers: [WbsController],

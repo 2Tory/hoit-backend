@@ -38,6 +38,7 @@ import ContentRepository from '../repository/content.repository';
 import AlarmRepository from '../../alarm/repository/alarm.repository';
 import TicketRepository from '../../ticket/repository/ticket.repository';
 import HistoryRepository from '../../history/repository/history.repository';
+import HistoryService from '../../history/service/history.service';
 import IssueRepository from '../../issue/repository/issue.repository';
 import AuthorityRepository from '../../authority/repository/authority.repository';
 import WbsRepository from '../../wbs/repository/wbs.repository';
@@ -59,6 +60,7 @@ export default class ContentService {
     private readonly adminAlarmRepository: AdminAlarmRepository,
     private readonly ticketRepository: TicketRepository,
     private readonly historyRepository: HistoryRepository,
+    private readonly historyService: HistoryService,
     private readonly issueRepository: IssueRepository,
     private readonly authorityRepository: AuthorityRepository,
     private readonly mentionRepository: MentionRepository,
@@ -630,6 +632,11 @@ export default class ContentService {
 
       // 담당자 수정
       if (ticket?.content?.workerUid !== dto?.workerUid && dto?.workerUid) {
+        const isInitialAssignment = !ticket?.content?.workerUid; // 초기 배정 여부
+        const isReassignment =
+          ticket?.content?.workerUid &&
+          ticket?.content?.status === ContentStatusEnum.REJECT; // 재배정 여부 (REJECT 상태에서 workerUid 재할당)
+
         await this.historyRepository.save({
           projectUid: dto?.projectUid,
           createrUid: createrUid,
@@ -650,6 +657,58 @@ export default class ContentService {
         }
         ticket.content.workerUid = dto?.workerUid;
         ticket.content.workerName = dto?.workerName;
+
+        // 초기 배정 시 평균 체류 시간 통계 업데이트 (생성 → 배정)
+        if (
+          isInitialAssignment &&
+          dto?.projectUid &&
+          ticket?.content?.contentId
+        ) {
+          this.averageStayTimeService
+            .updateAverageStayTimeOnAssignment(
+              ticket.content.contentId,
+              dto.projectUid,
+              new Date(),
+            )
+            .catch((error) => {
+              this.logger.error('평균 체류 시간 통계 업데이트 실패', error);
+            });
+        }
+
+        // 재배정 시 평균 체류 시간 통계 업데이트 (거절 → 재배정)
+        if (isReassignment && dto?.projectUid && ticket?.content?.contentId) {
+          // 상태가 이미 WAIT로 변경되었는지 확인
+          // 변경되었다면 상태 변경 시점을 종료 시점으로 사용
+          let transitionTime = new Date();
+          if (ticket.content.status === ContentStatusEnum.WAIT) {
+            // 상태 변경 기록이 workerUid 재할당보다 먼저 발생했는지 확인
+            const statusChangeHistory =
+              await this.historyService.findStatusTransition(
+                ticket.content.contentId,
+                ContentStatusEnum.REJECT,
+                ContentStatusEnum.WAIT,
+              );
+            if (
+              statusChangeHistory &&
+              statusChangeHistory.createdDate < transitionTime
+            ) {
+              // 상태 변경이 먼저 발생했다면 상태 변경 시점을 종료 시점으로 사용
+              transitionTime = statusChangeHistory.createdDate;
+            }
+          }
+
+          this.averageStayTimeService
+            .updateAverageStayTimeOnStatusChange(
+              ticket.content.contentId,
+              dto.projectUid,
+              ContentStatusEnum.REJECT,
+              ContentStatusEnum.WAIT,
+              transitionTime,
+            )
+            .catch((error) => {
+              this.logger.error('평균 체류 시간 통계 업데이트 실패', error);
+            });
+        }
       }
 
       // 업무 상태 수정
@@ -894,6 +953,19 @@ export default class ContentService {
           type: AlarmTypeEnum.WORK,
           detail: `'${dto?.title}' 이슈가 '${dto?.workerName}'님에게 할당되었습니다.`,
         });
+
+        // 생성 시 바로 배정된 경우 평균 체류 시간 통계 업데이트 (생성 → 배정)
+        if (dto?.projectUid && content?.contentId) {
+          this.averageStayTimeService
+            .updateAverageStayTimeOnAssignment(
+              content.contentId,
+              dto.projectUid,
+              new Date(),
+            )
+            .catch((error) => {
+              this.logger.error('평균 체류 시간 통계 업데이트 실패', error);
+            });
+        }
       }
       if (dto?.mentionUserUids) {
         for (const mentionUserUid of dto?.mentionUserUids) {
@@ -1151,6 +1223,10 @@ export default class ContentService {
 
       // 담당자 수정
       if (content.workerUid !== dto.workerUid && dto.workerUid) {
+        const isInitialAssignment = !content.workerUid; // 초기 배정 여부
+        const isReassignment =
+          content.workerUid && content.status === ContentStatusEnum.REJECT; // 재배정 여부 (REJECT 상태에서 workerUid 재할당)
+
         await this.historyRepository.save({
           projectUid: dto?.projectUid,
           createrUid: createrUid,
@@ -1171,6 +1247,54 @@ export default class ContentService {
         }
         content.workerUid = dto?.workerUid;
         content.workerName = dto?.workerName;
+
+        // 초기 배정 시 평균 체류 시간 통계 업데이트 (생성 → 배정)
+        if (isInitialAssignment && dto?.projectUid && content?.contentId) {
+          this.averageStayTimeService
+            .updateAverageStayTimeOnAssignment(
+              content.contentId,
+              dto.projectUid,
+              new Date(),
+            )
+            .catch((error) => {
+              this.logger.error('평균 체류 시간 통계 업데이트 실패', error);
+            });
+        }
+
+        // 재배정 시 평균 체류 시간 통계 업데이트 (거절 → 재배정)
+        if (isReassignment && dto?.projectUid && content?.contentId) {
+          // 상태가 이미 WAIT로 변경되었는지 확인
+          // 변경되었다면 상태 변경 시점을 종료 시점으로 사용
+          let transitionTime = new Date();
+          if (content.status === ContentStatusEnum.WAIT) {
+            // 상태 변경 기록이 workerUid 재할당보다 먼저 발생했는지 확인
+            const statusChangeHistory =
+              await this.historyService.findStatusTransition(
+                content.contentId,
+                ContentStatusEnum.REJECT,
+                ContentStatusEnum.WAIT,
+              );
+            if (
+              statusChangeHistory &&
+              statusChangeHistory.createdDate < transitionTime
+            ) {
+              // 상태 변경이 먼저 발생했다면 상태 변경 시점을 종료 시점으로 사용
+              transitionTime = statusChangeHistory.createdDate;
+            }
+          }
+
+          this.averageStayTimeService
+            .updateAverageStayTimeOnStatusChange(
+              content.contentId,
+              dto.projectUid,
+              ContentStatusEnum.REJECT,
+              ContentStatusEnum.WAIT,
+              transitionTime,
+            )
+            .catch((error) => {
+              this.logger.error('평균 체류 시간 통계 업데이트 실패', error);
+            });
+        }
       }
 
       // 이슈 상태 수정
@@ -1669,13 +1793,35 @@ export default class ContentService {
 
       // 통계 업데이트
       if (dto?.projectUid && content.ticket && content.contentId) {
+        // REJECT → WAIT 상태 변경 시, workerUid가 이미 재할당되었는지 확인
+        // 재할당되었다면 재할당 시점을 종료 시점으로 사용
+        let transitionTime = new Date();
+        if (
+          beforeStatus === ContentStatusEnum.REJECT &&
+          dto.status === ContentStatusEnum.WAIT &&
+          content.workerUid
+        ) {
+          // workerUid 재할당 기록이 상태 변경보다 먼저 발생했는지 확인
+          const assignmentHistory =
+            await this.historyService.findWorkerAssignmentHistory(
+              content.contentId,
+            );
+          if (
+            assignmentHistory &&
+            assignmentHistory.createdDate < transitionTime
+          ) {
+            // 재할당이 먼저 발생했다면 재할당 시점을 종료 시점으로 사용
+            transitionTime = assignmentHistory.createdDate;
+          }
+        }
+
         this.averageStayTimeService
           .updateAverageStayTimeOnStatusChange(
             content.contentId,
             dto.projectUid,
             beforeStatus, // 변경 전 상태
             dto.status, // 변경 후 상태
-            new Date(),
+            transitionTime,
           )
           .catch((error) => {
             this.logger.error('평균 체류 시간 통계 업데이트 실패', error);
