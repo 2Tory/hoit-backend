@@ -107,11 +107,18 @@ export default class DashboardService {
     user: User,
     projectUid: string,
   ): Promise<WorkerStatisticsDataDto> {
-    const contents = await this.contentService.getContentsForStatistics(
-      projectUid,
-    );
+    // workerUid가 있는 콘텐츠만 조회
+    const assignedContents = await this.contentRepository.find({
+      where: {
+        projectUid,
+        isDeleted: false,
+        workerUid: Not(IsNull()),
+        workerName: Not(IsNull()),
+      },
+      relations: ['ticket'],
+    });
 
-    if (!contents || contents.length === 0) {
+    if (!assignedContents || assignedContents.length === 0) {
       return {
         totalProjectTasks: 0,
         totalProjectCompletedTasks: 0,
@@ -119,9 +126,7 @@ export default class DashboardService {
       };
     }
 
-    const workerStats = contents.reduce((acc, content) => {
-      if (!content.workerUid || !content.workerName) return acc;
-
+    const workerStats = assignedContents.reduce((acc, content) => {
       if (!acc[content.workerUid]) {
         acc[content.workerUid] = {
           workerUid: content.workerUid,
@@ -143,8 +148,8 @@ export default class DashboardService {
     }, {});
 
     // 전체 프로젝트 통계 계산
-    const totalProjectTasks = contents.length;
-    const totalProjectCompletedTasks = contents.filter(
+    const totalProjectTasks = assignedContents.length;
+    const totalProjectCompletedTasks = assignedContents.filter(
       (content) =>
         content.status === ContentStatusEnum.DONE ||
         content.status === ContentStatusEnum.COMPLETE,
