@@ -57,10 +57,25 @@ export class DelayHeatmapDto {
   list: DelayHeatmapDataGroupDto[];
 }
 
-export class DelayHeatmapResponseDto extends ResponseDto {
+export class DelayHeatmapResultDto {
   @ApiProperty({
     description: '지연 히트맵 데이터',
     type: [DelayHeatmapDto],
   })
-  data: DelayHeatmapDto[];
+  delayHeatmapList: DelayHeatmapDto[];
+
+  @ApiProperty({
+    description: '파트 목록',
+    type: [String],
+    example: ['기획', '개발', '디자인'],
+  })
+  partList: string[];
+}
+
+export class DelayHeatmapResponseDto extends ResponseDto {
+  @ApiProperty({
+    description: '지연 히트맵 데이터',
+    type: DelayHeatmapResultDto,
+  })
+  data: DelayHeatmapResultDto;
 }

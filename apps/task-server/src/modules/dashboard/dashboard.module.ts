@@ -19,6 +19,7 @@ import TaskChart from './domain/taskchart.entity';
 import DelayHeatmapRepository from './repository/delayheatmap.repository';
 import TaskChartRepository from './repository/taskchart.repository';
 import ContentRepository from '../content/repository/content.repository';
+import TicketRepository from '../ticket/repository/ticket.repository';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import ContentRepository from '../content/repository/content.repository';
       DelayHeatmapRepository,
       TaskChartRepository,
       ContentRepository,
+      TicketRepository,
     ]),
     forwardRef(() => ContentModule),
     forwardRef(() => HistoryModule),
