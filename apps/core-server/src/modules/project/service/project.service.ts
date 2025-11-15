@@ -1369,18 +1369,34 @@ export default class ProjectService {
         throw new NotFoundException(
           '존재하지 않는 프로젝트 또는 멤버가 없습니다.',
         );
-      return projectMembers.map((member) => {
-        return {
-          memberUid: member?.projectMembers[0]?.projectMemberUid,
-          name: member?.projectMembers[0]?.userId?.name,
-          profileImage: member?.projectMembers[0]?.userId?.profileImage,
-          partId: member?.projectMembers[0]?.partId?.partId,
-          part: member?.projectMembers[0]?.partId?.part,
-          role: member?.projectMembers[0]?.role,
-          spot: member?.projectMembers[0]?.spot,
-          colorCode: member?.projectMembers[0]?.colorCode,
-        };
+      // 모든 멤버 반환
+      const allMembers: any[] = [];
+      projectMembers.forEach((project) => {
+        project.projectMembers
+          .filter((pm) => !pm.isDeleted) // 삭제되지 않은 멤버만
+          .forEach((pm) => {
+            allMembers.push({
+              projectMemberId: pm.projectMemberId,
+              projectMemberUid: pm.projectMemberUid,
+              memberUid: pm.projectMemberUid,
+              projectMemberName: pm.userId?.name,
+              name: pm.userId?.name,
+              profileImage: pm.userId?.profileImage,
+              partId: pm.partId?.partId,
+              spot: pm.spot,
+              role: pm.role,
+              part: pm.partId?.part ?? null,
+              colorCode: pm.colorCode,
+            });
+          });
       });
+
+      if (allMembers.length === 0)
+        throw new NotFoundException(
+          '존재하지 않는 프로젝트 또는 멤버가 없습니다.',
+        );
+
+      return allMembers;
     } catch (error) {
       this.logger.error(error.stack);
       throw new InternalServerErrorException(
@@ -1402,18 +1418,34 @@ export default class ProjectService {
         throw new NotFoundException(
           '존재하지 않는 프로젝트 또는 멤버가 없습니다.',
         );
-      return projectMembers.map((member) => {
-        return {
-          memberUid: member?.projectMembers[0]?.projectMemberUid,
-          name: member?.projectMembers[0]?.userId?.name,
-          profileImage: member?.projectMembers[0]?.userId?.profileImage,
-          partId: member?.projectMembers[0]?.partId?.partId,
-          part: member?.projectMembers[0]?.partId?.part,
-          role: member?.projectMembers[0]?.role,
-          spot: member?.projectMembers[0]?.spot,
-          colorCode: member?.projectMembers[0]?.colorCode,
-        };
+      // 모든 멤버 반환
+      const allMembers: any[] = [];
+      projectMembers.forEach((project) => {
+        project.projectMembers
+          .filter((pm) => !pm.isDeleted) // 삭제되지 않은 멤버만
+          .forEach((pm) => {
+            allMembers.push({
+              projectMemberId: pm.projectMemberId,
+              projectMemberUid: pm.projectMemberUid,
+              memberUid: pm.projectMemberUid,
+              projectMemberName: pm.userId?.name,
+              name: pm.userId?.name,
+              profileImage: pm.userId?.profileImage,
+              partId: pm.partId?.partId,
+              spot: pm.spot,
+              role: pm.role,
+              part: pm.partId?.part ?? null,
+              colorCode: pm.colorCode,
+            });
+          });
       });
+
+      if (allMembers.length === 0)
+        throw new NotFoundException(
+          '존재하지 않는 프로젝트 또는 멤버가 없습니다.',
+        );
+
+      return allMembers;
     } catch (error) {
       this.logger.error(error.stack);
       throw new InternalServerErrorException(
