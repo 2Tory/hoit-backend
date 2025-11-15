@@ -1659,6 +1659,9 @@ export default class ContentService {
       where: {
         projectUid,
         isDeleted: false,
+        ticket: {
+          isDeleted: false,
+        },
       },
       relations: ['ticket'],
     });
