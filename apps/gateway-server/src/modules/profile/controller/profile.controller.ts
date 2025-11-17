@@ -20,6 +20,7 @@ import {
   ProfileResponse,
   ProfileResponseDto,
   ProfilesResponseDto,
+  ProfileStayTimeListResponseDto,
   ProfileStayTimeResponseDto,
   RequestPagingDto,
   RequestProfileImageDto,
@@ -197,6 +198,20 @@ export default class ProfileController {
     return CommonResponse.createResponse({
       data,
       message: '내 프로필 스펙 요약 정보 조회 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로필 체류시간 리스트 조회' })
+  @ApiResponse({ type: ProfileStayTimeListResponseDto, isArray: true })
+  @Get('/stayTime')
+  public async findListStayTime(@GetUser() user: User): Promise<any> {
+    const data = await this.userServiceClient
+      .send('profile.stay.time.find.list', user)
+      .toPromise();
+    return CommonResponse.createResponse<ProfileStayTimeListResponseDto>({
+      data,
+      message: '프로필 체류시간 리스트 조회 성공',
       statusCode: 200,
     });
   }

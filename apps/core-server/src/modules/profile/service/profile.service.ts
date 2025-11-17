@@ -6,6 +6,7 @@ import {
   ProfileSearchKeywordDto,
   ProfileStatus,
   ProfileStayTimeDto,
+  ProfileStayTimeListDto,
   RequestPagingDto,
   RequestProfileImageDto,
   RequestProfileStayTimeSaveDto,
@@ -881,5 +882,29 @@ export default class ProfileService {
       swipedVideoToSimple: Boolean(savedProfileStayTime.swipedVideoToSimple),
       swipedSimpleToDetail: Boolean(savedProfileStayTime.swipedSimpleToDetail),
     };
+  }
+
+  /**
+   * 프로필 체류시간 리스트 조회
+   */
+  public async findListStayTime(user: User): Promise<ProfileStayTimeListDto[]> {
+    // 모든 사용자의 프로필 체류시간 조회
+    const stayTimeList = await this.profileStayTimeRepository.find({
+      where: {
+        isDeleted: false,
+      },
+      relations: ['profile', 'user'],
+      order: { createdDate: 'DESC' },
+    });
+
+    return stayTimeList.map((stayTime) => ({
+      profileStayTimeId: stayTime.profileStayTimeId,
+      profileId: stayTime.profile.profileId,
+      userId: stayTime.user.userId,
+      userUid: stayTime.user.userUid,
+      stayTime: Number(stayTime.stayTime),
+      swipedVideoToSimple: Boolean(stayTime.swipedVideoToSimple),
+      swipedSimpleToDetail: Boolean(stayTime.swipedSimpleToDetail),
+    }));
   }
 }

@@ -17,6 +17,7 @@ import {
   RequestPagingDto,
   RequestProfileImageDto,
   RequestProfileSaveDto,
+  RequestProfileStayTimeSaveDto,
   RequestProfileUpdateDto,
 } from 'common-nestjs';
 import Profile from '../domain/profile.entity';
@@ -206,5 +207,13 @@ export default class ProfileController {
     },
   ) {
     return await this.profileService.saveProfileStayTime(data.user, data.dto);
+  }
+
+  /**
+   * 프로필 체류시간 리스트 조회
+   */
+  @MessagePattern('profile.stay.time.find.list')
+  public async findListStayTime(@Payload() user: User) {
+    return await this.profileService.findListStayTime(user);
   }
 }
