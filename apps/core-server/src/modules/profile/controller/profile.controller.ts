@@ -193,4 +193,18 @@ export default class ProfileController {
       data.keyword,
     );
   }
+
+  /**
+   * 프로필 체류시간 생성
+   */
+  @MessagePattern('profile.stay.time.save')
+  public async saveProfileStayTime(
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestProfileStayTimeSaveDto;
+    },
+  ) {
+    return await this.profileService.saveProfileStayTime(data.user, data.dto);
+  }
 }
