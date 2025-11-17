@@ -23,11 +23,13 @@ import {
   ProjectStatus,
   ProposalStatus,
   RequestProjectSaveDto,
+  RequestProjectStayTimeSaveDto,
   RequestProjectTemporarySaveDto,
   RequestProjectUpdateDto,
   SupportRole,
   SupportStatus,
   User,
+  ProjectStayTimeDto,
 } from 'common-nestjs';
 import { randomUUID } from 'crypto';
 import { Equal, In, IsNull, Not, Raw } from 'typeorm';
@@ -43,6 +45,7 @@ import ProjectMemberRepository from '../repository/project-member.repository';
 import ProjectPartRepository from '../repository/project-part.repository';
 import ProjectStackRepository from '../repository/project-stack.repository';
 import ProjectTagRepository from '../repository/project-tag.repository';
+import ProjectStayTimeRepository from '../repository/project.stay.time.repository';
 
 // ** Custom Module Imports
 import ProjectRepository from '../repository/project.repository';
@@ -62,6 +65,7 @@ export default class ProjectService {
     private readonly engineerProposalRepository: EngineerProposalRepository,
     private readonly projectSearchKeywordRepository: projectSearchKeywordRepository,
     private readonly stackService: StackService,
+    private readonly projectStayTimeRepository: ProjectStayTimeRepository,
   ) {}
 
   private logger = new Logger(ProjectService.name);
@@ -1796,5 +1800,46 @@ export default class ProjectService {
     });
 
     return projects;
+  }
+
+  /**
+   * 프로젝트 체류시간 생성
+   */
+  public async saveProjectStayTime(
+    user: User,
+    dto: RequestProjectStayTimeSaveDto,
+  ): Promise<ProjectStayTimeDto> {
+    // 프로젝트 존재 여부 확인
+    const project = await this.projectRepository.findOne({
+      where: {
+        projectUid: dto.projectUid,
+        isDeleted: false,
+      },
+    });
+
+    if (!project) {
+      throw new NotFoundException('존재하지 않는 프로젝트입니다.');
+    }
+
+    // 프로젝트 체류시간 저장
+    const projectStayTime = this.projectStayTimeRepository.create({
+      projectUid: dto.projectUid,
+      stayTime: dto.stayTime,
+      swipedSimpleToDetail: dto.swipedSimpleToDetail,
+      project: project,
+      user: { userId: +user.userId },
+    });
+
+    const savedProjectStayTime = await this.projectStayTimeRepository.save(
+      projectStayTime,
+    );
+
+    return {
+      projectStayTimeId: savedProjectStayTime.projectStayTimeId,
+      projectId: savedProjectStayTime.project.projectId,
+      projectUid: savedProjectStayTime.projectUid,
+      stayTime: savedProjectStayTime.stayTime,
+      swipedSimpleToDetail: savedProjectStayTime.swipedSimpleToDetail,
+    };
   }
 }

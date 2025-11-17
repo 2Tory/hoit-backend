@@ -25,6 +25,8 @@ import ProjectSearchKeyword from './domain/project.search.entity';
 import projectSearchKeywordRepository from './repository/project.search.repository';
 import StackModule from '../stack/stack.module';
 import UserModule from '../user/user.module';
+import ProjectStayTime from './domain/project.stay.time.entity';
+import ProjectStayTimeRepository from './repository/project.stay.time.repository';
 
 @Module({
   imports: [
@@ -39,6 +41,7 @@ import UserModule from '../user/user.module';
       ProjectMember,
       ProjectTag,
       ProjectSearchKeyword,
+      ProjectStayTime,
     ]),
     TypeOrmExModule.forCustomRepository([
       ProjectRepository,
@@ -48,6 +51,7 @@ import UserModule from '../user/user.module';
       ProjectMemberRepository,
       ProjectTagRepository,
       projectSearchKeywordRepository,
+      ProjectStayTimeRepository,
     ]),
   ],
   exports: [ProjectService, TypeOrmExModule],

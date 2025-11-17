@@ -11,6 +11,7 @@ import {
   ProjectSettingUpdateDto,
   ProjectStatus,
   RequestProjectSaveDto,
+  RequestProjectStayTimeSaveDto,
   RequestProjectTemporarySaveDto,
   RequestProjectUpdateDto,
   User,
@@ -473,5 +474,19 @@ export default class ProjectController {
   @MessagePattern('dashboard.cron.project.inprogress.list')
   public async findInProgressProjectListInternal() {
     return await this.projectService.findInProgressProjectListInternal();
+  }
+
+  /**
+   * 프로젝트 체류시간 생성
+   */
+  @MessagePattern('project.stay.time.save')
+  public async saveProjectStayTime(
+    @Payload()
+    data: {
+      user: User;
+      dto: RequestProjectStayTimeSaveDto;
+    },
+  ) {
+    return await this.projectService.saveProjectStayTime(data.user, data.dto);
   }
 }
