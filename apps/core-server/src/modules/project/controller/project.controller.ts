@@ -489,4 +489,12 @@ export default class ProjectController {
   ) {
     return await this.projectService.saveProjectStayTime(data.user, data.dto);
   }
+
+  /**
+   * 프로젝트 체류시간 조회
+   */
+  @MessagePattern('project.stay.time.find.list')
+  public async findAverageStayTime(@Payload() user: User) {
+    return await this.projectService.findListStayTime(user);
+  }
 }

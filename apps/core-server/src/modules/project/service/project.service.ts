@@ -30,6 +30,7 @@ import {
   SupportStatus,
   User,
   ProjectStayTimeDto,
+  ProjectStayTimeListDto,
 } from 'common-nestjs';
 import { randomUUID } from 'crypto';
 import { Equal, In, IsNull, Not, Raw } from 'typeorm';
@@ -1838,8 +1839,32 @@ export default class ProjectService {
       projectStayTimeId: savedProjectStayTime.projectStayTimeId,
       projectId: savedProjectStayTime.project.projectId,
       projectUid: savedProjectStayTime.projectUid,
-      stayTime: savedProjectStayTime.stayTime,
-      swipedSimpleToDetail: savedProjectStayTime.swipedSimpleToDetail,
+      stayTime: Number(savedProjectStayTime.stayTime),
+      swipedSimpleToDetail: Boolean(savedProjectStayTime.swipedSimpleToDetail),
     };
+  }
+
+  /**
+   * 프로젝트 체류시간 리스트 조회
+   */
+  public async findListStayTime(user: User): Promise<ProjectStayTimeListDto[]> {
+    // 모든 사용자의 프로젝트 체류시간 조회
+    const stayTimeList = await this.projectStayTimeRepository.find({
+      where: {
+        isDeleted: false,
+      },
+      relations: ['project', 'user'],
+      order: { createdDate: 'DESC' },
+    });
+
+    return stayTimeList.map((stayTime) => ({
+      projectStayTimeId: stayTime.projectStayTimeId,
+      projectId: stayTime.project.projectId,
+      projectUid: stayTime.projectUid,
+      userId: stayTime.user.userId,
+      userUid: stayTime.user.userUid,
+      stayTime: Number(stayTime.stayTime),
+      swipedSimpleToDetail: Boolean(stayTime.swipedSimpleToDetail),
+    }));
   }
 }
