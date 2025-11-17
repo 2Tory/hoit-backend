@@ -34,6 +34,8 @@ import ProjectModule from '../project/project.module';
 import InteractionModule from '../interaction/interaction.module';
 import ProfileCommandService from './service/profile.helper.service';
 import SearchModule from '../search/search.module';
+import ProfileStayTime from './domain/profile.stay.time.entity';
+import ProfileStayTimeRepository from './repository/profile.stay.time.repository';
 
 @Module({
   imports: [
@@ -48,6 +50,7 @@ import SearchModule from '../search/search.module';
       ProfileUrl,
       Profile,
       ProfileSearchKeyword,
+      ProfileStayTime,
     ]),
     TypeOrmExModule.forCustomRepository([
       ActivityHistoryRepository,
@@ -60,6 +63,7 @@ import SearchModule from '../search/search.module';
       ProfileUrlRepository,
       ProfileRepository,
       profileSearchKeywordRepository,
+      ProfileStayTimeRepository,
     ]),
     forwardRef(() => UserModule),
     forwardRef(() => ProjectModule),

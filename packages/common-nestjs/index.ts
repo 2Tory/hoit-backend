@@ -37,6 +37,7 @@ export * from './libs/dto/core/profile/profile.basic.save.dto';
 export * from './libs/dto/core/profile/profile.basic.update.dto';
 export * from './libs/dto/core/profile/profile.image.dto';
 export * from './libs/dto/core/profile/profile.save.dto';
+export * from './libs/dto/core/profile/profile.stay.time.save.dto';
 export * from './libs/dto/core/profile/profile.update.dto';
 export * from './libs/dto/core/profile/profile.stack.save.dto';
 export * from './libs/dto/core/profile/profile.stack.update.dto';
@@ -138,6 +139,7 @@ export * from './libs/response/core/profile/profile.position.response.dto';
 export * from './libs/response/core/profile/profile.stack.response.dto';
 export * from './libs/response/core/profile/profile.url.response.dto';
 export * from './libs/response/core/profile/profile.search.keyword.response.dto';
+export * from './libs/response/core/profile/profile.stay.time.response.dto';
 export * from './libs/response/core/profile/profile.response';
 
 export * from './libs/response/core/project/project.response.dto';

@@ -20,8 +20,10 @@ import {
   ProfileResponse,
   ProfileResponseDto,
   ProfilesResponseDto,
+  ProfileStayTimeResponseDto,
   RequestPagingDto,
   RequestProfileImageDto,
+  RequestProfileStayTimeSaveDto,
 } from 'common-nestjs';
 import { RequestProfileSaveDto } from 'common-nestjs';
 import { RequestProfileUpdateDto } from 'common-nestjs';
@@ -328,6 +330,25 @@ export default class ProfileController {
     return CommonResponse.createResponse({
       data,
       message: '프로필 최근 검색어 조회 삭제 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로필 체류시간 생성' })
+  @ApiBody({ type: RequestProfileStayTimeSaveDto })
+  @ApiResponse({ type: ProfileStayTimeResponseDto })
+  @Post('/stayTime')
+  public async saveProfileStayTime(
+    @GetUser() user: User,
+    @Body() dto: RequestProfileStayTimeSaveDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('profile.stay.time.save', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse<ProfileStayTimeResponseDto>({
+      data,
+      message: '프로필 체류시간 생성 성공',
       statusCode: 200,
     });
   }

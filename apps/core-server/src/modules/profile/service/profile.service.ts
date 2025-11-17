@@ -5,8 +5,10 @@ import {
   NotFoundException,
   ProfileSearchKeywordDto,
   ProfileStatus,
+  ProfileStayTimeDto,
   RequestPagingDto,
   RequestProfileImageDto,
+  RequestProfileStayTimeSaveDto,
   RequestProfileUpdateDto,
   TargetType,
 } from 'common-nestjs';
@@ -41,6 +43,7 @@ import ProfileSearchKeywordRepository from '../repository/profile.search.reposit
 import ProfileSearchKeyword from '../domain/profile.search.entity';
 import { ProfileResponseMapper } from '../mapper/profile.response.mapper';
 import SearchService from '../../search/service/search.service';
+import ProfileStayTimeRepository from '../repository/profile.stay.time.repository';
 
 @Injectable()
 export default class ProfileService {
@@ -57,12 +60,13 @@ export default class ProfileService {
     private readonly profileUrlRepository: ProfileUrlRepository,
     private readonly profileSearchKeywordRepository: ProfileSearchKeywordRepository,
     private readonly likeRepository: LikeRepository,
+    private readonly profileStayTimeRepository: ProfileStayTimeRepository,
     @Inject(forwardRef(() => StackService))
     private readonly stackService: StackService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     @Inject(forwardRef(() => SearchService))
-    private readonly searchService: SearchService
+    private readonly searchService: SearchService,
   ) {}
 
   private logger = new Logger(ProfileService.name);
@@ -205,7 +209,7 @@ export default class ProfileService {
       }
 
       const saved = await this.profileRepository.findOneByUserId(user.userId);
-      await this.searchService.indexProfile(saved)
+      await this.searchService.indexProfile(saved);
 
       return saved;
     } catch (error) {
@@ -477,7 +481,7 @@ export default class ProfileService {
         await this.profileUrlRepository.save(url);
       }
       const updated = await this.profileRepository.findOneByUserId(user.userId);
-      await this.searchService.indexProfile(updated)
+      await this.searchService.indexProfile(updated);
 
       return updated;
     } catch (error) {
@@ -511,8 +515,10 @@ export default class ProfileService {
         isProfile: !profile.isProfile,
       });
 
-      await this.searchService.updateProfileIsProfile(profile.profileId, !profile.isProfile)
-      
+      await this.searchService.updateProfileIsProfile(
+        profile.profileId,
+        !profile.isProfile,
+      );
     } catch (error) {
       this.logger.error(error.stack);
       if (error instanceof NotFoundException) throw error;
@@ -544,7 +550,7 @@ export default class ProfileService {
         await this.profileUrlRepository.softDeleteWithUpdate(profileId);
 
         await this.profileRepository.softDeleteWithUpdate(profileId);
-        await this.searchService.updateProfileIsDeleted(profileId)
+        await this.searchService.updateProfileIsDeleted(profileId);
 
         return profile.profileId;
       }
@@ -701,7 +707,10 @@ export default class ProfileService {
       paging,
     );
 
-    const elasticResults = await this.searchService.searchProfiles(keywordInfo.keyword, paging)
+    const elasticResults = await this.searchService.searchProfiles(
+      keywordInfo.keyword,
+      paging,
+    );
     // 좋아요 개수 가져오기
     const enrichedProfiles = await this.enrichProfiles(elasticResults);
 
@@ -834,5 +843,43 @@ export default class ProfileService {
         likeCount: like?.count ?? 0,
       };
     });
+  }
+
+  /**
+   * 프로필 체류시간 생성
+   */
+  public async saveProfileStayTime(
+    user: User,
+    dto: RequestProfileStayTimeSaveDto,
+  ): Promise<ProfileStayTimeDto> {
+    // 사용자가 본 엔지니어의 프로필 조회
+    const profile = await this.profileRepository.findOne({
+      where: { profileId: dto.profileId, isDeleted: false },
+    });
+
+    if (!profile) {
+      throw new NotFoundException('프로필이 존재하지 않습니다.');
+    }
+
+    // 프로필 체류시간 저장
+    const profileStayTime = this.profileStayTimeRepository.create({
+      stayTime: dto.stayTime,
+      swipedVideoToSimple: dto.swipedVideoToSimple,
+      swipedSimpleToDetail: dto.swipedSimpleToDetail,
+      profile: profile,
+      user: { userId: +user.userId },
+    });
+
+    const savedProfileStayTime = await this.profileStayTimeRepository.save(
+      profileStayTime,
+    );
+
+    return {
+      profileStayTimeId: savedProfileStayTime.profileStayTimeId,
+      profileId: savedProfileStayTime.profile.profileId,
+      stayTime: Number(savedProfileStayTime.stayTime),
+      swipedVideoToSimple: Boolean(savedProfileStayTime.swipedVideoToSimple),
+      swipedSimpleToDetail: Boolean(savedProfileStayTime.swipedSimpleToDetail),
+    };
   }
 }
