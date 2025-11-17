@@ -44,6 +44,7 @@ export * from './libs/dto/core/profile/profile.url.save.dto';
 export * from './libs/dto/core/profile/profile.url.update.dto';
 
 export * from './libs/dto/core/project/project.save.dto';
+export * from './libs/dto/core/project/projecct.stay.time.save.dto';
 export * from './libs/dto/core/project/project.temporary.save.dto';
 export * from './libs/dto/core/project/project.setting.update.dto';
 export * from './libs/dto/core/project/project.update.dto';
@@ -142,6 +143,7 @@ export * from './libs/response/core/profile/profile.response';
 export * from './libs/response/core/project/project.response.dto';
 export * from './libs/response/core/project/project.search.keyword.response.dto';
 export * from './libs/response/core/project/project.response';
+export * from './libs/response/core/project/project.stay.time.response.dto';
 
 export * from './libs/response/core/portfolio/portfolio.image.response.dto';
 export * from './libs/response/core/portfolio/portfolio.position.response.dto';

@@ -40,7 +40,10 @@ import {
   ProjectSearchKeywordListResponsDto,
   ProjectSearchResponseDto,
   ProjectSettingUpdateDto,
-  ProjectStatus, RequestProjectSaveDto,
+  ProjectStatus,
+  ProjectStayTimeResponseDto,
+  RequestProjectSaveDto,
+  RequestProjectStayTimeSaveDto,
   RequestProjectTemporarySaveDto,
   RequestProjectUpdateDto,
   SimilarKeywordListResponseDto,
@@ -417,6 +420,25 @@ export default class ProjectController {
 
     return CommonResponse.createResponseMessage({
       message: '프로젝트 작업 파트 생성 성공',
+      statusCode: 200,
+    });
+  }
+
+  @ApiOperation({ summary: '프로젝트 체류시간 생성' })
+  @ApiBody({ type: RequestProjectStayTimeSaveDto })
+  @ApiResponse({ type: ProjectStayTimeResponseDto })
+  @Post('/stayTime')
+  public async saveProjectStayTime(
+    @GetUser() user: User,
+    @Body() dto: RequestProjectStayTimeSaveDto,
+  ): Promise<any> {
+    const data = await this.userServiceClient
+      .send('project.stay.time.save', { user, dto })
+      .toPromise();
+
+    return CommonResponse.createResponse<ProjectStayTimeResponseDto>({
+      data,
+      message: '프로젝트 체류시간 생성 성공',
       statusCode: 200,
     });
   }
