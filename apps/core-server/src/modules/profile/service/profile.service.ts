@@ -897,14 +897,16 @@ export default class ProfileService {
       order: { createdDate: 'DESC' },
     });
 
-    return stayTimeList.map((stayTime) => ({
-      profileStayTimeId: stayTime.profileStayTimeId,
-      profileId: stayTime.profile.profileId,
-      userId: stayTime.user.userId,
-      userUid: stayTime.user.userUid,
-      stayTime: Number(stayTime.stayTime),
-      swipedVideoToSimple: Boolean(stayTime.swipedVideoToSimple),
-      swipedSimpleToDetail: Boolean(stayTime.swipedSimpleToDetail),
-    }));
+    return stayTimeList
+      .filter((stayTime) => stayTime.profile && stayTime.user)
+      .map((stayTime) => ({
+        profileStayTimeId: stayTime.profileStayTimeId,
+        profileId: stayTime.profile.profileId,
+        userId: stayTime.user.userId,
+        userUid: stayTime.user.userUid,
+        stayTime: Number(stayTime.stayTime),
+        swipedVideoToSimple: Boolean(stayTime.swipedVideoToSimple),
+        swipedSimpleToDetail: Boolean(stayTime.swipedSimpleToDetail),
+      }));
   }
 }
