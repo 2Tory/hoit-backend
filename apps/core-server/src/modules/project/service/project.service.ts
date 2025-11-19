@@ -1857,14 +1857,16 @@ export default class ProjectService {
       order: { createdDate: 'DESC' },
     });
 
-    return stayTimeList.map((stayTime) => ({
-      projectStayTimeId: stayTime.projectStayTimeId,
-      projectId: stayTime.project.projectId,
-      projectUid: stayTime.projectUid,
-      userId: stayTime.user.userId,
-      userUid: stayTime.user.userUid,
-      stayTime: Number(stayTime.stayTime),
-      swipedSimpleToDetail: Boolean(stayTime.swipedSimpleToDetail),
-    }));
+    return stayTimeList
+      .filter((stayTime) => stayTime.project && stayTime.user)
+      .map((stayTime) => ({
+        projectStayTimeId: stayTime.projectStayTimeId,
+        projectId: stayTime.project.projectId,
+        projectUid: stayTime.projectUid,
+        userId: stayTime.user.userId,
+        userUid: stayTime.user.userUid,
+        stayTime: Number(stayTime.stayTime),
+        swipedSimpleToDetail: Boolean(stayTime.swipedSimpleToDetail),
+      }));
   }
 }
