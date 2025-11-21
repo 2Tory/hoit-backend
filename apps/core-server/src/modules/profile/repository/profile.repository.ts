@@ -28,6 +28,23 @@ export default class ProfileRepository extends Repository<Profile> {
     });
   }
 
+  public async findOneByIndexing(): Promise<Profile[]> {
+    return await this.find({
+      where: { isDeleted: false },
+      relations: [
+        'userId',
+        'profileStacks.stack',
+        'awards',
+        'certificates',
+        'profileUrls',
+        'profilePositions',
+        'careers',
+        'activityHistories',
+        'interested',
+      ],
+    });
+  }
+
   public async findByIds(ids: number[]): Promise<Profile[]> {
     return await this.find({
       where: { profileId: In(ids), isDeleted: false },

@@ -38,7 +38,7 @@ import { ConflictException } from 'common-nestjs';
 // ** Dto, Enum Imports
 import { RequestProfileSaveDto } from 'common-nestjs';
 import Profile from '../domain/profile.entity';
-import { Transactional } from 'typeorm-transactional';
+import { runOnTransactionCommit, Transactional } from 'typeorm-transactional';
 import StackService from '../../stack/service/stack.service';
 import ProfileSearchKeywordRepository from '../repository/profile.search.repository';
 import ProfileSearchKeyword from '../domain/profile.search.entity';
@@ -208,11 +208,11 @@ export default class ProfileService {
         const urlInfo = this.mapper.toEntityFromSaveProfileUrls(profile, url);
         await this.profileUrlRepository.save(urlInfo);
       }
-
-      const saved = await this.profileRepository.findOneByUserId(user.userId);
-      await this.searchService.indexProfile(saved);
-
-      return saved;
+      runOnTransactionCommit(async () => {
+        const saved = await this.profileRepository.findOneByUserId(user.userId);
+        await this.searchService.indexProfile(saved);
+      });
+      return profile;
     } catch (error) {
       this.logger.error(error.stack);
       if (error instanceof ConflictException) throw error;
@@ -481,10 +481,11 @@ export default class ProfileService {
         }
         await this.profileUrlRepository.save(url);
       }
-      const updated = await this.profileRepository.findOneByUserId(user.userId);
-      await this.searchService.indexProfile(updated);
-
-      return updated;
+      runOnTransactionCommit(async () => {
+        const updated = await this.profileRepository.findOneByUserId(user.userId);
+        await this.searchService.indexProfile(updated);
+      });
+      return profile;
     } catch (error) {
       this.logger.error(error.stack);
       if (
@@ -782,6 +783,11 @@ export default class ProfileService {
       );
     }
   }
+
+  public async findAllForIndexing(): Promise<Profile[]> {
+    return await this.profileRepository.findOneByIndexing();
+  }
+
 
   /**
    * 엔지니어 프로필 검색 - 검색어 저장 및 수정

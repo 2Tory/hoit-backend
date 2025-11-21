@@ -1,23 +1,24 @@
 import path from 'path';
 import * as dotenv from 'dotenv';
 import { existsSync } from 'fs';
+import { Logger } from '@nestjs/common';
+import { DataSource } from 'typeorm';
 
-// NODE_ENV에 따라 자동으로 env 파일 선택
-const nodeEnv = process.env.NODE_ENV || 'development';
-const envFilePath = path.resolve(
-  process.cwd(),
-  `.env.${nodeEnv}`,
-);
+const nodeEnv = process.env.NODE_ENV || 'staging';
+const envPath = path.resolve(process.cwd(), `.env.${nodeEnv}`);
 
-// 파일 존재 여부 로그 찍기 (디버깅용)
-console.log(`🔍 Loading environment file: ${envFilePath}`);
-if (!existsSync(envFilePath)) {
-  console.warn(`⚠️  .env file not found at ${envFilePath}`);
+console.log(`🔍 CLI ENV 파일 로딩 시도: ${envPath}`);
+if (!existsSync(envPath)) {
+  console.warn(`⚠️  ENV 파일 없음: ${envPath}`);
 }
 
-dotenv.config({ path: envFilePath });
+dotenv.config({ path: envPath });
 
-// ---- Node 18용 File 폴리필 ----
+import { AppDataSource } from '../src/database/data-source';
+import Profile from '../src/modules/profile/domain/profile.entity';
+import { ElasticsearchService } from '@nestjs/elasticsearch';
+import SearchService from '../src/modules/search/service/search.service';
+
 if (typeof (globalThis as any).File === 'undefined') {
   class PolyfillFile {
     name: string;
@@ -35,39 +36,33 @@ if (typeof (globalThis as any).File === 'undefined') {
   }
   (globalThis as any).File = PolyfillFile;
 }
-// ---- End Polyfill ----
-
-import { AppDataSource } from '../src/database/data-source';
-import Profile from '../src/modules/profile/domain/profile.entity';
-import { ElasticsearchService } from '@nestjs/elasticsearch';
-import SearchService from '../src/modules/search/service/search.service';
-import { DataSource } from 'typeorm';
-import { Logger } from '@nestjs/common';
 
 const logger = new Logger('CLI:IndexProfiles');
 
 async function runIndexing() {
   logger.log('Profile 인덱싱 시작...');
 
-  // 데이터베이스 연결
-  // AppDataSource를 복제하고 entity 경로만 수정
+  // DB 연결 생성
   const CliDataSource = new DataSource({
     ...AppDataSource.options,
     entities: [path.resolve(__dirname, '../src/modules/**/*.entity.{js,ts}')],
   });
+
   await CliDataSource.initialize();
 
   const profileRepository = CliDataSource.getRepository(Profile);
 
-  // ElasticsearchService 인스턴스 수동 생성
+  const esNode = process.env.ELASTICSEARCH_NODE;
+  console.log(`📌 CLI Elasticsearch node = ${esNode}`);
+
   const esService = new ElasticsearchService({
-    node: 'http://125.188.5.149:19200',
+    node: esNode,
     requestTimeout: 120000,
   });
 
   const searchService = new SearchService(esService);
 
-  // 모든 프로필 + 관계 테이블 데이터 로드
+  // DB에서 프로필 전체 조회
   const profiles = await profileRepository.find({
     withDeleted: true,
     relations: [
@@ -83,12 +78,10 @@ async function runIndexing() {
     ],
   });
 
-  logger.log(`총 ${profiles.length}개 프로필 불러옴`);
+  logger.log(`총 ${profiles.length}개 프로필 로딩됨`);
 
-  // Elasticsearch에 인덱싱
-  // 병렬 인덱싱 (10개씩 처리)
+  // Elasticsearch 배치 인덱싱
   const BATCH_SIZE = 10;
-
   for (let i = 0; i < profiles.length; i += BATCH_SIZE) {
     const batch = profiles.slice(i, i + BATCH_SIZE);
 
@@ -99,7 +92,6 @@ async function runIndexing() {
     logger.log(`✅ ${i + batch.length}/${profiles.length} 인덱싱 완료`);
   }
 
-  // 종료
   logger.log('모든 프로필 인덱싱 완료');
   await CliDataSource.destroy();
 }

@@ -22,7 +22,6 @@ export default class SearchService {
   }
 
   async updateProfileIsDeleted(profileId: number) {
-    console.log(profileId)
     await this.elasticSearchService.update({
       index: 'profiles',
       id: profileId.toString(),

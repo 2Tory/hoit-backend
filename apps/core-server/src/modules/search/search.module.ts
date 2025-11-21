@@ -6,12 +6,15 @@ import { ElasticsearchModule } from '@nestjs/elasticsearch';
 import SearchService from './service/search.service';
 
 // ** Custom Module Imports
-
+import { ConfigService } from '@nestjs/config';
 
 @Module({
   imports: [
-    ElasticsearchModule.register({
-      node: 'http://125.188.5.149:19200',
+    ElasticsearchModule.registerAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        node: config.get('ELASTICSEARCH_NODE'),
+      }),
     }),
   ],
   exports: [SearchService],
