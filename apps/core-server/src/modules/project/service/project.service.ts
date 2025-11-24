@@ -1042,6 +1042,7 @@ export default class ProjectService {
         parts,
         progressRate,
         status: project.status,
+        recruitmentPeriod: project.recruitmentPeriod,
       };
     });
   }
