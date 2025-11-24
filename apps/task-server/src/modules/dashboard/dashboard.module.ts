@@ -35,7 +35,12 @@ import TicketRepository from '../ticket/repository/ticket.repository';
     forwardRef(() => HistoryModule),
     forwardRef(() => ClientProxyModule),
   ],
-  exports: [DashboardService, AverageStayTimeService],
+  exports: [
+    DashboardService,
+    AverageStayTimeService,
+    TypeOrmExModule,
+    TypeOrmModule,
+  ],
   controllers: [DashboardController],
   providers: [DashboardService, AverageStayTimeService],
 })

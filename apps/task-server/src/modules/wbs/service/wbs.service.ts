@@ -11,9 +11,13 @@ import HistoryRepository from '../../history/repository/history.repository';
 import HistoryService from '../../history/service/history.service';
 import ContentRepository from '../../content/repository/content.repository';
 import AverageStayTimeService from '../../dashboard/service/average.stay.time.service';
+import DelayHeatmapRepository from '../../dashboard/repository/delayheatmap.repository';
+import TaskChartRepository from '../../dashboard/repository/taskchart.repository';
 
 // ** Utils Imports
 import dayjs from 'dayjs';
+import _ from 'lodash';
+import { Not, In } from 'typeorm';
 
 // ** Dto Imports
 import {
@@ -44,6 +48,8 @@ export default class WbsService {
     private readonly historyService: HistoryService,
     private readonly contentRepository: ContentRepository,
     private readonly averageStayTimeService: AverageStayTimeService,
+    private readonly delayHeatmapRepository: DelayHeatmapRepository,
+    private readonly taskChartRepository: TaskChartRepository,
   ) {}
 
   private logger = new Logger(WbsService.name);
@@ -690,6 +696,24 @@ export default class WbsService {
           );
         }
         ticketOrder++;
+      }
+
+      const partList = _.chain(uniqueTickets)
+        .map('part')
+        .filter((part) => part !== null && part !== undefined && part !== '')
+        .uniq()
+        .value();
+
+      if (partList.length > 0) {
+        await this.delayHeatmapRepository.delete({
+          projectUid: dto?.projectUid,
+          part: Not(In(partList)),
+        });
+
+        await this.taskChartRepository.delete({
+          projectUid: dto?.projectUid,
+          part: Not(In(partList)),
+        });
       }
 
       const wbsData = await this.getWbs(
