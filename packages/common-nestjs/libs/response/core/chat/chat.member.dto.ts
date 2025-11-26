@@ -32,6 +32,13 @@ export class ChatMemberDto {
   name: string;
 
   @ApiProperty({
+    example: 'MAKER',
+    description: '유저 역할',
+  })
+  @Expose()
+  role: string;
+
+  @ApiProperty({
     example: false,
     description: '삭제 여부',
   })

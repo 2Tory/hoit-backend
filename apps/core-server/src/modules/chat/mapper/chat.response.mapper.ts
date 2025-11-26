@@ -33,6 +33,7 @@ export class ChatResponseMapper {
   }
 
   public toChatInfoResponseDto(chat:ChatRoom, notInvitedMembers?: ProjectMember[]): ChatGroupDto {
+    const makerId = chat.projectId.userId.userId;
     const members = chat.chatRoomMembers.map((mem) => {
       const user = mem.userId;
       const data = {
@@ -40,6 +41,7 @@ export class ChatResponseMapper {
         name: user.name,
         profileId: user.profileId.profileId,
         isDeleted: mem.isDeleted,
+        role: user.userId === makerId ? 'MAKER' : 'ENGINEER',
       };
       return plainToInstance(ChatMemberDto, data, {
         excludeExtraneousValues: true,
