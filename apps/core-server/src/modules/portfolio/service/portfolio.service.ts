@@ -25,10 +25,10 @@ import { RequestPortfolioSaveDto } from 'common-nestjs';
 import { RequestPortfolioUpdateDto } from 'common-nestjs';
 import { RequestPortfolioDisplayOrderUpdateDto } from 'common-nestjs';
 import { Transactional } from 'typeorm-transactional';
-import UserService from '../../user/service/user.service';
 import PortfolioResponseMapper from '../mapper/portfolio.response.mapper';
 import StackService from '../../stack/service/stack.service';
 import { ModuleRef } from '@nestjs/core';
+import UserService from '../../user/service/user.service';
 
 @Injectable()
 export default class PortfolioService {
@@ -40,8 +40,7 @@ export default class PortfolioService {
     private readonly portfolioRepository: PortfolioRepository,
     @Inject(forwardRef(() => StackService))
     private readonly stackService: StackService,
-    @Inject(forwardRef(() => UserService))
-    private readonly userService: UserService,
+    private readonly moduleRef: ModuleRef,
   ) {}
 
   private logger = new Logger(PortfolioService.name);
@@ -387,8 +386,10 @@ export default class PortfolioService {
    * @description: 유저 포트폴리오 전체 정보를 조회합니다
    */
   public async findAllMe(user: User): Promise<PortfolioListDto> {
-    const userInfo = await this.userService.findOneIsPortfolio(user.userId);
-    const portfolioList = await await this.portfolioRepository.find({
+    // ModuleRef를 사용하여 런타임에 UserService를 가져와 순환 참조 방지
+    const userService = this.moduleRef.get(UserService, { strict: false });
+    const userInfo = await userService.findOneIsPortfolio(user.userId);
+    const portfolioList = await this.portfolioRepository.find({
       where: { userId: Equal(user.userId), deletedDate: null },
       relations: [
         'portfolioPositions',
@@ -414,9 +415,9 @@ export default class PortfolioService {
   ): Promise<PortfolioListDto> {
     const own = +user.userId === +targetUserId;
 
-    const targetUserInfo = await this.userService.findOneIsPortfolio(
-      targetUserId,
-    );
+    // ModuleRef를 사용하여 런타임에 UserService를 가져와 순환 참조 방지
+    const userService = this.moduleRef.get(UserService, { strict: false });
+    const targetUserInfo = await userService.findOneIsPortfolio(targetUserId);
 
     if (!own && !targetUserInfo.isPortfolio) {
       throw new ForbiddenException('해당 유저의 포트폴리오는 비공개입니다.');
@@ -450,7 +451,9 @@ export default class PortfolioService {
     if (!portfolio)
       throw new NotFoundException('존재하지 않는 포트폴리오입니다.');
     if (user.userId !== +portfolio.userId.userId) {
-      const isPortfolio = await this.userService.findOneIsPortfolio(
+      // ModuleRef를 사용하여 런타임에 UserService를 가져와 순환 참조 방지
+      const userService = this.moduleRef.get(UserService, { strict: false });
+      const isPortfolio = await userService.findOneIsPortfolio(
         +portfolio.userId.userId,
       );
       if (!isPortfolio.isPortfolio)

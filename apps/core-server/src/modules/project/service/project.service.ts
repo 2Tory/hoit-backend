@@ -1,8 +1,9 @@
 // ** Nest Imports
-import { Injectable, Logger } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 
 // ** Dto Imports
 import {
+  BadRequestException,
   ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
@@ -47,6 +48,11 @@ import ProjectPartRepository from '../repository/project-part.repository';
 import ProjectStackRepository from '../repository/project-stack.repository';
 import ProjectTagRepository from '../repository/project-tag.repository';
 import ProjectStayTimeRepository from '../repository/project.stay.time.repository';
+import PortfolioService from '../../portfolio/service/portfolio.service';
+import {
+  RequestPortfolioSaveDto,
+  RequestPortfolioStackSaveDto,
+} from 'common-nestjs';
 
 // ** Custom Module Imports
 import ProjectRepository from '../repository/project.repository';
@@ -67,6 +73,8 @@ export default class ProjectService {
     private readonly projectSearchKeywordRepository: projectSearchKeywordRepository,
     private readonly stackService: StackService,
     private readonly projectStayTimeRepository: ProjectStayTimeRepository,
+    @Inject(forwardRef(() => PortfolioService))
+    private readonly portfolioService: PortfolioService,
   ) {}
 
   private logger = new Logger(ProjectService.name);
@@ -1704,6 +1712,7 @@ export default class ProjectService {
   /**
    * 프로젝트 상태 변경
    */
+  @Transactional()
   public async updateProjectStatusInternal(
     user: User,
     projectId: number,
@@ -1711,6 +1720,13 @@ export default class ProjectService {
   ): Promise<void> {
     const project = await this.projectRepository.findOne({
       where: { projectId, isDeleted: false },
+      relations: [
+        'projectMembers',
+        'projectMembers.userId',
+        'projectMembers.partId',
+        'projectStacks',
+        'projectStacks.stackId',
+      ],
     });
 
     if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
@@ -1720,8 +1736,164 @@ export default class ProjectService {
         '임시 프로젝트는 상태를 변경할 수 없습니다.',
       );
 
+    const previousStatus = project.status;
     project.status = status;
     await this.projectRepository.save(project);
+
+    // 프로젝트가 END 상태로 변경될 때 엔지니어 포트폴리오에 자동 등록
+    if (status === ProjectStatus.END && previousStatus !== ProjectStatus.END) {
+      await this.createPortfoliosForEngineers(project);
+    }
+  }
+
+  /**
+   * 프로젝트 종료 시 엔지니어 포트폴리오에 자동 등록
+   *
+   * @description
+   * 프로젝트가 END 상태로 변경될 때 프로젝트에 참여한 모든 엔지니어 멤버의 포트폴리오에
+   * 프로젝트 정보를 자동으로 등록
+   *
+   * 처리 흐름:
+   * 1. 프로젝트 멤버 중 삭제되지 않은 멤버 필터링
+   * 2. 멤버가 없으면 로그만 남기고 종료
+   * 3. 프로젝트 정보를 포트폴리오 DTO로 변환 (스택 검증 포함)
+   * 4. 각 멤버별로 포트폴리오 생성 (개별 실패는 로그만 남기고 계속 진행)
+   *
+   * @param project - 포트폴리오에 등록할 프로젝트 정보
+   * @throws {BadRequestException} 프로젝트에 스택이 없는 경우
+   */
+  private async createPortfoliosForEngineers(project: Project): Promise<void> {
+    // 엔지니어 멤버 필터링
+    const engineerMembers = project.projectMembers.filter(
+      (member) => !member.isDeleted && member.userId,
+    );
+
+    if (engineerMembers.length === 0) {
+      this.logger.log(
+        `프로젝트 ${project.projectId}에 엔지니어 멤버가 없어 포트폴리오를 생성하지 않습니다.`,
+      );
+      return;
+    }
+
+    // 프로젝트 정보를 포트폴리오 DTO로 변환
+    // 스택이 없으면 BadRequestException 발생
+    const portfolioDto = await this.convertProjectToPortfolioDto(project);
+
+    // 각 엔지니어의 포트폴리오에 추가, 개별 실패가 전체를 막지 않도록 처리
+    const portfolioCreationResults = await Promise.allSettled(
+      engineerMembers.map(async (member) => {
+        // 멤버의 포지션 정보 추가 (파트가 있으면 파트명, 없으면 '엔지니어')
+        const positions = member.partId ? [member.partId.part] : ['엔지니어'];
+
+        const portfolioDtoWithPosition: RequestPortfolioSaveDto = {
+          ...portfolioDto,
+          positions,
+        };
+
+        await this.portfolioService.save(
+          member.userId,
+          portfolioDtoWithPosition,
+        );
+
+        return {
+          userId: member.userId.userId,
+          userUid: member.userId.userUid,
+          memberName: member.userId.name,
+        };
+      }),
+    );
+
+    // 결과 로깅
+    portfolioCreationResults.forEach((result, index) => {
+      const member = engineerMembers[index];
+      if (result.status === 'fulfilled') {
+        this.logger.log(
+          `포트폴리오 생성 완료: 유저 ID: ${result.value.userId} (${result.value.memberName}), 프로젝트 ${project.title}`,
+        );
+      } else {
+        this.logger.error(
+          `포트폴리오 생성 실패: 유저 ID: ${member.userId.userId} (${member.userId.name}), 프로젝트 ${project.title}`,
+          result.reason?.stack || result.reason,
+        );
+      }
+    });
+
+    // 성공한 포트폴리오 개수 확인
+    const successCount = portfolioCreationResults.filter(
+      (result) => result.status === 'fulfilled',
+    ).length;
+
+    if (successCount === 0) {
+      this.logger.warn(
+        `프로젝트 ${project.title}의 모든 엔지니어 포트폴리오 생성이 실패했습니다.`,
+      );
+    } else if (successCount < engineerMembers.length) {
+      this.logger.warn(
+        `프로젝트 ${project.title}의 엔지니어 포트폴리오 생성: ${successCount}/${engineerMembers.length} 성공`,
+      );
+    }
+  }
+
+  /**
+   * 프로젝트 정보를 포트폴리오 DTO로 변환
+   */
+  private async convertProjectToPortfolioDto(
+    project: Project,
+  ): Promise<RequestPortfolioSaveDto> {
+    // 날짜 포맷팅 (YYYY-MM)
+    const formatDateToYYYYMM = (date: Date | null | undefined): string => {
+      if (!date) {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+          2,
+          '0',
+        )}`;
+      }
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
+        2,
+        '0',
+      )}`;
+    };
+
+    // 프로젝트 제목이 10자를 초과하면 자름
+    const portfolioTitle =
+      project.title.length > 10
+        ? project.title.substring(0, 10)
+        : project.title;
+
+    // 프로젝트 스택 정보 변환
+    const stacks: RequestPortfolioStackSaveDto[] = project.projectStacks
+      .filter((ps) => !ps.isDeleted && ps.stackId)
+      .map((ps) => ({
+        stackId: ps.stackId.stackId,
+        stack: ps.stackId.stack,
+      }));
+
+    // 스택이 없으면 에러 발생
+    if (stacks.length === 0) {
+      throw new BadRequestException(
+        '프로젝트에 스택이 없어 포트폴리오를 생성할 수 없습니다.',
+      );
+    }
+
+    // 멤버 수 계산
+    const memberCount = project.projectMembers.filter(
+      (m) => !m.isDeleted,
+    ).length;
+
+    return {
+      portfolioTitle,
+      personnal: memberCount,
+      startPeriod: formatDateToYYYYMM(project.startDate),
+      endPeriod: formatDateToYYYYMM(project.endDate),
+      description: project.detail,
+      deployment: '프로젝트 완료',
+      performance: '',
+      positions: ['엔지니어'], // 멤버별로 덮어씌워짐
+      stacks: stacks,
+      urls: [],
+      portfolioImages: [],
+    };
   }
 
   /**
