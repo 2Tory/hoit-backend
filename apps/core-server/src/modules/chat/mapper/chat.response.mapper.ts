@@ -1,11 +1,9 @@
 // ** Dto, Enum, Entity Imports
-import { ChatMemberDto, ChatGroupDto, ChatIndividualDto, ChatInfoResponseDto, ChatMessageDto, ChatRoomMessagesDto} from 'common-nestjs';
-import ChatRoom from "../domain/chat-room.entity";
 import { plainToInstance } from "class-transformer";
-import ChatRoomMember from "../domain/chat-room.member.entity";
-import ChatMessage from '../domain/chat-message.entity';
-import { Equal } from 'typeorm';
+import { ChatGroupDto, ChatIndividualDto, ChatMemberDto, ChatMessageDto, ChatRoomMessagesDto } from 'common-nestjs';
 import ProjectMember from '../../project/domain/project-member.entity';
+import ChatRoom from "../domain/chat-room.entity";
+import ChatRoomMember from "../domain/chat-room.member.entity";
 
 
 interface RawChatMessage {
@@ -36,22 +34,42 @@ export class ChatResponseMapper {
 
   public toChatInfoResponseDto(chat:ChatRoom, notInvitedMembers?: ProjectMember[]): ChatGroupDto {
     const members = chat.chatRoomMembers.map((mem) => {
-      const data = {userId: mem.userId.userId, name: mem.userId.name}
+      const user = mem.userId;
+      const data = {
+        userId: user.userId,
+        name: user.name,
+        profileId: user.profileId.profileId,
+        isDeleted: mem.isDeleted,
+      };
       return plainToInstance(ChatMemberDto, data, {
         excludeExtraneousValues: true,
       });
     });
-    let data: any = { chatRoomId: chat.chatRoomId, chatRoomType: chat.roomType, projectId: chat.projectId.projectId, title:chat.projectId.title, chatMembers: members };
-    if (notInvitedMembers && notInvitedMembers.length > 0) {
+    const response: any = {
+      chatRoomId: chat.chatRoomId,
+      chatRoomType: chat.roomType,
+      projectId: chat.projectId.projectId,
+      title: chat.projectId.title,
+      chatMembers: members,
+    };
+    if (notInvitedMembers?.length) {
       const notInvited = notInvitedMembers.map((mem) => {
-        const data = { userId: mem.userId.userId, name: mem.userId.name };
+        const user = mem.userId;
+        const data = {
+          userId: user.userId,
+          profileId: user.profileId.profileId,
+          name: user.name,
+          isDeleted: mem.isDeleted,
+        };
         return plainToInstance(ChatMemberDto, data, {
           excludeExtraneousValues: true,
         });
       });
-      data.notInvitedChatMembers = notInvited;
+      response.notInvitedChatMembers = notInvited;
     }
-    return plainToInstance(ChatGroupDto, data, {excludeExtraneousValues: true})
+    return plainToInstance(ChatGroupDto, response, {
+      excludeExtraneousValues: true,
+    });
   }
 
   public toChatMessageResponseDto(data: RawChatMessage[]) {

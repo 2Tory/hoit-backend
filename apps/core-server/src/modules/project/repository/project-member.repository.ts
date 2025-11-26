@@ -13,7 +13,7 @@ export default class ProjectMemberRepository extends Repository<ProjectMember> {
   ): Promise<ProjectMember[]> {
     return await this.find({
       where: { isDeleted: false, projectId: Equal(projectId) },
-      relations: ['userId', 'partId'],
+      relations: ['userId', 'userId.profileId', 'partId'],
     });
   }
 

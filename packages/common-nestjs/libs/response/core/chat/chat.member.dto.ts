@@ -18,6 +18,13 @@ export class ChatMemberDto {
   userId: number;
 
   @ApiProperty({
+    example: 1,
+    description: '유저 프로필 Id',
+  })
+  @Expose()
+  profileId: number;
+
+  @ApiProperty({
     example: '홍길동길동',
     description: '유저 이름',
   })

@@ -124,7 +124,13 @@ export default class ChatRoomRepository extends Repository<ChatRoom> {
   public async findOneByChatRoomId(chatRoomId: number): Promise<ChatRoom> {
       return await this.findOne({
         where: { isDeleted: false, chatRoomId },
-        relations: ['projectId', 'chatRoomMembers', 'chatRoomMembers.userId', 'projectId.userId'],
+        relations: [
+          'projectId',
+          'chatRoomMembers',
+          'chatRoomMembers.userId',
+          'chatRoomMembers.userId.profileId',
+          'projectId.userId',
+        ],
         withDeleted: true,
       });
   }
