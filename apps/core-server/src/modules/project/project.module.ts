@@ -27,12 +27,14 @@ import StackModule from '../stack/stack.module';
 import UserModule from '../user/user.module';
 import ProjectStayTime from './domain/project.stay.time.entity';
 import ProjectStayTimeRepository from './repository/project.stay.time.repository';
+import PortfolioModule from '../portfolio/portfolio.module';
 
 @Module({
   imports: [
     forwardRef(() => EngineerModule),
     forwardRef(() => StackModule),
     forwardRef(() => UserModule),
+    forwardRef(() => PortfolioModule),
     TypeOrmModule.forFeature([
       Project,
       Competency,
