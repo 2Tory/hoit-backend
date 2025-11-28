@@ -143,7 +143,10 @@ export default class PortfolioService {
           continue;
         }
 
-        const isUpdate = !!position.portfolioPositionId;
+        // portfolioPositionId가 있고 이미 존재하는 데이터면 수정, 아니면 추가
+        const isUpdate =
+          position.portfolioPositionId != null &&
+          position.portfolioPositionId > 0;
 
         if (isUpdate) {
           // 기존 포지션 수정

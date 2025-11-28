@@ -18,7 +18,7 @@ export class RequestPortfolioPositionUpdateDto {
   })
   @IsOptional()
   @IsNumber()
-  portfolioPositionId: number;
+  portfolioPositionId?: number;
 
   @ApiProperty({
     example: '기획',
