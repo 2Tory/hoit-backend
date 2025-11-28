@@ -143,17 +143,13 @@ export default class PortfolioService {
           continue;
         }
 
-        const info = this.mapper.toEntityFromUpdatePortfolioPosition(
-          portfolio,
-          position,
-        );
-        const isUpdate = !!info.portfolioPositionId;
+        const isUpdate = !!position.portfolioPositionId;
 
         if (isUpdate) {
           // 기존 포지션 수정
           const current = await this.portfolioPositionRepository.findOne({
             where: {
-              portfolioPositionId: info.portfolioPositionId,
+              portfolioPositionId: position.portfolioPositionId,
               deletedDate: null,
             },
           });
@@ -175,12 +171,18 @@ export default class PortfolioService {
 
           if (
             duplicate &&
-            duplicate.portfolioPositionId !== info.portfolioPositionId
+            duplicate.portfolioPositionId !== position.portfolioPositionId
           ) {
             throw new BadRequestException(
               `이미 '${position.position}' 포지션이 존재합니다.`,
             );
           }
+
+          const info = this.mapper.toEntityFromUpdatePortfolioPosition(
+            portfolio,
+            position,
+          );
+          await this.portfolioPositionRepository.save(info);
         } else {
           // 새로운 포지션 추가
           // 같은 이름의 포지션이 이미 있는지 확인
@@ -197,9 +199,13 @@ export default class PortfolioService {
               `이미 '${position.position}' 포지션이 존재합니다.`,
             );
           }
-        }
 
-        await this.portfolioPositionRepository.save(info);
+          const info = this.mapper.toEntityFromSavePortfolioPosition(
+            portfolio,
+            position.position,
+          );
+          await this.portfolioPositionRepository.save(info);
+        }
       }
 
       // 스택 수정 및 추가
