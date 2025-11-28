@@ -68,12 +68,14 @@ export class PortfolioBasicDto {
     example: '포트폴리오 배포 중 - https://www.naver.com',
     description: '포트폴리오 배포현황',
     maxLength: 100,
+    required: false,
   })
+  @IsOptional()
   @Length(1, 100, {
     message: '배포현황은 100자 이내로 작성 부탁드립니다.',
   })
   @IsString()
-  deployment: string;
+  deployment?: string;
 
   @ApiProperty({
     example: '포트폴리오 성과',

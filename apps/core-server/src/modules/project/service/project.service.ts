@@ -1869,10 +1869,6 @@ export default class ProjectService {
         stack: ps.stackId.stack,
       }));
 
-    // 스택이 없으면 기본 스택 제공 (DTO 검증을 통과하기 위해 최소 1개 필요)
-    const finalStacks =
-      stacks.length > 0 ? stacks : [{ stack: '스택', stackId: undefined }];
-
     // 멤버 수 계산
     const memberCount = project.projectMembers.filter(
       (m) => !m.isDeleted,
@@ -1887,7 +1883,7 @@ export default class ProjectService {
       deployment: '프로젝트 완료',
       performance: '',
       positions: ['엔지니어'], // 멤버별로 덮어씌워짐
-      stacks: finalStacks,
+      stacks: stacks.length > 0 ? stacks : undefined, // 스택이 없으면 undefined
       urls: [],
       portfolioImages: [],
     };

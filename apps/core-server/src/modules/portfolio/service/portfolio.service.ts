@@ -68,7 +68,7 @@ export default class PortfolioService {
       const portfolio = await this.portfolioRepository.save(port);
 
       // 포지션 저장
-      for (const position of dto.positions) {
+      for (const position of dto.positions ?? []) {
         const info = this.mapper.toEntityFromSavePortfolioPosition(
           portfolio,
           position,
@@ -77,7 +77,7 @@ export default class PortfolioService {
       }
 
       // 스택 저장
-      for (const stack of dto.stacks) {
+      for (const stack of dto.stacks ?? []) {
         const info = await this.stackService.findOrSaveStack(stack);
         const stackInfo = this.mapper.toEntityFromSavePortfolioStack(
           portfolio,
@@ -134,7 +134,7 @@ export default class PortfolioService {
       const portfolio = await this.portfolioRepository.save(port);
 
       // 포지션 수정 및 추가
-      for (const position of dto.positions) {
+      for (const position of dto.positions ?? []) {
         // 삭제 처리
         if (position.isDeleted && position.portfolioPositionId) {
           await this.portfolioPositionRepository.softDeleteWithUpdate(
@@ -203,7 +203,7 @@ export default class PortfolioService {
       }
 
       // 스택 수정 및 추가
-      for (const stack of dto.stacks) {
+      for (const stack of dto.stacks ?? []) {
         // 삭제 처리
         if (stack.isDeleted) {
           if (stack.stackId) {

@@ -42,24 +42,24 @@ export class RequestPortfolioUpdateDto extends PortfolioBasicDto {
   @ApiProperty({
     description: '포트폴리오 포지션 리스트',
     type: [RequestPortfolioPositionUpdateDto],
+    required: false,
   })
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => RequestPortfolioPositionUpdateDto)
-  @ArrayMinSize(1, {
-    message: '포트폴리오 포지션은 최소 1개 이상이어야 합니다.',
-  })
-  positions: RequestPortfolioPositionUpdateDto[];
+  positions?: RequestPortfolioPositionUpdateDto[];
 
   @ApiProperty({
     description: '포트폴리오 스택 리스트',
     type: [RequestPortfolioStackUpdateDto],
+    required: false,
   })
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => RequestPortfolioStackUpdateDto)
-  @ArrayMinSize(1, { message: '포트폴리오 스택은 최소 1개 이상이어야 합니다.' })
-  stacks: RequestPortfolioStackUpdateDto[];
+  stacks?: RequestPortfolioStackUpdateDto[];
 
   @ApiProperty({
     description: '포트폴리오 이미지 url 리스트',
