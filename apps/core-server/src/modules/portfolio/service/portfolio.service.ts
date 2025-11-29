@@ -357,25 +357,20 @@ export default class PortfolioService {
           continue;
         }
 
-        const isUpdate =
-          image.portfolioImageId != null && image.portfolioImageId > 0;
+        // portfolioImageId가 있으면 현재 포트폴리오에 속한 이미지인지 확인
+        const current =
+          image.portfolioImageId != null && image.portfolioImageId > 0
+            ? await this.portfolioImageRepository.findOne({
+                where: {
+                  portfolioImageId: image.portfolioImageId,
+                  portfolioId: Equal(portfolio.portfolioId),
+                  deletedDate: null,
+                },
+              })
+            : null;
 
-        if (isUpdate) {
+        if (current) {
           // 기존 이미지 수정
-          const current = await this.portfolioImageRepository.findOne({
-            where: {
-              portfolioImageId: image.portfolioImageId,
-              portfolioId: Equal(portfolio.portfolioId),
-              deletedDate: null,
-            },
-          });
-
-          if (!current) {
-            throw new NotFoundException(
-              '해당 이미지 정보는 존재하지 않습니다.',
-            );
-          }
-
           const info = this.mapper.toEntityFromUpdatePortfolioImage(
             portfolio,
             image,
@@ -431,22 +426,20 @@ export default class PortfolioService {
           continue;
         }
 
-        const isUpdate = url.portfolioUrlId != null && url.portfolioUrlId > 0;
+        // portfolioUrlId가 있으면 현재 포트폴리오에 속한 URL인지 확인
+        const current =
+          url.portfolioUrlId != null && url.portfolioUrlId > 0
+            ? await this.portfolioUrlRepository.findOne({
+                where: {
+                  portfolioUrlId: url.portfolioUrlId,
+                  portfolioId: Equal(portfolio.portfolioId),
+                  deletedDate: null,
+                },
+              })
+            : null;
 
-        if (isUpdate) {
+        if (current) {
           // 기존 URL 수정
-          const current = await this.portfolioUrlRepository.findOne({
-            where: {
-              portfolioUrlId: url.portfolioUrlId,
-              portfolioId: Equal(portfolio.portfolioId),
-              deletedDate: null,
-            },
-          });
-
-          if (!current) {
-            throw new NotFoundException('해당 URL 정보는 존재하지 않습니다.');
-          }
-
           const info = this.mapper.toEntityFromUpdatePortfolioUrl(
             portfolio,
             url,
