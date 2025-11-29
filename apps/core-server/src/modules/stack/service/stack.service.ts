@@ -75,6 +75,16 @@ export default class StackService {
           where: { stackId, deletedDate: null },
         });
         if (!found) {
+          // stackId가 존재하지 않으면 stack 이름으로 처리
+          if (stack) {
+            const existing = await this.stackRepository.findOne({
+              where: { stack: stack.toLowerCase(), deletedDate: null },
+            });
+            if (existing) {
+              return existing;
+            }
+            return await this.save(stack.toLowerCase());
+          }
           throw new NotFoundException('해당 스택 ID는 존재하지 않습니다.');
         }
         return found;
