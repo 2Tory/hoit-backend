@@ -543,6 +543,18 @@ export default class DashboardService {
       const todayString = dayjs().tz('Asia/Seoul').format('YYYY-MM-DD');
 
       for (const project of projects) {
+        // 해당 날짜의 TaskChart 데이터 삭제
+        await this.taskChartRepository.delete({
+          projectUid: project.projectUid,
+          date: today,
+        });
+
+        // 해당 날짜의 DelayHeatmap 데이터 삭제
+        await this.delayHeatmapRepository.delete({
+          projectUid: project.projectUid,
+          date: today,
+        });
+
         const inProgressContents = await this.contentRepository.find({
           where: {
             projectUid: project.projectUid,
@@ -558,6 +570,8 @@ export default class DashboardService {
           (content) => content.ticket?.part,
         );
 
+        // TaskChart 데이터 생성
+        const taskChartData = [];
         for (const part in inProgressContentsByPart) {
           // part가 null이거나 undefined인 경우 스킵
           if (!part || part === 'undefined' || part === 'null') {
@@ -567,12 +581,17 @@ export default class DashboardService {
           const partCount = inProgressContentsByPart[part].length;
           const partName = part;
 
-          await this.taskChartRepository.save({
+          taskChartData.push({
             projectUid: project.projectUid,
             date: today,
             part: partName,
             inProgressCount: partCount,
           });
+        }
+
+        // 일괄 저장
+        if (taskChartData.length > 0) {
+          await this.taskChartRepository.save(taskChartData);
         }
 
         const delayTaskList = await this.contentRepository.find({
@@ -586,6 +605,8 @@ export default class DashboardService {
           relations: ['ticket'],
         });
 
+        // DelayHeatmap 데이터 생성
+        const delayHeatmapData = [];
         for (const task of delayTaskList) {
           // endDate가 null인 경우 스킵
           if (!task.endDate) {
@@ -603,7 +624,7 @@ export default class DashboardService {
           const delayDays = dayjs(todayString).diff(dayjs(task.endDate), 'day');
           const delayReason = task.delayReason;
 
-          await this.delayHeatmapRepository.save({
+          delayHeatmapData.push({
             projectUid: project.projectUid,
             date: today,
             part: part,
@@ -613,6 +634,11 @@ export default class DashboardService {
             delayDay: delayDays,
             delayReason: delayReason ?? null,
           });
+        }
+
+        // 일괄 저장
+        if (delayHeatmapData.length > 0) {
+          await this.delayHeatmapRepository.save(delayHeatmapData);
         }
       }
 
