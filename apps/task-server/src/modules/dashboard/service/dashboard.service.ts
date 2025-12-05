@@ -555,15 +555,22 @@ export default class DashboardService {
           date: today,
         });
 
-        const inProgressContents = await this.contentRepository.find({
-          where: {
+        const inProgressContents = await this.contentRepository
+          .createQueryBuilder('content')
+          .leftJoinAndSelect(
+            'content.ticket',
+            'ticket',
+            'ticket.isDeleted = false',
+          )
+          .where('content.projectUid = :projectUid', {
             projectUid: project.projectUid,
+          })
+          .andWhere('content.status = :status', {
             status: ContentStatusEnum.IN_PROGRESS,
-            ticket: Not(IsNull()),
-            isDeleted: false,
-          },
-          relations: ['ticket'],
-        });
+          })
+          .andWhere('content.ticket IS NOT NULL')
+          .andWhere('content.isDeleted = false')
+          .getMany();
 
         const inProgressContentsByPart = _.groupBy(
           inProgressContents,
@@ -594,16 +601,23 @@ export default class DashboardService {
           await this.taskChartRepository.save(taskChartData);
         }
 
-        const delayTaskList = await this.contentRepository.find({
-          where: {
+        const delayTaskList = await this.contentRepository
+          .createQueryBuilder('content')
+          .leftJoinAndSelect(
+            'content.ticket',
+            'ticket',
+            'ticket.isDeleted = false',
+          )
+          .where('content.projectUid = :projectUid', {
             projectUid: project.projectUid,
+          })
+          .andWhere('content.status = :status', {
             status: ContentStatusEnum.IN_PROGRESS,
-            ticket: Not(IsNull()),
-            endDate: LessThan(today),
-            isDeleted: false,
-          },
-          relations: ['ticket'],
-        });
+          })
+          .andWhere('content.ticket IS NOT NULL')
+          .andWhere('content.endDate < :today', { today })
+          .andWhere('content.isDeleted = false')
+          .getMany();
 
         // DelayHeatmap 데이터 생성
         const delayHeatmapData = [];

@@ -363,15 +363,21 @@ export default class ContentService {
       .toPromise();
 
     try {
-      const content = await this.contentRepository.findOne({
-        where: {
+      const content = await this.contentRepository
+        .createQueryBuilder('content')
+        .leftJoinAndSelect(
+          'content.ticket',
+          'ticket',
+          'ticket.isDeleted = false',
+        )
+        .leftJoinAndSelect('ticket.wbs', 'wbs', 'wbs.isDeleted = false')
+        .where('content.projectUid = :projectUid', {
           projectUid: dto?.projectUid,
-          ticket: {
-            ticketId: dto?.ticketId,
-          },
-        },
-        relations: ['ticket', 'ticket.wbs'], // wbs 관계 추가
-      });
+        })
+        .andWhere('ticket.ticketId = :ticketId', {
+          ticketId: dto?.ticketId,
+        })
+        .getOne();
 
       if (!content) {
         throw new NotFoundException('업무를 찾을 수 없습니다.');
@@ -424,16 +430,22 @@ export default class ContentService {
       });
 
       const issueList: IssueListDto[] = [];
-      const issues = await this.issueRepository.find({
-        where: {
+      const issues = await this.issueRepository
+        .createQueryBuilder('issue')
+        .leftJoinAndSelect(
+          'issue.content',
+          'content',
+          'content.isDeleted = false',
+        )
+        .leftJoinAndSelect('issue.ticket', 'ticket', 'ticket.isDeleted = false')
+        .where('issue.projectUid = :projectUid', {
           projectUid: dto?.projectUid,
-          ticket: {
-            ticketId: content.ticket.ticketId,
-          },
-          isDeleted: false,
-        },
-        relations: ['content'],
-      });
+        })
+        .andWhere('ticket.ticketId = :ticketId', {
+          ticketId: content.ticket.ticketId,
+        })
+        .andWhere('issue.isDeleted = false')
+        .getMany();
 
       const taskHistory: TaskHistoryDto[] = [];
       for (const history of historys) {
@@ -549,14 +561,21 @@ export default class ContentService {
       authority?.level === AuthorityLevelEnum.OWN_ALLOW || false;
 
     try {
-      const ticket = await this.ticketRepository.findOne({
-        where: {
+      const ticket = await this.ticketRepository
+        .createQueryBuilder('ticket')
+        .leftJoinAndSelect(
+          'ticket.content',
+          'content',
+          'content.isDeleted = false',
+        )
+        .where('ticket.projectUid = :projectUid', {
           projectUid: dto?.projectUid,
+        })
+        .andWhere('ticket.ticketId = :ticketId', {
           ticketId: +dto?.ticketId,
-          isDeleted: false,
-        },
-        relations: ['content'],
-      });
+        })
+        .andWhere('ticket.isDeleted = false')
+        .getOne();
 
       if (!ticket) {
         throw new NotFoundException('티켓을 찾을 수 없습니다.');
@@ -1054,13 +1073,16 @@ export default class ContentService {
       .toPromise();
 
     try {
-      const issue = await this.issueRepository.findOne({
-        where: {
+      const issue = await this.issueRepository
+        .createQueryBuilder('issue')
+        .leftJoinAndSelect('issue.ticket', 'ticket', 'ticket.isDeleted = false')
+        .where('issue.projectUid = :projectUid', {
           projectUid: dto?.projectUid,
+        })
+        .andWhere('issue.issueId = :issueId', {
           issueId: dto?.issueId,
-        },
-        relations: ['ticket'],
-      });
+        })
+        .getOne();
 
       if (!issue) {
         throw new NotFoundException('이슈를 찾을 수 없습니다.');
@@ -1522,24 +1544,29 @@ export default class ContentService {
         },
       });
 
-      const issues = await this.issueRepository.find({
-        where: {
+      const issues = await this.issueRepository
+        .createQueryBuilder('issue')
+        .leftJoinAndSelect('issue.ticket', 'ticket', 'ticket.isDeleted = false')
+        .where('issue.projectUid = :projectUid', {
           projectUid: dto?.projectUid,
-          isDeleted: false,
-        },
-        relations: ['ticket'],
-        order: {
-          createdDate: 'DESC',
-        },
-      });
+        })
+        .andWhere('issue.isDeleted = false')
+        .orderBy('issue.createdDate', 'DESC')
+        .getMany();
 
-      const contents = await this.contentRepository.find({
-        where: {
+      const contents = await this.contentRepository
+        .createQueryBuilder('content')
+        .leftJoinAndSelect('content.issue', 'issue')
+        .leftJoinAndSelect(
+          'content.ticket',
+          'ticket',
+          'ticket.isDeleted = false',
+        )
+        .where('content.projectUid = :projectUid', {
           projectUid: dto?.projectUid,
-          isDeleted: false,
-        },
-        relations: ['issue', 'ticket'],
-      });
+        })
+        .andWhere('content.isDeleted = false')
+        .getMany();
 
       const taskList = tasks.map((task) => {
         const content = contents.find(
@@ -1683,27 +1710,37 @@ export default class ContentService {
     try {
       let content;
       if (dto?.taskId) {
-        content = await this.contentRepository.findOne({
-          where: {
-            ticket: {
-              ticketId: dto?.taskId,
-            },
+        content = await this.contentRepository
+          .createQueryBuilder('content')
+          .leftJoinAndSelect(
+            'content.ticket',
+            'ticket',
+            'ticket.isDeleted = false',
+          )
+          .where('content.projectUid = :projectUid', {
             projectUid: dto?.projectUid,
-            isDeleted: false,
-          },
-          relations: ['ticket'],
-        });
+          })
+          .andWhere('ticket.ticketId = :taskId', {
+            taskId: dto?.taskId,
+          })
+          .andWhere('content.isDeleted = false')
+          .getOne();
       } else if (dto?.issueId) {
-        content = await this.contentRepository.findOne({
-          where: {
-            issue: {
-              issueId: dto?.issueId,
-            },
+        content = await this.contentRepository
+          .createQueryBuilder('content')
+          .leftJoinAndSelect(
+            'content.issue',
+            'issue',
+            'issue.isDeleted = false',
+          )
+          .where('content.projectUid = :projectUid', {
             projectUid: dto?.projectUid,
-            isDeleted: false,
-          },
-          relations: ['issue'],
-        });
+          })
+          .andWhere('issue.issueId = :issueId', {
+            issueId: dto?.issueId,
+          })
+          .andWhere('content.isDeleted = false')
+          .getOne();
       }
 
       if (!content) {
@@ -1847,15 +1884,11 @@ export default class ContentService {
    * @returns 데이터 배열
    */
   public async getContentsForStatistics(projectUid: string): Promise<any[]> {
-    return await this.contentRepository.find({
-      where: {
-        projectUid,
-        isDeleted: false,
-        ticket: {
-          isDeleted: false,
-        },
-      },
-      relations: ['ticket'],
-    });
+    return await this.contentRepository
+      .createQueryBuilder('content')
+      .leftJoinAndSelect('content.ticket', 'ticket', 'ticket.isDeleted = false')
+      .where('content.projectUid = :projectUid', { projectUid })
+      .andWhere('content.isDeleted = false')
+      .getMany();
   }
 }

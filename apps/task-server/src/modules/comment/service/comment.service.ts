@@ -245,15 +245,18 @@ export default class CommentService {
         }
       }
 
-      const commentList = await this.commentRepository.find({
-        where: {
-          content: { contentId: content?.contentId },
-        },
-        relations: ['mentions'],
-        order: {
-          createdDate: 'DESC',
-        },
-      });
+      const commentList = await this.commentRepository
+        .createQueryBuilder('comment')
+        .leftJoinAndSelect(
+          'comment.mentions',
+          'mentions',
+          'mentions.isDeleted = false',
+        )
+        .where('comment.content.contentId = :contentId', {
+          contentId: content?.contentId,
+        })
+        .orderBy('comment.createdDate', 'DESC')
+        .getMany();
 
       return {
         projectUid: dto?.projectUid,
