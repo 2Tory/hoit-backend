@@ -1554,11 +1554,7 @@ export default class ContentService {
 
       const issues = await this.issueRepository
         .createQueryBuilder('issue')
-        .innerJoinAndSelect(
-          'issue.ticket',
-          'ticket',
-          'ticket.isDeleted = false',
-        )
+        .leftJoinAndSelect('issue.ticket', 'ticket', 'ticket.isDeleted = false')
         .where('issue.projectUid = :projectUid', {
           projectUid: dto?.projectUid,
         })
@@ -1568,8 +1564,8 @@ export default class ContentService {
 
       const contents = await this.contentRepository
         .createQueryBuilder('content')
-        .innerJoinAndSelect('content.issue', 'issue')
-        .innerJoinAndSelect(
+        .leftJoinAndSelect('content.issue', 'issue', 'issue.isDeleted = false')
+        .leftJoinAndSelect(
           'content.ticket',
           'ticket',
           'ticket.isDeleted = false',
@@ -1578,6 +1574,7 @@ export default class ContentService {
           projectUid: dto?.projectUid,
         })
         .andWhere('content.isDeleted = false')
+        .andWhere('(issue.issueId IS NOT NULL OR ticket.ticketId IS NOT NULL)')
         .getMany();
 
       const taskList = tasks.map((task) => {
