@@ -557,7 +557,7 @@ export default class DashboardService {
 
         const inProgressContents = await this.contentRepository
           .createQueryBuilder('content')
-          .leftJoinAndSelect(
+          .innerJoinAndSelect(
             'content.ticket',
             'ticket',
             'ticket.isDeleted = false',
@@ -603,7 +603,7 @@ export default class DashboardService {
 
         const delayTaskList = await this.contentRepository
           .createQueryBuilder('content')
-          .leftJoinAndSelect(
+          .innerJoinAndSelect(
             'content.ticket',
             'ticket',
             'ticket.isDeleted = false',

@@ -365,12 +365,12 @@ export default class ContentService {
     try {
       const content = await this.contentRepository
         .createQueryBuilder('content')
-        .leftJoinAndSelect(
+        .innerJoinAndSelect(
           'content.ticket',
           'ticket',
           'ticket.isDeleted = false',
         )
-        .leftJoinAndSelect('ticket.wbs', 'wbs', 'wbs.isDeleted = false')
+        .innerJoinAndSelect('ticket.wbs', 'wbs', 'wbs.isDeleted = false')
         .where('content.projectUid = :projectUid', {
           projectUid: dto?.projectUid,
         })
@@ -432,12 +432,16 @@ export default class ContentService {
       const issueList: IssueListDto[] = [];
       const issues = await this.issueRepository
         .createQueryBuilder('issue')
-        .leftJoinAndSelect(
+        .innerJoinAndSelect(
           'issue.content',
           'content',
           'content.isDeleted = false',
         )
-        .leftJoinAndSelect('issue.ticket', 'ticket', 'ticket.isDeleted = false')
+        .innerJoinAndSelect(
+          'issue.ticket',
+          'ticket',
+          'ticket.isDeleted = false',
+        )
         .where('issue.projectUid = :projectUid', {
           projectUid: dto?.projectUid,
         })
@@ -563,7 +567,7 @@ export default class ContentService {
     try {
       const ticket = await this.ticketRepository
         .createQueryBuilder('ticket')
-        .leftJoinAndSelect(
+        .innerJoinAndSelect(
           'ticket.content',
           'content',
           'content.isDeleted = false',
@@ -1075,7 +1079,11 @@ export default class ContentService {
     try {
       const issue = await this.issueRepository
         .createQueryBuilder('issue')
-        .leftJoinAndSelect('issue.ticket', 'ticket', 'ticket.isDeleted = false')
+        .innerJoinAndSelect(
+          'issue.ticket',
+          'ticket',
+          'ticket.isDeleted = false',
+        )
         .where('issue.projectUid = :projectUid', {
           projectUid: dto?.projectUid,
         })
@@ -1546,7 +1554,11 @@ export default class ContentService {
 
       const issues = await this.issueRepository
         .createQueryBuilder('issue')
-        .leftJoinAndSelect('issue.ticket', 'ticket', 'ticket.isDeleted = false')
+        .innerJoinAndSelect(
+          'issue.ticket',
+          'ticket',
+          'ticket.isDeleted = false',
+        )
         .where('issue.projectUid = :projectUid', {
           projectUid: dto?.projectUid,
         })
@@ -1556,8 +1568,8 @@ export default class ContentService {
 
       const contents = await this.contentRepository
         .createQueryBuilder('content')
-        .leftJoinAndSelect('content.issue', 'issue')
-        .leftJoinAndSelect(
+        .innerJoinAndSelect('content.issue', 'issue')
+        .innerJoinAndSelect(
           'content.ticket',
           'ticket',
           'ticket.isDeleted = false',
@@ -1712,7 +1724,7 @@ export default class ContentService {
       if (dto?.taskId) {
         content = await this.contentRepository
           .createQueryBuilder('content')
-          .leftJoinAndSelect(
+          .innerJoinAndSelect(
             'content.ticket',
             'ticket',
             'ticket.isDeleted = false',
@@ -1728,7 +1740,7 @@ export default class ContentService {
       } else if (dto?.issueId) {
         content = await this.contentRepository
           .createQueryBuilder('content')
-          .leftJoinAndSelect(
+          .innerJoinAndSelect(
             'content.issue',
             'issue',
             'issue.isDeleted = false',
@@ -1886,7 +1898,11 @@ export default class ContentService {
   public async getContentsForStatistics(projectUid: string): Promise<any[]> {
     return await this.contentRepository
       .createQueryBuilder('content')
-      .leftJoinAndSelect('content.ticket', 'ticket', 'ticket.isDeleted = false')
+      .innerJoinAndSelect(
+        'content.ticket',
+        'ticket',
+        'ticket.isDeleted = false',
+      )
       .where('content.projectUid = :projectUid', { projectUid })
       .andWhere('content.isDeleted = false')
       .getMany();

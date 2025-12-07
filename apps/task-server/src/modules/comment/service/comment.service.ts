@@ -247,7 +247,7 @@ export default class CommentService {
 
       const commentList = await this.commentRepository
         .createQueryBuilder('comment')
-        .leftJoinAndSelect(
+        .innerJoinAndSelect(
           'comment.mentions',
           'mentions',
           'mentions.isDeleted = false',
