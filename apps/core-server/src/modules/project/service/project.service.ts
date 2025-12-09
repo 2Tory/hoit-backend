@@ -1646,7 +1646,6 @@ export default class ProjectService {
     const project = await this.projectRepository.findOne({
       where: {
         projectId,
-        userId: user.userId as any,
         isDeleted: false,
       },
       relations: [
@@ -1660,6 +1659,18 @@ export default class ProjectService {
     });
 
     if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
+
+    const member = await this.projectMemberRepository.findOne({
+      where: {
+        projectId,
+        userId: user.userId as any,
+        isDeleted: false,
+      }
+    });
+
+    if (member.role === ProjectMemberRole.MEMBER) {
+      throw new ForbiddenException('프로젝트 설정을 확인할 권한이 없습니다.');
+    }
 
     return project;
   }
@@ -1674,7 +1685,6 @@ export default class ProjectService {
     const project = await this.projectRepository.findOne({
       where: {
         projectId,
-        userId: user.userId as any,
         isDeleted: false,
       },
       relations: [
@@ -1688,6 +1698,18 @@ export default class ProjectService {
     });
 
     if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
+
+    const member = await this.projectMemberRepository.findOne({
+      where: {
+        projectId,
+        userId: user.userId as any,
+        isDeleted: false,
+      }
+    });
+
+    if (member.role === ProjectMemberRole.MEMBER) {
+      throw new ForbiddenException('프로젝트 설정을 확인할 권한이 없습니다.');
+    }
 
     const parts = await this.projectPartRepository.find({
       where: { projectId: Equal(projectId), isDeleted: false },
@@ -1730,6 +1752,18 @@ export default class ProjectService {
     });
 
     if (!project) throw new NotFoundException('프로젝트가 존재하지 않습니다.');
+
+    const member = await this.projectMemberRepository.findOne({
+      where: {
+        projectId,
+        userId: user.userId as any,
+        isDeleted: false,
+      }
+    });
+
+    if (member.role === ProjectMemberRole.MEMBER) {
+      throw new ForbiddenException('프로젝트 설정을 수정할 권한이 없습니다.');
+    }
 
     if (project.status === ProjectStatus.TEMP)
       throw new ForbiddenException(
