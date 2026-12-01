@@ -3,10 +3,10 @@ services:
   mysql-db:
     image: mysql:latest
     environment:
-      MYSQL_ROOT_PASSWORD: qwer1595@!
+      MYSQL_ROOT_PASSWORD: 
       MYSQL_DATABASE: core
       MYSQL_USER: admin
-      MYSQL_PASSWORD: qwer1595@!
+      MYSQL_PASSWORD: 
     ports:
       - 3306:3306
   redis:
