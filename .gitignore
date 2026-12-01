@@ -4,11 +4,11 @@ node_modules
 
 *.log
 
-# .env
-# .env.local
-# .env.development.local
-# .env.test.local
-# .env.production.local
+
+
+
+
+
 
 # Testing
 coverage
@@ -42,3 +42,10 @@ db
 firebase-config.json
 
 elastic/data
+
+# Local environment files and private keys
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.key
