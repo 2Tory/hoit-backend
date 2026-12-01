@@ -4,11 +4,11 @@ node_modules
 
 *.log
 
-# .env
-# .env.local
-# .env.development.local
-# .env.test.local
-# .env.production.local
+
+
+
+
+
 
 # Testing
 coverage
@@ -40,3 +40,10 @@ ormlogs.log
 db
 
 firebase-config.json
+
+# Local environment files and private keys
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.key
