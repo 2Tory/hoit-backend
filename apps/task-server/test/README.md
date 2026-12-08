@@ -10,11 +10,11 @@ corepack pnpm --filter hoit-task-server exec jest --config test/jest.dashboard-r
 bash apps/task-server/test/run-dashboard-mysql.sh
 ```
 
-실행마다 별도의 Compose 프로젝트, tmpfs MySQL 데이터 디렉터리, 임의의 루프백 포트, 테스트 전용 DB 및 자격증명을 사용합니다. DataSource는 테스트 전용 설정으로 연결한 뒤 서버 ID, DB 이름, MySQL 버전을 확인하고 빈 스키마에만 테이블을 생성합니다. 실행 스크립트는 종료 시 해당 Compose 프로젝트를 정리합니다. 실제 Nest 서버, Core, Redis, Bull은 구동하지 않습니다.
+실행마다 별도의 Compose 프로젝트, tmpfs MySQL 데이터 디렉터리, 임의의 루프백 포트, 테스트 전용 DB 및 자격증명을 사용합니다. 보조 스키마는 동일한 테스트 컨테이너에서만 생성하며 테스트 사용자에게 해당 스키마 권한을 부여합니다. DataSource는 테스트 전용 설정으로 연결한 뒤 서버 ID, DB 이름, MySQL 버전을 확인하고 빈 스키마에만 테이블을 생성합니다. 종료 시 이 실행의 Compose 프로젝트를 내리고 컨테이너와 네트워크가 제거됐는지 확인합니다. 실제 Nest 서버, Core, Redis, Bull은 구동하지 않습니다.
 
 ## 실행 결과 계약
 
-테스트 전용 `DashboardBatchResult`는 서비스의 현재 `Promise<void>` 시그니처와 독립적입니다. 실제 반환값은 `unknown`으로 받아 런타임에서 단언합니다. 구현 단계에서는 실제 DTO를 추가하고, 배치가 DataSource를 주입받도록 변경할 때 테스트 팩토리도 동일한 의존성을 전달해야 합니다.
+서비스는 공유 패키지의 `DashboardBatchResult`를 반환합니다. 기준선 테스트는 독립적인 기대값을 사용하고 실제 반환값의 구조를 런타임에서 검증합니다.
 
 | 상태 | 의미 |
 |---|---|
@@ -23,7 +23,7 @@ bash apps/task-server/test/run-dashboard-mysql.sh
 | `FAILED` | 전부 실패하거나 배치 자체 오류 |
 | `SKIPPED` | 다른 실행이 락을 보유 |
 
-`date`는 서울 기준 집계 날짜 문자열입니다. `totalProjects`, `successfulProjects`, `failedProjects`, `failedProjectUids`를 함께 반환합니다. 대상 목록을 얻기 전에 건너뛰거나 실패하면 집계 수는 0, 실패 프로젝트 목록은 빈 배열입니다. 수동 HTTP 요청은 Task 결과를 공통 응답의 `data`에 담습니다. DB 오류 메시지, 원본 SQL과 스택은 응답 데이터에 포함하지 않습니다.
+`date`는 서울 기준 집계 날짜 문자열입니다. `totalProjects`는 `successfulProjects`, `failedProjects`, `commitUnknownCount`, `unprocessedProjects`의 합입니다. 선택적 건수 필드가 생략되면 0으로 해석합니다. `failedProjectUids`에는 확인된 실패를, `commitUnknownProjectUids`에는 커밋 결과를 확인할 수 없는 프로젝트를 담습니다. 대상 목록을 얻기 전에 건너뛰거나 실패하면 집계 수는 0, 실패 프로젝트 목록은 빈 배열입니다. 구조화된 Task 결과는 HTTP 200 응답의 `data`에 담습니다. 레거시 Task의 빈 응답은 기존 메시지와 HTTP 200으로 반환하고, 형식이 잘못된 값은 HTTP 502로 처리합니다. DB 오류 메시지, 원본 SQL과 스택은 응답 데이터에 포함하지 않습니다.
 
 T03의 MySQL 트리거는 지정된 fixture 제목의 INSERT만 거부합니다. T04는 두 세션의 첫 차트 INSERT 직전에 Promise Gate를 걸고 장벽과 종료를 관찰합니다. T09는 첫 실행의 풀 크기를 1로 제한하여 배치 종료 전후 `CONNECTION_ID()`가 동일한지 확인합니다. 그 연결을 유지한 채 다른 세션에서 다음 배치를 실행합니다. 외부 어댑터 형식과 실행 상태는 테스트의 단언을 변경하지 않고 구현으로 충족해야 합니다.
 
@@ -59,6 +59,20 @@ T03의 MySQL 트리거는 지정된 fixture 제목의 INSERT만 거부합니다.
 
 ## 세션과 실행 결과
 
-`DashboardService`는 MySQL 서버 하나에서 `hoit.task.dashboard-batch`를 사용합니다. 락을 얻은 QueryRunner에서 프로젝트마다 `REPEATABLE READ` 트랜잭션을 열고 두 원본 조회에 동일한 InnoDB 읽기 스냅샷을 사용합니다. 확인된 커밋은 성공 건수에 포함합니다. 프로젝트 실행이 실패하거나 커밋 결과를 확인할 수 없을 때는 실패 목록에 포함하며, 중단으로 시작하지 못한 프로젝트는 `unprocessedProjects`로 별도 집계합니다. `batchError`는 프로젝트 목록 조회·트랜잭션·락 획득/해제·연결 반환 중 최초 배치 오류 단계를 표시합니다. HTTP 수동 실행은 공통 응답의 `data`와 상태별 메시지를 반환합니다.
+`DashboardService`는 락을 사용할 QueryRunner에서 현재 스키마와 MySQL 식별자 대소문자 설정을 읽습니다. 같은 스키마를 쓰는 인스턴스는 스키마의 SHA-256 해시로 만든 64자 락 이름을 공유합니다. 락을 얻은 QueryRunner에서 프로젝트마다 `REPEATABLE READ` 트랜잭션을 열고 두 원본 조회에 동일한 InnoDB 읽기 스냅샷을 사용합니다. `commitTransaction()`이 reject하면 `PROJECT_COMMIT_UNKNOWN`으로 배치를 중단하고 세션을 폐기합니다. 이미 확인된 프로젝트의 커밋은 유효하고, 아직 시작하지 않은 프로젝트는 `unprocessedProjects`로 보고합니다. `batchError`는 최초 배치 오류 단계를 표시합니다.
 
 TypeORM 0.3.25의 MySQL QueryRunner는 `connect()`에서 드라이버 연결 객체를 반환하고, `release()`는 풀에 돌려줍니다. TypeORM에는 일반 QueryRunner용 강제 폐기 API가 없어, 락이나 트랜잭션 상태가 불확실하면 mysql2 3.14.2의 `PoolConnection.destroy()`를 사용합니다. TypeORM의 비공개 커넥션 필드에 접근하지 않으며, MySQL QueryRunner가 mysql2 연결을 반환한다는 동작에 의존합니다. 드라이버 교체·업그레이드 시 물리 세션 폐기 테스트를 재검증해야 합니다.
+
+### 혼합 버전 배포
+
+`1b236fc`의 Task 배치는 락을 사용하지 않았고 `30be22a`는 모든 스키마에 하나의 고정 키를 사용합니다. 개선 버전의 스키마별 키는 GREEN 버전의 고정 키와도 다릅니다. 두 버전의 Task 배치가 겹치면 동일 스키마에서 동시 실행될 수 있습니다. 배포와 롤백 시 동일 스키마를 쓰는 구버전의 Cron 및 수동 배치를 중지하고 진행 중인 실행이 끝난 뒤 새 버전에서 실행을 재개해야 합니다. Gateway 호환 처리는 레거시 응답을 읽는 경로에 적용됩니다.
+
+### 리뷰 대응 및 추가 검증
+
+- 커밋 확인 실패를 별도 집계하고, 락 키를 스키마 단위로 분리했습니다. Gateway는 레거시 빈 응답과 잘못된 응답을 구분합니다. Cron 콜백은 예상 밖의 reject를 직접 처리하고, 신규 배치 로그는 오류 코드와 처리 건수로 제한합니다.
+- T03은 애플리케이션 로그의 트리거 메시지에 의존하던 단언을 TypeORM이 받은 MySQL 오류의 대상 INSERT, `ER_SIGNAL_EXCEPTION`, SQLSTATE `45000`, 테스트 트리거 메시지 검증으로 교체했습니다. 두 테이블의 기존 행과 PK를 비교하는 단언은 유지했습니다. 락 단위 테스트는 신규 스키마 조회를 포함한 전체 SQL 횟수와 기존 락 명령 횟수를 각각 확인합니다.
+- 동일 MySQL 8.4.10 인스턴스에서 동일 스키마의 두 번째 요청은 Core 호출 전에 건너뛰었고, 다른 스키마의 요청은 첫 요청이 락을 보유하는 동안 커밋했습니다. 락 획득과 해제 키가 같고 64바이트 이하임을 확인했습니다.
+- B의 실제 `COMMIT` 성공 직후 호출자에게 오류를 주입했을 때 B의 새 스냅샷이 남았습니다. B의 `COMMIT` 전송 직전에 오류를 주입했을 때 기존 스냅샷이 유지됐습니다. 두 경우 모두 A 성공 1건, B 커밋 불확실 1건, 확인된 실패 0건, C 미처리 1건과 `FAILED / PROJECT_COMMIT_UNKNOWN`을 반환했습니다.
+- 활성 트랜잭션에서 차트가 바뀐 사실을 같은 세션으로 확인한 뒤 롤백 호출을 실패시켰습니다. 기존 차트와 히트맵, 후속 프로젝트의 기존 행이 보존됐습니다. 풀 반환과 명시적 락 해제는 호출되지 않았고, 풀은 새 연결을 제공했으며 독립 세션에서 락을 다시 획득했습니다.
+- `REPEATABLE READ`에서는 SELECT 사이에 독립 세션이 변경을 커밋해도 첫 실행은 변경 전 차트와 히트맵을 저장했고 다음 실행에서 변경을 반영했습니다. 같은 테스트에서 격리 수준만 `READ COMMITTED`로 변경했을 때 차트는 변경 전 값이고 히트맵은 빈 배열이 되어 스냅샷 단언이 실패했습니다. 검증 후 `REPEATABLE READ`로 복원했습니다.
+- 최종 실행에서 T01~T09가 모두 통과했습니다. GREEN의 22개 Jest 사례와 신규 26개를 포함해 MySQL 통합 16 PASS, 결과·오류 32 PASS를 확인했습니다. 공유 패키지 빌드 및 Task·Gateway의 TypeScript 검사도 통과했습니다. 최종 실행과 격리 수준 대조 실행에서 각 Compose 프로젝트의 테스트 컨테이너와 네트워크가 제거됐습니다.

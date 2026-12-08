@@ -1,4 +1,3 @@
-import { Logger } from '@nestjs/common';
 import { ContentStatusEnum } from 'common-nestjs';
 import { Observable } from 'rxjs';
 import { DataSource } from 'typeorm';
@@ -78,11 +77,15 @@ test('T03 rolls back both tables after a real MySQL heatmap INSERT failure', asy
   const before = await seedSnapshot(observer, 'P1');
   await seedWork(observer, 'P1', 'reject-heatmap');
   await rejectHeatmapInsert(observer);
-  const errors = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+  const errors = jest.spyOn(writer.logger, 'logQueryError');
   await makeBatch(writer, ['P1']).service.getDelayHeatmapAndTaskChartCron();
-  expect(errors.mock.calls.flat().some(message =>
-    String(message).includes('dashboard test injected INSERT failure'),
-  )).toBe(true);
+  expect(errors.mock.calls
+    .filter(([, sql]) => /INSERT\s+INTO\s+`?TB_DELAY_HEATMAP`?/i.test(sql))
+    .map(([error]) => error)).toContainEqual(expect.objectContaining({
+      code: 'ER_SIGNAL_EXCEPTION',
+      sqlState: '45000',
+      message: expect.stringContaining('dashboard test injected INSERT failure'),
+    }));
   expect(await readSnapshot(observer, 'P1')).toEqual(before);
 });
 
@@ -262,5 +265,185 @@ test('a RELEASE_LOCK query error discards the physical session and frees the rea
       await probe.release();
       await owner.destroy();
     }
+  }
+});
+
+test('Named Lock isolates schemas on one server and still serializes the same schema', async () => {
+  const peer = await connectTestDatabase(true, 1, 'peer');
+  const ready = gate();
+  const resume = gate();
+  let run: Promise<unknown> | undefined;
+  try {
+    const identitySql = 'SELECT DATABASE() AS db, @@server_uuid AS serverUuid, CONNECTION_ID() AS id';
+    const [primaryIdentity] = await writer.query(identitySql);
+    const [peerIdentity] = await peer.query(identitySql);
+    expect(peerIdentity.serverUuid).toBe(primaryIdentity.serverUuid);
+    expect(peerIdentity.db).not.toBe(primaryIdentity.db);
+    expect(peerIdentity.id).not.toBe(primaryIdentity.id);
+    await seedWork(peer, 'P1', 'peer-work');
+
+    const first = makeBatch(writer, []);
+    first.core.mockImplementation(() => new Observable(subscriber => {
+      ready.release();
+      void deadline(resume.promise, 'resume the primary schema batch').then(() => {
+        subscriber.next([]);
+        subscriber.complete();
+      }, error => subscriber.error(error));
+    }));
+    const sameSchema = makeBatch(other, ['P1']);
+    const peerBatch = makeBatch(peer, ['P1']);
+    const lockQueries = jest.spyOn(peer.logger, 'logQuery');
+
+    run = first.service.getDelayHeatmapAndTaskChartCron();
+    await deadline(ready.promise, 'primary schema acquires the lock');
+    await expect(deadline(sameSchema.service.getDelayHeatmapAndTaskChartCron(), 'same schema skips'))
+      .resolves.toMatchObject({ status: 'SKIPPED' });
+    expect(sameSchema.core).not.toHaveBeenCalled();
+    await expect(deadline(peerBatch.service.getDelayHeatmapAndTaskChartCron(), 'peer schema commits'))
+      .resolves.toMatchObject({ status: 'SUCCESS', successfulProjects: 1 });
+    expect(logicalSnapshot(await readSnapshot(peer, 'P1'))).toEqual(newSnapshot('peer-work'));
+    expect(logicalSnapshot(await readSnapshot(observer, 'P1'))).toEqual(empty);
+    const [acquireKey, releaseKey] = lockQueries.mock.calls
+      .filter(([sql]) => /GET_LOCK|RELEASE_LOCK/.test(sql))
+      .map(([, params]) => params[0]);
+    expect(acquireKey).toEqual(expect.any(String));
+    expect(releaseKey).toBe(acquireKey);
+    expect(Buffer.byteLength(acquireKey)).toBeLessThanOrEqual(64);
+  } finally {
+    resume.release();
+    try {
+      if (run) await deadline(Promise.allSettled([run]), 'settle primary schema batch');
+    } finally {
+      await peer.destroy();
+    }
+  }
+});
+
+test('both source reads share the first snapshot, and the next run sees a committed update', async () => {
+  const content = await seedWork(observer, 'P1', 'changes-between-reads');
+  const { service } = makeBatch(writer, ['P1']);
+  const pause = pauseBeforeChartInsert(writer);
+  const run = service.getDelayHeatmapAndTaskChartCron();
+  try {
+    // The subscriber runs after the chart source SELECT and before the heatmap source SELECT.
+    await deadline(pause.entered, 'chart source read completes');
+    await deadline(other.transaction(async manager => {
+      await manager.getRepository(Content).update(content.contentId, { status: ContentStatusEnum.DONE });
+    }), 'independent source transaction commits');
+  } finally {
+    pause.release();
+    await deadline(run, 'first snapshot batch completes');
+  }
+  expect(await run).toMatchObject({ status: 'SUCCESS', successfulProjects: 1 });
+  expect(logicalSnapshot(await readSnapshot(observer, 'P1'))).toEqual(newSnapshot('changes-between-reads'));
+
+  await expect(service.getDelayHeatmapAndTaskChartCron())
+    .resolves.toMatchObject({ status: 'SUCCESS', successfulProjects: 1 });
+  expect(logicalSnapshot(await readSnapshot(observer, 'P1'))).toEqual(empty);
+});
+
+async function expectLockAvailable(lockName: string) {
+  expect(lockName).toEqual(expect.any(String));
+  const probe = other.createQueryRunner();
+  let acquired = false;
+  try {
+    const [result] = await probe.query('SELECT GET_LOCK(?, 3) AS acquired', [lockName]);
+    acquired = Number(result.acquired) === 1;
+    expect(acquired).toBe(true);
+  } finally {
+    try {
+      if (acquired) await probe.query('SELECT RELEASE_LOCK(?)', [lockName]);
+    } finally {
+      await probe.release();
+    }
+  }
+}
+
+test.each([false, true])('reports unknown when COMMIT rejects (server committed: %s)', async committed => {
+  const oldB = await seedSnapshot(observer, 'B');
+  const oldC = await seedSnapshot(observer, 'C');
+  await seedWork(observer, 'A', 'new-a');
+  await seedWork(observer, 'B', 'new-b');
+  await seedWork(observer, 'C', 'new-c');
+  const owner = await connectTestDatabase(false, 1);
+  try {
+    const [{ id: originalId }] = await owner.query('SELECT CONNECTION_ID() AS id');
+    const runner = owner.createQueryRunner();
+    const commit = runner.commitTransaction.bind(runner);
+    jest.spyOn(owner, 'createQueryRunner').mockReturnValueOnce(runner);
+    const commitSpy = jest.spyOn(runner, 'commitTransaction')
+      .mockImplementationOnce(commit)
+      .mockImplementationOnce(async () => {
+        if (committed) await commit();
+        throw new Error('test-only loss of commit acknowledgement');
+      });
+    const start = jest.spyOn(runner, 'startTransaction');
+    const release = jest.spyOn(runner, 'release');
+    const queries = jest.spyOn(runner, 'query');
+
+    const result = await makeBatch(owner, ['A', 'B', 'C']).service.getDelayHeatmapAndTaskChartCron();
+    expect(result).toEqual({
+      status: 'FAILED', batchError: 'PROJECT_COMMIT_UNKNOWN', date: batchDate,
+      totalProjects: 3, successfulProjects: 1, failedProjects: 0, failedProjectUids: [],
+      commitUnknownCount: 1, commitUnknownProjectUids: ['B'], unprocessedProjects: 1,
+    });
+    expect(start).toHaveBeenCalledTimes(2);
+    expect(commitSpy).toHaveBeenCalledTimes(2);
+    expect(release).not.toHaveBeenCalled();
+    const [{ id: replacementId }] = await owner.query('SELECT CONNECTION_ID() AS id');
+    expect(replacementId).not.toBe(originalId);
+    await expectLockAvailable(queries.mock.calls.find(([sql]) => sql.includes('GET_LOCK'))?.[1]?.[0]);
+    expect(logicalSnapshot(await readSnapshot(observer, 'A'))).toEqual(newSnapshot('new-a'));
+    const actualB = await readSnapshot(observer, 'B');
+    if (committed) expect(logicalSnapshot(actualB)).toEqual(newSnapshot('new-b'));
+    else expect(actualB).toEqual(oldB);
+    expect(await readSnapshot(observer, 'C')).toEqual(oldC);
+  } finally {
+    await owner.destroy();
+  }
+});
+
+test('discards a live transaction after rollback failure without returning the session to the pool', async () => {
+  const oldA = await seedSnapshot(observer, 'A');
+  const oldB = await seedSnapshot(observer, 'B');
+  await seedWork(observer, 'A', 'reject-heatmap');
+  await seedWork(observer, 'B', 'new-b');
+  await rejectHeatmapInsert(observer);
+
+  const owner = await connectTestDatabase(false, 1);
+  try {
+    const [{ id: originalId }] = await owner.query('SELECT CONNECTION_ID() AS id');
+    const runner = owner.createQueryRunner();
+    jest.spyOn(owner, 'createQueryRunner').mockReturnValueOnce(runner);
+    const start = jest.spyOn(runner, 'startTransaction');
+    const release = jest.spyOn(runner, 'release');
+    const queries = jest.spyOn(runner, 'query');
+    let beforeDisposal: { active: boolean; charts: Array<{ part: string }> } | undefined;
+    const rollback = jest.spyOn(runner, 'rollbackTransaction').mockImplementationOnce(async () => {
+      beforeDisposal = {
+        active: runner.isTransactionActive,
+        charts: await runner.query('SELECT part FROM TB_TASK_CHART WHERE project_uid = ?', ['A']),
+      };
+      throw new Error('test-only failure before sending ROLLBACK');
+    });
+
+    const result = await makeBatch(owner, ['A', 'B']).service.getDelayHeatmapAndTaskChartCron();
+    expect(beforeDisposal).toEqual({ active: true, charts: [{ part: 'engineering' }] });
+    expect(result).toEqual({
+      status: 'FAILED', batchError: 'PROJECT_TRANSACTION', date: batchDate,
+      totalProjects: 2, successfulProjects: 0, failedProjects: 1, failedProjectUids: ['A'],
+      unprocessedProjects: 1,
+    });
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(rollback).toHaveBeenCalledTimes(1);
+    expect(release).not.toHaveBeenCalled();
+    expect(queries.mock.calls.some(([sql]) => /RELEASE_LOCK/.test(sql))).toBe(false);
+    const [{ id: replacementId }] = await owner.query('SELECT CONNECTION_ID() AS id');
+    expect(replacementId).not.toBe(originalId);
+    await expectLockAvailable(queries.mock.calls.find(([sql]) => sql.includes('GET_LOCK'))?.[1]?.[0]);
+    expect(await readSnapshot(observer, 'A')).toEqual(oldA);
+    expect(await readSnapshot(observer, 'B')).toEqual(oldB);
+  } finally {
+    await owner.destroy();
   }
 });

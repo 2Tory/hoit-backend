@@ -5,7 +5,7 @@ services:
       MYSQL_DATABASE: ${TEST_MYSQL_DATABASE:?Use the test runner}
       MYSQL_USER: dashboard_test
       MYSQL_PASSWORD: ${TEST_MYSQL_PASSWORD:?Use the test runner}
-      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_ROOT_PASSWORD: ${TEST_MYSQL_ROOT_PASSWORD:?Use the test runner}
     command: ["--server-id=${TEST_MYSQL_SERVER_ID:?Use the test runner}", "--default-storage-engine=InnoDB", "--skip-log-bin"]
     ports:
       - "127.0.0.1::3306"

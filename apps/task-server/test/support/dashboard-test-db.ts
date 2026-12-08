@@ -12,13 +12,17 @@ import Mention from '../../src/modules/mention/domain/mention.entity';
 import Ticket from '../../src/modules/ticket/domain/ticket.entity';
 import Wbs from '../../src/modules/wbs/domain/wbs.entity';
 
-export async function connectTestDatabase(initializeSchema = false, connectionLimit = 3) {
-  const database = process.env.TEST_MYSQL_DATABASE;
+export async function connectTestDatabase(
+  initializeSchema = false,
+  connectionLimit = 3,
+  schema: 'primary' | 'peer' = 'primary',
+) {
+  const baseDatabase = process.env.TEST_MYSQL_DATABASE;
   const password = process.env.TEST_MYSQL_PASSWORD;
   const port = Number(process.env.TEST_MYSQL_PORT);
   const serverId = Number(process.env.TEST_MYSQL_SERVER_ID);
   if (
-    !/^hoit_dashboard_test_[a-f0-9]{16}$/.test(database ?? '') ||
+    !/^hoit_dashboard_test_[a-f0-9]{16}$/.test(baseDatabase ?? '') ||
     !/^[a-f0-9]{48}$/.test(password ?? '') ||
     !Number.isInteger(port) || port < 1024 || port > 65535 ||
     !Number.isInteger(serverId) || serverId < 1
@@ -26,6 +30,7 @@ export async function connectTestDatabase(initializeSchema = false, connectionLi
     throw new Error('Run the isolated MySQL test runner first');
   }
 
+  const database = schema === 'peer' ? `${baseDatabase}_peer` : baseDatabase;
   const source = new DataSource({
     type: 'mysql',
     connectorPackage: 'mysql2',

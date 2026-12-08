@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 // ** Nest Imports
 import { Inject, Injectable, Logger, forwardRef } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
@@ -48,8 +50,6 @@ import TicketRepository from '../../ticket/repository/ticket.repository';
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
-const DASHBOARD_BATCH_LOCK = 'hoit.task.dashboard-batch';
-
 // ** Utils Imports
 
 // ** Dto Imports
@@ -83,7 +83,11 @@ export default class DashboardService {
     const delayHeatmapCronJob = new CronJob(
       '0 9 * * *',
       async () => {
-        await this.getDelayHeatmapAndTaskChartCron();
+        try {
+          await this.getDelayHeatmapAndTaskChartCron();
+        } catch {
+          this.logger.error('Dashboard batch CRON_CALLBACK_REJECTED');
+        }
       },
       null, // onComplete (선택사항)
       true, // start: 즉시 시작
@@ -535,14 +539,15 @@ export default class DashboardService {
     };
     let runner: QueryRunner | undefined;
     let connection: Pick<PoolConnection, 'destroy'> | undefined;
+    let lockName: string | undefined;
     let lockHeld = false;
     let discardConnection = false;
     let phase: DashboardBatchResult['batchError'] = 'LOCK_ACQUISITION';
 
-    const recordBatchError = (stage: NonNullable<DashboardBatchResult['batchError']>, error: unknown) => {
+    const recordBatchError = (stage: NonNullable<DashboardBatchResult['batchError']>) => {
       result.status = 'FAILED';
       result.batchError ??= stage;
-      this.logger.error(`Dashboard batch ${stage}: ${error instanceof Error ? error.message : String(error)}`);
+      this.logger.error(`Dashboard batch ${stage}`);
     };
 
     try {
@@ -552,9 +557,20 @@ export default class DashboardService {
         throw new Error('The MySQL connection does not support safe disposal');
       }
 
-      // A rejected SQL call can leave ownership unknown if the server executed it.
+      // Use the selected schema and respect the server's identifier case rules.
+      const [schema] = await runner.query(
+        'SELECT IF(@@lower_case_table_names = 0, DATABASE(), LOWER(DATABASE())) AS schemaName',
+      );
+      const schemaName = schema?.schemaName;
+      if (typeof schemaName !== 'string' || !schemaName) {
+        throw new Error('Dashboard batch requires a MySQL schema');
+      }
+      const schemaHash = createHash('sha256').update(schemaName).digest('base64url');
+      lockName = `hoit.dashboard-batch:${schemaHash}`;
+
+      // A rejected acquisition can leave ownership unknown if the server executed it.
       discardConnection = true;
-      const [lock] = await runner.query('SELECT GET_LOCK(?, 0) AS acquired', [DASHBOARD_BATCH_LOCK]);
+      const [lock] = await runner.query('SELECT GET_LOCK(?, 0) AS acquired', [lockName]);
       // TypeORM's MySQL options can decode these BIGINT results as strings.
       const acquired = lock?.acquired === '1' ? 1 : lock?.acquired === '0' ? 0 : lock?.acquired;
       if (acquired !== 0 && acquired !== 1 && acquired !== null) {
@@ -587,45 +603,54 @@ export default class DashboardService {
             } catch (error) {
               await runner.rollbackTransaction();
               if (this.isDatabaseConnectionError(error)) throw error;
+              this.logger.error('Dashboard batch PROJECT_ROLLED_BACK');
               result.failedProjectUids.push(projectUid);
-              this.logger.error(`Dashboard batch project ${projectUid} rolled back: ${error instanceof Error ? error.message : String(error)}`);
               continue;
             }
-            await runner.commitTransaction();
-            result.successfulProjects++;
           } catch (error) {
-            // A failed transaction command leaves the session or commit outcome uncertain.
             discardConnection = true;
             result.failedProjectUids.push(projectUid);
             throw error;
           }
+
+          try {
+            await runner.commitTransaction();
+            result.successfulProjects++;
+          } catch {
+            // A rejected commit cannot establish whether the server persisted it.
+            discardConnection = true;
+            result.commitUnknownProjectUids = [projectUid];
+            result.commitUnknownCount = 1;
+            recordBatchError('PROJECT_COMMIT_UNKNOWN');
+            break;
+          }
         }
 
-        if (result.failedProjectUids.length > 0) {
+        if (result.status !== 'FAILED' && result.failedProjectUids.length > 0) {
           result.status = result.successfulProjects > 0 ? 'PARTIAL_FAILURE' : 'FAILED';
         }
       }
-    } catch (error) {
-      recordBatchError(phase, error);
+    } catch {
+      recordBatchError(phase);
     } finally {
       if (runner?.isTransactionActive && !discardConnection) {
         try {
           await runner.rollbackTransaction();
-        } catch (error) {
+        } catch {
           discardConnection = true;
-          recordBatchError('PROJECT_TRANSACTION', error);
+          recordBatchError('PROJECT_TRANSACTION');
         }
       }
 
       if (lockHeld && !discardConnection) {
         try {
-          const [lock] = await runner.query('SELECT RELEASE_LOCK(?) AS released', [DASHBOARD_BATCH_LOCK]);
+          const [lock] = await runner.query('SELECT RELEASE_LOCK(?) AS released', [lockName]);
           if (lock?.released !== 1 && lock?.released !== '1') {
-            throw new Error(`RELEASE_LOCK did not confirm release (result: ${lock?.released})`);
+            throw new Error('RELEASE_LOCK did not confirm release');
           }
-        } catch (error) {
+        } catch {
           discardConnection = true;
-          recordBatchError('LOCK_RELEASE', error);
+          recordBatchError('LOCK_RELEASE');
         }
       }
 
@@ -637,22 +662,33 @@ export default class DashboardService {
         } else {
           await runner?.release();
         }
-      } catch (error) {
-        recordBatchError('CONNECTION_RELEASE', error);
+      } catch {
+        recordBatchError('CONNECTION_RELEASE');
         if (!discardConnection) {
           try {
             connection?.destroy();
-          } catch (destroyError) {
-            recordBatchError('CONNECTION_RELEASE', destroyError);
+          } catch {
+            recordBatchError('CONNECTION_RELEASE');
           }
         }
       }
     }
 
     result.failedProjects = result.failedProjectUids.length;
-    const unprocessedProjects = result.totalProjects - result.successfulProjects - result.failedProjects;
+    const commitUnknownCount = result.commitUnknownCount ?? 0;
+    const unprocessedProjects = result.totalProjects - result.successfulProjects -
+      result.failedProjects - commitUnknownCount;
     if (unprocessedProjects > 0) result.unprocessedProjects = unprocessedProjects;
-    this.logger.log(`Dashboard batch result: ${JSON.stringify(result)}`);
+    this.logger.log({
+      event: 'DASHBOARD_BATCH_RESULT',
+      status: result.status,
+      batchError: result.batchError,
+      totalProjects: result.totalProjects,
+      successfulProjects: result.successfulProjects,
+      failedProjects: result.failedProjects,
+      commitUnknownCount,
+      unprocessedProjects,
+    });
     return result;
   }
 

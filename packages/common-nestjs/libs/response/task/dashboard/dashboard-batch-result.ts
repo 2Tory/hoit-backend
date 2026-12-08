@@ -1,3 +1,12 @@
+export const dashboardBatchErrorCodes = [
+  'LOCK_ACQUISITION',
+  'PROJECT_LOOKUP',
+  'PROJECT_TRANSACTION',
+  'PROJECT_COMMIT_UNKNOWN',
+  'LOCK_RELEASE',
+  'CONNECTION_RELEASE',
+] as const;
+
 export interface DashboardBatchResult {
   status: 'SUCCESS' | 'PARTIAL_FAILURE' | 'FAILED' | 'SKIPPED';
   date: string;
@@ -5,11 +14,8 @@ export interface DashboardBatchResult {
   successfulProjects: number;
   failedProjects: number;
   failedProjectUids: string[];
+  commitUnknownProjectUids?: string[];
+  commitUnknownCount?: number;
   unprocessedProjects?: number;
-  batchError?:
-    | 'LOCK_ACQUISITION'
-    | 'PROJECT_LOOKUP'
-    | 'PROJECT_TRANSACTION'
-    | 'LOCK_RELEASE'
-    | 'CONNECTION_RELEASE';
+  batchError?: (typeof dashboardBatchErrorCodes)[number];
 }

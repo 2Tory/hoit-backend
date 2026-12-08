@@ -1,5 +1,5 @@
 // ** Nest Imports
-import { Controller, Get, Inject, Param, UseGuards } from '@nestjs/common';
+import { BadGatewayException, Controller, Get, Inject, Param, UseGuards } from '@nestjs/common';
 
 // ** Module Imports
 
@@ -20,6 +20,7 @@ import {
   createUnauthorizedResponse,
   CommonResponse,
   DashboardBatchResult,
+  dashboardBatchErrorCodes,
   WorkerTaskStatisticsResponseDto,
   StatusStatisticsResponseDto,
   PartStatisticsResponseDto,
@@ -33,6 +34,32 @@ import {
   DelayReasonResponseDto,
 } from 'common-nestjs';
 import JwtAccessGuard from '../../auth/passport/auth.jwt-access.guard';
+
+function isDashboardBatchResult(
+  value: unknown,
+  statuses: Record<DashboardBatchResult['status'], string>,
+): value is DashboardBatchResult {
+  if (!value || typeof value !== 'object') return false;
+  const result = value as Partial<DashboardBatchResult>;
+  const isCount = (count: unknown): count is number =>
+    typeof count === 'number' && Number.isSafeInteger(count) && count >= 0;
+  const matchesProjectCount = (uids: unknown, count: number) =>
+    Array.isArray(uids) && uids.length === count && uids.every(uid => typeof uid === 'string');
+  const unprocessed = result.unprocessedProjects === undefined ? 0 : result.unprocessedProjects;
+  const unknown = result.commitUnknownCount === undefined ? 0 : result.commitUnknownCount;
+
+  return typeof result.status === 'string' &&
+    Object.prototype.hasOwnProperty.call(statuses, result.status) &&
+    typeof result.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(result.date) &&
+    isCount(result.totalProjects) && isCount(result.successfulProjects) &&
+    isCount(result.failedProjects) && matchesProjectCount(result.failedProjectUids, result.failedProjects) &&
+    isCount(unknown) && isCount(unprocessed) &&
+    (result.batchError === undefined || dashboardBatchErrorCodes.includes(result.batchError)) &&
+    (result.commitUnknownProjectUids !== undefined
+      ? matchesProjectCount(result.commitUnknownProjectUids, unknown)
+      : unknown === 0) &&
+    result.totalProjects === result.successfulProjects + result.failedProjects + unknown + unprocessed;
+}
 
 // ** Dto Imports
 
@@ -188,8 +215,15 @@ export default class DashboardController {
   @Get('/task/chart/cron')
   public async getTaskChartCron(): Promise<CommonResponse<DashboardBatchResult>> {
     const data = await this.taskServiceClient
-      .send<DashboardBatchResult>('dashboard.cron.delayheatmap.taskchart', {})
+      .send<unknown>('dashboard.cron.delayheatmap.taskchart', {})
       .toPromise();
+
+    if (data === undefined) {
+      return CommonResponse.createResponseMessage({
+        message: '지연 히트맵, 업무 영역 차트 cron 성공',
+        statusCode: 200,
+      });
+    }
 
     const message: Record<DashboardBatchResult['status'], string> = {
       SUCCESS: '지연 히트맵, 업무 영역 차트 집계 완료',
@@ -197,6 +231,10 @@ export default class DashboardController {
       FAILED: '통계 집계 실패',
       SKIPPED: '이미 통계 집계가 실행 중입니다.',
     };
+
+    if (!isDashboardBatchResult(data, message)) {
+      throw new BadGatewayException('통계 집계 응답 형식이 올바르지 않습니다.');
+    }
 
     return CommonResponse.createResponse({
       data,
