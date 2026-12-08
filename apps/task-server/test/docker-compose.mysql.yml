@@ -1,0 +1,18 @@
+services:
+  mysql:
+    image: mysql:8.4.10@sha256:8dbcf531a03aade657e181b9cf2f1d1803ce621a1d55610cb44cb531ab7d7db6
+    environment:
+      MYSQL_DATABASE: ${TEST_MYSQL_DATABASE:?Use the test runner}
+      MYSQL_USER: dashboard_test
+      MYSQL_PASSWORD: ${TEST_MYSQL_PASSWORD:?Use the test runner}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    command: ["--server-id=${TEST_MYSQL_SERVER_ID:?Use the test runner}", "--default-storage-engine=InnoDB", "--skip-log-bin"]
+    ports:
+      - "127.0.0.1::3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
