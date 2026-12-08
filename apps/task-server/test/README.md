@@ -1,6 +1,6 @@
 # Task 통계 배치 테스트
 
-저장소 루트에서 실행합니다. MySQL 통합 테스트는 Docker Desktop 또는 동일한 Docker Compose 환경이 필요합니다.
+저장소 루트에서 실행합니다. 결과·오류 스위트는 Mock과 컨트롤러 직접 호출을 사용합니다. MySQL 통합 스위트에는 Bash, OpenSSL, Docker Desktop 또는 동일한 Docker Compose 환경이 필요합니다. 두 스위트의 검증 범위와 케이스 수는 상세 문서에 정리했습니다. [통계 배치 안정성 개선](../../../doc/dashboard-batch-reliability.md)
 
 ```bash
 corepack pnpm --version
@@ -25,7 +25,7 @@ bash apps/task-server/test/run-dashboard-mysql.sh
 
 `date`는 서울 기준 집계 날짜 문자열입니다. `totalProjects`는 `successfulProjects`, `failedProjects`, `commitUnknownCount`, `unprocessedProjects`의 합입니다. 선택적 건수 필드가 생략되면 0으로 해석합니다. `failedProjectUids`에는 확인된 실패를, `commitUnknownProjectUids`에는 커밋 결과를 확인할 수 없는 프로젝트를 담습니다. 대상 목록을 얻기 전에 건너뛰거나 실패하면 집계 수는 0, 실패 프로젝트 목록은 빈 배열입니다. 구조화된 Task 결과는 HTTP 200 응답의 `data`에 담습니다. 레거시 Task의 빈 응답은 기존 메시지와 HTTP 200으로 반환하고, 형식이 잘못된 값은 HTTP 502로 처리합니다. DB 오류 메시지, 원본 SQL과 스택은 응답 데이터에 포함하지 않습니다.
 
-T03의 MySQL 트리거는 지정된 fixture 제목의 INSERT만 거부합니다. T04는 두 세션의 첫 차트 INSERT 직전에 Promise Gate를 걸고 장벽과 종료를 관찰합니다. T09는 첫 실행의 풀 크기를 1로 제한하여 배치 종료 전후 `CONNECTION_ID()`가 동일한지 확인합니다. 그 연결을 유지한 채 다른 세션에서 다음 배치를 실행합니다. 외부 어댑터 형식과 실행 상태는 테스트의 단언을 변경하지 않고 구현으로 충족해야 합니다.
+T03의 MySQL 트리거는 지정된 fixture 제목의 INSERT만 거부합니다. T04는 두 세션의 첫 차트 INSERT 직전에 Promise Gate를 걸고 장벽과 종료를 관찰합니다. T09는 첫 실행의 풀 크기를 1로 제한하여 배치 종료 전후 `CONNECTION_ID()`가 동일한지 확인합니다. 그 연결을 유지한 채 다른 세션에서 다음 배치를 실행합니다.
 
 ## 개선 전 실행 기록
 
