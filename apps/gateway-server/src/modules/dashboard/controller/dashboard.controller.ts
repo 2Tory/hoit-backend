@@ -19,6 +19,7 @@ import {
   createServerExceptionResponse,
   createUnauthorizedResponse,
   CommonResponse,
+  DashboardBatchResult,
   WorkerTaskStatisticsResponseDto,
   StatusStatisticsResponseDto,
   PartStatisticsResponseDto,
@@ -185,15 +186,23 @@ export default class DashboardController {
    */
   @ApiOperation({ summary: '지연 히트맵, 업무 영역 차트 cron' })
   @Get('/task/chart/cron')
-  public async getTaskChartCron(): Promise<any> {
-    await this.taskServiceClient
-      .send('dashboard.cron.delayheatmap.taskchart', {})
+  public async getTaskChartCron(): Promise<CommonResponse<DashboardBatchResult>> {
+    const data = await this.taskServiceClient
+      .send<DashboardBatchResult>('dashboard.cron.delayheatmap.taskchart', {})
       .toPromise();
 
-    return {
-      message: '지연 히트맵, 업무 영역 차트 cron 성공',
-      statusCode: 200,
+    const message: Record<DashboardBatchResult['status'], string> = {
+      SUCCESS: '지연 히트맵, 업무 영역 차트 집계 완료',
+      PARTIAL_FAILURE: '일부 프로젝트 통계 집계 실패',
+      FAILED: '통계 집계 실패',
+      SKIPPED: '이미 통계 집계가 실행 중입니다.',
     };
+
+    return CommonResponse.createResponse({
+      data,
+      message: message[data.status],
+      statusCode: 200,
+    });
   }
 
   /**

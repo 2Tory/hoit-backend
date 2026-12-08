@@ -228,3 +228,39 @@ test.each([false, true])('T09 releases the lock on the same live session (batch 
     }
   }
 });
+
+test('a RELEASE_LOCK query error discards the physical session and frees the real lock', async () => {
+  const owner = await connectTestDatabase(false, 1);
+  const probe = other.createQueryRunner();
+  let probeOwnsLock = false;
+  let lockName: string | undefined;
+  try {
+    const [{ id: originalId }] = await owner.query('SELECT CONNECTION_ID() AS id');
+    const runner = owner.createQueryRunner();
+    const originalQuery = runner.query.bind(runner);
+    jest.spyOn(owner, 'createQueryRunner').mockReturnValueOnce(runner);
+    jest.spyOn(runner, 'query').mockImplementation((sql, parameters) => {
+      if (sql.includes('RELEASE_LOCK')) {
+        lockName = parameters[0];
+        return Promise.reject(new Error('test-only unlock query failure'));
+      }
+      return originalQuery(sql, parameters);
+    });
+
+    const result = await makeBatch(owner, []).service.getDelayHeatmapAndTaskChartCron();
+    expect(result).toMatchObject({ status: 'FAILED', batchError: 'LOCK_RELEASE' });
+    expect(lockName).toBeDefined();
+    const [{ id: replacementId }] = await owner.query('SELECT CONNECTION_ID() AS id');
+    expect(replacementId).not.toBe(originalId);
+    const [{ acquired }] = await probe.query('SELECT GET_LOCK(?, 3) AS acquired', [lockName]);
+    probeOwnsLock = Number(acquired) === 1;
+    expect(Number(acquired)).toBe(1);
+  } finally {
+    try {
+      if (probeOwnsLock) await probe.query('SELECT RELEASE_LOCK(?)', [lockName]);
+    } finally {
+      await probe.release();
+      await owner.destroy();
+    }
+  }
+});

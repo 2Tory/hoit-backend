@@ -28,6 +28,7 @@ export async function connectTestDatabase(initializeSchema = false, connectionLi
 
   const source = new DataSource({
     type: 'mysql',
+    connectorPackage: 'mysql2',
     host: '127.0.0.1',
     port,
     username: 'dashboard_test',

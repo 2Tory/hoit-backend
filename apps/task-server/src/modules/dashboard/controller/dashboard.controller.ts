@@ -4,7 +4,7 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 
 // ** Module Imports
 import DashboardService from '../service/dashboard.service';
-import { User } from 'common-nestjs';
+import { DashboardBatchResult, User } from 'common-nestjs';
 
 // ** Swagger Imports
 
@@ -151,7 +151,7 @@ export default class DashboardController {
    * 지연 히트맵, 업무 영역 차트 cron
    */
   @MessagePattern('dashboard.cron.delayheatmap.taskchart')
-  public async getDelayHeatmapAndTaskChartCron(): Promise<void> {
+  public async getDelayHeatmapAndTaskChartCron(): Promise<DashboardBatchResult> {
     return await this.dashboardService.getDelayHeatmapAndTaskChartCron();
   }
 

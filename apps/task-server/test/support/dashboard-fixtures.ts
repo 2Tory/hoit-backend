@@ -31,6 +31,7 @@ export function makeBatch(source: DataSource, projectUids: string[]) {
     undefined,
     scheduler,
     source.getRepository(Ticket) as TicketRepository,
+    source,
   );
   scheduler.deleteCronJob('delayHeatmapAndTaskChart');
   return { service, core };

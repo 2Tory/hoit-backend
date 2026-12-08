@@ -23,8 +23,14 @@ import {
   DelayReasonDto,
   ContentDelayEnum,
   DelayHeatmapResultDto,
+  DashboardBatchResult,
 } from 'common-nestjs';
-import { Not, IsNull, LessThan } from 'typeorm';
+import { DataSource, EntityManager, QueryRunner, Not, IsNull, LessThan } from 'typeorm';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { PoolConnection } from 'mysql2';
+import Content from '../../content/domain/content.entity';
+import TaskChart from '../domain/taskchart.entity';
+import DelayHeatmap from '../domain/delayheatmap.entity';
 
 // ** Custom Module Imports
 import ContentService from '../../content/service/content.service';
@@ -41,6 +47,8 @@ import TicketRepository from '../../ticket/repository/ticket.repository';
 // dayjs 플러그인 확장
 dayjs.extend(utc);
 dayjs.extend(timezone);
+
+const DASHBOARD_BATCH_LOCK = 'hoit.task.dashboard-batch';
 
 // ** Utils Imports
 
@@ -61,6 +69,7 @@ export default class DashboardService {
     private readonly historyService: HistoryService,
     private readonly schedulerRegistry: SchedulerRegistry,
     private readonly ticketRepository: TicketRepository,
+    @InjectDataSource() private readonly dataSource: DataSource,
   ) {
     // 수동으로 Cron 작업 등록
     this.registerCronJobs();
@@ -72,9 +81,9 @@ export default class DashboardService {
   private registerCronJobs(): void {
     // 지연 히트맵, 업무 영역 차트 cron 등록
     const delayHeatmapCronJob = new CronJob(
-      '0 9 * * *', // 매 시간 40분에 실행
-      () => {
-        this.getDelayHeatmapAndTaskChartCron();
+      '0 9 * * *',
+      async () => {
+        await this.getDelayHeatmapAndTaskChartCron();
       },
       null, // onComplete (선택사항)
       true, // start: 즉시 시작
@@ -515,153 +524,264 @@ export default class DashboardService {
     };
   }
 
-  /**
-   * 지연 히트맵, 업무 영역 차트 cron
-   * 매일 오전 9시 (한국 시간)에 자동 실행
-   * @returns 진행중인 프로젝트 리스트
-   */
-  async getDelayHeatmapAndTaskChartCron(): Promise<void> {
+  async getDelayHeatmapAndTaskChartCron(): Promise<DashboardBatchResult> {
+    const result: DashboardBatchResult = {
+      status: 'SUCCESS',
+      date: dayjs().tz('Asia/Seoul').format('YYYY-MM-DD'),
+      totalProjects: 0,
+      successfulProjects: 0,
+      failedProjects: 0,
+      failedProjectUids: [],
+    };
+    let runner: QueryRunner | undefined;
+    let connection: Pick<PoolConnection, 'destroy'> | undefined;
+    let lockHeld = false;
+    let discardConnection = false;
+    let phase: DashboardBatchResult['batchError'] = 'LOCK_ACQUISITION';
+
+    const recordBatchError = (stage: NonNullable<DashboardBatchResult['batchError']>, error: unknown) => {
+      result.status = 'FAILED';
+      result.batchError ??= stage;
+      this.logger.error(`Dashboard batch ${stage}: ${error instanceof Error ? error.message : String(error)}`);
+    };
+
     try {
-      const nowUTC = dayjs().utc().format('YYYY-MM-DD HH:mm:ss');
-      const nowKST = dayjs().tz('Asia/Seoul').format('YYYY-MM-DD HH:mm:ss');
-      this.logger.log(
-        `[Cron] ✅ 지연 히트맵, 업무 영역 차트 cron 실행 시작 - UTC: ${nowUTC}, KST: ${nowKST}`,
-      );
-
-      const projects = await this.userServiceClient
-        .send('dashboard.cron.project.inprogress.list', {})
-        .toPromise();
-
-      if (!projects || projects.length === 0) {
-        this.logger.log('[Cron] 진행중인 프로젝트가 없습니다.');
-        return;
+      runner = this.dataSource.createQueryRunner('master');
+      connection = await runner.connect();
+      if (typeof connection?.destroy !== 'function') {
+        throw new Error('The MySQL connection does not support safe disposal');
       }
 
-      this.logger.log(`[Cron] 진행중인 프로젝트 수: ${projects.length}`);
+      // A rejected SQL call can leave ownership unknown if the server executed it.
+      discardConnection = true;
+      const [lock] = await runner.query('SELECT GET_LOCK(?, 0) AS acquired', [DASHBOARD_BATCH_LOCK]);
+      // TypeORM's MySQL options can decode these BIGINT results as strings.
+      const acquired = lock?.acquired === '1' ? 1 : lock?.acquired === '0' ? 0 : lock?.acquired;
+      if (acquired !== 0 && acquired !== 1 && acquired !== null) {
+        throw new Error('GET_LOCK returned an unexpected result');
+      }
+      discardConnection = false;
+      if (acquired === 0) {
+        result.status = 'SKIPPED';
+      } else if (acquired === null) {
+        throw new Error('GET_LOCK returned NULL');
+      } else {
+        lockHeld = true;
+        phase = 'PROJECT_LOOKUP';
+        const projects: { projectUid: string }[] = (await this.userServiceClient
+          .send('dashboard.cron.project.inprogress.list', {})
+          .toPromise()) ?? [];
 
-      const today = dayjs().tz('Asia/Seoul').startOf('day').toDate();
-      const todayString = dayjs().tz('Asia/Seoul').format('YYYY-MM-DD');
+        const seoulNow = dayjs().tz('Asia/Seoul');
+        result.date = seoulNow.format('YYYY-MM-DD');
+        const today = seoulNow.startOf('day').toDate();
+        result.totalProjects = projects.length;
+        phase = 'PROJECT_TRANSACTION';
 
-      for (const project of projects) {
-        // 해당 날짜의 TaskChart 데이터 삭제
-        await this.taskChartRepository.delete({
-          projectUid: project.projectUid,
-          date: today,
-        });
-
-        // 해당 날짜의 DelayHeatmap 데이터 삭제
-        await this.delayHeatmapRepository.delete({
-          projectUid: project.projectUid,
-          date: today,
-        });
-
-        const inProgressContents = await this.contentRepository
-          .createQueryBuilder('content')
-          .innerJoinAndSelect(
-            'content.ticket',
-            'ticket',
-            'ticket.isDeleted = false',
-          )
-          .where('content.projectUid = :projectUid', {
-            projectUid: project.projectUid,
-          })
-          .andWhere('content.status = :status', {
-            status: ContentStatusEnum.IN_PROGRESS,
-          })
-          .andWhere('content.ticket IS NOT NULL')
-          .andWhere('content.isDeleted = false')
-          .getMany();
-
-        const inProgressContentsByPart = _.groupBy(
-          inProgressContents,
-          (content) => content.ticket?.part,
-        );
-
-        // TaskChart 데이터 생성
-        const taskChartData = [];
-        for (const part in inProgressContentsByPart) {
-          // part가 null이거나 undefined인 경우 스킵
-          if (!part || part === 'undefined' || part === 'null') {
-            continue;
+        for (const { projectUid } of projects) {
+          try {
+            // Both source queries see the same InnoDB snapshot for this project.
+            await runner.startTransaction('REPEATABLE READ');
+            try {
+              await this.replaceProjectSnapshot(runner.manager, projectUid, today, result.date);
+            } catch (error) {
+              await runner.rollbackTransaction();
+              if (this.isDatabaseConnectionError(error)) throw error;
+              result.failedProjectUids.push(projectUid);
+              this.logger.error(`Dashboard batch project ${projectUid} rolled back: ${error instanceof Error ? error.message : String(error)}`);
+              continue;
+            }
+            await runner.commitTransaction();
+            result.successfulProjects++;
+          } catch (error) {
+            // A failed transaction command leaves the session or commit outcome uncertain.
+            discardConnection = true;
+            result.failedProjectUids.push(projectUid);
+            throw error;
           }
-
-          const partCount = inProgressContentsByPart[part].length;
-          const partName = part;
-
-          taskChartData.push({
-            projectUid: project.projectUid,
-            date: today,
-            part: partName,
-            inProgressCount: partCount,
-          });
         }
 
-        // 일괄 저장
-        if (taskChartData.length > 0) {
-          await this.taskChartRepository.save(taskChartData);
-        }
-
-        const delayTaskList = await this.contentRepository
-          .createQueryBuilder('content')
-          .innerJoinAndSelect(
-            'content.ticket',
-            'ticket',
-            'ticket.isDeleted = false',
-          )
-          .where('content.projectUid = :projectUid', {
-            projectUid: project.projectUid,
-          })
-          .andWhere('content.status = :status', {
-            status: ContentStatusEnum.IN_PROGRESS,
-          })
-          .andWhere('content.ticket IS NOT NULL')
-          .andWhere('content.endDate < :today', { today })
-          .andWhere('content.isDeleted = false')
-          .getMany();
-
-        // DelayHeatmap 데이터 생성
-        const delayHeatmapData = [];
-        for (const task of delayTaskList) {
-          // endDate가 null인 경우 스킵
-          if (!task.endDate) {
-            continue;
-          }
-
-          const ticket = task.ticket;
-          const part = ticket?.part;
-
-          // part가 null인 경우 스킵
-          if (!part) {
-            continue;
-          }
-
-          const delayDays = dayjs(todayString).diff(dayjs(task.endDate), 'day');
-          const delayReason = task.delayReason;
-
-          delayHeatmapData.push({
-            projectUid: project.projectUid,
-            date: today,
-            part: part,
-            workerUid: task.workerUid,
-            workerName: task.workerName,
-            title: task.title,
-            delayDay: delayDays,
-            delayReason: delayReason ?? null,
-          });
-        }
-
-        // 일괄 저장
-        if (delayHeatmapData.length > 0) {
-          await this.delayHeatmapRepository.save(delayHeatmapData);
+        if (result.failedProjectUids.length > 0) {
+          result.status = result.successfulProjects > 0 ? 'PARTIAL_FAILURE' : 'FAILED';
         }
       }
-
-      this.logger.log(`[Cron] ✅ 지연 히트맵, 업무 영역 차트 cron 작업 완료`);
     } catch (error) {
-      this.logger.error(
-        `[Cron] ❌ 지연 히트맵, 업무 영역 차트 cron 작업 실패: ${error.message}`,
-        error.stack,
-      );
+      recordBatchError(phase, error);
+    } finally {
+      if (runner?.isTransactionActive && !discardConnection) {
+        try {
+          await runner.rollbackTransaction();
+        } catch (error) {
+          discardConnection = true;
+          recordBatchError('PROJECT_TRANSACTION', error);
+        }
+      }
+
+      if (lockHeld && !discardConnection) {
+        try {
+          const [lock] = await runner.query('SELECT RELEASE_LOCK(?) AS released', [DASHBOARD_BATCH_LOCK]);
+          if (lock?.released !== 1 && lock?.released !== '1') {
+            throw new Error(`RELEASE_LOCK did not confirm release (result: ${lock?.released})`);
+          }
+        } catch (error) {
+          discardConnection = true;
+          recordBatchError('LOCK_RELEASE', error);
+        }
+      }
+
+      try {
+        if (discardConnection) {
+          // QueryRunner.release() would return the raw connection to the pool.
+          // mysql2.destroy() removes it from the pool and closes the server session.
+          connection?.destroy();
+        } else {
+          await runner?.release();
+        }
+      } catch (error) {
+        recordBatchError('CONNECTION_RELEASE', error);
+        if (!discardConnection) {
+          try {
+            connection?.destroy();
+          } catch (destroyError) {
+            recordBatchError('CONNECTION_RELEASE', destroyError);
+          }
+        }
+      }
+    }
+
+    result.failedProjects = result.failedProjectUids.length;
+    const unprocessedProjects = result.totalProjects - result.successfulProjects - result.failedProjects;
+    if (unprocessedProjects > 0) result.unprocessedProjects = unprocessedProjects;
+    this.logger.log(`Dashboard batch result: ${JSON.stringify(result)}`);
+    return result;
+  }
+
+  private isDatabaseConnectionError(error: unknown): boolean {
+    const failure = error as { code?: string; fatal?: boolean } | undefined;
+    return failure?.fatal === true ||
+      /^(PROTOCOL_|ECONN|EPIPE$|ETIMEDOUT$|ENOTFOUND$|EHOST|ENET|ER_SERVER_SHUTDOWN$|ER_CONNECTION_KILLED$)/.test(failure?.code ?? '');
+  }
+
+  private async replaceProjectSnapshot(
+    manager: EntityManager,
+    projectUid: string,
+    today: Date,
+    todayString: string,
+  ): Promise<void> {
+    const taskChartRepository = manager.getRepository(TaskChart);
+    const delayHeatmapRepository = manager.getRepository(DelayHeatmap);
+    const contentRepository = manager.getRepository(Content);
+
+    // 해당 날짜의 TaskChart 데이터 삭제
+    await taskChartRepository.delete({
+      projectUid,
+      date: today,
+    });
+
+    // 해당 날짜의 DelayHeatmap 데이터 삭제
+    await delayHeatmapRepository.delete({
+      projectUid,
+      date: today,
+    });
+
+    const inProgressContents = await contentRepository
+      .createQueryBuilder('content')
+      .innerJoinAndSelect(
+        'content.ticket',
+        'ticket',
+        'ticket.isDeleted = false',
+      )
+      .where('content.projectUid = :projectUid', {
+        projectUid,
+      })
+      .andWhere('content.status = :status', {
+        status: ContentStatusEnum.IN_PROGRESS,
+      })
+      .andWhere('content.ticket IS NOT NULL')
+      .andWhere('content.isDeleted = false')
+      .getMany();
+
+    const inProgressContentsByPart = _.groupBy(
+      inProgressContents,
+      (content) => content.ticket?.part,
+    );
+
+    // TaskChart 데이터 생성
+    const taskChartData = [];
+    for (const part in inProgressContentsByPart) {
+      // part가 null이거나 undefined인 경우 스킵
+      if (!part || part === 'undefined' || part === 'null') {
+        continue;
+      }
+
+      const partCount = inProgressContentsByPart[part].length;
+      const partName = part;
+
+      taskChartData.push({
+        projectUid,
+        date: today,
+        part: partName,
+        inProgressCount: partCount,
+      });
+    }
+
+    // 일괄 저장
+    if (taskChartData.length > 0) {
+      await taskChartRepository.save(taskChartData);
+    }
+
+    const delayTaskList = await contentRepository
+      .createQueryBuilder('content')
+      .innerJoinAndSelect(
+        'content.ticket',
+        'ticket',
+        'ticket.isDeleted = false',
+      )
+      .where('content.projectUid = :projectUid', {
+        projectUid,
+      })
+      .andWhere('content.status = :status', {
+        status: ContentStatusEnum.IN_PROGRESS,
+      })
+      .andWhere('content.ticket IS NOT NULL')
+      .andWhere('content.endDate < :today', { today })
+      .andWhere('content.isDeleted = false')
+      .getMany();
+
+    // DelayHeatmap 데이터 생성
+    const delayHeatmapData = [];
+    for (const task of delayTaskList) {
+      // endDate가 null인 경우 스킵
+      if (!task.endDate) {
+        continue;
+      }
+
+      const ticket = task.ticket;
+      const part = ticket?.part;
+
+      // part가 null인 경우 스킵
+      if (!part) {
+        continue;
+      }
+
+      const delayDays = dayjs(todayString).diff(dayjs(task.endDate), 'day');
+      const delayReason = task.delayReason;
+
+      delayHeatmapData.push({
+        projectUid,
+        date: today,
+        part: part,
+        workerUid: task.workerUid,
+        workerName: task.workerName,
+        title: task.title,
+        delayDay: delayDays,
+        delayReason: delayReason ?? null,
+      });
+    }
+
+    // 일괄 저장
+    if (delayHeatmapData.length > 0) {
+      await delayHeatmapRepository.save(delayHeatmapData);
     }
   }
 
